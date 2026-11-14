@@ -1248,4 +1248,570 @@ describe('typescript option', () => {
     expect(kept.map.sources).toEqual(['item.tsx'])
     expect(kept.code.split('\n')[0]).toBe(stripped.code.split('\n')[0])
   })
+
+  it('keeps development labels and locations with preserve', () => {
+    const labelled = [
+      "import { signal } from '@benosjs/core'",
+      'type Row = { id: number }',
+      'export function Item(props: { row: Row }) {',
+      '  const count = signal<number>(0)',
+      '  return <li>{props.row.id as number}{count()}</li>',
+      '}',
+    ].join('\n')
+    const kept = transformJsx(labelled, {
+      filename: 'item.tsx',
+      development: true,
+      typescript: 'preserve',
+    })
+    const stripped = transformJsx(labelled, {
+      filename: 'item.tsx',
+      development: true,
+    })
+    expect(kept.code).toContain('type Row')
+    expect(kept.code).toContain('signal<number>(0)')
+    expect(kept.code).toContain('label?.(count, "count", "item.tsx:4:9")')
+    expect(stripped.code).toContain('label?.(count, "count", "item.tsx:4:9")')
+    expect(kept.code).toContain('loc:')
+    expect(stripped.code).toContain('loc:')
+  })
+})
+
+describe('development source locations', () => {
+  const hookName = '__BENOS_DEVTOOLS_HOOK__'
+
+  const componentSource = `function Row(props) {
+  return <li>{props.label}</li>
+}
+export function App(props) {
+  return (
+    <ul>
+      <Row label="a" />
+      <div {...props.rest}>{props.value()}</div>
+      <>
+        <Row label="b" />
+      </>
+    </ul>
+  )
+}`
+
+  const planSource = `export function App(props) {
+  return <p title={props.title()} children={props.kids()}>
+    {props.value()}
+    <b>{props.count()}</b>
+    <i>static</i>
+  </p>
+}`
+
+  const directSource = `export function App(props) {
+  return <div title={props.title()} onClick={props.onClick}>
+    {props.value()}
+    <Row label={props.label} />
+    <span children={props.kids()} />
+  </div>
+}
+function Row(props) { return <i>{props.label}</i> }`
+
+  const labelSource = `import { signal as createSignal, computed } from '@benosjs/core'
+import { query } from '@benosjs/query'
+import { signal as other } from './elsewhere'
+import type { Signal } from '@benosjs/core'
+export const count: Signal<number> = createSignal(0), doubled = computed(() => count() * 2)
+let plain = other(0)
+var data = query({ key: 'k' })
+export function App() {
+  const local = createSignal<number>(1)
+  for (let index = createSignal(0); index() < 0; ) {}
+  const { first } = createSignal({ first: 1 })
+  const indirect = (0, createSignal)(2)
+  function inner(createSignal) {
+    const shadowed = createSignal(3)
+    return shadowed
+  }
+  {
+    let nested = computed(() => local() + 1)
+    void nested
+  }
+  return <p>{local()}|{doubled()}|{plain.other}|{first}|{indirect()}|{inner(() => 0)}</p>
+}`
+
+  const runtime = {
+    ...domRuntime,
+    ...domInternalRuntime,
+  } as Record<string, unknown>
+
+  const wrapperLocations = (code: string) =>
+    [...code.matchAll(/, "([^"]+:\d+:\d+)"\)/g)].map((match) => match[1])
+
+  const labelCalls = (code: string) =>
+    [
+      ...code.matchAll(
+        /globalThis\.__BENOS_DEVTOOLS_HOOK__\?\.label\?\.\((\w+), "(\w+)", "([^"]+)"\);/g,
+      ),
+    ].map((match) => match.slice(1))
+
+  const evaluateLabels = (code: string) =>
+    evaluate(
+      code.replace(
+        /^import [^\n]* from '(?:@benosjs\/(?:core|query)|\.\/elsewhere)';\n/gm,
+        '',
+      ),
+      runtime,
+      {
+        createSignal: signal,
+        computed: (read: () => unknown) => read,
+        query: (options: unknown) => ({ query: options }),
+        other: (value: unknown) => ({ other: value }),
+      },
+    )
+
+  it('wraps component and element descriptors in development with their JSX location', () => {
+    const { code } = transformJsx(componentSource, {
+      filename: 'src/List.tsx',
+      development: true,
+    })
+    expect(code.match(/const __benos_loc = /g)).toHaveLength(1)
+    expect(code).toContain(
+      'const __benos_loc = (value, loc) => (globalThis.__BENOS_DEVTOOLS_HOOK__?.loc?.(value, loc), value);',
+    )
+    expect(code.indexOf('const __benos_loc =')).toBeLessThan(
+      code.indexOf('__benos_loc('),
+    )
+    expect(code.indexOf('const __benos_loc =')).toBeLessThan(
+      code.indexOf('const __benos_template_0'),
+    )
+    expect(wrapperLocations(code)).toEqual([
+      'src/List.tsx:7:7',
+      'src/List.tsx:8:7',
+      'src/List.tsx:10:9',
+    ])
+    expect(code).toContain('__benos_loc(__benos_jsx(Row, {')
+    expect(code).toContain('__benos_loc(__benos_jsx("div", ')
+    expect(code).toContain(
+      'scope.child(3, () => __benos_jsx(__benos_fragment, {',
+    )
+
+    const reported: [unknown, string][] = []
+    vi.stubGlobal(hookName, {
+      loc: (value: unknown, loc: string) => reported.push([value, loc]),
+    })
+    try {
+      document.body.replaceChildren()
+      const module = evaluate(code, runtime)
+      const dispose = render(
+        () =>
+          (module.App as (props: object) => Child)({
+            rest: { id: 'rest' },
+            value: () => 'value',
+          }),
+        document.body,
+      )
+      expect(document.body.textContent).toBe('avalueb')
+      expect(document.querySelector('div')?.id).toBe('rest')
+      expect(reported.map(([, loc]) => loc)).toEqual([
+        'src/List.tsx:7:7',
+        'src/List.tsx:8:7',
+        'src/List.tsx:10:9',
+      ])
+      expect(reported[0]?.[0]).toMatchObject({
+        kind: 'component',
+        props: { label: 'a' },
+      })
+      expect(reported[1]?.[0]).toMatchObject({ kind: 'element', tag: 'div' })
+      dispose()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('emits no location helper when nothing is wrapped', () => {
+    const { code } = transformJsx(
+      'export const App = (props) => <p title={props.title()}>{props.value()}</p>',
+      { filename: 'src/Plain.tsx', development: true },
+    )
+    expect(code).not.toContain('__benos_loc')
+    expect(code).toContain('loc: "src/Plain.tsx:1:31"')
+  })
+
+  it('reports to the hook when one is present and returns the descriptor unchanged either way', () => {
+    const source = `function Badge(props) { return <b>{props.label}</b> }
+export function App() {
+  return <Badge label="x" />
+}`
+    const { code } = transformJsx(source, {
+      filename: 'src/Badge.tsx',
+      development: true,
+    })
+    const module = evaluate(code, runtime)
+    const App = module.App as () => unknown
+    const expected = {
+      kind: 'component',
+      component: module.Badge,
+      props: { label: 'x' },
+    }
+
+    expect((globalThis as Record<string, unknown>)[hookName]).toBeUndefined()
+    expect(App()).toEqual(expected)
+    try {
+      vi.stubGlobal(hookName, {})
+      expect(App()).toEqual(expected)
+
+      const loc = vi.fn(() => 'ignored')
+      vi.stubGlobal(hookName, { loc })
+      const descriptor = App()
+      expect(descriptor).toEqual(expected)
+      expect(loc).toHaveBeenCalledTimes(1)
+      expect(loc).toHaveBeenCalledWith(descriptor, 'src/Badge.tsx:3:10')
+      expect(loc.mock.calls[0]?.[0 as never]).toBe(descriptor)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('adds a location to every template plan slot in development', () => {
+    const { code } = transformJsx(planSource, {
+      filename: 'src/Plan.tsx',
+      development: true,
+    })
+    const plans: unknown[] = []
+    const module = evaluate(code, {
+      ...runtime,
+      template: (plan: Parameters<typeof domInternalRuntime.template>[0]) => {
+        plans.push(plan)
+        return domInternalRuntime.template(plan)
+      },
+    })
+    expect(plans).toEqual([
+      {
+        id: expect.any(String),
+        nodes: [
+          {
+            op: 'element',
+            tag: 'b',
+            ns: 'html',
+            slot: 0,
+            loc: 'src/Plan.tsx:4:5',
+            children: [{ op: 'anchor', slot: 1, loc: 'src/Plan.tsx:4:9' }],
+          },
+        ],
+      },
+      {
+        id: expect.any(String),
+        nodes: [
+          {
+            op: 'element',
+            tag: 'i',
+            ns: 'html',
+            children: [{ op: 'text', value: 'static' }],
+          },
+        ],
+      },
+      {
+        id: expect.any(String),
+        nodes: [
+          {
+            op: 'element',
+            tag: 'p',
+            ns: 'html',
+            slot: 0,
+            loc: 'src/Plan.tsx:2:10',
+            children: [
+              { op: 'anchor', slot: 1, loc: 'src/Plan.tsx:3:6' },
+              { op: 'anchor', slot: 2, loc: 'src/Plan.tsx:4:5' },
+              { op: 'anchor', slot: 3, loc: 'src/Plan.tsx:5:5' },
+              { op: 'anchor', slot: 4, loc: 'src/Plan.tsx:2:45' },
+            ],
+          },
+        ],
+      },
+    ])
+
+    document.body.replaceChildren()
+    const dispose = render(
+      () =>
+        (module.App as (props: object) => Child)({
+          title: () => 'title',
+          kids: () => 'kids',
+          value: () => 'value',
+          count: () => 1,
+        }),
+      document.body,
+    )
+    expect(document.body.textContent).toBe('value1statickids')
+    dispose()
+  })
+
+  it('adds a location to every direct-template binding in development', () => {
+    const { code } = transformJsx(directSource, {
+      filename: 'src/Direct.tsx',
+      development: true,
+      optimization: 'safe',
+    })
+    const definitions: ReturnType<
+      typeof domInternalRuntime.directTemplateDefinition
+    >[] = []
+    const module = evaluate(code, {
+      ...runtime,
+      directTemplateDefinition: (
+        value: Parameters<
+          typeof domInternalRuntime.directTemplateDefinition
+        >[0],
+      ) => {
+        const definition = domInternalRuntime.directTemplateDefinition(value)
+        definitions.push(definition)
+        return definition
+      },
+    })
+    const summary = definitions.map((definition) =>
+      definition.bindings.map((binding) => ({
+        kind: binding.kind,
+        name: binding.name,
+        loc: (binding as { loc?: string }).loc,
+      })),
+    )
+    expect(summary).toEqual([
+      [
+        { kind: 'attribute', name: 'title', loc: 'src/Direct.tsx:2:15' },
+        { kind: 'event', name: 'click', loc: 'src/Direct.tsx:2:37' },
+        { kind: 'child', name: undefined, loc: 'src/Direct.tsx:3:6' },
+        { kind: 'child', name: undefined, loc: 'src/Direct.tsx:4:5' },
+        { kind: 'child', name: undefined, loc: 'src/Direct.tsx:5:21' },
+      ],
+      [{ kind: 'child', name: undefined, loc: 'src/Direct.tsx:8:34' }],
+    ])
+    expect(wrapperLocations(code)).toEqual(['src/Direct.tsx:4:5'])
+
+    const reported: string[] = []
+    vi.stubGlobal(hookName, {
+      loc: (_value: unknown, loc: string) => reported.push(loc),
+    })
+    try {
+      document.body.replaceChildren()
+      const dispose = render(
+        () =>
+          (module.App as (props: object) => Child)({
+            title: () => 'title',
+            onClick: () => undefined,
+            value: () => 'value',
+            label: 'label',
+            kids: () => 'kids',
+          }),
+        document.body,
+      )
+      expect(document.body.textContent).toBe('valuelabelkids')
+      expect(reported).toEqual(['src/Direct.tsx:4:5'])
+      dispose()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('labels Benos factory results after their declaration in development', () => {
+    const { code } = transformJsx(labelSource, {
+      filename: 'src/Labels.tsx',
+      development: true,
+    })
+    expect(labelCalls(code)).toEqual([
+      ['count', 'count', 'src/Labels.tsx:5:14'],
+      ['doubled', 'doubled', 'src/Labels.tsx:5:55'],
+      ['data', 'data', 'src/Labels.tsx:7:5'],
+      ['local', 'local', 'src/Labels.tsx:9:9'],
+      ['nested', 'nested', 'src/Labels.tsx:18:9'],
+    ])
+    // After the whole (exported) declaration, one statement per declarator.
+    expect(code).toContain(
+      `  doubled = computed(() => count() * 2);
+globalThis.__BENOS_DEVTOOLS_HOOK__?.label?.(count, "count", "src/Labels.tsx:5:14");
+globalThis.__BENOS_DEVTOOLS_HOOK__?.label?.(doubled, "doubled", "src/Labels.tsx:5:55");
+let plain = other(0);
+var data`,
+    )
+
+    const label = vi.fn()
+    vi.stubGlobal(hookName, { label })
+    try {
+      document.body.replaceChildren()
+      const module = evaluateLabels(code)
+      expect(label.mock.calls.map((call) => call.slice(1))).toEqual([
+        ['count', 'src/Labels.tsx:5:14'],
+        ['doubled', 'src/Labels.tsx:5:55'],
+        ['data', 'src/Labels.tsx:7:5'],
+      ])
+      expect(label.mock.calls[2]?.[0]).toEqual({ query: { key: 'k' } })
+      const dispose = render(() => (module.App as () => Child)(), document.body)
+      expect(document.body.textContent).toBe('1|0|0||2|0')
+      expect(label.mock.calls.slice(3).map((call) => call.slice(1))).toEqual([
+        ['local', 'src/Labels.tsx:9:9'],
+        ['nested', 'src/Labels.tsx:18:9'],
+      ])
+      // The labelled value is the variable itself.
+      ;(label.mock.calls[3]?.[0] as ReturnType<typeof signal<number>>).set(5)
+      expect(document.body.textContent).toBe('5|0|0||2|0')
+      ;(label.mock.calls[0]?.[0] as ReturnType<typeof signal<number>>).set(4)
+      expect(document.body.textContent).toBe('5|8|0||2|0')
+      dispose()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+
+    document.body.replaceChildren()
+    const module = evaluateLabels(code)
+    const dispose = render(() => (module.App as () => Child)(), document.body)
+    expect(document.body.textContent).toBe('1|0|0||2|0')
+    dispose()
+  })
+
+  it('labels only direct calls of imported Benos factories in statement lists', () => {
+    const source = `import * as core from '@benosjs/core'
+import { signal, computed as c } from '@benosjs/core'
+import { formModel } from '@benosjs/forms'
+import { createRouter } from '@benosjs/router'
+import { resource } from '@benosjs/async'
+import { mutation, query as q } from '@benosjs/query'
+import { type signal as typeOnly } from '@benosjs/core'
+import { signal as notBenos } from 'other-signals'
+const viaNamespace = core.signal(0)
+const aliased = c(() => 1)
+const form = formModel({}), router = createRouter({}), user = resource(() => 1)
+const save = mutation({}), load = q({})
+const notImported = notBenos(0)
+const typed = typeOnly(0)
+switch (load) { case 1: const inCase = signal(0) }
+class Store { static { const inStatic = signal(1) } }
+export default signal(2)
+const later = signal(3) as unknown
+const wrapped = signal(4)!
+export const App = () => <p>{viaNamespace()}</p>`
+    const { code } = transformJsx(source, {
+      filename: 'src/Only.tsx',
+      development: true,
+    })
+    expect(labelCalls(code).map(([, name]) => name)).toEqual([
+      'aliased',
+      'form',
+      'router',
+      'user',
+      'save',
+      'load',
+      'inStatic',
+    ])
+    for (const optimization of ['none', 'safe'] as const)
+      expect(
+        transformJsx(source, {
+          filename: 'src/Only.tsx',
+          optimization,
+        }).code,
+      ).not.toContain('label')
+  })
+
+  it.each(fixtureMatrix)(
+    'keeps %s behavior identical with a devtools hook installed',
+    (name, source) => {
+      for (const optimization of ['none', 'safe'] as const) {
+        const { code } = transformJsx(source, {
+          filename: `fixtures/${name}.tsx`,
+          development: true,
+          optimization,
+        })
+        const without = runMatrixFixture(name, code, optimization)
+        const loc = vi.fn()
+        vi.stubGlobal(hookName, { loc, label: vi.fn() })
+        try {
+          expect(runMatrixFixture(name, code, optimization)).toEqual(without)
+          for (const [value, location] of loc.mock.calls as [
+            unknown,
+            string,
+          ][]) {
+            expect(value).toMatchObject({ kind: expect.any(String) })
+            expect(location).toMatch(
+              new RegExp(`^fixtures/${name}\\.tsx:1:\\d+$`),
+            )
+          }
+        } finally {
+          vi.unstubAllGlobals()
+        }
+      }
+    },
+  )
+
+  it('keeps production output free of locations and hook calls', () => {
+    const sources = [
+      componentSource,
+      planSource,
+      directSource,
+      labelSource,
+      behaviorFixture,
+      ...fixtureMatrix.map(([, source]) => source),
+    ]
+    for (const source of sources)
+      for (const optimization of ['none', 'safe'] as const) {
+        const production = transformJsx(source, {
+          filename: 'src/Production.tsx',
+          optimization,
+        })
+        const explicit = transformJsx(source, {
+          filename: 'src/Production.tsx',
+          development: false,
+          optimization,
+        })
+        expect(explicit.code).toBe(production.code)
+        expect(production.code).not.toContain('__benos_loc')
+        expect(production.code).not.toContain('__BENOS_DEVTOOLS_HOOK__')
+        expect(production.code).not.toContain('loc:')
+      }
+    const development = transformJsx(componentSource, {
+      filename: 'src/Production.tsx',
+      development: true,
+    }).code
+    expect(development).toContain('__benos_loc')
+    expect(development).toContain('loc:')
+  })
+
+  it('keeps source maps on user code around the inserted location code', () => {
+    const source = `import { signal } from '@benosjs/core'
+export const count = signal(0)
+export const next = () => count() + 1
+export function App(props) {
+  return <Card title={props.title}>{props.body}</Card>
+}`
+    const result = transformJsx(source, {
+      filename: 'src/Mapped.tsx',
+      development: true,
+    })
+    expect(result.code).toContain('__benos_loc(__benos_jsx(Card, {')
+    expect(result.code).toContain(
+      'label?.(count, "count", "src/Mapped.tsx:2:14")',
+    )
+    const trace = new TraceMap(result.map)
+    const positionOf = (token: string) => {
+      const lines = result.code.split('\n')
+      const line = lines.findIndex((value) => value.includes(token))
+      expect(line).toBeGreaterThanOrEqual(0)
+      return originalPositionFor(trace, {
+        line: line + 1,
+        column: (lines[line] ?? '').indexOf(token),
+      })
+    }
+    expect(positionOf('count() + 1')).toMatchObject({
+      source: 'src/Mapped.tsx',
+      line: 3,
+      column: 26,
+    })
+    expect(positionOf('props.title')).toMatchObject({
+      source: 'src/Mapped.tsx',
+      line: 5,
+      column: 22,
+    })
+    expect(positionOf('props.body')).toMatchObject({
+      source: 'src/Mapped.tsx',
+      line: 5,
+      column: 36,
+    })
+    // Inserted code has no position of its own: Babel carries the previous
+    // statement's position onto the label's line, the declaration it labels.
+    expect(positionOf('label?.(count')).toMatchObject({
+      source: 'src/Mapped.tsx',
+      line: 2,
+    })
+    expect(positionOf('const __benos_loc')).toMatchObject({ source: null })
+  })
 })

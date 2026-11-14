@@ -1,0 +1,416 @@
+/**
+ * The page-global hook that development builds of Benos report to
+ * (docs/architecture/devtools.md, section 1). The extension installs it before
+ * any page script runs; tests call `installHook()` before importing Benos.
+ *
+ * The hook records only what a panel opened later needs to find (the
+ * installed level): roots, component owners, bindings, signals and the owner
+ * that created them, and the compiler's locations and labels. Everything is
+ * held weakly, so recording never keeps an object the app released.
+ */
+
+/** Kernel objects are opaque to the hook; only the adapters read them. */
+export type KernelOwner = object
+export type KernelNode = object
+
+export interface NodeDescription {
+  id: number
+  kind: 'state' | 'computed' | 'effect'
+  name?: string | undefined
+  version?: number
+  status?: string
+  live?: boolean
+  fresh?: boolean
+  tier?: 'render' | 'user'
+  owner?: KernelOwner
+  runOwner?: KernelOwner | null
+  sources?: number
+  subscribers?: number
+  run?: () => void
+}
+
+export type CachedValue =
+  | { kind: 'value'; value: unknown }
+  | { kind: 'error'; error: unknown }
+  | { kind: 'uninitialized' }
+  | { kind: 'none' }
+
+export interface OwnerDescription {
+  kind: 'root' | 'component' | 'branch' | 'effect-run' | 'boundary'
+  parent: KernelOwner | null
+  disposed: boolean
+  key: string | undefined
+  ordinal: number
+  boundary: boolean
+  pendingMounts: number
+  request: string | undefined
+}
+
+/** What a development build of `@benosjs/core` registers (protocol 1). */
+export interface CoreAdapter {
+  readonly protocol: number
+  readonly benos: string
+  nodeOf(value: unknown): KernelNode | undefined
+  describe(node: KernelNode): NodeDescription
+  value(node: KernelNode): CachedValue
+  sources(node: KernelNode): KernelNode[]
+  sinks(node: KernelNode): KernelNode[]
+  changedSources(node: KernelNode): KernelNode[]
+  owner(owner: KernelOwner): OwnerDescription
+  children(owner: KernelOwner): KernelOwner[]
+  computations(owner: KernelOwner): KernelNode[]
+  contexts(owner: KernelOwner): Array<[symbol, unknown]>
+  currentOwner(): KernelOwner | null
+  write(node: KernelNode, value: unknown): void
+  evaluate(node: KernelNode): unknown
+}
+
+export interface DomAdapter {
+  readonly protocol: number
+  readonly benos: string
+}
+
+/** Activity reported while a panel is connected. */
+export interface CoreSink {
+  write(node: KernelNode): void
+  run(node: KernelNode): void
+  ran(node: KernelNode): void
+  mount(owner: KernelOwner): void
+  flush(start: boolean): void
+  dispose(owner: KernelOwner): void
+  error(error: unknown, owner: KernelOwner | null): void
+}
+
+export interface DomSink {
+  dispatch(event: Event, element: Element): void
+}
+
+export interface CoreReporter {
+  sink: CoreSink | null
+  root(owner: KernelOwner, kind: 'root' | 'synthetic'): void
+  state(node: KernelNode, owner: KernelOwner | null): void
+  effect(node: KernelNode): void
+}
+
+export type BindingKind = 'attribute' | 'text' | 'child' | 'event'
+
+export interface DomRangeLike {
+  readonly nodes: Node[]
+}
+
+export interface DomReporter {
+  sink: DomSink | null
+  /**
+   * Whether bindings are recorded. The DOM checks it before reporting one, so
+   * a page whose panel never opened pays no per-binding cost.
+   */
+  recording: boolean
+  host(owner: KernelOwner, host: Node, range: DomRangeLike): void
+  component(
+    owner: KernelOwner,
+    descriptor: object,
+    range: DomRangeLike,
+    control: string | undefined,
+  ): void
+  binding(
+    target: Node,
+    kind: BindingKind,
+    name: string | undefined,
+    source: unknown,
+    slot?: number,
+    handler?: () => unknown,
+  ): void
+}
+
+export interface BindingRecord {
+  readonly target: Node
+  /** Where the binding is found: the target, or a child slot's parent. */
+  readonly element: Node
+  readonly kind: BindingKind
+  readonly name: string | undefined
+  /** A `loc` string, a template plan (with `slot`), or element props. */
+  readonly source: unknown
+  readonly slot: number | undefined
+  /** Reads an event binding's handler; only called by an explicit action. */
+  readonly handler: (() => unknown) | undefined
+  /** The render effect that writes the target; none for events. */
+  effect: KernelNode | null
+  /** The owner current when an event binding was installed. */
+  owner: KernelOwner | null
+}
+
+export interface ComponentRecord {
+  readonly descriptor: object
+  readonly range: DomRangeLike
+  readonly control: string | undefined
+}
+
+export interface HostRecord {
+  readonly host: Node
+  readonly range: DomRangeLike
+}
+
+export interface Label {
+  readonly name: string
+  readonly loc: string
+}
+
+export interface Runtime {
+  readonly id: number
+  readonly core: CoreAdapter
+  readonly reporter: CoreReporter
+  /** Roots made by `createRoot` (and so by `render`) and ownerless computations. */
+  readonly roots: Set<WeakRef<KernelOwner>>
+}
+
+export interface Sinks {
+  core: (runtime: Runtime) => CoreSink
+  dom: DomSink
+}
+
+/**
+ * When bindings are recorded (docs/architecture/devtools.md, 1.2): `load`
+ * records them from page load; `connect` (the default) from the first panel
+ * connection on, because recording one per binding from load costs more than
+ * the installed level's budget. Everything else is recorded from load.
+ */
+export type BindingsMode = 'load' | 'connect'
+
+export interface HookOptions {
+  bindings?: BindingsMode
+}
+
+export interface BenosDevtoolsHook {
+  readonly hookVersion: 1
+  readonly runtimes: readonly Runtime[]
+  /** `since` is 0 from page load, the connection time, or null if not yet. */
+  readonly bindings: { readonly mode: BindingsMode; since: number | null }
+  readonly dom: (adapter: DomAdapter) => DomReporter
+  readonly core: (adapter: CoreAdapter) => CoreReporter
+  /** Compiler development output: where a descriptor was written. */
+  readonly loc: (value: unknown, loc: string) => void
+  /** Compiler development output: `const count = signal(0)` names `count`. */
+  readonly label: (value: unknown, name: string, loc: string) => void
+  /** Stores the element the Elements panel selected (`$0`). */
+  readonly mark: (element: unknown) => void
+  readonly records: HookRecords
+  /** Sets every reporter's sink, now and for runtimes that register later. */
+  connect(sinks: Sinks): () => void
+}
+
+export interface HookRecords {
+  readonly rootKind: WeakMap<KernelOwner, 'root' | 'synthetic'>
+  /** Signals by the owner current at their creation (reverse lookups are the agent's). */
+  readonly states: WeakMap<KernelOwner, KernelNode[]>
+  /** Signals created with no current owner (module level, event handlers). */
+  readonly ownerlessStates: Set<WeakRef<KernelNode>>
+  readonly bindingOf: WeakMap<KernelNode, BindingRecord>
+  readonly bindingsAt: WeakMap<Node, BindingRecord[]>
+  readonly components: WeakMap<KernelOwner, ComponentRecord>
+  readonly hosts: WeakMap<KernelOwner, HostRecord>
+  readonly locs: WeakMap<object, string>
+  readonly labels: WeakMap<object, Label>
+  marked: WeakRef<object> | null
+}
+
+const HOOK = '__BENOS_DEVTOOLS_HOOK__'
+
+type HookGlobal = typeof globalThis & {
+  [HOOK]?: BenosDevtoolsHook
+}
+
+/** Ownerless signal records are swept after this many new ones. */
+const SWEEP_EVERY = 1024
+
+export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
+  const runtimes: Runtime[] = []
+  const domReporters: DomReporter[] = []
+  const mode = options.bindings ?? 'connect'
+  const bindings = { mode, since: mode === 'load' ? 0 : null }
+  let sinks: Sinks | null = null
+  let pending: BindingRecord | null = null
+  let ownerlessAdded = 0
+  const records: HookRecords = {
+    rootKind: new WeakMap(),
+    states: new WeakMap(),
+    ownerlessStates: new Set(),
+    bindingOf: new WeakMap(),
+    bindingsAt: new WeakMap(),
+    components: new WeakMap(),
+    hosts: new WeakMap(),
+    locs: new WeakMap(),
+    labels: new WeakMap(),
+    marked: null,
+  }
+
+  function sweepOwnerless(): void {
+    for (const ref of records.ownerlessStates)
+      if (!ref.deref()) records.ownerlessStates.delete(ref)
+  }
+
+  const hook: BenosDevtoolsHook = {
+    hookVersion: 1,
+    runtimes,
+    bindings,
+    records,
+    core(adapter) {
+      const roots = new Set<WeakRef<KernelOwner>>()
+      const reporter: CoreReporter = {
+        sink: null,
+        root(owner, kind) {
+          roots.add(new WeakRef(owner))
+          records.rootKind.set(owner, kind)
+        },
+        state(node, owner) {
+          if (owner) {
+            // A read per signal and a write per owner: a write per signal (a
+            // reverse map) more than doubled signal creation. The agent builds
+            // the reverse lookup when it needs one. Nothing is cached here,
+            // since a cached owner would outlive its disposal.
+            const list = records.states.get(owner)
+            if (list) list.push(node)
+            else records.states.set(owner, [node])
+            return
+          }
+          records.ownerlessStates.add(new WeakRef(node))
+          if (++ownerlessAdded % SWEEP_EVERY === 0) sweepOwnerless()
+        },
+        effect(node) {
+          // The DOM reports a binding immediately before it creates the
+          // render effect that writes it; nothing can run in between.
+          if (!pending) return
+          pending.effect = node
+          records.bindingOf.set(node, pending)
+          pending = null
+        },
+      }
+      const runtime: Runtime = {
+        id: runtimes.length + 1,
+        core: adapter,
+        reporter,
+        roots,
+      }
+      runtimes.push(runtime)
+      if (sinks) reporter.sink = sinks.core(runtime)
+      return reporter
+    },
+    dom() {
+      const reporter: DomReporter = {
+        sink: sinks?.dom ?? null,
+        recording: bindings.since !== null,
+        host(owner, host, range) {
+          records.hosts.set(owner, { host, range })
+        },
+        component(owner, descriptor, range, control) {
+          records.components.set(owner, { descriptor, range, control })
+        },
+        binding(target, kind, name, source, slot, handler) {
+          // A child slot's marker can leave the DOM (a single-element branch
+          // drops it), so its binding is found through the marker's parent.
+          const element =
+            kind === 'child' && target.parentNode ? target.parentNode : target
+          const record: BindingRecord = {
+            target,
+            element,
+            kind,
+            name,
+            source,
+            slot,
+            handler,
+            effect: null,
+            owner: null,
+          }
+          const list = records.bindingsAt.get(element)
+          if (list) list.push(record)
+          else records.bindingsAt.set(element, [record])
+          if (kind === 'event') {
+            record.owner = runtimes.at(-1)?.core.currentOwner() ?? null
+            return
+          }
+          pending = record
+        },
+      }
+      domReporters.push(reporter)
+      return reporter
+    },
+    loc(value, loc) {
+      if (typeof value !== 'object' || value === null) return
+      records.locs.set(value, loc)
+      // An element descriptor's bindings are reported with its props.
+      const props = (value as { props?: unknown }).props
+      if (typeof props === 'object' && props !== null)
+        records.locs.set(props, loc)
+    },
+    label(value, name, loc) {
+      if (
+        (typeof value !== 'object' || value === null) &&
+        typeof value !== 'function'
+      )
+        return
+      const label = { name, loc }
+      records.labels.set(value, label)
+      // A signal or computed accessor also names its kernel node.
+      for (const runtime of runtimes) {
+        const node = runtime.core.nodeOf(value)
+        if (node) {
+          records.labels.set(node, label)
+          break
+        }
+      }
+    },
+    mark(element) {
+      records.marked =
+        typeof element === 'object' && element !== null
+          ? new WeakRef(element)
+          : null
+    },
+    connect(next) {
+      sinks = next
+      if (bindings.since === null) {
+        bindings.since =
+          typeof performance === 'undefined' ? 1 : performance.now()
+        for (const reporter of domReporters) reporter.recording = true
+      }
+      for (const runtime of runtimes) runtime.reporter.sink = next.core(runtime)
+      for (const reporter of domReporters) reporter.sink = next.dom
+      return () => {
+        if (sinks !== next) return
+        sinks = null
+        for (const runtime of runtimes) runtime.reporter.sink = null
+        for (const reporter of domReporters) reporter.sink = null
+      }
+    },
+  }
+  return hook
+}
+
+/**
+ * Installs the hook on `target` unless one is already there, and returns the
+ * installed hook. Call it before any Benos module is evaluated.
+ */
+export function installHook(
+  options: HookOptions & { target?: object } = {},
+): BenosDevtoolsHook {
+  const host = (options.target ?? globalThis) as HookGlobal
+  const existing = host[HOOK]
+  if (existing) return existing
+  const hook = createHook(options)
+  Object.defineProperty(host, HOOK, {
+    configurable: true,
+    enumerable: false,
+    writable: false,
+    value: hook,
+  })
+  return hook
+}
+
+export function getHook(
+  target: object = globalThis,
+): BenosDevtoolsHook | undefined {
+  return (target as HookGlobal)[HOOK]
+}
+
+/** Removes the hook (tests only; a page keeps it until it unloads). */
+export function uninstallHook(target: object = globalThis): void {
+  Reflect.deleteProperty(target, HOOK)
+}

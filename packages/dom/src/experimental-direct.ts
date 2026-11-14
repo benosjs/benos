@@ -14,6 +14,8 @@ export interface DirectBindingDefinition {
   readonly name?: string
   readonly capture?: boolean
   readonly get: (values: readonly unknown[]) => unknown
+  /** Development output only: where the binding is written, for the devtools. */
+  readonly loc?: string
 }
 
 export interface DirectTemplateDefinition {

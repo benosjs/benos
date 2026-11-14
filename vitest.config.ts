@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
@@ -12,7 +12,36 @@ export default defineConfig({
             'tests/**/*.test.ts',
             'benchmarks/**/*.test.js',
           ],
+          exclude: [
+            ...configDefaults.exclude,
+            'packages/devtools/tests/**/*.gc.test.ts',
+          ],
           environment: 'node',
+        },
+      },
+      // The core and DOM suites again, with the devtools hook installed and an
+      // agent connected that pulls the graph after every flush.
+      {
+        extends: true,
+        test: {
+          name: 'devtools-attached',
+          include: [
+            'packages/core/tests/**/*.test.ts',
+            'packages/dom/tests/**/*.test.ts',
+          ],
+          environment: 'node',
+          setupFiles: ['packages/devtools/tests/attached-setup.ts'],
+        },
+      },
+      // Retention tests drive the garbage collector.
+      {
+        extends: true,
+        test: {
+          name: 'devtools-gc',
+          include: ['packages/devtools/tests/**/*.gc.test.ts'],
+          environment: 'node',
+          pool: 'forks',
+          execArgv: ['--expose-gc'],
         },
       },
       // The flagship slice is compiled with the Benos plugin.
