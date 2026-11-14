@@ -9,11 +9,14 @@ import type {
   NodeDescription,
   Runtime,
 } from './hook.js'
+import { Overlay, rectsOf } from './overlay.js'
 import { follow, preview, type PreviewContext } from './preview.js'
 import {
   PROTOCOL,
   type BindingSummary,
+  type ElementInspection,
   type Envelope,
+  type HighlightTarget,
   type Graph,
   type NodeDetails,
   type NodeSummary,
@@ -101,6 +104,9 @@ export class Agent {
   #scheduled = false
   #stale = false
   #disconnect: (() => void) | null = null
+  #overlay: Overlay | null = null
+  #stopPicking: (() => void) | null = null
+  #ownerless: WeakSet<KernelNode> | null = null
 
   constructor(options: AgentOptions) {
     this.#hook = options.hook
@@ -126,6 +132,9 @@ export class Agent {
     this.#disconnect?.()
     this.#disconnect = null
     this.#watched.clear()
+    this.stopPicking()
+    this.#overlay?.dispose()
+    this.#overlay = null
   }
 
   /** Handles one message from the panel. */
@@ -184,6 +193,12 @@ export class Agent {
         )
       case 'element.inspect':
         return this.inspectElement()
+      case 'pick.start':
+        return this.startPicking()
+      case 'pick.stop':
+        return this.stopPicking()
+      case 'highlight':
+        return this.highlight(params as HighlightTarget)
       case 'value.expand':
         return this.expand(
           stringParam(params, 'handle'),
@@ -348,13 +363,7 @@ export class Agent {
     const result: KernelOwner[] = []
     const visit = (parent: KernelOwner): void => {
       for (const child of runtime.core.children(parent)) {
-        const kind = runtime.core.owner(child).kind
-        if (
-          fold &&
-          FOLDED.has(kind) &&
-          !this.#hook.records.components.has(child)
-        )
-          visit(child)
+        if (fold && this.#folds(child, runtime)) visit(child)
         else result.push(child)
       }
     }
@@ -451,6 +460,8 @@ export class Agent {
     if (description.status !== undefined) summary.status = description.status
     if (description.live !== undefined) summary.live = description.live
     if (description.fresh !== undefined) summary.fresh = description.fresh
+    if (description.kind === 'state' && withValue && this.#isUserSignal(node))
+      summary.editable = true
     if (withValue && description.kind !== 'effect') {
       const value = runtime.core.value(node)
       if (value.kind === 'value')
@@ -509,10 +520,37 @@ export class Agent {
         : [],
     }
     if (binding.effect) summary.node = this.#nodeId(binding.effect, runtime)
+    summary.element = this.id(target, 'e')
     if (binding.name !== undefined) summary.name = binding.name
     const loc = this.#bindingLoc(binding)
     if (loc) summary.loc = loc
     return summary
+  }
+
+  /**
+   * Whether `owner` folds into its parent in the tree: branches and effect
+   * runs that are not components, and a render's top owner, which its root
+   * already stands for (`render → <div#app>`).
+   */
+  #folds(owner: KernelOwner, runtime: Runtime): boolean {
+    const records = this.#hook.records
+    if (records.hosts.has(owner)) return true
+    return (
+      FOLDED.has(runtime.core.owner(owner).kind) &&
+      !records.components.has(owner)
+    )
+  }
+
+  /** The DOM range of the first member of a scope that has one. */
+  #rangeOf(scope: Set<KernelOwner>): { readonly nodes: Node[] } | undefined {
+    const records = this.#hook.records
+    for (const member of scope) {
+      const range =
+        records.components.get(member)?.range ??
+        records.hosts.get(member)?.range
+      if (range) return range
+    }
+    return undefined
   }
 
   /**
@@ -523,10 +561,7 @@ export class Agent {
     const scope = new Set<KernelOwner>([owner])
     const visit = (parent: KernelOwner): void => {
       for (const child of runtime.core.children(parent))
-        if (
-          FOLDED.has(runtime.core.owner(child).kind) &&
-          !this.#hook.records.components.has(child)
-        ) {
+        if (this.#folds(child, runtime)) {
           scope.add(child)
           visit(child)
         }
@@ -546,9 +581,7 @@ export class Agent {
     scope: Set<KernelOwner>,
     runtime: Runtime,
   ): BindingRecord[] {
-    const component = this.#hook.records.components.get(owner)
-    const host = this.#hook.records.hosts.get(owner)
-    const range = component?.range ?? host?.range
+    const range = this.#rangeOf(scope)
     if (!range) return []
     const found: BindingRecord[] = []
     const visit = (node: Node): void => {
@@ -612,6 +645,7 @@ export class Agent {
         descriptor.props !== null
       ) {
         const props = descriptor.props
+        details.propsHandle = this.id(props, 'v')
         details.props = Reflect.ownKeys(props)
           .filter((key) => key !== 'children')
           .map((key) => {
@@ -723,35 +757,196 @@ export class Agent {
     return null
   }
 
-  inspectElement(): {
-    element: string
-    owner?: string
-    bindings: BindingSummary[]
-  } | null {
+  /** The element selected in the browser's Elements panel (`hook.mark`). */
+  inspectElement(): ElementInspection | null {
     const marked = this.#hook.records.marked?.deref()
     if (typeof Node === 'undefined' || !(marked instanceof Node)) return null
+    return this.inspect(marked)
+  }
+
+  /** An element's component and the bindings recorded on it. */
+  inspect(node: Node): ElementInspection {
     const records = this.#hook.records
     const bindings: BindingSummary[] = []
-    const candidates: Node[] = [marked]
-    for (let child = marked.firstChild; child; child = child.nextSibling)
+    const candidates: Node[] = [node]
+    for (let child = node.firstChild; child; child = child.nextSibling)
       if (child.nodeType !== 1) candidates.push(child)
     for (const candidate of candidates)
       for (const binding of records.bindingsAt.get(candidate) ?? []) {
-        const runtime = this.#runtime(binding.effect ?? binding.owner ?? marked)
+        const runtime = this.#runtime(binding.effect ?? binding.owner ?? node)
         bindings.push(this.#bindingSummary(binding, runtime))
       }
-    const found = this.ownerOfNode(marked)
+    const found = this.ownerOfNode(node) ?? this.#componentByRange(node)
     const component = found
       ? this.componentOf(found.owner, found.runtime)
       : null
-    const result: {
-      element: string
-      owner?: string
-      bindings: BindingSummary[]
-    } = { element: this.#elementSummary(marked), bindings }
+    const result: ElementInspection = {
+      element: this.#elementSummary(node),
+      elementId: this.id(node, 'e'),
+      bindings,
+    }
     if (component && found)
       result.owner = this.#ownerId(component, found.runtime)
     return result
+  }
+
+  /**
+   * The deepest component whose DOM range contains `node`, for elements with
+   * no binding of their own (or none recorded yet).
+   */
+  #componentByRange(
+    node: Node,
+  ): { owner: KernelOwner; runtime: Runtime } | null {
+    const records = this.#hook.records
+    let best: { owner: KernelOwner; runtime: Runtime; depth: number } | null =
+      null
+    const visit = (
+      owner: KernelOwner,
+      runtime: Runtime,
+      depth: number,
+    ): void => {
+      const range =
+        records.components.get(owner)?.range ?? records.hosts.get(owner)?.range
+      if (range) {
+        const inside = range.nodes.some(
+          (top) => top === node || top.contains(node),
+        )
+        if (!inside) return
+        if (!best || depth > best.depth) best = { owner, runtime, depth }
+      }
+      for (const child of runtime.core.children(owner))
+        visit(child, runtime, depth + 1)
+    }
+    for (const runtime of this.#hook.runtimes)
+      for (const ref of runtime.roots) {
+        const root = ref.deref()
+        if (root) visit(root, runtime, 0)
+      }
+    const found = best as { owner: KernelOwner; runtime: Runtime } | null
+    return found ? { owner: found.owner, runtime: found.runtime } : null
+  }
+
+  // the page overlay --------------------------------------------------------
+
+  #overlayFor(node: Node | null): Overlay | null {
+    const document = node?.ownerDocument ?? globalThis.document
+    if (!document) return null
+    this.#overlay ??= new Overlay(document)
+    return this.#overlay
+  }
+
+  #nameOf(node: Node): string {
+    const found = this.ownerOfNode(node) ?? this.#componentByRange(node)
+    const component = found
+      ? this.componentOf(found.owner, found.runtime)
+      : null
+    const element = this.#elementSummary(node)
+    return component && found
+      ? `${this.#ownerName(component, found.runtime).name} ${element}`
+      : element
+  }
+
+  /** Outlines an owner's DOM, an element, or the elements a node feeds. */
+  highlight(target: HighlightTarget): { shown: number } {
+    const nodes: Node[] = []
+    let label: string | undefined
+    if (target.owner) {
+      const owner = this.object(target.owner)
+      const range = this.#rangeOf(this.#scope(owner, this.#runtime(owner)))
+      if (range) nodes.push(...range.nodes)
+      label = this.#ownerName(owner, this.#runtime(owner)).name
+    } else if (target.element) {
+      const element = this.object(target.element)
+      if (typeof Node !== 'undefined' && element instanceof Node) {
+        nodes.push(element)
+        label = this.#nameOf(element)
+      }
+    } else if (target.node) {
+      const node = this.object(target.node)
+      const runtime = this.#runtime(node)
+      const effects =
+        runtime.core.describe(node).kind === 'effect'
+          ? [node]
+          : runtime.core.sinks(node)
+      for (const effect of effects) {
+        const binding = this.#hook.records.bindingOf.get(effect)
+        if (binding)
+          nodes.push(
+            binding.element.nodeType === 1
+              ? binding.element
+              : (binding.element.parentNode ?? binding.element),
+          )
+      }
+    }
+    const overlay = this.#overlayFor(nodes[0] ?? null)
+    if (!overlay) return { shown: 0 }
+    const rects = rectsOf(nodes)
+    if (rects.length === 0) overlay.clear()
+    else overlay.show(rects, label)
+    return { shown: rects.length }
+  }
+
+  /**
+   * Starts the element picker: hovering outlines an element and names its
+   * component; a click selects it (sent as `picked`) without reaching the
+   * app; Escape cancels. Either way `pick.stopped` follows.
+   */
+  startPicking(): { picking: true } {
+    if (this.#stopPicking) return { picking: true }
+    const view = globalThis.window
+    if (!view) throw new Error('No page to pick in')
+    const overlay = this.#overlayFor(view.document.documentElement)
+    const targetOf = (event: Event): Element | null => {
+      const target = event.composedPath()[0] ?? event.target
+      return typeof Element !== 'undefined' &&
+        target instanceof Element &&
+        !overlay?.owns(target)
+        ? target
+        : null
+    }
+    const swallow = (event: Event): void => {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    const move = (event: Event): void => {
+      const element = targetOf(event)
+      if (!element || !overlay) return
+      overlay.show(rectsOf([element]), this.#nameOf(element))
+    }
+    const click = (event: Event): void => {
+      swallow(event)
+      const element = targetOf(event)
+      if (element) this.#event('picked', this.inspect(element))
+      this.stopPicking()
+    }
+    const key = (event: Event): void => {
+      if ((event as KeyboardEvent).key !== 'Escape') return
+      swallow(event)
+      this.stopPicking()
+    }
+    const blocked = ['pointerdown', 'pointerup', 'mousedown', 'mouseup']
+    view.addEventListener('pointermove', move, true)
+    view.addEventListener('click', click, true)
+    view.addEventListener('keydown', key, true)
+    for (const type of blocked) view.addEventListener(type, swallow, true)
+    this.#stopPicking = () => {
+      view.removeEventListener('pointermove', move, true)
+      view.removeEventListener('click', click, true)
+      view.removeEventListener('keydown', key, true)
+      for (const type of blocked) view.removeEventListener(type, swallow, true)
+      overlay?.clear()
+    }
+    return { picking: true }
+  }
+
+  stopPicking(): { picking: false } {
+    const stop = this.#stopPicking
+    if (stop) {
+      this.#stopPicking = null
+      stop()
+      if (this.connected) this.#event('pick.stopped', {})
+    }
+    return { picking: false }
   }
 
   // values ----------------------------------------------------------------
@@ -783,12 +978,7 @@ export class Agent {
     const runtime = this.#runtime(node)
     if (runtime.core.describe(node).kind !== 'state')
       throw new Error('Only signals can be written')
-    if (
-      !this.#creatorOf(node) &&
-      ![...this.#hook.records.ownerlessStates].some(
-        (ref) => ref.deref() === node,
-      )
-    )
+    if (!this.#isUserSignal(node))
       throw new Error('Renderer-internal state is read-only')
     runtime.core.write(node, value)
     return this.#nodeSummary(node, runtime)
@@ -862,8 +1052,20 @@ export class Agent {
           const root = ref.deref()
           if (root) visit(root, runtime)
         }
+      const ownerless = (this.#ownerless = new WeakSet())
+      for (const ref of this.#hook.records.ownerlessStates) {
+        const state = ref.deref()
+        if (state) ownerless.add(state)
+      }
     }
     return creators.get(node)
+  }
+
+  /** A signal made by `signal()`, not renderer-internal state. */
+  #isUserSignal(node: KernelNode): boolean {
+    return (
+      this.#creatorOf(node) !== undefined || this.#ownerless?.has(node) === true
+    )
   }
 
   #tick(): void {

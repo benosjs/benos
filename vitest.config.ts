@@ -47,6 +47,8 @@ export default defineConfig({
       // The flagship slice is compiled with the Benos plugin.
       'examples/flagship/vitest.config.ts',
       'examples/flagship/vitest.ssr.config.ts',
+      // The devtools panel and sidebar are Benos apps, compiled with the plugin.
+      'packages/devtools-extension/vitest.config.ts',
     ],
     coverage: {
       provider: 'v8',

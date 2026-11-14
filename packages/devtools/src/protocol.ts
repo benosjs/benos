@@ -108,13 +108,18 @@ export interface NodeSummary {
   status?: string
   live?: boolean
   fresh?: boolean
+  /** A signal made by `signal()`: the panel may offer the explicit Edit. */
+  editable?: boolean
 }
 
 export interface BindingSummary {
   node?: string
   kind: 'attribute' | 'text' | 'child' | 'event'
   name?: string
+  /** A one-line summary of the element, such as `<button.primary>`. */
   target: string
+  /** The element's id, for `highlight`. */
+  element?: string
   loc?: string
   reads: string[]
 }
@@ -123,9 +128,12 @@ export interface OwnerDetails extends OwnerSummary {
   parent?: string
   boundary: boolean
   pendingMounts: number
+  /** A handle to the component function: `value.invoke`-free, for revealing it. */
   definition?: string
   host?: string
   props?: Array<[string, Preview]>
+  /** A handle to the props object, so a getter prop can be invoked by path. */
+  propsHandle?: string
   signals: NodeSummary[]
   computations: NodeSummary[]
   bindings: BindingSummary[]
@@ -146,3 +154,63 @@ export interface Graph {
   nodes: NodeSummary[]
   edges: Array<[source: string, consumer: string]>
 }
+
+/** The answer to `hello`. */
+export interface Hello {
+  protocol: number
+  runtimes: RuntimeInfo[]
+  /**
+   * When binding records start: `since` is 0 when they are recorded from page
+   * load, a `performance.now()` time when from the first panel connection.
+   * Elements created before it have no binding records.
+   */
+  bindings: { mode: 'load' | 'connect'; since: number | null }
+}
+
+/** `element.inspect` and the `picked` event. */
+export interface ElementInspection {
+  element: string
+  /** The element's id, for `highlight`. */
+  elementId: string
+  /** The component (or render root) the element belongs to. */
+  owner?: string
+  bindings: BindingSummary[]
+}
+
+/**
+ * `highlight` takes one target, or none to clear: an owner (its DOM range),
+ * an element, or a node (the elements of the bindings it feeds).
+ */
+export interface HighlightTarget {
+  owner?: string
+  element?: string
+  node?: string
+}
+
+/**
+ * Requests: `hello`, `tree.roots`, `tree.children {owner, offset, limit,
+ * fold}`, `owner.details {owner}`, `node.details {node}`, `node.graph {node,
+ * depth}`, `element.inspect`, `value.expand {handle, path}`, `watch {nodes}`,
+ * `pick.start`, `pick.stop`, `highlight HighlightTarget`, and the explicit
+ * actions `state.write {node, value}`, `node.evaluate {node}`, `value.invoke
+ * {handle, path}`.
+ *
+ * Events: `runtimes`, `tree.stale`, `values {[node]: NodeSummary}`, `picked
+ * ElementInspection`, `pick.stopped`, `overflow`.
+ */
+export type Method =
+  | 'hello'
+  | 'tree.roots'
+  | 'tree.children'
+  | 'owner.details'
+  | 'node.details'
+  | 'node.graph'
+  | 'element.inspect'
+  | 'value.expand'
+  | 'watch'
+  | 'pick.start'
+  | 'pick.stop'
+  | 'highlight'
+  | 'state.write'
+  | 'node.evaluate'
+  | 'value.invoke'

@@ -1,6 +1,6 @@
 # Benos Phase 8 — Devtools
 
-Phase 8 of [plan.md](./plan.md). **Status (2026-11-14):** DT-8a (design) was approved with its recommended decisions; the user's words: "Approve, start 8b". DT-8b (the development hook, the compiler's development output, and the in-page agent) is built and stopped for review at [DT-8b](./checkpoints/dt-8b.md). The extension and the panels are not built yet.
+Phase 8 of [plan.md](./plan.md). **Status (2026-11-14):** DT-8a (design) and DT-8b (the development hook, the compiler's development output, and the in-page agent) are approved; the user's words at DT-8b: "Keep it, start 8c". DT-8c (the extension, the Inspector panel, and the Elements sidebar) is built and stopped for review at [DT-8c](./checkpoints/dt-8c.md). The recorder (8d) and the module panels (8e) are not built yet.
 
 Benos components run once and individual signals update individual DOM nodes, so tools that inspect re-rendering components (React DevTools and its relatives) cannot show what a Benos app is doing. This track builds a browser extension that does: the reactive graph, live values, the owner tree, and why a DOM node updated, with panels for the router, query, forms, async, and server-rendered pages.
 

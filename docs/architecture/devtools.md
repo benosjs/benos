@@ -1,6 +1,6 @@
 # Devtools design
 
-**Status:** Phase 8a design, approved on 2026-11-14 with its recommended decisions ([DT-8a](../checkpoints/dt-8a.md)). The development hook, the compiler's development output, and the in-page agent are built in DT-8b ([DT-8b](../checkpoints/dt-8b.md)); the extension and the panels are not built yet. The brief is [devtools-plan.md](../devtools-plan.md). Every type sketch below is internal and unversioned unless a section says otherwise.
+**Status:** Phase 8a design, approved on 2026-11-14 with its recommended decisions ([DT-8a](../checkpoints/dt-8a.md)). The development hook, the compiler's development output, and the in-page agent are built in DT-8b ([DT-8b](../checkpoints/dt-8b.md)); the extension, the Inspector panel, and the Elements sidebar in DT-8c ([DT-8c](../checkpoints/dt-8c.md)). The recorder (6.2) and the module panels (6.4) are not built yet. The brief is [devtools-plan.md](../devtools-plan.md). Every type sketch below is internal and unversioned unless a section says otherwise.
 
 ## Problem and goals
 
@@ -362,13 +362,17 @@ One source tree builds a Chrome and a Firefox package from one Manifest V3 manif
 - `host_permissions`: local development hosts only: `localhost`, `127.0.0.1`, `[::1]`, and `*.localhost`, over HTTP and HTTPS, any port. `optional_host_permissions: ['<all_urls>']`, requested from the panel for one origin at a time ("Inspect staging.example.com?"), after which the background registers the content scripts for that origin with `scripting.registerContentScripts` (decision 6).
 - No `web_accessible_resources` and no remote code. The hook global itself tells a page on a matched host that the extension is installed, as React DevTools' hook does.
 
-**Lifetime.** A Chrome service worker can stop when idle and a Firefox event page can unload. Every port reconnects on disconnect, the panel repeats `hello`, and the agent survives in the page with its ids, so a restart costs one handshake and a re-pull.
+**Lifetime.** A Chrome service worker can stop when idle and a Firefox event page can unload. Every port reconnects on disconnect, the panel repeats `hello`, and the agent survives in the page with its ids, so a restart costs one handshake and a re-pull. When the last panel of a tab closes, the background ends the agent's session: the agent disconnects its sinks, so a page whose panel is closed pays the installed level again, not the connected one. Binding records, once started, continue (DT-8b).
 
-**Detection.** The toolbar icon shows three states, as React DevTools does: no Benos; a production build (detected after load by the presence of `__benosCoreInternal` without a registered runtime, at no cost to the page); and a development build with its version.
+**Reload with bindings from load.** The panel's banner reloads the page after the background sets a one-shot `sessionStorage` key in the page; the hook script reads and removes it before installing the hook with `bindings: 'load'`, so that one load records every binding and the next load is back to the default.
+
+**Restricted origins.** Without the `tabs` permission the background cannot read the URL of a page on an origin it may not access, so the panel reads the inspected origin through DevTools (`inspectedWindow.eval('location.origin')`) and sends it. The panel then offers the origin; granting it registers the two content scripts for that origin and reloads the tab.
+
+**Detection.** The toolbar shows three states with a badge and a title rather than three icons: none (no badge); `prod` for a production build (detected after load by the presence of `__benosCoreInternal` without a registered runtime, at no cost to the page); and `dev` for a development build, with its version in the title.
 
 **Privacy.** The extension has no network permission beyond the inspected page and makes no request of its own. The only page-origin read is the source map of a module the user asked to resolve. Recordings are saved only to a local file the user chooses.
 
-**Packaging.** `pnpm --filter @benosjs/devtools-extension build` writes unpacked `dist/chrome` and `dist/firefox` directories and store-ready zips. Store listings, the extension ids, and submission are the user's steps (8f).
+**Packaging.** `node packages/devtools-extension/scripts/build.mjs` writes unpacked `dist/chrome` and `dist/firefox` directories and store-ready zips (about 84 KB each). Code is bundled but not minified, for store review. The Chrome manifest declares a service worker and `minimum_chrome_version: 121`; the Firefox manifest declares background scripts, `strict_min_version: 128.0`, and `data_collection_permissions: none`. `web-ext lint` reports no errors; its one warning is the Benos DOM runtime cloning compiler-generated template HTML through `innerHTML`, which the store submission will explain. Store listings, the extension ids, and submission are the user's steps (8f).
 
 ## 6. Panels
 
@@ -394,12 +398,12 @@ The panel is one window with tabs. Every tab works on the selected frame and run
 └────────────────────────────────────┴────────────────────────────────────────────────────┘
 ```
 
-- **Owner tree.** Render roots and their hosts, components by name, control flow (`<Show>`, `<For>` with its item count, `<Switch>`, `<Dynamic>`, `<Portal>` with its target, `<ErrorBoundary>`, `<Suspense>`), and a **Detached** group for roots made by `createRoot` or by ownerless computations. Branch and effect-run owners are folded into their parent unless "show internal owners" is on. Large lists are paged. Search by component name.
+- **Owner tree.** Render roots and their hosts, components by name, control flow (`<Show>`, `<For>` with its item count, `<Switch>`, `<Dynamic>`, `<Portal>` with its target, `<ErrorBoundary>`, `<Suspense>`), and a **Detached** group for roots made by `createRoot` or by ownerless computations. Branch and effect-run owners, and a render's top owner, are folded into their parent; their computations and bindings show in the parent's details. Large lists are paged 200 at a time. A filter matches component names among loaded rows.
 - **Element picker.** Hovering the page outlines the element and names its component; clicking selects the component and scrolls to the binding on that element. Portal content resolves to the component that declared it.
 - **Details.** Component name and both locations, props as previews with getters unevaluated, signals created in this owner (with labels), computeds with cached value and live or stale, render bindings grouped by element with the signals each reads, user effects with location and dependency count, context provided, mount state, and the error handler of a boundary.
 - **Graph.** Selecting a signal or computed opens its neighborhood: sources to the left, subscribers to the right, two levels deep, each with version and value, every node a link.
 - **Live values.** The values on screen update after each flush, at most once per animation frame. A value that changed flashes once.
-- **Editing.** **Edit** opens a field for a JSON value (or `undefined`); **Apply** asks for confirmation and writes through `state.write`. Renderer-internal state and computeds have no Edit.
+- **Editing.** **Edit** opens a field for a JSON value (or `undefined`); **Apply** asks for confirmation inline ("Write 5 to count in the page?" and a second button), since DevTools panels may suppress `window.confirm`, and writes through `state.write`. Renderer-internal state and computeds have no Edit.
 - **Elements sidebar.** In the Elements panel (the Inspector in Firefox), a **Benos** pane shows the selected element's component and bindings, linked to the panel.
 
 ### 6.2 Recorder and "why did this update?" (8d)

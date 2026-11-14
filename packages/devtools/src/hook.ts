@@ -178,6 +178,8 @@ export type BindingsMode = 'load' | 'connect'
 
 export interface HookOptions {
   bindings?: BindingsMode
+  /** Called after a development build of core registers (the extension's detection). */
+  onRuntime?: (runtime: Runtime) => void
 }
 
 export interface BenosDevtoolsHook {
@@ -194,6 +196,12 @@ export interface BenosDevtoolsHook {
   /** Stores the element the Elements panel selected (`$0`). */
   readonly mark: (element: unknown) => void
   readonly records: HookRecords
+  /**
+   * The agent, once the extension has injected one. A DevTools page evaluates
+   * `inspect(__BENOS_DEVTOOLS_HOOK__.agent.object(handle))` to reveal a
+   * function in the Sources panel.
+   */
+  agent?: { object(id: string): object }
   /** Sets every reporter's sink, now and for runtimes that register later. */
   connect(sinks: Sinks): () => void
 }
@@ -292,6 +300,7 @@ export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
       }
       runtimes.push(runtime)
       if (sinks) reporter.sink = sinks.core(runtime)
+      options.onRuntime?.(runtime)
       return reporter
     },
     dom() {

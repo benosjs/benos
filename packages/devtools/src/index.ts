@@ -15,5 +15,6 @@ export {
   type HookRecords,
   type Runtime,
 } from './hook.js'
+export { OVERLAY_ATTRIBUTE, Overlay, rectsOf } from './overlay.js'
 export { follow, preview, previewPrimitive } from './preview.js'
 export * from './protocol.js'
