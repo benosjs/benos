@@ -1,6 +1,6 @@
 # Benos roadmap
 
-Versions 0.2.0 through 0.7.2 are published. The phase plan and completed work live in
+Versions 0.2.0 through 0.7.3 are published. The phase plan and completed work live in
 [plan.md](./plan.md); this roadmap tracks shipped optional modules and upcoming
 framework work.
 
