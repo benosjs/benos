@@ -2,6 +2,21 @@
 
 All notable changes to Benos are documented here.
 
+## [0.7.3] — Unreleased
+
+### Fixed
+
+- Give the starter's `vitest` a caret range, `^5.1.2`, instead of an exact
+  pin. vitest 5.1.1 (published 2026-11-18) made npm 10 crash with `Cannot read
+properties of null (reading 'edgesOut')` on the starter's 5.1.0 pin, so
+  `npm create benos@latest` failed under npm 10, the version Node 22 bundles.
+  npm 11 was not affected. An exact pin breaks this way whenever a newer Vitest
+  is published, as it did in 0.3.x and 0.7.1: npm 10 resolves Vitest's peers
+  to the newest Vitest family, which conflicts with the pinned one. A test now
+  keeps the starter's Vitest on a caret range. No package code changed; all
+  thirteen packages move to 0.7.3 together because a release publishes them as
+  one version.
+
 ## [0.7.2] — 2026-11-09
 
 ### Improved
