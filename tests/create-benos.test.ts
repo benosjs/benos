@@ -124,6 +124,13 @@ describe('create-benos packed scaffold', () => {
         expect(version).toBe(expectedBenosRange)
       }
       expect(generated.engines?.node).toBe('^22.18.0 || ^24.11.0 || >=26.0.0')
+      // An exact Vitest pin breaks `npm install` under npm 10 each time a newer
+      // Vitest is published (its peer set resolves to the newer family), so the
+      // starter must take a caret range.
+      expect(
+        generated.devDependencies?.vitest,
+        'the starter must not pin vitest exactly',
+      ).toMatch(/^\^\d+\.\d+\.\d+$/)
       expect(await readFile(join(app, '.yarnrc.yml'), 'utf8')).toContain(
         'nodeLinker: node-modules',
       )
