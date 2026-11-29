@@ -1,6 +1,6 @@
 # Benos build plan
 
-This document is the source of truth for Benos scope and phase status. The master prompt establishes the initial architecture; this plan records the approved execution order and later corrections. Work stops at each checkpoint for review. As of 0.7.2, all thirteen packages are published; the optional UI system and the async, router, query, forms, and server-rendering modules, streaming included, are complete and shipped, as is the Phase 7 row-creation work. Later package releases still require explicit approval.
+This document is the source of truth for Benos scope and phase status. The master prompt establishes the initial architecture; this plan records the approved execution order and later corrections. Work stops at each checkpoint for review. As of 0.7.3, all thirteen packages are published; the optional UI system and the async, router, query, forms, and server-rendering modules, streaming included, are complete and shipped, as is the Phase 7 row-creation work. Later package releases still require explicit approval.
 
 ## Phase 0 — Workspace — complete
 
@@ -210,9 +210,9 @@ Use the devtools on the dashboard and record what they found in `docs/devtools-f
 
 ## Current release and next scope
 
-Versions 0.2.0 through 0.7.2 are published. The optional UI system is complete and shipped: primitives, the source-owned component registry, `benos init/add/list/diff/update`, and theming are part of the released product. 0.4.0 shipped async resources and the router ([router-async-plan.md](./router-async-plan.md)); 0.5.0 shipped query, forms, and the flagship integration as executable code ([query-plan.md](./query-plan.md), [forms-plan.md](./forms-plan.md)); 0.5.1 made the `benos` CLI read its registry index from its own release tag ([registry-pin-plan.md](./registry-pin-plan.md)); 0.6.0 shipped server rendering and hydration ([ssr-plan.md](./ssr-plan.md)); 0.7.0 shipped streaming, progressive hydration, and the server fast path ([streaming-plan.md](./streaming-plan.md)).
+Versions 0.2.0 through 0.7.3 are published. The optional UI system is complete and shipped: primitives, the source-owned component registry, `benos init/add/list/diff/update`, and theming are part of the released product. 0.4.0 shipped async resources and the router ([router-async-plan.md](./router-async-plan.md)); 0.5.0 shipped query, forms, and the flagship integration as executable code ([query-plan.md](./query-plan.md), [forms-plan.md](./forms-plan.md)); 0.5.1 made the `benos` CLI read its registry index from its own release tag ([registry-pin-plan.md](./registry-pin-plan.md)); 0.6.0 shipped server rendering and hydration ([ssr-plan.md](./ssr-plan.md)); 0.7.0 shipped streaming, progressive hydration, and the server fast path ([streaming-plan.md](./streaming-plan.md)).
 
-0.7.1 pinned the starter's Vitest so `npm create benos` installs under npm 10. 0.7.2 shipped Phase 7, faster row creation, replace, and clear ([row-perf-plan.md](./row-perf-plan.md)), together with three fixes found during it.
+0.7.1 pinned the starter's Vitest so `npm create benos` installs under npm 10. 0.7.2 shipped Phase 7, faster row creation, replace, and clear ([row-perf-plan.md](./row-perf-plan.md)), together with three fixes found during it. 0.7.3 gave the starter's Vitest a caret range instead of an exact pin, which broke under npm 10 each time a newer Vitest was published.
 
 Next is Phase 8, the devtools. Blocks and eager server serialization remain upcoming after it.
 

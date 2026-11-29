@@ -2,7 +2,7 @@
 
 All notable changes to Benos are documented here.
 
-## [0.7.3] — Unreleased
+## [0.7.3] — 2026-11-28
 
 ### Fixed
 
