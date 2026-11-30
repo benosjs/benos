@@ -1,41 +1,36 @@
 /* global console, fetch, setTimeout */
 
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from '@playwright/test'
+import {
+  buildFramework,
+  buildLocation,
+  commit,
+  load,
+  versions,
+} from './frameworks.mjs'
 
 const directory = resolve(import.meta.dirname)
-const frameworks = ['table-benos-baseline', 'table-solid', 'table-benos']
+const frameworks = process.env.JFB_FRAMEWORKS?.split(',') ?? [
+  'table-benos-baseline',
+  'table-solid2',
+  'table-solid',
+  'table-benos',
+]
 const sizes = [5_000, 10_000]
 const columnCounts = [2, 3, 5, 8]
-const warmups = 2
-const rounds = 7
+const warmups = Number(process.env.JFB_WARMUPS ?? 2)
+const rounds = Number(process.env.JFB_ROUNDS ?? 7)
+const loadAtStart = load()
 
-for (const framework of frameworks) {
-  const result = spawnSync(
-    'pnpm',
-    ['exec', 'vite', 'build', '--config', 'vite.config.mjs'],
-    {
-      cwd: directory,
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        JFB_FRAMEWORK: framework,
-      },
-    },
-  )
-  if (result.status !== 0) {
-    process.stderr.write(result.stdout ?? '')
-    process.stderr.write(result.stderr ?? '')
-    process.exit(result.status ?? 1)
-  }
-  process.stdout.write(result.stdout ?? '')
-}
+for (const framework of frameworks) buildFramework(framework)
 
 const servers = frameworks.map((framework, index) => {
   const port = 4180 + index
+  const { cwd, config } = buildLocation(framework)
   const server = spawn(
     'pnpm',
     [
@@ -43,15 +38,18 @@ const servers = frameworks.map((framework, index) => {
       'vite',
       'preview',
       '--config',
-      'vite.config.mjs',
+      config,
       '--host',
       '127.0.0.1',
       '--port',
       String(port),
       '--strictPort',
+      // Vite 8.4 refuses a second preview of one project unless told to; this
+      // runner previews each adapter's build of the same project at once.
+      '--bypass-lock',
     ],
     {
-      cwd: directory,
+      cwd,
       stdio: 'ignore',
       env: { ...process.env, JFB_FRAMEWORK: framework },
     },
@@ -137,8 +135,12 @@ try {
 } finally {
   await browser.close()
   for (const { server } of servers) server.kill('SIGTERM')
+  // A server that already exited never emits 'exit' again; awaiting it would
+  // hang and hide the error that ended the run.
   await Promise.all(
-    servers.map(({ server }) => once(server, 'exit').catch(() => {})),
+    servers
+      .filter(({ server }) => server.exitCode === null && !server.signalCode)
+      .map(({ server }) => once(server, 'exit').catch(() => {})),
   )
 }
 
@@ -177,10 +179,15 @@ const output = {
       'framework order reverses every round; each workload repeats in every framework per round',
     columns: columnCounts,
     rowCounts: sizes,
+    node: process.version,
+    commit: commit(),
+    versions: versions(),
+    loadAverage: { start: loadAtStart, end: load() },
     variants: {
       'table-benos-baseline':
         'handwritten Benos JSX with keyed For rows and static column descriptors',
-      'table-solid': 'handwritten equivalent Solid table',
+      'table-solid': 'handwritten equivalent Solid 1 table',
+      'table-solid2': 'the same table ported to Solid 2',
       'table-benos': 'SortableTable registry component',
     },
   },

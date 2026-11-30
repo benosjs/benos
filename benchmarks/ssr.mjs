@@ -1,18 +1,27 @@
 /* global process, URL */
-// Server render time for the same page in Benos and Solid: a 1,000-row
-// sortable table under a header and a filter form. The Benos component is
-// compiled with the real compiler (the client build's `safe` output, which
-// the server renders from the direct skeleton). The Solid component is the
-// hand-lowered equivalent of babel-preset-solid's `ssr` output, which is
-// how Solid renders on the server. Run after `pnpm build`:
+// Server render time for the same page in Benos, Solid 2, and Solid 1: a
+// 1,000-row sortable table under a header and a filter form. The Benos
+// component is compiled with the real compiler (the client build's `safe`
+// output, which the server renders from the direct skeleton). The Solid 2
+// page (js-framework-benchmark/solid2/ssr/page.jsx) is compiled by Solid's
+// own Vite plugin in server mode, with hydration keys. The Solid 1 component
+// is the hand-lowered equivalent of babel-preset-solid's `ssr` output without
+// hydration keys, kept for comparison with earlier records. The pages render
+// in interleaved rounds. Run after `pnpm build` and installing solid2/:
 //
-//   node benchmarks/ssr.mjs
+//   node benchmarks/ssr.mjs [rows]
+//
+// SSR_ROUNDS, SSR_WARMUPS, and SSR_OUTPUT (a JSON path) are optional.
 
 import { performance } from 'node:perf_hooks'
+import { Buffer } from 'node:buffer'
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { writeFile, mkdtemp, rm } from 'node:fs/promises'
+import { loadavg } from 'node:os'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { transformJsx } from '../packages/compiler/dist/js/index.production.js'
 import { renderToString as benosRenderToString } from '../packages/server/dist/js/index.production.js'
 import { For as SolidFor, createSignal, createMemo } from 'solid-js'
@@ -24,7 +33,25 @@ import {
 } from 'solid-js/web'
 
 const rowCount = Number(process.argv[2] ?? 1000)
-const samples = 7
+const samples = Number(process.env.SSR_ROUNDS ?? 7)
+const warmups = Number(process.env.SSR_WARMUPS ?? 1)
+const labels = {
+  benos: 'Benos renderToString (compiled, hydration markers)',
+  solid2:
+    'Solid 2 renderToString (compiled by @solidjs/vite-plugin, hydration keys)',
+  solid1:
+    'Solid 1 renderToString (hand-lowered babel-preset-solid ssr output, no hydration keys)',
+}
+const solid2Version = (name) =>
+  JSON.parse(
+    readFileSync(
+      new URL(
+        `./js-framework-benchmark/solid2/node_modules/${name}/package.json`,
+        import.meta.url,
+      ),
+      'utf8',
+    ),
+  ).version
 
 function makeRows(count) {
   const teams = ['Core', 'DOM', 'Compiler', 'Tooling', 'Examples']
@@ -172,39 +199,111 @@ await writeFile(
 const { App: BenosApp } = await import(pathToFileURL(file).href)
 const { jsx } = await import('../packages/dom/dist/js/index.production.js')
 
-const rows = makeRows(rowCount)
-const benos = async () =>
-  (await benosRenderToString(() => jsx(BenosApp, { rows }))).html
-const solid = async () => solidRenderToString(() => SolidApp({ rows }))
-
-const benosHtml = await benos()
-const solidHtml = await solid()
-const rowsIn = (html) => (html.match(/<tr/g) ?? []).length - 1
-if (rowsIn(benosHtml) !== rowCount || rowsIn(solidHtml) !== rowCount)
-  throw new Error('The two pages did not render the same rows')
-
-async function measure(label, run) {
-  const times = []
-  for (let round = 0; round < samples + 1; round++) {
-    const start = performance.now()
-    await run()
-    const elapsed = performance.now() - start
-    if (round > 0) times.push(elapsed)
-  }
-  times.sort((a, b) => a - b)
-  const median = times[Math.floor(times.length / 2)]
-  process.stdout.write(
-    `${label}: ${median.toFixed(2)} ms median of ${samples}\n`,
+const solid2Directory = fileURLToPath(
+  new URL('./js-framework-benchmark/solid2/', import.meta.url),
+)
+const solid2Build = spawnSync(
+  'pnpm',
+  ['exec', 'vite', 'build', '--config', 'vite.ssr.config.mjs'],
+  { cwd: solid2Directory, encoding: 'utf8' },
+)
+if (solid2Build.status !== 0) {
+  process.stderr.write(solid2Build.stdout + solid2Build.stderr)
+  throw new Error(
+    'Building the Solid 2 page failed; run `pnpm --dir benchmarks/js-framework-benchmark/solid2 install --ignore-workspace` first',
   )
-  return median
+}
+const solid2Page = await import(
+  pathToFileURL(join(solid2Directory, 'dist/ssr/page.js')).href
+)
+
+const rows = makeRows(rowCount)
+const pages = {
+  benos: async () =>
+    (await benosRenderToString(() => jsx(BenosApp, { rows }))).html,
+  solid2: async () => solid2Page.render(rows),
+  solid1: async () => solidRenderToString(() => SolidApp({ rows })),
+}
+const names = Object.keys(pages)
+const html = {}
+for (const name of names) html[name] = await pages[name]()
+const rowsIn = (page) => (page.match(/<tr/g) ?? []).length - 1
+for (const name of names)
+  if (rowsIn(html[name]) !== rowCount)
+    throw new Error(
+      `${name} rendered ${rowsIn(html[name])} of ${rowCount} rows`,
+    )
+
+// Interleaved: every round renders each page once, in a rotated order, so a
+// framework does not always run on a warmer or cooler process.
+const times = Object.fromEntries(names.map((name) => [name, []]))
+const loadAtStart = loadavg().map((value) => Number(value.toFixed(2)))
+for (let round = 0; round < warmups + samples; round++) {
+  const order = names.map((_, index) => names[(index + round) % names.length])
+  for (const name of order) {
+    const start = performance.now()
+    await pages[name]()
+    const elapsed = performance.now() - start
+    if (round >= warmups) times[name].push(elapsed)
+  }
+}
+
+const summary = {}
+for (const name of names) {
+  const sorted = [...times[name]].sort((a, b) => a - b)
+  summary[name] = {
+    medianMs: sorted[Math.floor(sorted.length / 2)],
+    minMs: sorted[0],
+    maxMs: sorted.at(-1),
+    samplesMs: times[name],
+    htmlBytes: Buffer.byteLength(html[name]),
+  }
 }
 
 process.stdout.write(
-  `Server render, ${rowCount} rows, ${process.release?.name ?? 'node'} ${process.version}\n`,
+  `Server render, ${rowCount} rows, ${process.release?.name ?? 'node'} ${process.version}, ${warmups} warmups, ${samples} interleaved rounds\n`,
 )
-const benosMedian = await measure('Benos renderToString', benos)
-const solidMedian = await measure('Solid renderToString', solid)
-process.stdout.write(
-  `Benos / Solid: ${(benosMedian / solidMedian).toFixed(2)}×; HTML ${benosHtml.length} vs ${solidHtml.length} bytes (Benos includes hydration markers)\n`,
-)
+for (const name of names) {
+  const { medianMs, minMs, maxMs, htmlBytes } = summary[name]
+  process.stdout.write(
+    `${labels[name]}: ${medianMs.toFixed(2)} ms [${minMs.toFixed(2)}–${maxMs.toFixed(2)}], HTML ${htmlBytes} bytes, ${(medianMs / summary.solid2.medianMs).toFixed(2)}× Solid 2\n`,
+  )
+}
+
+if (process.env.SSR_OUTPUT) {
+  await writeFile(
+    process.env.SSR_OUTPUT,
+    `${JSON.stringify(
+      {
+        protocol: `renderToString of the bench:ssr page, ${rowCount} rows, ${warmups} warmups, ${samples} interleaved rounds with rotated order`,
+        node: process.version,
+        platform: `${process.platform} ${process.arch}`,
+        versions: {
+          benos: JSON.parse(
+            readFileSync(
+              new URL('../packages/server/package.json', import.meta.url),
+              'utf8',
+            ),
+          ).version,
+          'solid-js (Solid 2)': solid2Version('solid-js'),
+          '@solidjs/web': solid2Version('@solidjs/web'),
+          'solid-js (Solid 1)': JSON.parse(
+            readFileSync(
+              new URL('../node_modules/solid-js/package.json', import.meta.url),
+              'utf8',
+            ),
+          ).version,
+        },
+        variants: labels,
+        loadAverage: {
+          start: loadAtStart,
+          end: loadavg().map((value) => Number(value.toFixed(2))),
+        },
+        summary,
+      },
+      null,
+      2,
+    )}\n`,
+  )
+}
 await rm(directory, { recursive: true, force: true })

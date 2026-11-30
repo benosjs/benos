@@ -1,0 +1,17 @@
+{
+  "name": "benos-js-framework-benchmark-solid2",
+  "version": "0.1.0",
+  "description": "Solid 2 adapters for the Benos benchmarks, kept apart so Solid 1 and Solid 2 can be measured side by side.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@solidjs/signals": "2.0.4",
+    "@solidjs/web": "2.0.4",
+    "solid-js": "2.0.4"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "vite": "8.4.0"
+  }
+}
