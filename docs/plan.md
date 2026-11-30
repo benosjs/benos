@@ -216,6 +216,12 @@ Versions 0.2.0 through 0.7.3 are published. The optional UI system is complete a
 
 Next is Phase 8, the devtools. Blocks and eager server serialization remain upcoming after it.
 
+**Road to 1.0.** [Benos-final-version.md](./Benos-final-version.md) sets out a scorecard of measurable targets for 1.0, with Phases 9–18 to reach them. The direction was approved on 2026-11-29 ("lets start with the phases"). Each phase still gets its own brief and approval.
+
+## Phase 9 — Measure against current versions — in progress
+
+Measure every scorecard row against the current version of each competitor, including Solid 2.0, which became Solid's `latest` release on 2026-11-17 and has not been measured yet. The phase adds table, server, streaming, hydration, memory, and startup comparisons for all four frameworks, and runs the official js-framework-benchmark driver. No framework code changes. The brief is [measure-plan.md](./measure-plan.md), with checkpoints `docs/checkpoints/cv-<step>.md`.
+
 ## Scope boundary
 
 Shipped scope includes the core, DOM renderer, compiler, Vite integration, diagnostics, benchmark and dashboard validation, documentation, and the optional UI system listed above. The router, async resources, Suspense, and transitions shipped in 0.4.0; query, forms, and the flagship integration shipped in 0.5.0; string server rendering and hydration shipped in 0.6.0; streaming shipped in 0.7.0. Phase 7, row creation performance, shipped in 0.7.2; Phase 8, the devtools, is planned. Blocks, eager server serialization, and React interop remain upcoming unless a later approved plan changes this document.
