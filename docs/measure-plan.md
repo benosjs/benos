@@ -2,7 +2,7 @@
 
 Phase 9 of [plan.md](./plan.md) and the first phase of the road to 1.0 in [Benos-final-version.md](./Benos-final-version.md).
 
-**Status (2026-11-30):** CV-0 and CV-9a done; stopped for approval at CV-9a. The direction was approved with the words "lets start with the phases".
+**Status (2026-11-30):** CV-0, CV-9a, and CV-9b done; stopped for approval at CV-9b. The direction was approved with the words "lets start with the phases".
 
 **Why this phase comes first:** every 1.0 target is relative to the current version of each competitor. The last comparison (2026-11-07) used Solid 1.9.15, Svelte 5.57.1, Vue 3.5.43, and React 19.3.0. Solid 2.0 has been Solid's `latest` release since 2026-11-17 and has never been measured against Benos.
 

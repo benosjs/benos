@@ -1,13 +1,17 @@
 /* global process, URL */
-// Server render time for the same page in Benos, Solid 2, and Solid 1: a
-// 1,000-row sortable table under a header and a filter form. The Benos
-// component is compiled with the real compiler (the client build's `safe`
-// output, which the server renders from the direct skeleton). The Solid 2
-// page (js-framework-benchmark/solid2/ssr/page.jsx) is compiled by Solid's
-// own Vite plugin in server mode, with hydration keys. The Solid 1 component
-// is the hand-lowered equivalent of babel-preset-solid's `ssr` output without
-// hydration keys, kept for comparison with earlier records. The pages render
-// in interleaved rounds. Run after `pnpm build` and installing solid2/:
+// Server render time for the same page in Benos, Solid 2, Solid 1, Svelte 5,
+// Vue 3, and React 19: a 1,000-row sortable table under a header and a filter
+// form. The Benos component is compiled with the real compiler (the client
+// build's `safe` output, which the server renders from the direct skeleton).
+// The Solid 2 page (js-framework-benchmark/solid2/ssr/page.jsx) is compiled by
+// Solid's own Vite plugin in server mode, with hydration keys. The Solid 1
+// component is the hand-lowered equivalent of babel-preset-solid's `ssr`
+// output without hydration keys, kept for comparison with earlier records.
+// The Svelte, Vue, and React pages (js-framework-benchmark/ssr/) are built by
+// their own compilers in SSR mode and render the default, hydratable output.
+// React is timed twice: renderToString, and renderToPipeableStream consumed to
+// a string. The pages render in interleaved rounds. Run after `pnpm build` and
+// installing js-framework-benchmark/ and solid2/:
 //
 //   node benchmarks/ssr.mjs [rows]
 //
@@ -41,17 +45,32 @@ const labels = {
     'Solid 2 renderToString (compiled by @solidjs/vite-plugin, hydration keys)',
   solid1:
     'Solid 1 renderToString (hand-lowered babel-preset-solid ssr output, no hydration keys)',
+  svelte:
+    'Svelte 5 render from svelte/server (compiled by @sveltejs/vite-plugin-svelte for the server, hydration comments)',
+  vue: 'Vue 3 renderToString of createSSRApp (SFC compiled by @vitejs/plugin-vue in SSR mode, fragment comments)',
+  react:
+    'React 19 renderToString (JSX automatic runtime, text separator comments)',
+  'react-stream':
+    'React 19 renderToPipeableStream, piped after onAllReady and collected to a string',
 }
-const solid2Version = (name) =>
+const installedVersion = (directory) => (name) =>
   JSON.parse(
     readFileSync(
       new URL(
-        `./js-framework-benchmark/solid2/node_modules/${name}/package.json`,
+        `./js-framework-benchmark/${directory}node_modules/${name}/package.json`,
         import.meta.url,
       ),
       'utf8',
     ),
   ).version
+const solid2Version = installedVersion('solid2/')
+const benchmarkVersion = installedVersion('')
+
+// React and Vue pick their production or development builds from NODE_ENV when
+// first imported (below, through the built pages). Svelte's server runtime is
+// bundled into its page by vite-plugin-svelte under the production condition,
+// and Benos and Solid render the same either way.
+process.env.NODE_ENV = 'production'
 
 function makeRows(count) {
   const teams = ['Core', 'DOM', 'Compiler', 'Tooling', 'Examples']
@@ -199,23 +218,53 @@ await writeFile(
 const { App: BenosApp } = await import(pathToFileURL(file).href)
 const { jsx } = await import('../packages/dom/dist/js/index.production.js')
 
+function viteBuild(cwd, config, env, failure) {
+  const build = spawnSync(
+    'pnpm',
+    ['exec', 'vite', 'build', '--config', config],
+    {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, ...env },
+    },
+  )
+  if (build.status !== 0) {
+    process.stderr.write(build.stdout + build.stderr)
+    throw new Error(failure)
+  }
+}
+
 const solid2Directory = fileURLToPath(
   new URL('./js-framework-benchmark/solid2/', import.meta.url),
 )
-const solid2Build = spawnSync(
-  'pnpm',
-  ['exec', 'vite', 'build', '--config', 'vite.ssr.config.mjs'],
-  { cwd: solid2Directory, encoding: 'utf8' },
+viteBuild(
+  solid2Directory,
+  'vite.ssr.config.mjs',
+  {},
+  'Building the Solid 2 page failed; run `pnpm --dir benchmarks/js-framework-benchmark/solid2 install --ignore-workspace` first',
 )
-if (solid2Build.status !== 0) {
-  process.stderr.write(solid2Build.stdout + solid2Build.stderr)
-  throw new Error(
-    'Building the Solid 2 page failed; run `pnpm --dir benchmarks/js-framework-benchmark/solid2 install --ignore-workspace` first',
-  )
-}
 const solid2Page = await import(
   pathToFileURL(join(solid2Directory, 'dist/ssr/page.js')).href
 )
+
+// Svelte, Vue, and React: one server build each, into
+// js-framework-benchmark/ssr/dist/<framework>/page.js.
+const benchmarkDirectory = fileURLToPath(
+  new URL('./js-framework-benchmark/', import.meta.url),
+)
+const ssrPages = {}
+for (const framework of ['svelte', 'vue', 'react']) {
+  viteBuild(
+    benchmarkDirectory,
+    'ssr/vite.ssr.config.mjs',
+    { SSR_FRAMEWORK: framework },
+    `Building the ${framework} page failed; run \`pnpm --dir benchmarks/js-framework-benchmark install --ignore-workspace\` first`,
+  )
+  ssrPages[framework] = await import(
+    pathToFileURL(join(benchmarkDirectory, `ssr/dist/${framework}/page.js`))
+      .href
+  )
+}
 
 const rows = makeRows(rowCount)
 const pages = {
@@ -223,6 +272,10 @@ const pages = {
     (await benosRenderToString(() => jsx(BenosApp, { rows }))).html,
   solid2: async () => solid2Page.render(rows),
   solid1: async () => solidRenderToString(() => SolidApp({ rows })),
+  svelte: async () => ssrPages.svelte.render(rows),
+  vue: async () => ssrPages.vue.render(rows),
+  react: async () => ssrPages.react.render(rows),
+  'react-stream': async () => ssrPages.react.renderStream(rows),
 }
 const names = Object.keys(pages)
 const html = {}
@@ -257,6 +310,10 @@ for (const name of names) {
     maxMs: sorted.at(-1),
     samplesMs: times[name],
     htmlBytes: Buffer.byteLength(html[name]),
+    // Comments (<!--...-->) in the output, which is where every framework
+    // here but Solid puts its hydration markers; Solid 2 marks elements with
+    // `_hk` attributes, which only the byte count shows.
+    htmlComments: (html[name].match(/<!--/g) ?? []).length,
   }
 }
 
@@ -275,7 +332,7 @@ if (process.env.SSR_OUTPUT) {
     process.env.SSR_OUTPUT,
     `${JSON.stringify(
       {
-        protocol: `renderToString of the bench:ssr page, ${rowCount} rows, ${warmups} warmups, ${samples} interleaved rounds with rotated order`,
+        protocol: `server render of the bench:ssr page (renderToString, or Svelte's render; React also through renderToPipeableStream), ${rowCount} rows, ${warmups} warmups, ${samples} interleaved rounds with rotated order`,
         node: process.version,
         platform: `${process.platform} ${process.arch}`,
         versions: {
@@ -293,7 +350,17 @@ if (process.env.SSR_OUTPUT) {
               'utf8',
             ),
           ).version,
+          svelte: benchmarkVersion('svelte'),
+          '@sveltejs/vite-plugin-svelte': benchmarkVersion(
+            '@sveltejs/vite-plugin-svelte',
+          ),
+          vue: benchmarkVersion('vue'),
+          '@vitejs/plugin-vue': benchmarkVersion('@vitejs/plugin-vue'),
+          react: benchmarkVersion('react'),
+          'react-dom': benchmarkVersion('react-dom'),
+          vite: benchmarkVersion('vite'),
         },
+        nodeEnv: process.env.NODE_ENV,
         variants: labels,
         loadAverage: {
           start: loadAtStart,

@@ -19,6 +19,9 @@ const frameworks = process.env.JFB_FRAMEWORKS?.split(',') ?? [
   'table-solid2',
   'table-solid',
   'table-benos',
+  'table-svelte',
+  'table-vue',
+  'table-react',
 ]
 const sizes = [5_000, 10_000]
 const columnCounts = [2, 3, 5, 8]
@@ -189,6 +192,11 @@ const output = {
       'table-solid': 'handwritten equivalent Solid 1 table',
       'table-solid2': 'the same table ported to Solid 2',
       'table-benos': 'SortableTable registry component',
+      'table-svelte':
+        'the same table in Svelte 5 runes with a keyed each block',
+      'table-vue':
+        'the same table as a Vue 3 single-file component with keyed v-for',
+      'table-react': 'the same table in React 19 hooks with keyed rows',
     },
   },
   summary,
