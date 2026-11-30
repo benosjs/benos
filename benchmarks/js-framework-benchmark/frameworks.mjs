@@ -12,7 +12,7 @@ const solid2Root = resolve(benchmarkRoot, 'solid2')
 // Solid 2 adapters have their own install (solid2/package.json) so Solid 1
 // and Solid 2 can be built and measured in the same rounds.
 export function buildLocation(framework) {
-  return framework === 'solid2' || framework === 'table-solid2'
+  return framework.endsWith('solid2')
     ? { cwd: solid2Root, config: resolve(solid2Root, 'vite.config.mjs') }
     : { cwd: benchmarkRoot, config: resolve(benchmarkRoot, 'vite.config.mjs') }
 }

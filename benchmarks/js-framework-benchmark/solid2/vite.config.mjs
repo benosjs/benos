@@ -9,7 +9,9 @@ const root = fileURLToPath(new URL('.', import.meta.url))
 const entry =
   framework === 'table-solid2'
     ? '/src/table-solid2.tsx'
-    : '/src/main-solid2.jsx'
+    : framework === 'hello-solid2'
+      ? '/src/hello-solid2.jsx'
+      : '/src/main-solid2.jsx'
 
 export default defineConfig({
   root,
