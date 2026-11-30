@@ -1,0 +1,26 @@
+{
+  "name": "js-framework-benchmark-benos",
+  "version": "1.0.0",
+  "description": "Benos keyed implementation for js-framework-benchmark",
+  "type": "module",
+  "js-framework-benchmark": {
+    "frameworkVersionFromPackage": "@benosjs/core",
+    "frameworkHomeURL": "https://github.com/benosjs/benos",
+    "repoURL": "https://github.com/benosjs/benos",
+    "language": "JavaScript",
+    "customURL": "/dist"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build-prod": "vite build"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@benosjs/core": "0.7.3",
+    "@benosjs/dom": "0.7.3"
+  },
+  "devDependencies": {
+    "@benosjs/vite": "0.7.3",
+    "vite": "8.4.0"
+  }
+}
