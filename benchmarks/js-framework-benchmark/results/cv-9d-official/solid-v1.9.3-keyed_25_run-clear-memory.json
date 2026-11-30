@@ -1,0 +1,1 @@
+{"framework":"solid-v1.9.3-keyed","keyed":true,"benchmark":"25_run-clear-memory","type":"memory","values":{"DEFAULT":{"min":0.7802753448486328,"max":0.7802753448486328,"median":0.7802753448486328,"mean":0.7802753448486328,"stddev":null,"values":[0.7802753448486328]}}}

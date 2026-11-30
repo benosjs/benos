@@ -24,63 +24,66 @@ Three things to be honest about from the start:
 2. **Some axes pull against each other.** For example, Phase 7 made rows faster but grew core + DOM by 339 bytes. The way to get both speed and size is to have the compiler remove what an app doesn't use. Where a phase can't have both, it reports the trade-off and you decide (the existing rule for size caps).
 3. **Adoption can't be engineered.** Downloads, contributors, and third-party libraries are outcomes. Phase 17 works on what drives them, and tracks leading indicators instead of promising results.
 
-## 1. Where Benos starts (2026-11-29)
+## 1. Where Benos starts (scorecard v1, 2026-11-30)
 
-These figures come from the comparison report `reports/benos-vs-frameworks-2026-11-29.pdf` (in the Benos folder, outside this repository) and the result files it cites. Pinned competitor versions: Solid 1.9.15, Svelte 5.57.1, Vue 3.5.43, React 19.3.0.
+These figures are scorecard v1, measured on 2026-11-30 in Phase 9 on a quiet machine ([CV-9d](./checkpoints/cv-9d.md), with every table in the [Phase 9 scorecard](../benchmarks/README.md#phase-9-scorecard-v1-2026-11-30)). The repository's harnesses use the current releases: Solid 2.0.4 and 1.9.20, Svelte 5.59.2, Vue 3.5.46, React 19.3.1. The official js-framework-benchmark driver uses its pinned leaderboard entries: Solid 1.9.3, Solid 2.0.0-rc.18, Svelte 5.42.1, Vue 3.5.39, React 19.2.0. The first version of this table (2026-11-29) used records from 2026-11-07 against older pins.
 
-| Area                     | Benos today                                                     | Best competitor                   | Source and date                                                       |
-| ------------------------ | --------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------- |
-| Row operations (geomean) | 1.21× Solid                                                     | Solid 1.00×; Svelte 1.20×         | `release-0.7.2-frameworks-2026-11-07.json`                            |
-| Create / replace 1k rows | 1.35× / 1.27× Solid (slowest of the five)                       | Solid                             | same                                                                  |
-| Clear rows               | 1.47× Solid                                                     | Solid                             | same                                                                  |
-| Partial update           | **0.93× Solid (fastest of the five)**                           | Benos                             | same                                                                  |
-| Sortable table mount     | 1.60–1.67× Solid                                                | Solid                             | `release-0.7.2-sort-check-r{1,2}-2026-11-07.json`                     |
-| Sortable table sort      | 1.08–1.10× Solid                                                | Solid                             | same                                                                  |
-| Retained memory per row  | 67.5 objects vs Solid's 26.5 (2.5×)                             | Solid                             | `benchmarks/README.md`, Phase 7 (2026-11-05)                          |
-| GC, create 10k rows      | ~100 ms vs Solid's 39 ms                                        | Solid                             | same                                                                  |
-| Server `renderToString`  | 17–23× Solid (1k rows); HTML 2× the size                        | Solid                             | `docs/ssr-findings.md` (2026-10-31)                                   |
-| Signals kernel           | 1.06–1.80× Preact; faster than Solid's core on 4 of 5 workloads | Preact Signals, Alien Signals     | `benchmarks/README.md` guard (2026-11-05) and kernel run (2026-09-30) |
-| JFB app bundle (gzip)    | 12,559 B (1.96× Solid)                                          | Solid 6,413 B                     | built 2026-11-29                                                      |
-| Core + DOM (gzip)        | 11,854 B                                                        | —                                 | `pnpm size`, 2026-11-29                                               |
-| Meta-framework           | none                                                            | Next, SvelteKit, Nuxt, SolidStart | `docs/ssr-findings.md`                                                |
-| Devtools                 | Phase 8 at DT-8c, unreleased                                    | React DevTools, Vue DevTools      | `benos-devtools` branch                                               |
-| Ecosystem                | one maintainer, 13 packages                                     | React                             | —                                                                     |
+| Area                     | Benos today                                                                                      | Best competitor                             | Source and date                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------- | --------------------------------------------------------- |
+| Row operations (geomean) | 1.34× Solid on the official driver (5th of 6); 1.21× Solid 1 / 1.13× Solid 2 in the repo harness | Solid 1.9.3 (official); Solid 1.9.20 (repo) | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Create / replace 1k rows | 1.35× / 1.26× the fastest; last of six at 1k in both harnesses                                   | Solid                                       | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Clear rows               | 1.43× the fastest (repo harness)                                                                 | Solid                                       | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Partial update           | **fastest of six in the repo harness**; 1.35× Solid on the official driver                       | Benos (repo) / Solid (official)             | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Sortable table mount     | 1.61× Solid 1 (last of seven)                                                                    | React 0.94×, Vue 0.99×                      | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Sortable table sort      | 1.08× Solid 1                                                                                    | Solid                                       | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Retained memory per row  | 82 JS objects (3.0× Solid 2's 27); the most memory at 1k and 10k rows                            | Solid 2                                     | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Memory, 10k rows         | 26.7 MB vs Solid 1's 10.8 MB                                                                     | Solid 1                                     | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Server `renderToString`  | 14× the fastest at 1k, 16× at 5k (4.9–5.2× Solid 2); last of seven; HTML 2.0×                    | Svelte 5.59 (hydratable)                    | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Signals kernel           | 1.06–1.86× Preact; faster than Solid 2's core on all 5 and Solid 1's on 4                        | Preact Signals, Alien Signals               | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| JFB app bundle (gzip)    | 12,544 B, second of six (1.90× Solid 1); 11.0 KB, third on the official entries                  | Solid 1 6,605 B                             | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Core + DOM (gzip)        | 11,854 B                                                                                         | —                                           | `pnpm size`, 2026-11-29                                   |
+| Streamed-page hydration  | **hydrated first (16.5 ms) and the least JS (16.5 KB) of five**                                  | Benos                                       | Phase 9 scorecard v1, `benchmarks/README.md` (2026-11-30) |
+| Meta-framework           | none                                                                                             | Next, SvelteKit, Nuxt, SolidStart           | `docs/ssr-findings.md`                                    |
+| Devtools                 | Phase 8 at DT-8c, unreleased                                                                     | React DevTools, Vue DevTools                | `benos-devtools` branch                                   |
+| Ecosystem                | one maintainer, 13 packages                                                                      | React                                       | —                                                         |
 
 Where Benos is already ahead or close:
 
-- partial updates
-- select, swap, and remove (beats Svelte, Vue, and React)
-- create 10k rows (beats React by about 40%)
-- the reactive kernel (beats Solid's core on 4 of 5 workloads)
-- bundle size (beats Svelte, Vue, and React)
+- hydrating a streamed page: first of five, with the least JavaScript
+- partial updates (fastest of six in the repository harness)
+- the reactive kernel (beats both Solid cores; within 1.06–1.86× Preact)
+- bundle size (second smallest of six current releases, behind Solid 1)
+- sorting a table (1.08× Solid)
 - first-party router, query, forms, async, and streaming, where the others rely on third-party libraries
+
+The largest gaps, in order: server rendering (14–16× the fastest), memory per row (3× Solid 2), the table's first mount (last of seven), and creating rows (last of six at 1k). The phase order in §5 stands: Phase 10 (server) and Phase 11 (rows and memory) target exactly these.
 
 ## 2. The scorecard: targets for 1.0
 
 "Fastest competitor" means the best result among the current releases of Solid, Svelte, Vue, and React, measured in the same interleaved rounds. "≤ 1.00×" means Benos's median is at or below that competitor's median, and its spread overlaps or beats theirs.
 
-| #   | Dimension                                                        | Today                     | 1.0 target                                                       | Phase  |
-| --- | ---------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------- | ------ |
-| S1  | JFB row operations, geomean                                      | 1.21× Solid 1.9           | ≤ 1.00× fastest competitor                                       | 11     |
-| S2  | Every one of the nine row operations                             | 0.93–1.47×                | ≤ 1.05× fastest competitor on each                               | 11     |
-| S3  | JFB memory cases (ready, run 1k, run 10k, replace, clear)        | not measured              | ≤ 1.00× fastest competitor                                       | 9, 11  |
-| S4  | JFB startup (Lighthouse: time to interactive, total byte weight) | not measured              | ≤ 1.00× fastest competitor                                       | 9, 12  |
-| S5  | Sortable table mount and sort                                    | 1.60× / 1.08× Solid       | ≤ 1.00× Solid; also beat Svelte, Vue, React tables               | 11     |
-| S6  | Retained objects per row                                         | 2.5× Solid                | ≤ 1.0× Solid                                                     | 11     |
-| S7  | Server `renderToString`, 1k and 5k rows                          | 17–23× Solid              | ≤ 1.00× fastest competitor                                       | 10     |
-| S8  | Server HTML size                                                 | 2× Solid                  | ≤ 1.10× smallest competitor                                      | 10     |
-| S9  | Streaming: first byte, and requests per second under load        | Benos only                | ≤ 1.00× fastest meta-framework on the same page                  | 10, 13 |
-| S10 | Hydration time and JS shipped for a content page                 | 1.8 ms claim (Chromium)   | ≤ 1.00× best; zero JS for static parts (islands)                 | 10, 13 |
-| S11 | Signals kernel                                                   | 1.06–1.80× Preact         | ≤ 1.00× Preact and Alien on all five workloads                   | 11     |
-| S12 | JFB app bundle (gzip)                                            | 1.96× Solid               | ≤ 1.00× Solid                                                    | 12     |
-| S13 | Hello-world bundle (gzip)                                        | not measured              | ≤ smallest competitor                                            | 12     |
-| S14 | Meta-framework features                                          | none                      | matches SvelteKit and SolidStart on the checklist in Phase 13    | 13     |
-| S15 | Devtools                                                         | unreleased                | matches React and Vue DevTools; adds "why did this update"       | 8, 15  |
-| S16 | Type safety end to end (route → loader → query → form → action)  | partial (flagship sketch) | no string keys anywhere; `tsc` catches every broken link         | 13, 15 |
-| S17 | UI components                                                    | 19                        | ≥ shadcn/ui's catalog, accessible in three engines               | 14     |
-| S18 | Interop and migration                                            | migration guide only      | run React components inside Benos; codemods from React and Solid | 16     |
-| S19 | Stability                                                        | 0.x                       | 1.0 semver promise, LTS policy, deprecation windows              | 18     |
-| S20 | Ecosystem indicators                                             | baseline                  | tracked quarterly; see Phase 17                                  | 17     |
+| #   | Dimension                                                        | Today                                                     | 1.0 target                                                       | Phase  |
+| --- | ---------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- | ------ |
+| S1  | JFB row operations, geomean                                      | 1.34× Solid (official, 5th of 6); 1.21× (repo)            | ≤ 1.00× fastest competitor                                       | 11     |
+| S2  | Every one of the nine row operations                             | 1.00–1.43× the fastest (repo); none ≤ 1.05× officially    | ≤ 1.05× fastest competitor on each                               | 11     |
+| S3  | JFB memory cases (ready, run 1k, run 10k, replace, clear)        | most memory at 1k and 10k rows (2.5× Solid at 10k)        | ≤ 1.00× fastest competitor                                       | 9, 11  |
+| S4  | JFB startup (Lighthouse: time to interactive, total byte weight) | main-thread work 3rd of 6; bytes 2nd                      | ≤ 1.00× fastest competitor                                       | 9, 12  |
+| S5  | Sortable table mount and sort                                    | 1.61× / 1.08× Solid; mount last of seven                  | ≤ 1.00× Solid; also beat Svelte, Vue, React tables               | 11     |
+| S6  | Retained objects per row                                         | 3.0× Solid 2                                              | ≤ 1.0× Solid                                                     | 11     |
+| S7  | Server `renderToString`, 1k and 5k rows                          | 14–16× the fastest (Svelte); 4.9–5.2× Solid 2             | ≤ 1.00× fastest competitor                                       | 10     |
+| S8  | Server HTML size                                                 | 2.0× the smallest                                         | ≤ 1.10× smallest competitor                                      | 10     |
+| S9  | Streaming: first byte, and requests per second under load        | first byte level with Solid 2 and React; rps not measured | ≤ 1.00× fastest meta-framework on the same page                  | 10, 13 |
+| S10 | Hydration time and JS shipped for a content page                 | hydrated first, least JS of five                          | ≤ 1.00× best; zero JS for static parts (islands)                 | 10, 13 |
+| S11 | Signals kernel                                                   | 1.06–1.86× Preact; beats both Solid cores                 | ≤ 1.00× Preact and Alien on all five workloads                   | 11     |
+| S12 | JFB app bundle (gzip)                                            | 1.90× Solid 1; 2nd of six                                 | ≤ 1.00× Solid                                                    | 12     |
+| S13 | Hello-world bundle (gzip)                                        | 11,464 B; 2nd of six (Solid 1 5,066)                      | ≤ smallest competitor                                            | 12     |
+| S14 | Meta-framework features                                          | none                                                      | matches SvelteKit and SolidStart on the checklist in Phase 13    | 13     |
+| S15 | Devtools                                                         | unreleased                                                | matches React and Vue DevTools; adds "why did this update"       | 8, 15  |
+| S16 | Type safety end to end (route → loader → query → form → action)  | partial (flagship sketch)                                 | no string keys anywhere; `tsc` catches every broken link         | 13, 15 |
+| S17 | UI components                                                    | 19                                                        | ≥ shadcn/ui's catalog, accessible in three engines               | 14     |
+| S18 | Interop and migration                                            | migration guide only                                      | run React components inside Benos; codemods from React and Solid | 16     |
+| S19 | Stability                                                        | 0.x                                                       | 1.0 semver promise, LTS policy, deprecation windows              | 18     |
+| S20 | Ecosystem indicators                                             | baseline                                                  | tracked quarterly; see Phase 17                                  | 17     |
 
 ## 3. Rules for every phase
 
