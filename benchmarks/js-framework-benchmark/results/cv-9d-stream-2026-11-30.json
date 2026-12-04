@@ -1,0 +1,1213 @@
+{
+  "benchmark": "stream-hydration",
+  "date": "2026-11-30T12:17:43.488Z",
+  "page": {
+    "shellRows": 100,
+    "dataRows": 50,
+    "dataDelayMs": 300
+  },
+  "units": {
+    "time": "ms (server: from request start; browser: from navigation start)",
+    "bytes": "bytes"
+  },
+  "rounds": 7,
+  "warmups": 1,
+  "node": "v26.10.0",
+  "chromium": "153.0.8010.12",
+  "platform": "darwin arm64",
+  "cpus": 8,
+  "loadAverage": {
+    "start": [
+      2.7,
+      3.59,
+      2.98
+    ],
+    "end": [
+      2.07,
+      3.3,
+      2.91
+    ]
+  },
+  "versions": {
+    "benos": "0.7.3",
+    "@benosjs/server": "0.7.3",
+    "solid-js (Solid 2)": "2.0.4",
+    "@solidjs/web": "2.0.4",
+    "@solidjs/vite-plugin": "3.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vue": "3.5.46",
+    "@vitejs/plugin-vue": "6.0.11",
+    "svelte": "5.59.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "vite": "8.4.0",
+    "vite (Solid 2 install)": "8.4.0"
+  },
+  "frameworks": {
+    "benos": {
+      "label": "Benos renderToStream + Suspense + resource(ssr codec) + hydrate",
+      "streamed": true,
+      "notes": "Out-of-order: shell first, the boundary as a <template> patch. Client entry: async module in <head>; hydrate claims the shell and the patch as they land. The <Suspense> element is hoisted into a const (see stream/benos/app.jsx) to avoid a @benosjs/server 0.7.3 fast-path issue that otherwise stops the boundary from streaming.",
+      "port": 4350,
+      "valid": true,
+      "failures": [],
+      "bundle": {
+        "files": [
+          {
+            "file": "client-R5j0rUej.js",
+            "bytes": 47701,
+            "gzip": 16546
+          }
+        ],
+        "bytes": 47701,
+        "gzip": 16546
+      },
+      "server": {
+        "firstByte": {
+          "median": 2.03,
+          "min": 1.58,
+          "max": 2.68,
+          "samples": [
+            2.68,
+            2.03,
+            2.11,
+            1.71,
+            1.58,
+            1.92,
+            2.22
+          ]
+        },
+        "shellReceived": {
+          "median": 2.03,
+          "min": 1.58,
+          "max": 2.68,
+          "samples": [
+            2.68,
+            2.03,
+            2.11,
+            1.71,
+            1.58,
+            1.92,
+            2.22
+          ]
+        },
+        "dataReceived": {
+          "median": 305.37,
+          "min": 303.9,
+          "max": 306.49,
+          "samples": [
+            305.99,
+            303.9,
+            305.37,
+            306.49,
+            304.16,
+            304.14,
+            305.98
+          ]
+        },
+        "complete": {
+          "median": 305.6,
+          "min": 304.07,
+          "max": 306.7,
+          "samples": [
+            306.34,
+            304.07,
+            305.6,
+            306.7,
+            304.34,
+            304.38,
+            306.22
+          ]
+        },
+        "bytes": {
+          "median": 13978,
+          "min": 13978,
+          "max": 13978,
+          "samples": [
+            13978,
+            13978,
+            13978,
+            13978,
+            13978,
+            13978,
+            13978
+          ]
+        }
+      },
+      "browser": {
+        "responseStart": {
+          "median": 1.8,
+          "min": 1.4,
+          "max": 1.9,
+          "samples": [
+            1.9,
+            1.9,
+            1.8,
+            1.8,
+            1.8,
+            1.6,
+            1.4
+          ]
+        },
+        "shellVisible": {
+          "median": 5.2,
+          "min": 4.6,
+          "max": 5.4,
+          "samples": [
+            5.3,
+            5.4,
+            5.2,
+            5.2,
+            5.1,
+            5.1,
+            4.6
+          ]
+        },
+        "dataVisible": {
+          "median": 310.8,
+          "min": 308.9,
+          "max": 311.5,
+          "samples": [
+            311.5,
+            308.9,
+            310.9,
+            310.4,
+            310.9,
+            310.5,
+            310.8
+          ]
+        },
+        "hydrated": {
+          "median": 16.5,
+          "min": 15.7,
+          "max": 17.2,
+          "samples": [
+            16.5,
+            16.6,
+            16.5,
+            16.4,
+            16.2,
+            17.2,
+            15.7
+          ]
+        },
+        "responseEnd": {
+          "median": 305.7,
+          "min": 304.1,
+          "max": 306.4,
+          "samples": [
+            306.4,
+            304.1,
+            305.4,
+            305.3,
+            306.2,
+            305.7,
+            306
+          ]
+        },
+        "domContentLoaded": {
+          "median": 315.7,
+          "min": 313.8,
+          "max": 316.1,
+          "samples": [
+            316.1,
+            313.8,
+            315.7,
+            315.5,
+            315.7,
+            315.1,
+            315.7
+          ]
+        },
+        "hydrationClicks": {
+          "median": 2,
+          "min": 2,
+          "max": 2,
+          "samples": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "clientLoadCalls": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "jsTransferred": {
+          "median": 16546,
+          "min": 16546,
+          "max": 16546,
+          "samples": [
+            16546,
+            16546,
+            16546,
+            16546,
+            16546,
+            16546,
+            16546
+          ]
+        },
+        "htmlTransferred": {
+          "median": 13999,
+          "min": 13999,
+          "max": 13999,
+          "samples": [
+            13999,
+            13999,
+            13999,
+            13999,
+            13999,
+            13999,
+            13999
+          ]
+        }
+      }
+    },
+    "solid2": {
+      "label": "Solid 2 renderToStream + Loading + async memo + hydrate",
+      "streamed": true,
+      "notes": "Out-of-order: shell first, the boundary and its serialized value later. Client entry: async module written right after the shell (onCompleteShell); Solid’s hydration script in <head> records events and replays them after hydration.",
+      "port": 4351,
+      "valid": true,
+      "failures": [],
+      "bundle": {
+        "files": [
+          {
+            "file": "client-Dodxcatf.js",
+            "bytes": 64630,
+            "gzip": 25457
+          }
+        ],
+        "bytes": 64630,
+        "gzip": 25457
+      },
+      "server": {
+        "firstByte": {
+          "median": 1.88,
+          "min": 1.57,
+          "max": 2.51,
+          "samples": [
+            1.96,
+            2.12,
+            1.78,
+            1.88,
+            1.57,
+            1.63,
+            2.51
+          ]
+        },
+        "shellReceived": {
+          "median": 1.88,
+          "min": 1.57,
+          "max": 2.51,
+          "samples": [
+            1.96,
+            2.12,
+            1.78,
+            1.88,
+            1.57,
+            1.63,
+            2.51
+          ]
+        },
+        "dataReceived": {
+          "median": 304.48,
+          "min": 302.78,
+          "max": 304.99,
+          "samples": [
+            304.51,
+            304.74,
+            303.99,
+            304.28,
+            304.48,
+            302.78,
+            304.99
+          ]
+        },
+        "complete": {
+          "median": 304.71,
+          "min": 303.04,
+          "max": 305.31,
+          "samples": [
+            304.73,
+            304.92,
+            304.17,
+            304.54,
+            304.71,
+            303.04,
+            305.31
+          ]
+        },
+        "bytes": {
+          "median": 12183,
+          "min": 12183,
+          "max": 12183,
+          "samples": [
+            12183,
+            12183,
+            12183,
+            12183,
+            12183,
+            12183,
+            12183
+          ]
+        }
+      },
+      "browser": {
+        "responseStart": {
+          "median": 1.6,
+          "min": 1.4,
+          "max": 1.8,
+          "samples": [
+            1.7,
+            1.8,
+            1.4,
+            1.5,
+            1.4,
+            1.6,
+            1.7
+          ]
+        },
+        "shellVisible": {
+          "median": 5.1,
+          "min": 4.9,
+          "max": 5.9,
+          "samples": [
+            5.1,
+            5.4,
+            5,
+            4.9,
+            4.9,
+            5.1,
+            5.9
+          ]
+        },
+        "dataVisible": {
+          "median": 306,
+          "min": 305.2,
+          "max": 307.1,
+          "samples": [
+            305.4,
+            306,
+            306.2,
+            305.7,
+            307.1,
+            305.2,
+            307.1
+          ]
+        },
+        "hydrated": {
+          "median": 18.1,
+          "min": 17.5,
+          "max": 19.3,
+          "samples": [
+            18.1,
+            18.8,
+            17.5,
+            18.1,
+            18.1,
+            18.4,
+            19.3
+          ]
+        },
+        "responseEnd": {
+          "median": 304.1,
+          "min": 303.1,
+          "max": 304.7,
+          "samples": [
+            303.1,
+            304.1,
+            304.3,
+            303.6,
+            304.3,
+            303.1,
+            304.7
+          ]
+        },
+        "domContentLoaded": {
+          "median": 313.7,
+          "min": 312.8,
+          "max": 315.1,
+          "samples": [
+            313.7,
+            313.6,
+            312.8,
+            313.7,
+            314.1,
+            313.1,
+            315.1
+          ]
+        },
+        "hydrationClicks": {
+          "median": 1,
+          "min": 1,
+          "max": 1,
+          "samples": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "clientLoadCalls": {
+          "median": 1,
+          "min": 1,
+          "max": 1,
+          "samples": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "jsTransferred": {
+          "median": 25457,
+          "min": 25457,
+          "max": 25457,
+          "samples": [
+            25457,
+            25457,
+            25457,
+            25457,
+            25457,
+            25457,
+            25457
+          ]
+        },
+        "htmlTransferred": {
+          "median": 12204,
+          "min": 12204,
+          "max": 12204,
+          "samples": [
+            12204,
+            12204,
+            12204,
+            12204,
+            12204,
+            12204,
+            12204
+          ]
+        }
+      }
+    },
+    "react": {
+      "label": "React 19 renderToPipeableStream + Suspense + use() + hydrateRoot",
+      "streamed": true,
+      "notes": "Out-of-order: shell first, the boundary as a hidden segment moved by React’s inline script. Client entry: bootstrapModules (async, right after the shell). React has no data transfer for use() without server components, so the boundary carries its rows in an inline script that resolves the client’s promise. React replays discrete events on a root that is still hydrating, and its reveal script throttles boundary reveals (about 300 ms after the previous one), which can delay the data rows slightly.",
+      "port": 4352,
+      "valid": true,
+      "failures": [],
+      "bundle": {
+        "files": [
+          {
+            "file": "client-CZA7hUhb.js",
+            "bytes": 222271,
+            "gzip": 69117
+          }
+        ],
+        "bytes": 222271,
+        "gzip": 69117
+      },
+      "server": {
+        "firstByte": {
+          "median": 1.78,
+          "min": 1.25,
+          "max": 2.14,
+          "samples": [
+            1.78,
+            1.25,
+            1.79,
+            1.81,
+            1.63,
+            2.14,
+            1.55
+          ]
+        },
+        "shellReceived": {
+          "median": 1.78,
+          "min": 1.25,
+          "max": 2.14,
+          "samples": [
+            1.78,
+            1.25,
+            1.79,
+            1.81,
+            1.63,
+            2.14,
+            1.55
+          ]
+        },
+        "dataReceived": {
+          "median": 303.81,
+          "min": 302.98,
+          "max": 304.27,
+          "samples": [
+            303.96,
+            303.45,
+            303.26,
+            304.1,
+            304.27,
+            303.81,
+            302.98
+          ]
+        },
+        "complete": {
+          "median": 304.05,
+          "min": 303.28,
+          "max": 304.57,
+          "samples": [
+            304.36,
+            303.69,
+            303.49,
+            304.39,
+            304.57,
+            304.05,
+            303.28
+          ]
+        },
+        "bytes": {
+          "median": 8978,
+          "min": 8978,
+          "max": 8978,
+          "samples": [
+            8978,
+            8978,
+            8978,
+            8978,
+            8978,
+            8978,
+            8978
+          ]
+        }
+      },
+      "browser": {
+        "responseStart": {
+          "median": 1.4,
+          "min": 1.3,
+          "max": 1.7,
+          "samples": [
+            1.5,
+            1.7,
+            1.5,
+            1.3,
+            1.3,
+            1.4,
+            1.3
+          ]
+        },
+        "shellVisible": {
+          "median": 4.7,
+          "min": 4.5,
+          "max": 5,
+          "samples": [
+            4.8,
+            4.9,
+            4.7,
+            5,
+            4.6,
+            4.6,
+            4.5
+          ]
+        },
+        "dataVisible": {
+          "median": 307.7,
+          "min": 304.5,
+          "max": 308.6,
+          "samples": [
+            308.6,
+            307.9,
+            308.2,
+            307.2,
+            307.7,
+            307.6,
+            304.5
+          ]
+        },
+        "hydrated": {
+          "median": 25,
+          "min": 24.3,
+          "max": 26.2,
+          "samples": [
+            24.5,
+            26.2,
+            26,
+            24.3,
+            25,
+            25.3,
+            24.6
+          ]
+        },
+        "responseEnd": {
+          "median": 303.9,
+          "min": 301.9,
+          "max": 304.8,
+          "samples": [
+            304.8,
+            304.3,
+            304.5,
+            302.8,
+            302.9,
+            303.9,
+            301.9
+          ]
+        },
+        "domContentLoaded": {
+          "median": 310.3,
+          "min": 306.3,
+          "max": 311.1,
+          "samples": [
+            311.1,
+            310.3,
+            310.5,
+            309.8,
+            310.5,
+            310,
+            306.3
+          ]
+        },
+        "hydrationClicks": {
+          "median": 2,
+          "min": 2,
+          "max": 2,
+          "samples": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "clientLoadCalls": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "jsTransferred": {
+          "median": 69117,
+          "min": 69117,
+          "max": 69117,
+          "samples": [
+            69117,
+            69117,
+            69117,
+            69117,
+            69117,
+            69117,
+            69117
+          ]
+        },
+        "htmlTransferred": {
+          "median": 9005,
+          "min": 9005,
+          "max": 9005,
+          "samples": [
+            9005,
+            9005,
+            9005,
+            9005,
+            9005,
+            9005,
+            9005
+          ]
+        }
+      }
+    },
+    "vue": {
+      "label": "Vue 3 renderToNodeStream (in-order) + Suspense + async setup + createSSRApp().mount",
+      "streamed": true,
+      "notes": "In-order stream: the shell up to the boundary goes out at once, the boundary’s rows (and everything after them) after the async setup resolves; the Suspense fallback is never sent. Hydration needs the whole document, so the client entry is a deferred module and runs when the stream ends. Rows reach the client through useSSRContext and an inline script, as plain Vue has no data transfer.",
+      "port": 4353,
+      "valid": true,
+      "failures": [],
+      "bundle": {
+        "files": [
+          {
+            "file": "client-C_YmJMlk.js",
+            "bytes": 78053,
+            "gzip": 30681
+          }
+        ],
+        "bytes": 78053,
+        "gzip": 30681
+      },
+      "server": {
+        "firstByte": {
+          "median": 1.51,
+          "min": 1.2,
+          "max": 1.83,
+          "samples": [
+            1.83,
+            1.31,
+            1.74,
+            1.51,
+            1.2,
+            1.3,
+            1.66
+          ]
+        },
+        "shellReceived": {
+          "median": 1.51,
+          "min": 1.2,
+          "max": 1.83,
+          "samples": [
+            1.83,
+            1.31,
+            1.74,
+            1.51,
+            1.2,
+            1.3,
+            1.66
+          ]
+        },
+        "dataReceived": {
+          "median": 303.21,
+          "min": 301.76,
+          "max": 303.83,
+          "samples": [
+            303.32,
+            303.65,
+            301.76,
+            302.93,
+            303.83,
+            303.21,
+            302.67
+          ]
+        },
+        "complete": {
+          "median": 303.44,
+          "min": 302.19,
+          "max": 304.25,
+          "samples": [
+            304.22,
+            303.99,
+            302.19,
+            303.34,
+            304.25,
+            303.44,
+            303.02
+          ]
+        },
+        "bytes": {
+          "median": 7831,
+          "min": 7831,
+          "max": 7831,
+          "samples": [
+            7831,
+            7831,
+            7831,
+            7831,
+            7831,
+            7831,
+            7831
+          ]
+        }
+      },
+      "browser": {
+        "responseStart": {
+          "median": 1.4,
+          "min": 1.2,
+          "max": 1.5,
+          "samples": [
+            1.5,
+            1.5,
+            1.4,
+            1.4,
+            1.2,
+            1.4,
+            1.3
+          ]
+        },
+        "shellVisible": {
+          "median": 4.8,
+          "min": 4.6,
+          "max": 5.5,
+          "samples": [
+            5.1,
+            4.6,
+            4.8,
+            4.7,
+            4.8,
+            4.6,
+            5.5
+          ]
+        },
+        "dataVisible": {
+          "median": 304.2,
+          "min": 303.6,
+          "max": 305,
+          "samples": [
+            303.9,
+            304.2,
+            304.6,
+            304.3,
+            303.6,
+            304.1,
+            305
+          ]
+        },
+        "hydrated": {
+          "median": 322.9,
+          "min": 319.7,
+          "max": 324.7,
+          "samples": [
+            321.9,
+            322.3,
+            324.7,
+            322.9,
+            319.7,
+            322.9,
+            323.1
+          ]
+        },
+        "responseEnd": {
+          "median": 303.9,
+          "min": 303,
+          "max": 304.4,
+          "samples": [
+            303.9,
+            304.4,
+            304.1,
+            303.8,
+            303,
+            303.3,
+            304.3
+          ]
+        },
+        "domContentLoaded": {
+          "median": 320.6,
+          "min": 317.2,
+          "max": 322.4,
+          "samples": [
+            319.6,
+            320,
+            322.4,
+            320.6,
+            317.2,
+            320.6,
+            320.6
+          ]
+        },
+        "hydrationClicks": {
+          "median": 67,
+          "min": 66,
+          "max": 68,
+          "samples": [
+            68,
+            67,
+            66,
+            66,
+            67,
+            67,
+            66
+          ]
+        },
+        "clientLoadCalls": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "jsTransferred": {
+          "median": 30681,
+          "min": 30681,
+          "max": 30681,
+          "samples": [
+            30681,
+            30681,
+            30681,
+            30681,
+            30681,
+            30681,
+            30681
+          ]
+        },
+        "htmlTransferred": {
+          "median": 7858,
+          "min": 7858,
+          "max": 7858,
+          "samples": [
+            7858,
+            7858,
+            7858,
+            7858,
+            7858,
+            7858,
+            7858
+          ]
+        }
+      }
+    },
+    "svelte": {
+      "label": "Svelte 5 NOT STREAMED: data awaited, then render() in one piece + hydrate",
+      "streamed": false,
+      "notes": "NOT STREAMED. svelte/server render() is synchronous in 5.59 (async SSR is experimental and awaited whole), so the server awaits the data, renders, and sends the page in one piece: the first byte waits for the data. Rows reach hydrate() as a prop through an inline script; the client entry is a deferred module.",
+      "port": 4354,
+      "valid": true,
+      "failures": [],
+      "bundle": {
+        "files": [
+          {
+            "file": "client-BSkvmK2y.js",
+            "bytes": 51079,
+            "gzip": 19498
+          }
+        ],
+        "bytes": 51079,
+        "gzip": 19498
+      },
+      "server": {
+        "firstByte": {
+          "median": 303.76,
+          "min": 301.61,
+          "max": 304.34,
+          "samples": [
+            304.34,
+            303.76,
+            304.28,
+            303.61,
+            301.61,
+            303.52,
+            303.76
+          ]
+        },
+        "shellReceived": {
+          "median": 303.76,
+          "min": 301.61,
+          "max": 304.34,
+          "samples": [
+            304.34,
+            303.76,
+            304.28,
+            303.61,
+            301.61,
+            303.52,
+            303.76
+          ]
+        },
+        "dataReceived": {
+          "median": 303.76,
+          "min": 301.61,
+          "max": 304.34,
+          "samples": [
+            304.34,
+            303.76,
+            304.28,
+            303.61,
+            301.61,
+            303.52,
+            303.76
+          ]
+        },
+        "complete": {
+          "median": 303.9,
+          "min": 301.66,
+          "max": 304.54,
+          "samples": [
+            304.54,
+            303.9,
+            304.41,
+            303.76,
+            301.66,
+            303.66,
+            303.94
+          ]
+        },
+        "bytes": {
+          "median": 7853,
+          "min": 7853,
+          "max": 7853,
+          "samples": [
+            7853,
+            7853,
+            7853,
+            7853,
+            7853,
+            7853,
+            7853
+          ]
+        }
+      },
+      "browser": {
+        "responseStart": {
+          "median": 303.2,
+          "min": 301.9,
+          "max": 303.6,
+          "samples": [
+            303.4,
+            303.5,
+            303.2,
+            301.9,
+            303.6,
+            301.9,
+            303
+          ]
+        },
+        "shellVisible": {
+          "median": 315.2,
+          "min": 311.8,
+          "max": 316.7,
+          "samples": [
+            315,
+            315.2,
+            316.7,
+            311.8,
+            316.5,
+            316.2,
+            315.1
+          ]
+        },
+        "dataVisible": {
+          "median": 315.2,
+          "min": 311.8,
+          "max": 316.7,
+          "samples": [
+            315,
+            315.2,
+            316.7,
+            311.8,
+            316.5,
+            316.2,
+            315.1
+          ]
+        },
+        "hydrated": {
+          "median": 339.5,
+          "min": 333.1,
+          "max": 341.5,
+          "samples": [
+            339,
+            333.1,
+            340.5,
+            334.7,
+            341.5,
+            340.5,
+            339.5
+          ]
+        },
+        "responseEnd": {
+          "median": 303.9,
+          "min": 302.4,
+          "max": 304.7,
+          "samples": [
+            304.1,
+            304.1,
+            303.9,
+            302.4,
+            304.7,
+            302.8,
+            303.8
+          ]
+        },
+        "domContentLoaded": {
+          "median": 336.9,
+          "min": 331.2,
+          "max": 338.8,
+          "samples": [
+            336.6,
+            331.2,
+            337.9,
+            332.3,
+            338.8,
+            338.1,
+            336.9
+          ]
+        },
+        "hydrationClicks": {
+          "median": 2,
+          "min": 2,
+          "max": 2,
+          "samples": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "clientLoadCalls": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "jsTransferred": {
+          "median": 19498,
+          "min": 19498,
+          "max": 19498,
+          "samples": [
+            19498,
+            19498,
+            19498,
+            19498,
+            19498,
+            19498,
+            19498
+          ]
+        },
+        "htmlTransferred": {
+          "median": 7866,
+          "min": 7866,
+          "max": 7866,
+          "samples": [
+            7866,
+            7866,
+            7866,
+            7866,
+            7866,
+            7866,
+            7866
+          ]
+        }
+      }
+    }
+  }
+}

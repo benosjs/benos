@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -8,39 +9,46 @@ import benos from '../../packages/vite/dist/js/index.production.js'
 const framework = process.env.JFB_FRAMEWORK ?? 'benos'
 const root = fileURLToPath(new URL('.', import.meta.url))
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
-const tableFramework = framework.startsWith('table-')
-const entryExtension = tableFramework
-  ? 'tsx'
-  : framework === 'benos'
-    ? 'tsx'
-    : framework === 'solid' || framework === 'react'
-      ? 'jsx'
-      : 'js'
+// Row apps are src/main-<framework>.*; every other app (table-*, hello-*)
+// is src/<framework>.*, with whichever extension exists.
+const entry =
+  framework === 'benos'
+    ? '/src/main-benos.tsx'
+    : (() => {
+        const base = /^(table|hello)-/.test(framework)
+          ? framework
+          : `main-${framework}`
+        const extension = ['tsx', 'ts', 'jsx', 'js'].find((candidate) =>
+          existsSync(`${root}src/${base}.${candidate}`),
+        )
+        if (!extension) throw new Error(`No entry for ${framework} in src/`)
+        return `/src/${base}.${extension}`
+      })()
+// The framework an app is written in decides its compiler plugin.
+const family = framework.includes('benos')
+  ? 'benos'
+  : framework.includes('svelte')
+    ? 'svelte'
+    : framework.includes('vue')
+      ? 'vue'
+      : framework.includes('solid')
+        ? 'solid'
+        : 'react'
 
 const plugins = [
   {
     name: 'select-benchmark-entry',
     transformIndexHtml: {
       order: 'pre',
-      handler(html) {
-        return html.replace(
-          '/src/main-benos.js',
-          tableFramework
-            ? '/src/' + framework + '.' + entryExtension
-            : framework === 'benos'
-              ? '/src/main-benos.tsx'
-              : '/src/main-' + framework + '.' + entryExtension,
-        )
-      },
+      handler: (html) => html.replace('/src/main-benos.js', entry),
     },
   },
 ]
 
-if (framework === 'vue') plugins.push(vue())
-if (framework === 'svelte') plugins.push(svelte())
-if (framework === 'solid' || framework === 'table-solid') plugins.push(solid())
-if (framework === 'benos' || framework.startsWith('table-benos'))
-  plugins.push(benos({ optimization: 'safe' }))
+if (family === 'vue') plugins.push(vue())
+if (family === 'svelte') plugins.push(svelte())
+if (family === 'solid') plugins.push(solid())
+if (family === 'benos') plugins.push(benos({ optimization: 'safe' }))
 
 export default defineConfig({
   root,

@@ -1,0 +1,63 @@
+{
+  "node": "v26.10.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "versions": {
+    "preact": "1.14.5",
+    "alien": "3.2.1",
+    "solid": "1.9.20",
+    "solid2": "2.0.4"
+  },
+  "workloads": {
+    "signal read": {
+      "operations": 1000000,
+      "milliseconds": {
+        "Benos": 5.999459000000002,
+        "Preact Signals": 4.717792000000003,
+        "Alien Signals": 8.213250000000016,
+        "Solid reactive core": 5.832625000000007,
+        "Solid 2 signals": 8.310374999999993
+      }
+    },
+    "20-deep computed chain write + read": {
+      "operations": 10000,
+      "milliseconds": {
+        "Benos": 7.332916000000068,
+        "Preact Signals": 4.334958000000029,
+        "Alien Signals": 4.699999999999989,
+        "Solid reactive core": 25.114959,
+        "Solid 2 signals": 30.856291000000056
+      }
+    },
+    "200-effect fanout write": {
+      "operations": 200,
+      "milliseconds": {
+        "Benos": 2.1097500000000764,
+        "Preact Signals": 1.1585419999998976,
+        "Alien Signals": 1.2189160000000356,
+        "Solid reactive core": 3.7335409999999456,
+        "Solid 2 signals": 6.90666699999997
+      }
+    },
+    "dynamic dependency switch": {
+      "operations": 20000,
+      "milliseconds": {
+        "Benos": 3.5757919999999785,
+        "Preact Signals": 2.441208999999958,
+        "Alien Signals": 2.1962919999999713,
+        "Solid reactive core": 9.201958999999988,
+        "Solid 2 signals": 13.848333000000025
+      }
+    },
+    "repeated equal write": {
+      "operations": 100000,
+      "milliseconds": {
+        "Benos": 0.7183330000000296,
+        "Preact Signals": 0.6805839999999534,
+        "Alien Signals": 0.8883330000001024,
+        "Solid reactive core": 0.870040999999901,
+        "Solid 2 signals": 2.0357500000000073
+      }
+    }
+  }
+}

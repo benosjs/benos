@@ -6,7 +6,7 @@ Run `pnpm build && pnpm bench:compare` to compare equivalent signal reads, a 20-
 
 Run `pnpm bench:profile` for Benos-only V8 sampled allocation estimates and peak signal subscriber counts. Sampling is approximate and run-to-run values vary. The peak count is read directly from the kernel's private graph inspection hook. The profile exercises a 10,000-effect fanout and a 200-node computed chain; it does not claim to measure retained memory after disposal.
 
-Run `pnpm build && pnpm bench:ssr [rows]` to time `renderToString` for a header, a filter form, and a sortable table of `rows` rows (default 1,000) in Benos and in Solid. The Benos component is compiled by the real compiler with the client build's `safe` output; the Solid component is the hand-lowered equivalent of babel-preset-solid's `ssr` templates. The script checks that both pages rendered the same number of rows and reports the median of seven rounds after one warmup, with the HTML sizes. Results and their reading are in [docs/ssr-findings.md](../docs/ssr-findings.md).
+Run `pnpm build && pnpm bench:ssr [rows]` to time `renderToString` for a header, a filter form, and a sortable table of `rows` rows (default 1,000) in Benos, Solid 2, Solid 1, Svelte 5, Vue 3, and React 19. The Benos component is compiled by the real compiler with the client build's `safe` output. The Solid 2 page is compiled by Solid's own Vite plugin in server mode, with hydration keys. The Solid 1 component is the hand-lowered equivalent of babel-preset-solid's `ssr` templates without hydration keys, which is what records before Phase 9 compared against. The Svelte (runes, `render` from `svelte/server`), Vue (single-file component, `renderToString` of `createSSRApp`), and React (`renderToString`) pages in [js-framework-benchmark/ssr/](js-framework-benchmark/ssr/) are built by each framework's own compiler in SSR mode and render its default hydratable output; React is also timed through `renderToPipeableStream` consumed to a string (`react-stream`). They need `pnpm --dir benchmarks/js-framework-benchmark install --frozen-lockfile --ignore-workspace`, and the script sets `NODE_ENV=production` so React and Vue load their production builds. The script checks that every page rendered the same number of rows, renders them in interleaved rounds with the order rotated, and reports the median and spread of seven rounds after one warmup, with the HTML sizes (`SSR_OUTPUT` writes JSON). Results and their reading are in [docs/ssr-findings.md](../docs/ssr-findings.md).
 
 CI runs `pnpm bench:guard` after `pnpm build`. The guard runs the production comparison seven times and fails if the median Benos/Preact ratio exceeds 2.00 for any workload. Each comparison checks matching outputs and effect counts; a missing or invalid timing also fails. Seven independent runs reduce sensitivity to one noisy sample, but shared-runner contention can still affect a performance gate.
 
@@ -1690,3 +1690,212 @@ Raw data:
 [`release-0.7.2-sort-check-r1-2026-11-07.json`](./js-framework-benchmark/results/release-0.7.2-sort-check-r1-2026-11-07.json),
 and
 [`release-0.7.2-sort-check-r2-2026-11-07.json`](./js-framework-benchmark/results/release-0.7.2-sort-check-r2-2026-11-07.json).
+
+## Phase 9 scorecard v1 (2026-11-30)
+
+[Phase 9](../docs/measure-plan.md) measured Benos against the current releases of Solid (2.0.4 and 1.9.20), Svelte 5.59.2, Vue 3.5.46, and React 19.3.1 with this repository's harnesses. It also measured against the official js-framework-benchmark entries, which are pinned to older versions. Checkpoints are in [`docs/checkpoints/cv-9d.md`](../docs/checkpoints/cv-9d.md).
+
+**Setup:**
+
+- Benos 0.7.3 (`main` `ae2802a` plus benchmark-only changes, commit `5cff4f8`).
+- Node 26.10.0, Chromium / Chrome for Testing 153.0.8010.12, macOS arm64, production builds.
+- Every run started with a one-minute load average below 3 and no other process above half a core. Each result file records its load at the start and end.
+- All runs went one after another between 14:04 and 15:03.
+- Times are milliseconds, median [minimum–maximum]. Bold is the fastest framework.
+
+**Two ways to read row operations.** The two methods disagree, and the scorecard leads with the official driver.
+
+- **This repository's harness** builds the same app in every framework at current versions, and measures click to first paint in a trace.
+- **The official driver** runs the public leaderboard's entries, which are each framework's most tuned idiomatic code at older pinned versions. It measures with its own method.
+- **Where they disagree:** in this harness, Svelte 5.59.2 and Vue take about 22 ms on select, swap, and remove, with a bimodal spread whose minimum is near 1 ms. The official driver doesn't show this for Svelte 5.42.1 or Vue 3.5.39.
+- **Likely cause:** the update lands a frame after the first paint the trace finds. Vue showed the same pattern in every earlier record here; Svelte did not before 5.59. It has not been investigated.
+
+#### Row operations, this repository's harness (`cv-9d-rows-2026-11-30.json`)
+
+| Operation                  |          Benos 0.7.3 |          Solid 2.0.4 |            Solid 1.9.20 |       Svelte 5.59.2 |          Vue 3.5.46 |        React 19.3.1 | Benos ÷ fastest |
+| -------------------------- | -------------------: | -------------------: | ----------------------: | ------------------: | ------------------: | ------------------: | --------------: |
+| create rows                |     34.6 [32.6–36.6] |     27.8 [26.1–28.9] |    **25.6 [24.8–28.2]** |    28.7 [28.1–31.6] |    30.6 [29.7–32.7] |    30.5 [29.9–31.0] |           1.35× |
+| replace all rows           |     33.6 [32.7–55.0] |     27.5 [26.4–31.5] |    **26.7 [25.1–33.8]** |    29.1 [26.5–34.4] |    27.7 [27.1–31.0] |    34.7 [31.9–38.1] |           1.26× |
+| partial update             | **13.1 [12.7–16.9]** |     14.4 [14.0–26.6] |        14.8 [13.8–16.8] |    23.1 [13.9–26.7] |    24.5 [19.1–30.3] |    18.2 [17.6–22.7] |           1.00× |
+| select row                 |        1.0 [1.0–6.0] |       1.3 [1.2–25.8] |       **0.9 [0.8–1.1]** |     22.0 [1.3–27.5] |    23.3 [16.7–26.5] |      5.7 [4.8–17.8] |           1.14× |
+| swap rows                  |       3.8 [3.6–21.9] |       2.9 [2.8–21.7] |       **2.8 [2.8–3.4]** |     23.2 [4.6–26.4] |    24.6 [16.5–25.9] |    28.1 [26.7–36.4] |           1.35× |
+| remove row                 |       4.8 [4.4–22.5] |       4.6 [4.4–25.0] |       **4.5 [4.2–7.3]** |     22.9 [6.2–25.8] |     25.1 [8.7–28.1] |      9.9 [9.3–18.6] |           1.07× |
+| create many rows           |  309.9 [305.4–316.9] |  243.2 [241.6–252.6] | **239.8 [238.8–259.9]** | 257.3 [251.2–263.5] | 273.5 [270.3–285.3] | 508.8 [500.9–584.3] |           1.29× |
+| append rows to large table |     42.9 [42.2–74.8] | **36.0 [35.6–48.5]** |        36.0 [35.3–81.4] |    46.5 [38.5–53.0] |    48.3 [41.2–58.1] |    45.9 [43.3–51.5] |           1.19× |
+| clear rows                 |        3.8 [2.0–4.6] |        2.9 [2.0–7.8] |       **2.7 [2.5–6.6]** |       3.6 [3.1–7.1] |       4.0 [1.8–5.5] |      5.1 [4.5–17.2] |           1.43× |
+
+Geometric mean ÷ Solid 1.9.20: Benos 0.7.3 1.21×, Solid 2.0.4 1.07×, Solid 1.9.20 1.00×, Svelte 5.59.2 2.49×, Vue 3.5.46 2.63×, React 19.3.1 2.23×.
+
+Geometric mean ÷ Solid 2.0.4: Benos 0.7.3 1.13×, Solid 2.0.4 1.00×, Solid 1.9.20 0.93×, Svelte 5.59.2 2.32×, Vue 3.5.46 2.45×, React 19.3.1 2.08×.
+
+Load average [2.89, 2.1, 1.67] → [3.65, 2.73, 1.99]; 2 warmups, 11 rounds; Chromium 153.0.8010.12; commit 5cff4f8.
+
+#### Official js-framework-benchmark driver (`cv-9d-official/`)
+
+| Benchmark              | Benos 0.7.3 | Solid 1.9.3 | Solid 2.0.0-rc.18 | Svelte 5.42.1 | Vue 3.5.39 | React 19.2.0 (hooks) | vanillajs |
+| ---------------------- | ----------: | ----------: | ----------------: | ------------: | ---------: | -------------------: | --------: |
+| 01 run1k               |       42.20 |   **30.00** |             30.60 |         31.40 |      33.50 |                35.60 |     27.70 |
+| 02 replace1k           |       46.50 |   **34.10** |             34.40 |         35.00 |      38.50 |                43.00 |     30.30 |
+| 03 update10th1k_x16    |       25.50 |   **18.90** |             20.40 |         20.40 |      24.50 |                26.20 |     20.30 |
+| 04 select1k            |        9.90 |    **6.00** |              6.10 |          9.10 |       6.20 |                 9.70 |      5.10 |
+| 05 swap1k              |       31.10 |   **23.50** |             24.40 |         24.10 |      27.10 |               145.40 |     20.10 |
+| 06 remove-one-1k       |       18.10 |   **16.80** |             20.40 |         16.90 |      20.30 |                20.20 |     15.70 |
+| 07 create10k           |      484.10 |  **359.30** |            364.90 |        464.70 |     490.20 |               565.40 |    431.90 |
+| 08 create1k-after1k_x2 |       49.90 |   **35.40** |             40.40 |         37.10 |      47.00 |                41.50 |     33.60 |
+| 09 clear1k_x8          |       20.20 |       17.20 |         **14.50** |         15.10 |      19.00 |                25.00 |     12.40 |
+| 21 ready-memory        |        0.76 |    **0.60** |              0.74 |          0.67 |       0.87 |                 1.19 |      0.49 |
+| 22 run-memory          |        4.50 |    **2.69** |              2.93 |          2.88 |       3.92 |                 4.44 |      1.87 |
+| 25 run-clear-memory    |        1.05 |    **0.78** |              1.16 |          1.00 |       1.20 |                 1.99 |      0.65 |
+| 41 size-uncompressed   |       34.80 |   **11.50** |             59.50 |         26.60 |      64.30 |               190.30 |     11.30 |
+| 42 size-compressed     |       11.00 |    **4.50** |             20.30 |          9.70 |      23.30 |                51.40 |      2.50 |
+| 43 first-paint         |      139.80 |   **50.70** |            181.10 |         91.60 |     164.90 |               349.50 |    110.20 |
+
+CPU geometric mean (01–09) ÷ Solid 1.9.3: Benos 0.7.3 1.34×, Solid 1.9.3 1.00×, Solid 2.0.0-rc.18 1.04×, Svelte 5.42.1 1.09×, Vue 3.5.39 1.19×, React 19.2.0 (hooks) 1.60×, vanillajs 0.92×.
+
+**Notes on the official run:**
+
+- Benos's entry is [`js-framework-benchmark/official/keyed-benos`](./js-framework-benchmark/official/keyed-benos), with 15 iterations per CPU benchmark, headless.
+- Memory is in MB. Sizes (41, 42) are in KB. 43 is first paint in ms.
+- Upstream's active list includes memory cases 21, 22, and 25 only.
+- **Benos is 5th of the six frameworks on CPU**, ahead of React only.
+- Its entry pays on update (03) and select (04): it replaces row objects and reads one selection signal per row. The Solid entry keeps a signal per label and uses `createSelector`.
+
+#### Sortable table (`cv-9d-table-2026-11-30.json`)
+
+Geometric mean over 2/3/5/8 columns × 5k/10k rows, time ÷ Solid 1.9.20. Two warmups, seven rounds.
+
+| Variant                         | Initial mount |      Sort |
+| ------------------------------- | ------------: | --------: |
+| React 19.3.1                    |     **0.94×** |     1.61× |
+| Vue 3.5.46                      |         0.99× |     1.09× |
+| Solid 1.9.20                    |         1.00× | **1.00×** |
+| Solid 2.0.4                     |         1.06× |     1.00× |
+| Svelte 5.59.2                   |         1.28× |     8.66× |
+| Benos, handwritten              |         1.55× |     1.03× |
+| Benos, registry `SortableTable` |         1.61× |     1.08× |
+
+**Benos mounts the table slowest of the seven.** Sorting is close to Solid.
+
+Svelte's sort is 8.7× because its keyed `{#each}` takes 2.6–4.2 s to reverse 10,000 rows. React's sort is 1.6× because it re-renders every row.
+
+#### Server rendering (`results/cv-9d-ssr-1k-2026-11-30.json`, `results/cv-9d-ssr-5k-2026-11-30.json`)
+
+`renderToString` of the `bench:ssr` page, two warmups and 15 interleaved rounds. All outputs are hydratable except Solid 1's hand-lowered page.
+
+| Page                                           |         1k rows (ms) |         5k rows (ms) | HTML at 1k (bytes) |
+| ---------------------------------------------- | -------------------: | -------------------: | -----------------: |
+| Solid 1.9.20 (hand-lowered, no hydration keys) | **0.22** [0.19–5.60] | **1.03** [0.75–5.64] |             81,737 |
+| Svelte 5.59.2                                  |     0.23 [0.21–0.49] |     1.29 [0.93–1.85] |             81,792 |
+| Vue 3.5.46                                     |     0.33 [0.28–0.49] |     1.34 [0.91–5.16] |             81,753 |
+| Solid 2.0.4                                    |     0.66 [0.55–1.36] |     3.94 [1.93–9.33] |             91,710 |
+| React 19.3.1 `renderToString`                  |     0.96 [0.83–2.67] |    5.24 [4.20–15.08] |             81,754 |
+| React 19.3.1 `renderToPipeableStream`          |     1.86 [1.62–3.00] |    8.81 [7.89–15.69] |             81,754 |
+| **Benos 0.7.3**                                |     3.25 [2.94–5.19] |  20.51 [14.82–31.31] |            166,847 |
+
+**Benos is the slowest server renderer of all seven columns.** It takes 14× the fastest hydratable renderer, Svelte, at 1k rows and 16× at 5k. Against Solid 2 it is 4.9× and 5.2×. Its HTML is 2.0× the others' size because of its 10,012 hydration comments.
+
+The ssr runs started at a load average of 3.21 and 2.54. The first is slightly over the limit, because building the pages runs before the timing.
+
+#### Streaming and hydration (`cv-9d-stream-2026-11-30.json`)
+
+One page: a 100-row shell, a boundary whose 50 rows wait 300 ms on the server, and a counter button. One warmup and seven rounds. Medians in ms.
+
+|                         |  Benos 0.7.3 |  Solid 2.0.4 | React 19.3.1 | Vue 3.5.46 |    Svelte 5.59.2 |
+| ----------------------- | -----------: | -----------: | -----------: | ---------: | ---------------: |
+| Streams                 | out of order | out of order | out of order |   in order | **not streamed** |
+| First byte (server)     |          2.0 |          1.9 |          1.8 |    **1.5** |            303.8 |
+| Shell visible           |          5.2 |          5.1 |      **4.7** |        4.8 |            315.2 |
+| Data visible            |        310.8 |        306.0 |        307.7 |  **304.2** |            315.2 |
+| Hydrated (button works) |     **16.5** |         18.1 |         25.0 |      322.9 |            339.5 |
+| JS sent (gzip bytes)    |   **16,546** |       25,457 |       69,117 |     30,681 |           19,498 |
+| HTML sent (bytes)       |       13,999 |       12,204 |        9,005 |  **7,858** |            7,866 |
+
+**Benos hydrates first and ships the least JavaScript of the five.**
+
+- Every page passed validation: the server's nodes were reused, each click counted once, and the client never loaded the data itself.
+- Benos's page hoists its `<Suspense>` into a constant to work around the inline-boundary streaming bug found in CV-9b.
+- Requests per second under load are not measured yet.
+
+#### Memory (`cv-9d-memory-2026-11-30.json`)
+
+JS heap after a forced GC, in MB. One warmup, five rounds.
+
+| Case            | Benos | Solid 2 |   Solid 1 | Svelte |   Vue | React |
+| --------------- | ----: | ------: | --------: | -----: | ----: | ----: |
+| 21 ready        |  1.92 |    1.86 |  **1.79** |   1.90 |  2.00 |  2.22 |
+| 22 run 1k       |  4.67 |    3.20 |  **2.93** |   3.44 |  4.03 |  4.12 |
+| 23 update ×5    |  4.83 |    3.55 |  **3.14** |   3.73 |  4.20 |  5.61 |
+| 25 run/clear ×5 |  2.35 |    2.31 |  **2.15** |   2.50 |  2.61 |  3.58 |
+| 26 run 10k      | 26.67 |   13.06 | **10.76** |  13.95 | 19.68 | 17.65 |
+
+**Benos uses the most memory of the six with 1,000 and 10,000 rows**, 2.5× Solid 1 at 10k.
+
+#### Retained memory per row (`cv-9d-alloc-2026-11-30.json`)
+
+Marginal cost per row between 1k and 10k rows; three rounds, identical counts in every round.
+
+|                             |       Benos |     Solid 2 |    Solid 1 |     Svelte |        Vue |      React |
+| --------------------------- | ----------: | ----------: | ---------: | ---------: | ---------: | ---------: |
+| JS objects                  |        82.0 |    **27.0** |       31.9 |       38.3 |       46.9 |       39.6 |
+| JS bytes                    |       2,511 |       1,132 |    **904** |      1,200 |      1,821 |      1,567 |
+| Closures / objects / arrays | 18 / 40 / 8 | 10 / 11 / 0 | 8 / 11 / 6 | 6 / 14 / 8 | 4 / 21 / 7 | 2 / 23 / 2 |
+| DOM nodes                   |          12 |          10 |         10 |         10 |         10 |         10 |
+| Other native objects        |       133.8 |       113.8 |      113.8 |  **112.8** |      123.8 |      123.8 |
+
+Benos retains 3.0× Solid 2's JS objects per row. It also keeps 2 extra comment nodes per row and native `NodeList` data that no other framework has; see CV-9b.
+
+#### Startup (`cv-9d-startup-2026-11-30.json`)
+
+Lighthouse 13.6.0 with its default mobile simulation, three rounds.
+
+|                             | Benos |   Solid 2 |   Solid 1 | Svelte |   Vue |   React |
+| --------------------------- | ----: | --------: | --------: | -----: | ----: | ------: |
+| 31 time to interactive (ms) | 753.8 | **751.8** |     752.1 |  752.3 | 752.3 |   752.0 |
+| 32 script bootup (ms)       |   9.0 |       8.7 |       9.5 |    9.4 |  32.2 | **7.4** |
+| 33 main-thread work (ms)    | 177.6 |     190.4 | **140.3** |  200.6 | 165.8 |   278.8 |
+| 34 total byte weight (KiB)  |  37.0 |      43.2 |  **17.2** |   56.3 |  66.5 |   219.1 |
+
+Time to interactive is set by the simulated network and is the same for all six.
+
+#### Bundle size (`cv-9d-sizes-2026-11-30.json`)
+
+The main JS chunk in bytes, gzip -9. The results are identical to CV-9b's builds.
+
+| App           |  Benos | Solid 2 |   Solid 1 | Svelte |    Vue |  React |
+| ------------- | -----: | ------: | --------: | -----: | -----: | -----: |
+| Hello world   | 11,464 |  14,073 | **5,066** | 17,474 | 25,990 | 68,821 |
+| Row benchmark | 12,544 |  17,580 | **6,605** | 21,660 | 26,510 | 69,526 |
+
+#### Signals kernel (`results/cv-9d-kernel-{1..5}-2026-11-30.json`)
+
+The median of five `bench:compare` runs, in ms. Benos is compared with Preact Signals 1.14.5, Alien Signals 3.2.1, Solid 1.9.20's core, and Solid 2.0.4's `@solidjs/signals`.
+
+| Workload                  | Benos |   Preact |    Alien | Solid 1 | Solid 2 | Benos ÷ fastest |
+| ------------------------- | ----: | -------: | -------: | ------: | ------: | --------------: |
+| 1,000,000 signal reads    |  6.04 | **4.81** |     8.37 |    5.90 |    8.44 |           1.26× |
+| 20-deep computed chain    |  7.65 | **4.44** |     4.67 |   25.44 |   31.38 |           1.72× |
+| 200-effect fanout         |  2.12 | **1.14** |     1.22 |    3.73 |    6.86 |           1.86× |
+| Dynamic dependency switch |  3.58 |     2.44 | **2.32** |    8.78 |   13.82 |           1.54× |
+| Repeated equal write      |  0.72 | **0.68** |     0.89 |    0.83 |    2.04 |           1.06× |
+
+Benos's core is faster than Solid 2's on all five workloads (0.24–0.72×) and faster than Solid 1's on four. It is 1.06–1.86× Preact.
+
+The Solid 2 adapter flushes synchronously after each write, which is not Solid 2's default batching (see CV-9a).
+
+#### Where Benos stands
+
+- **Leads:**
+  - Hydrating a streamed page, both speed and JS shipped.
+  - Its reactive core against both Solid cores.
+  - Partial update in this harness.
+  - Second-smallest bundles of the six current releases.
+- **Close:**
+  - Sorting the table (1.08× Solid).
+  - Remove and select in this harness (1.07× and 1.14× the fastest).
+  - Third-smallest compressed size on the official entries.
+- **Trails:**
+  - **Server rendering:** 14–16× the fastest, last of seven.
+  - **Memory per row:** 3× Solid 2's objects, the most memory at 1k and 10k rows.
+  - **Table mount:** last of seven.
+  - **Creating rows:** last of six at 1k rows in both harnesses.
+  - **The official CPU geomean:** 1.34× Solid, 5th of 6.

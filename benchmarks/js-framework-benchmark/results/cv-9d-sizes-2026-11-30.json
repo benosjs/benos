@@ -1,0 +1,136 @@
+{
+  "protocol": "Main JS chunk of each production build (vite build, esbuild minify, target es2022): minified bytes, gzip level 9 and brotli quality 11 (node:zlib)",
+  "node": "v26.10.0",
+  "platform": "darwin arm64",
+  "commit": "5cff4f8 (uncommitted changes)",
+  "versions": {
+    "benos": "0.7.3",
+    "solid-js (Solid 1)": "1.9.20",
+    "vite-plugin-solid": "2.11.17",
+    "solid-js (Solid 2)": "2.0.4",
+    "@solidjs/web": "2.0.4",
+    "@solidjs/vite-plugin": "3.0.1",
+    "svelte": "5.59.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "vue": "3.5.46",
+    "@vitejs/plugin-vue": "6.0.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.0"
+  },
+  "loadAverage": [
+    3.05,
+    3.44,
+    3.13
+  ],
+  "apps": {
+    "hello-benos": {
+      "kind": "hello",
+      "framework": "benos",
+      "file": "dist/hello-benos/assets/index-CXJERyt3.js",
+      "minified": 33024,
+      "gzip": 11464,
+      "brotli": 10380,
+      "otherJsChunks": []
+    },
+    "hello-solid2": {
+      "kind": "hello",
+      "framework": "solid2",
+      "file": "dist/hello-solid2/assets/index-CUqoBvGp.js",
+      "minified": 34044,
+      "gzip": 14073,
+      "brotli": 12908,
+      "otherJsChunks": []
+    },
+    "hello-solid": {
+      "kind": "hello",
+      "framework": "solid",
+      "file": "dist/hello-solid/assets/index-DcrmrJPS.js",
+      "minified": 12751,
+      "gzip": 5066,
+      "brotli": 4613,
+      "otherJsChunks": []
+    },
+    "hello-svelte": {
+      "kind": "hello",
+      "framework": "svelte",
+      "file": "dist/hello-svelte/assets/index-BhhGoIZD.js",
+      "minified": 45441,
+      "gzip": 17474,
+      "brotli": 15872,
+      "otherJsChunks": []
+    },
+    "hello-vue": {
+      "kind": "hello",
+      "framework": "vue",
+      "file": "dist/hello-vue/assets/index-CJ5UcVsG.js",
+      "minified": 65589,
+      "gzip": 25990,
+      "brotli": 23636,
+      "otherJsChunks": []
+    },
+    "hello-react": {
+      "kind": "hello",
+      "framework": "react",
+      "file": "dist/hello-react/assets/index-CXL-JQy2.js",
+      "minified": 221305,
+      "gzip": 68821,
+      "brotli": 59388,
+      "otherJsChunks": []
+    },
+    "benos": {
+      "kind": "rows",
+      "framework": "benos",
+      "file": "dist/benos/assets/index-ByNwHTE0.js",
+      "minified": 36435,
+      "gzip": 12544,
+      "brotli": 11401,
+      "otherJsChunks": []
+    },
+    "solid2": {
+      "kind": "rows",
+      "framework": "solid2",
+      "file": "dist/solid2/assets/index-Cy00nTWF.js",
+      "minified": 42789,
+      "gzip": 17580,
+      "brotli": 16070,
+      "otherJsChunks": []
+    },
+    "solid": {
+      "kind": "rows",
+      "framework": "solid",
+      "file": "dist/solid/assets/index-UGYgViFU.js",
+      "minified": 16173,
+      "gzip": 6605,
+      "brotli": 6055,
+      "otherJsChunks": []
+    },
+    "svelte": {
+      "kind": "rows",
+      "framework": "svelte",
+      "file": "dist/svelte/assets/index-NN4maAWh.js",
+      "minified": 56211,
+      "gzip": 21660,
+      "brotli": 19752,
+      "otherJsChunks": []
+    },
+    "vue": {
+      "kind": "rows",
+      "framework": "vue",
+      "file": "dist/vue/assets/index-CQcXz5VE.js",
+      "minified": 66613,
+      "gzip": 26510,
+      "brotli": 24101,
+      "otherJsChunks": []
+    },
+    "react": {
+      "kind": "rows",
+      "framework": "react",
+      "file": "dist/react/assets/index-Dt6TwGoG.js",
+      "minified": 222816,
+      "gzip": 69526,
+      "brotli": 60065,
+      "otherJsChunks": []
+    }
+  }
+}

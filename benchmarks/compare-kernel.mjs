@@ -8,6 +8,16 @@ import * as alien from 'alien-signals'
 // The default Node entry is Solid's server build, which disables client effects.
 import * as solid from 'solid-js/dist/solid.js'
 
+// Solid 2's reactive core, from the separate Solid 2 install used by the
+// framework benchmarks. CI does not install it, so it is optional here.
+const solid2Root = new URL(
+  './js-framework-benchmark/solid2/node_modules/@solidjs/signals/',
+  import.meta.url,
+)
+const solid2 = await import(
+  new URL('dist/prod/index.js', solid2Root).href
+).catch(() => undefined)
+
 const productionCode = readFileSync(
   new URL('../packages/core/dist/js/index.production.js', import.meta.url),
   'utf8',
@@ -73,6 +83,34 @@ const adapters = [
     effect: (fn) => solid.createRenderEffect(fn),
     scope: (setup) => solid.createRoot((dispose) => (setup(), dispose)),
   },
+  ...(solid2
+    ? [
+        {
+          // Solid 2 batches writes until a microtask; these workloads read
+          // right after each write, so the adapter flushes synchronously,
+          // as Solid 2 code that needs the new value at once does.
+          name: 'Solid 2 signals',
+          signal(initial) {
+            const [get, set] = solid2.createSignal(initial)
+            return {
+              get,
+              set: (next) => {
+                set(next)
+                solid2.flush()
+              },
+            }
+          },
+          computed: (fn) => solid2.createMemo(fn),
+          effect: (fn) => solid2.createRenderEffect(fn, () => {}),
+          scope: (setup) =>
+            solid2.createRoot((dispose) => {
+              setup()
+              solid2.flush()
+              return dispose
+            }),
+        },
+      ]
+    : []),
 ]
 
 let preactStops = []
@@ -214,6 +252,10 @@ const report = {
     preact: version('@preact/signals-core'),
     alien: version('alien-signals'),
     solid: version('solid-js'),
+    solid2: solid2
+      ? JSON.parse(readFileSync(new URL('package.json', solid2Root), 'utf8'))
+          .version
+      : 'not installed',
   },
   workloads: {},
 }
@@ -221,7 +263,8 @@ if (!jsonOutput) {
   process.stdout.write(
     `Node ${report.node}; ${report.platform} ${report.arch}; ` +
       `@preact/signals-core ${report.versions.preact}; ` +
-      `alien-signals ${report.versions.alien}; solid-js ${report.versions.solid}\n`,
+      `alien-signals ${report.versions.alien}; solid-js ${report.versions.solid}; ` +
+      `@solidjs/signals ${report.versions.solid2}\n`,
   )
   process.stdout.write(
     'Six rounds per case (first warmup); median of five timed samples.\n',

@@ -1,0 +1,384 @@
+{
+  "protocol": "js-framework-benchmark startup cases 31-34 (webdriver-ts Lighthouse)",
+  "browser": "Chrome/153.0.8010.12",
+  "lighthouse": "13.6.0",
+  "lighthouseSettings": {
+    "formFactor": "mobile",
+    "throttlingMethod": "simulate",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    }
+  },
+  "node": "v26.10.0",
+  "platform": "darwin arm64",
+  "commit": "5cff4f8 (uncommitted changes)",
+  "versions": {
+    "benos": "0.7.3",
+    "solid-js (Solid 1)": "1.9.20",
+    "vite-plugin-solid": "2.11.17",
+    "solid-js (Solid 2)": "2.0.4",
+    "@solidjs/web": "2.0.4",
+    "@solidjs/vite-plugin": "3.0.1",
+    "svelte": "5.59.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "vue": "3.5.46",
+    "@vitejs/plugin-vue": "6.0.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.0"
+  },
+  "loadAverage": {
+    "start": [
+      2.83,
+      3.17,
+      2.9
+    ],
+    "end": [
+      2.84,
+      3.07,
+      2.89
+    ]
+  },
+  "measurement": "Lighthouse navigation, performance category, default settings, one fresh Chromium per sample; each value is the audit's numericValue (total-byte-weight divided by 1024).",
+  "rounds": 3,
+  "metrics": [
+    {
+      "id": "31_startup-ci",
+      "label": "consistently interactive",
+      "audit": "interactive",
+      "unit": "ms"
+    },
+    {
+      "id": "32_startup-bt",
+      "label": "script bootup time",
+      "audit": "bootup-time",
+      "unit": "ms"
+    },
+    {
+      "id": "33_startup-mainthreadcost",
+      "label": "main thread work cost",
+      "audit": "mainthread-work-breakdown",
+      "unit": "ms"
+    },
+    {
+      "id": "34_startup-totalbytes",
+      "label": "total kilobyte weight",
+      "audit": "total-byte-weight",
+      "unit": "KiB"
+    }
+  ],
+  "frameworks": {
+    "benos": {
+      "31_startup-ci": {
+        "label": "consistently interactive",
+        "unit": "ms",
+        "median": 753.8444,
+        "min": 751.5815,
+        "max": 759.6968999999999,
+        "samples": [
+          759.6968999999999,
+          753.8444,
+          751.5815
+        ]
+      },
+      "32_startup-bt": {
+        "label": "script bootup time",
+        "unit": "ms",
+        "median": 9.032,
+        "min": 8.975999999999999,
+        "max": 24.972,
+        "samples": [
+          24.972,
+          8.975999999999999,
+          9.032
+        ]
+      },
+      "33_startup-mainthreadcost": {
+        "label": "main thread work cost",
+        "unit": "ms",
+        "median": 177.61600000000007,
+        "min": 154.33599999999998,
+        "max": 246.86,
+        "samples": [
+          246.86,
+          177.61600000000007,
+          154.33599999999998
+        ]
+      },
+      "34_startup-totalbytes": {
+        "label": "total kilobyte weight",
+        "unit": "KiB",
+        "median": 37.0166015625,
+        "min": 37.0166015625,
+        "max": 37.0166015625,
+        "samples": [
+          37.0166015625,
+          37.0166015625,
+          37.0166015625
+        ]
+      }
+    },
+    "solid2": {
+      "31_startup-ci": {
+        "label": "consistently interactive",
+        "unit": "ms",
+        "median": 751.8307,
+        "min": 751.8139000000001,
+        "max": 752.2592,
+        "samples": [
+          751.8307,
+          751.8139000000001,
+          752.2592
+        ]
+      },
+      "32_startup-bt": {
+        "label": "script bootup time",
+        "unit": "ms",
+        "median": 8.736,
+        "min": 8.312,
+        "max": 10.187999999999999,
+        "samples": [
+          10.187999999999999,
+          8.312,
+          8.736
+        ]
+      },
+      "33_startup-mainthreadcost": {
+        "label": "main thread work cost",
+        "unit": "ms",
+        "median": 190.42800000000005,
+        "min": 165.91199999999992,
+        "max": 273.67599999999993,
+        "samples": [
+          190.42800000000005,
+          165.91199999999992,
+          273.67599999999993
+        ]
+      },
+      "34_startup-totalbytes": {
+        "label": "total kilobyte weight",
+        "unit": "KiB",
+        "median": 43.2216796875,
+        "min": 43.2216796875,
+        "max": 43.2216796875,
+        "samples": [
+          43.2216796875,
+          43.2216796875,
+          43.2216796875
+        ]
+      }
+    },
+    "solid": {
+      "31_startup-ci": {
+        "label": "consistently interactive",
+        "unit": "ms",
+        "median": 752.0723,
+        "min": 752.0597,
+        "max": 752.4688000000001,
+        "samples": [
+          752.0597,
+          752.0723,
+          752.4688000000001
+        ]
+      },
+      "32_startup-bt": {
+        "label": "script bootup time",
+        "unit": "ms",
+        "median": 9.472000000000001,
+        "min": 8.228,
+        "max": 9.956000000000001,
+        "samples": [
+          9.472000000000001,
+          8.228,
+          9.956000000000001
+        ]
+      },
+      "33_startup-mainthreadcost": {
+        "label": "main thread work cost",
+        "unit": "ms",
+        "median": 140.28799999999995,
+        "min": 138.58,
+        "max": 224.23600000000008,
+        "samples": [
+          138.58,
+          140.28799999999995,
+          224.23600000000008
+        ]
+      },
+      "34_startup-totalbytes": {
+        "label": "total kilobyte weight",
+        "unit": "KiB",
+        "median": 17.2294921875,
+        "min": 17.2294921875,
+        "max": 17.2294921875,
+        "samples": [
+          17.2294921875,
+          17.2294921875,
+          17.2294921875
+        ]
+      }
+    },
+    "svelte": {
+      "31_startup-ci": {
+        "label": "consistently interactive",
+        "unit": "ms",
+        "median": 752.2639999999999,
+        "min": 752.2524000000001,
+        "max": 752.3223,
+        "samples": [
+          752.3223,
+          752.2639999999999,
+          752.2524000000001
+        ]
+      },
+      "32_startup-bt": {
+        "label": "script bootup time",
+        "unit": "ms",
+        "median": 9.411999999999999,
+        "min": 8.188,
+        "max": 16.195999999999998,
+        "samples": [
+          16.195999999999998,
+          8.188,
+          9.411999999999999
+        ]
+      },
+      "33_startup-mainthreadcost": {
+        "label": "main thread work cost",
+        "unit": "ms",
+        "median": 200.612,
+        "min": 171.644,
+        "max": 209.00800000000015,
+        "samples": [
+          200.612,
+          209.00800000000015,
+          171.644
+        ]
+      },
+      "34_startup-totalbytes": {
+        "label": "total kilobyte weight",
+        "unit": "KiB",
+        "median": 56.3291015625,
+        "min": 56.3291015625,
+        "max": 56.3291015625,
+        "samples": [
+          56.3291015625,
+          56.3291015625,
+          56.3291015625
+        ]
+      }
+    },
+    "vue": {
+      "31_startup-ci": {
+        "label": "consistently interactive",
+        "unit": "ms",
+        "median": 752.2945,
+        "min": 752.0534,
+        "max": 753.8167000000001,
+        "samples": [
+          753.8167000000001,
+          752.2945,
+          752.0534
+        ]
+      },
+      "32_startup-bt": {
+        "label": "script bootup time",
+        "unit": "ms",
+        "median": 32.19999999999998,
+        "min": 9.111999999999998,
+        "max": 32.499999999999986,
+        "samples": [
+          9.111999999999998,
+          32.499999999999986,
+          32.19999999999998
+        ]
+      },
+      "33_startup-mainthreadcost": {
+        "label": "main thread work cost",
+        "unit": "ms",
+        "median": 165.76799999999992,
+        "min": 126.81999999999992,
+        "max": 231.80400000000003,
+        "samples": [
+          126.81999999999992,
+          165.76799999999992,
+          231.80400000000003
+        ]
+      },
+      "34_startup-totalbytes": {
+        "label": "total kilobyte weight",
+        "unit": "KiB",
+        "median": 66.4951171875,
+        "min": 66.4951171875,
+        "max": 66.4951171875,
+        "samples": [
+          66.4951171875,
+          66.4951171875,
+          66.4951171875
+        ]
+      }
+    },
+    "react": {
+      "31_startup-ci": {
+        "label": "consistently interactive",
+        "unit": "ms",
+        "median": 752.0224000000001,
+        "min": 751.5495000000001,
+        "max": 752.2855999999999,
+        "samples": [
+          752.0224000000001,
+          751.5495000000001,
+          752.2855999999999
+        ]
+      },
+      "32_startup-bt": {
+        "label": "script bootup time",
+        "unit": "ms",
+        "median": 7.428000000000001,
+        "min": 6.868,
+        "max": 21.232,
+        "samples": [
+          6.868,
+          21.232,
+          7.428000000000001
+        ]
+      },
+      "33_startup-mainthreadcost": {
+        "label": "main thread work cost",
+        "unit": "ms",
+        "median": 278.81999999999994,
+        "min": 170.09199999999998,
+        "max": 299.532,
+        "samples": [
+          170.09199999999998,
+          299.532,
+          278.81999999999994
+        ]
+      },
+      "34_startup-totalbytes": {
+        "label": "total kilobyte weight",
+        "unit": "KiB",
+        "median": 219.0556640625,
+        "min": 219.0556640625,
+        "max": 219.0556640625,
+        "samples": [
+          219.0556640625,
+          219.0556640625,
+          219.0556640625
+        ]
+      }
+    }
+  }
+}

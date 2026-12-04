@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import {
   createReadStream,
   existsSync,
@@ -10,11 +9,17 @@ import { createServer } from 'node:http'
 import { extname, normalize, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
+import { buildFramework, commit, load, versions } from './frameworks.mjs'
 
 const benchmarkRoot = fileURLToPath(new URL('.', import.meta.url))
-const repoRoot = resolve(benchmarkRoot, '../..')
-const config = resolve(benchmarkRoot, 'vite.config.mjs')
-const frameworks = ['benos', 'solid', 'svelte', 'vue', 'react']
+const frameworks = process.env.JFB_FRAMEWORKS?.split(',') ?? [
+  'benos',
+  'solid2',
+  'solid',
+  'svelte',
+  'vue',
+  'react',
+]
 const rounds = Number(process.env.JFB_ROUNDS ?? 3)
 const warmups = Number(process.env.JFB_WARMUPS ?? 2)
 const port = Number(process.env.JFB_PORT ?? 4310)
@@ -87,14 +92,6 @@ const selectedOperations = requestedOperations
 function median(values) {
   const sorted = [...values].sort((left, right) => left - right)
   return sorted[Math.floor(sorted.length / 2)]
-}
-
-function build(framework) {
-  execFileSync('pnpm', ['exec', 'vite', 'build', '--config', config], {
-    cwd: repoRoot,
-    env: { ...process.env, JFB_FRAMEWORK: framework },
-    stdio: 'inherit',
-  })
 }
 
 function contentType(path) {
@@ -317,6 +314,9 @@ const report = {
   browser: await browser.version(),
   node: process.version,
   platform: `${process.platform} ${process.arch}`,
+  commit: commit(),
+  versions: versions(),
+  loadAverage: { start: load() },
   measurement:
     measureMode === 'trace'
       ? 'Chrome trace click-to-paint duration (commit/layout fallback)'
@@ -336,7 +336,7 @@ const report = {
 }
 
 try {
-  for (const framework of frameworks) build(framework)
+  for (const framework of frameworks) buildFramework(framework)
   const servers = {}
   for (const [index, framework] of frameworks.entries())
     servers[framework] = {
@@ -362,6 +362,7 @@ try {
   }
 } finally {
   await browser.close()
+  report.loadAverage.end = load()
 }
 
 writeFileSync(
