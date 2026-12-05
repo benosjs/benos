@@ -20,6 +20,7 @@ export const RELEASE_PACKAGES = [
   '@benosjs/vite',
   '@benosjs/eslint-plugin',
   '@benosjs/primitives',
+  '@benosjs/pixel',
   'benos',
   'create-benos',
 ]
