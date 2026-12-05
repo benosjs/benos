@@ -1,0 +1,68 @@
+@import './pixel-tokens.css';
+
+/*
+ * Navigation components: bars, menus, trails and trees for moving around a site.
+ * Part of the kit. Uses the --benos-pixel-* variables defined in kit.css.
+ */
+/* --- Navbar -------------------------------------------------------------------- */
+/* A top bar. The brand sits on the left and the links are pushed to the right. */
+.benos-pixel-navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.benos-pixel-navbar__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-navbar__link {
+  display: block;
+  padding: 4px 6px;
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.benos-pixel-navbar__link:hover {
+  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, transparent);
+}
+
+/* The current page gets a thick accent bar under its link. */
+.benos-pixel-navbar__link[aria-current='page'] {
+  box-shadow: inset 0 -4px 0 var(--benos-pixel-accent);
+}
+
+.benos-pixel-navbar__brand:focus-visible,
+.benos-pixel-navbar__link:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}

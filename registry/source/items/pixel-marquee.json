@@ -1,0 +1,22 @@
+{
+  "name": "pixel-marquee",
+  "title": "Pixel marquee",
+  "description": "A strip of items that scrolls sideways in a loop. Pauses on hover and stops for reduced motion.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-marquee.css",
+      "target": "css/pixel-marquee.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-marquee.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

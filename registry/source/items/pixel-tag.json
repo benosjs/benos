@@ -1,0 +1,22 @@
+{
+  "name": "pixel-tag",
+  "title": "Pixel tag",
+  "description": "A small flat label for categories. Lighter than a badge, with an optional dot.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-tag.css",
+      "target": "css/pixel-tag.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-tag.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

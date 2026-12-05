@@ -1,0 +1,43 @@
+@import './pixel-tokens.css';
+
+/* --- Blockquote ---------------------------------------------------------------- */
+.benos-pixel-blockquote {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 0 4px 16px;
+  border-left: 8px solid var(--benos-pixel-accent);
+  color: var(--benos-pixel-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.benos-pixel-blockquote__text {
+  margin: 0;
+}
+
+/* The attribution line, with a small square before the name. */
+.benos-pixel-blockquote__cite {
+  display: block;
+  margin-top: 8px;
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.benos-pixel-blockquote__cite::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  background: var(--benos-pixel-ink);
+}
+
+.benos-pixel-blockquote--boxed {
+  padding: 12px 16px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-left: 8px solid var(--benos-pixel-accent);
+  background: var(--benos-pixel-surface);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}

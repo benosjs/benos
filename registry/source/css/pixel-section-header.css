@@ -1,0 +1,42 @@
+@import './pixel-tokens.css';
+
+/* --- Section header ------------------------------------------------------------ */
+.benos-pixel-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-section-header__text {
+  min-width: 0;
+}
+
+.benos-pixel-section-header__label {
+  display: block;
+  margin: 0 0 2px;
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.benos-pixel-section-header__title {
+  margin: 0;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The extra margin leaves room for a button's shadow above the rule. */
+.benos-pixel-section-header__action {
+  flex-shrink: 0;
+  margin-bottom: var(--benos-pixel-shadow);
+}

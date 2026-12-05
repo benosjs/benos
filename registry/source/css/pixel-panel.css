@@ -1,0 +1,41 @@
+@import './pixel-tokens.css';
+
+/* --- Panel --------------------------------------------------------------------- */
+.benos-pixel-panel {
+  box-sizing: border-box;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-panel__title {
+  margin: 0;
+  padding: 6px 12px;
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.benos-pixel-panel--accent .benos-pixel-panel__title {
+  border-bottom: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-panel__body {
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.benos-pixel-panel__body > :first-child {
+  margin-top: 0;
+}
+
+.benos-pixel-panel__body > :last-child {
+  margin-bottom: 0;
+}

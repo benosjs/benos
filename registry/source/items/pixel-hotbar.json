@@ -1,0 +1,22 @@
+{
+  "name": "pixel-hotbar",
+  "title": "Pixel hotbar",
+  "description": "A row of numbered quick slots with one active, for tools or abilities.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-hotbar.css",
+      "target": "css/pixel-hotbar.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-hotbar.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

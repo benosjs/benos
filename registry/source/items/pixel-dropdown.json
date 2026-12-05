@@ -1,0 +1,22 @@
+{
+  "name": "pixel-dropdown",
+  "title": "Pixel dropdown",
+  "description": "A button that opens a small menu panel below it. Built on details and summary.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-dropdown.css",
+      "target": "css/pixel-dropdown.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-dropdown.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+@import './pixel-tokens.css';
+
+/* --- Sticky note --------------------------------------------------------------- */
+.benos-pixel-sticky-note {
+  --benos-pixel-sticky-note-bg: color-mix(
+    in srgb,
+    var(--benos-pixel-accent) 18%,
+    var(--benos-pixel-surface)
+  );
+
+  position: relative;
+  box-sizing: border-box;
+  padding: 12px 12px 20px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-sticky-note-bg);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+/* The folded corner: a darker square flap in the bottom right. */
+.benos-pixel-sticky-note::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-top: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-left: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: color-mix(in srgb, var(--benos-pixel-ink) 25%, var(--benos-pixel-sticky-note-bg));
+}
+
+.benos-pixel-sticky-note--accent {
+  --benos-pixel-sticky-note-bg: var(--benos-pixel-accent);
+
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-sticky-note--paper {
+  --benos-pixel-sticky-note-bg: var(--benos-pixel-paper);
+}
+
+.benos-pixel-sticky-note__title {
+  margin: 0 0 4px;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.benos-pixel-sticky-note__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}

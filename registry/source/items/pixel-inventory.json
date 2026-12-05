@@ -1,0 +1,22 @@
+{
+  "name": "pixel-inventory",
+  "title": "Pixel inventory",
+  "description": "A grid of square item slots. Slots can be filled, empty or selected.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-inventory.css",
+      "target": "css/pixel-inventory.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-inventory.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

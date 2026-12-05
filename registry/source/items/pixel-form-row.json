@@ -1,0 +1,27 @@
+{
+  "name": "pixel-form-row",
+  "title": "Pixel form row",
+  "description": "A label on the left and a control on the right. Stacks when the row is narrow.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-input",
+    "pixel-select",
+    "pixel-textarea"
+  ],
+  "files": [
+    {
+      "path": "pixel-form-row.css",
+      "target": "css/pixel-form-row.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-form-row.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-menu",
+  "title": "Pixel menu",
+  "description": "A vertical list of actions or links, with a current item, a divider and a disabled item.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-menu.css",
+      "target": "css/pixel-menu.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-menu.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

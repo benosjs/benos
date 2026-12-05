@@ -1,0 +1,37 @@
+@import './pixel-tokens.css';
+
+/* --- Form row ---------------------------------------------------------------- */
+/*
+ * Label on the left, control on the right. When the row is too narrow for both,
+ * the control wraps under the label. It follows the row's own width, not the screen's.
+ */
+.benos-pixel-form-row {
+  --benos-pixel-form-row-label: 120px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-form-row + .benos-pixel-form-row {
+  margin-top: 14px;
+}
+
+.benos-pixel-form-row--top {
+  align-items: flex-start;
+}
+
+.benos-pixel-form-row__label {
+  flex: 0 0 var(--benos-pixel-form-row-label);
+  box-sizing: border-box;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.benos-pixel-form-row__control {
+  flex: 1 1 180px;
+  min-width: 0;
+}

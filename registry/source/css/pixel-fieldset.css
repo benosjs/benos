@@ -1,0 +1,44 @@
+@import './pixel-tokens.css';
+
+/* --- Fieldset ---------------------------------------------------------------- */
+/* For a real fieldset element. The browser places the legend on the top border. */
+.benos-pixel-fieldset {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 16px 16px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-fieldset--flat {
+  box-shadow: none;
+}
+
+.benos-pixel-fieldset__legend {
+  padding: 0 8px;
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Stacks the controls inside with even gaps. */
+.benos-pixel-fieldset__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.benos-pixel-fieldset:disabled {
+  border-color: var(--benos-pixel-muted);
+  box-shadow: none;
+}
+
+.benos-pixel-fieldset:disabled .benos-pixel-fieldset__legend {
+  color: var(--benos-pixel-muted);
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-sticky-note",
+  "title": "Pixel sticky note",
+  "description": "A coloured note with a folded corner, for reminders and short asides.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-grid"],
+  "files": [
+    {
+      "path": "pixel-sticky-note.css",
+      "target": "css/pixel-sticky-note.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-sticky-note.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

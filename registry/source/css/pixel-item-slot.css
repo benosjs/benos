@@ -1,0 +1,52 @@
+@import './pixel-tokens.css';
+
+/* --- Item slot ----------------------------------------------------------------- */
+/* One framed item. The rarity variants recolour the border and the shadow. */
+.benos-pixel-item-slot {
+  --benos-pixel-item-slot-color: var(--benos-pixel-ink);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-item-slot-color);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0
+    var(--benos-pixel-item-slot-color);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.benos-pixel-item-slot__count {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 3px;
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  font-family: var(--benos-pixel-font);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.benos-pixel-item-slot--uncommon {
+  --benos-pixel-item-slot-color: var(--benos-pixel-success);
+}
+
+.benos-pixel-item-slot--rare {
+  --benos-pixel-item-slot-color: var(--benos-pixel-accent);
+}
+
+.benos-pixel-item-slot--cursed {
+  --benos-pixel-item-slot-color: var(--benos-pixel-danger);
+}
+
+.benos-pixel-item-slot--empty {
+  background: color-mix(in srgb, var(--benos-pixel-ink) 10%, var(--benos-pixel-surface));
+  box-shadow: none;
+}

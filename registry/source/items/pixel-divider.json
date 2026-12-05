@@ -1,0 +1,22 @@
+{
+  "name": "pixel-divider",
+  "title": "Pixel divider",
+  "description": "A horizontal rule for separating content. Comes solid, dashed or with a label in the middle.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-divider.css",
+      "target": "css/pixel-divider.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-divider.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

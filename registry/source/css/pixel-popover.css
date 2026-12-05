@@ -1,0 +1,57 @@
+@import './pixel-tokens.css';
+
+/* --- Popover ------------------------------------------------------------------- */
+/* Built on details and summary, so it opens and closes without a script. */
+.benos-pixel-popover {
+  position: relative;
+  display: inline-block;
+}
+
+.benos-pixel-popover__toggle {
+  list-style: none;
+  cursor: pointer;
+}
+
+.benos-pixel-popover__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.benos-pixel-popover__toggle:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-popover__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 220px;
+  padding: 10px 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.benos-pixel-popover__title {
+  margin: 0 0 2px;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.benos-pixel-popover__text {
+  margin: 0;
+  color: var(--benos-pixel-muted);
+}
+
+/* Lines the panel up with the right edge of the button instead of the left. */
+.benos-pixel-popover--right .benos-pixel-popover__panel {
+  right: 0;
+  left: auto;
+}

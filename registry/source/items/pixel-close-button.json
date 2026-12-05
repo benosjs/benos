@@ -1,0 +1,22 @@
+{
+  "name": "pixel-close-button",
+  "title": "Pixel close button",
+  "description": "A small square x button for closing panels, dialogs and notices.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-card", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-close-button.css",
+      "target": "css/pixel-close-button.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-close-button.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

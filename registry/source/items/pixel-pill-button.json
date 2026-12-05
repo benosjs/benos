@@ -1,0 +1,22 @@
+{
+  "name": "pixel-pill-button",
+  "title": "Pixel pill button",
+  "description": "A compact, low button for dense toolbars and table rows.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-pill-button.css",
+      "target": "css/pixel-pill-button.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-pill-button.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

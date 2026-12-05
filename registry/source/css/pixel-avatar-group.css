@@ -1,0 +1,23 @@
+@import './pixel-tokens.css';
+
+/* --- Avatar group -------------------------------------------------------------- */
+/* Each avatar slides over the one before it. The padding makes up for the first one. */
+.benos-pixel-avatar-group {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 0 0 10px;
+  list-style: none;
+}
+
+.benos-pixel-avatar-group > * {
+  margin-left: -10px;
+}
+
+/* The tile that says how many more there are. Use it together with benos-pixel-avatar. */
+.benos-pixel-avatar-group__more {
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+}

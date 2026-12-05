@@ -1,0 +1,22 @@
+{
+  "name": "pixel-input-group",
+  "title": "Pixel input group",
+  "description": "An input joined to a fixed label or a button, drawn as one field.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-input-group.css",
+      "target": "css/pixel-input-group.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-input-group.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

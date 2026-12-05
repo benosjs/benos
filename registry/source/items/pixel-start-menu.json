@@ -1,0 +1,22 @@
+{
+  "name": "pixel-start-menu",
+  "title": "Pixel start menu",
+  "description": "A vertical title-screen menu. A pointer arrow marks the hovered or focused item.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-start-menu.css",
+      "target": "css/pixel-start-menu.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-start-menu.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

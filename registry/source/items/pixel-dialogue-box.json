@@ -1,0 +1,22 @@
+{
+  "name": "pixel-dialogue-box",
+  "title": "Pixel dialogue box",
+  "description": "An RPG text box with a speaker name tab and a blinking arrow for the next line.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-dialogue-box.css",
+      "target": "css/pixel-dialogue-box.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-dialogue-box.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

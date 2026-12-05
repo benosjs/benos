@@ -1,0 +1,22 @@
+{
+  "name": "pixel-scroll-area",
+  "title": "Pixel scroll area",
+  "description": "A fixed-height box that scrolls its content, with a chunky square scrollbar.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-scroll-area.css",
+      "target": "css/pixel-scroll-area.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-scroll-area.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

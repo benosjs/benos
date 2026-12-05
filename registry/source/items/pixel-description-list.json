@@ -1,0 +1,22 @@
+{
+  "name": "pixel-description-list",
+  "title": "Pixel description list",
+  "description": "Term and value pairs in two columns. Use it for details such as stats or settings.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-description-list.css",
+      "target": "css/pixel-description-list.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-description-list.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

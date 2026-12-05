@@ -1,0 +1,22 @@
+{
+  "name": "pixel-level-badge",
+  "title": "Pixel level badge",
+  "description": "A square emblem that shows a level number under a small \"LV\" label.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-level-badge.css",
+      "target": "css/pixel-level-badge.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-level-badge.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

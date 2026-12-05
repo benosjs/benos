@@ -1,0 +1,51 @@
+@import './pixel-tokens.css';
+
+/* --- Loading dots -------------------------------------------------------------- */
+/* Three squares. Each one lights up for a third of the loop, one after the other. */
+.benos-pixel-loading-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--benos-pixel-ink);
+  vertical-align: middle;
+}
+
+.benos-pixel-loading-dots__dot {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  opacity: 0.25;
+  animation: benos-pixel-loading-dots-blink 900ms steps(1) infinite;
+}
+
+.benos-pixel-loading-dots__dot:nth-child(2) {
+  animation-delay: 300ms;
+}
+
+.benos-pixel-loading-dots__dot:nth-child(3) {
+  animation-delay: 600ms;
+}
+
+@keyframes benos-pixel-loading-dots-blink {
+  0% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.benos-pixel-loading-dots--accent {
+  color: var(--benos-pixel-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-loading-dots__dot {
+    animation: none;
+  }
+
+  .benos-pixel-loading-dots__dot {
+    opacity: 1;
+  }
+}

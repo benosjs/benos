@@ -1,0 +1,22 @@
+{
+  "name": "pixel-banner",
+  "title": "Pixel banner",
+  "description": "A full-width announcement strip with a short message and a link or button.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-banner.css",
+      "target": "css/pixel-banner.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-banner.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+@import './pixel-tokens.css';
+@import './pixel-input.css';
+
+/* --- Date field -------------------------------------------------------------- */
+/* A date input made to match .benos-pixel-input. The calendar button stays the browser's own. */
+.benos-pixel-date-field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-radius: 0;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.benos-pixel-date-field::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.benos-pixel-date-field::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.benos-pixel-date-field:focus {
+  outline: none;
+  border-color: var(--benos-pixel-accent);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);
+}
+
+.benos-pixel-date-field[aria-invalid='true'] {
+  border-color: var(--benos-pixel-danger);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-danger);
+}
+
+.benos-pixel-date-field:disabled {
+  border-color: var(--benos-pixel-muted);
+  background: var(--benos-pixel-disabled);
+  color: var(--benos-pixel-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}

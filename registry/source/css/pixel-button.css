@@ -79,3 +79,9 @@
   transform: none;
   cursor: not-allowed;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-button {
+    transition: none;
+  }
+}

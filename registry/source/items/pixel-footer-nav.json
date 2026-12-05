@@ -1,0 +1,22 @@
+{
+  "name": "pixel-footer-nav",
+  "title": "Pixel footer nav",
+  "description": "Columns of link lists with small headings, for the bottom of a page.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-footer-nav.css",
+      "target": "css/pixel-footer-nav.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-footer-nav.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

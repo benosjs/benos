@@ -1,0 +1,33 @@
+@import './pixel-tokens.css';
+
+/* --- Kbd ----------------------------------------------------------------------- */
+/* The thick bottom border makes the key look raised. */
+.benos-pixel-kbd {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 26px;
+  padding: 2px 6px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-bottom-width: 4px;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.benos-pixel-kbd--dark {
+  border-color: var(--benos-pixel-muted);
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+}
+
+.benos-pixel-kbd--small {
+  min-width: 20px;
+  padding: 0 4px;
+  border-bottom-width: 3px;
+  font-size: 11px;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-context-menu",
+  "title": "Pixel context menu",
+  "description": "A compact raised menu with shortcut hints and a separator, as shown after a right click.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-context-menu.css",
+      "target": "css/pixel-context-menu.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-context-menu.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

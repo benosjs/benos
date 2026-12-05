@@ -1,0 +1,22 @@
+{
+  "name": "pixel-faq",
+  "title": "Pixel faq",
+  "description": "A list of questions that open to show their answers, with no script.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-faq.css",
+      "target": "css/pixel-faq.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-faq.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

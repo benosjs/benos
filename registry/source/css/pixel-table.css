@@ -1,0 +1,55 @@
+@import './pixel-tokens.css';
+
+/*
+ * Data display components: tables, lists, avatars, tags, code, charts and other
+ * ways of showing information. Uses the --benos-pixel-* variables from kit.css.
+ */
+/* --- Table --------------------------------------------------------------------- */
+.benos-pixel-table {
+  box-sizing: border-box;
+  width: 100%;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-collapse: collapse;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.benos-pixel-table th,
+.benos-pixel-table td {
+  padding: 8px 10px;
+}
+
+.benos-pixel-table thead th {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  font-family: var(--benos-pixel-font-display);
+  font-weight: 600;
+}
+
+.benos-pixel-table tbody tr + tr {
+  border-top: var(--benos-pixel-border) solid
+    color-mix(in srgb, var(--benos-pixel-ink) 15%, transparent);
+}
+
+.benos-pixel-table tbody th {
+  font-weight: 600;
+}
+
+/* Right-aligns a column of numbers. Add it to the header cell and the body cells. */
+.benos-pixel-table__number {
+  text-align: right;
+}
+
+.benos-pixel-table--zebra tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--benos-pixel-ink) 7%, transparent);
+}
+
+.benos-pixel-table--compact th,
+.benos-pixel-table--compact td {
+  padding: 3px 8px;
+}

@@ -1,0 +1,24 @@
+@import './pixel-tokens.css';
+
+/* --- Stack --------------------------------------------------------------------- */
+/* Children lose their own margins, so the gap is the only space between them. */
+.benos-pixel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--benos-pixel-stack-gap, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-stack > * {
+  margin: 0;
+}
+
+.benos-pixel-stack--small {
+  --benos-pixel-stack-gap: 8px;
+}
+
+.benos-pixel-stack--large {
+  --benos-pixel-stack-gap: 32px;
+}

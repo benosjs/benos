@@ -1,0 +1,22 @@
+{
+  "name": "pixel-pricing",
+  "title": "Pixel pricing",
+  "description": "Plan cards side by side with a name, price, feature list and button. One can be highlighted.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-badge", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-pricing.css",
+      "target": "css/pixel-pricing.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-pricing.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

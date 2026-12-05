@@ -1,0 +1,22 @@
+{
+  "name": "pixel-search-field",
+  "title": "Pixel search field",
+  "description": "A search input with a search icon inside its left edge.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-input", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-search-field.css",
+      "target": "css/pixel-search-field.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-search-field.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

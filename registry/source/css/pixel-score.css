@@ -1,0 +1,42 @@
+@import './pixel-tokens.css';
+
+/* --- Score --------------------------------------------------------------------- */
+.benos-pixel-score {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-score__label {
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.benos-pixel-score__value {
+  font-family: var(--benos-pixel-font);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+  line-height: 1.1;
+}
+
+/* Light digits on a dark panel, like an arcade cabinet. */
+.benos-pixel-score--dark {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+}
+
+.benos-pixel-score--dark .benos-pixel-score__label {
+  color: var(--benos-pixel-disabled);
+}

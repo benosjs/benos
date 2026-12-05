@@ -1,0 +1,22 @@
+{
+  "name": "pixel-pagination",
+  "title": "Pixel pagination",
+  "description": "Previous and next buttons with numbered pages. The current page is filled.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-pagination.css",
+      "target": "css/pixel-pagination.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-pagination.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

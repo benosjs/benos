@@ -1,0 +1,22 @@
+{
+  "name": "pixel-coin-counter",
+  "title": "Pixel coin counter",
+  "description": "A coin icon next to a count, for currency in a header or a shop.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-coin-counter.css",
+      "target": "css/pixel-coin-counter.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-coin-counter.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

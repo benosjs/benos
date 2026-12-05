@@ -1,0 +1,22 @@
+{
+  "name": "pixel-media-object",
+  "title": "Pixel media object",
+  "description": "An image or icon box on the left with a title and text on the right.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon", "pixel-stack"],
+  "files": [
+    {
+      "path": "pixel-media-object.css",
+      "target": "css/pixel-media-object.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-media-object.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

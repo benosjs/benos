@@ -1,0 +1,22 @@
+{
+  "name": "pixel-chat-bubble",
+  "title": "Pixel chat bubble",
+  "description": "Message bubbles with a stepped pixel tail, for incoming and outgoing messages.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-chat-bubble.css",
+      "target": "css/pixel-chat-bubble.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-chat-bubble.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

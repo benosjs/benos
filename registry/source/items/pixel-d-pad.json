@@ -1,0 +1,22 @@
+{
+  "name": "pixel-d-pad",
+  "title": "Pixel d-pad",
+  "description": "Four direction buttons in a plus shape around a centre block, for on-screen controls.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-d-pad.css",
+      "target": "css/pixel-d-pad.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-d-pad.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

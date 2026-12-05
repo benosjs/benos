@@ -45,6 +45,60 @@ The checkbox, radio and toggle are native inputs, so they work in a plain
 primitives as the standard components: arrow keys move between tabs, and the
 dialog traps focus, closes on Escape and returns focus to its trigger.
 
+## More components
+
+Another 112 pixel components ship as a stylesheet plus markup to copy. They
+have no script and no component file, so they work in any template.
+
+```sh
+npx benos add pixel-hero pixel-dialogue-box
+```
+
+Each group has a reference page with the markup and classes for every
+component in it:
+
+- [Actions](pixel/actions.md): icon button, split button, chip and more.
+- [Forms](pixel/forms.md): slider, rating, pin input, file drop and more.
+- [Feedback](pixel/feedback.md): alert, toast, tooltip, spinner and more.
+- [Layout](pixel/layout.md): window, accordion, frame, scroll area and more.
+- [Navigation](pixel/navigation.md): navbar, breadcrumb, stepper, tree and more.
+- [Data display](pixel/data.md): table, calendar, bar chart, timeline and more.
+- [Game interface](pixel/game.md): hearts, inventory, dialogue box, d-pad and more.
+- [Page sections](pixel/sections.md): hero, pricing, FAQ, marquee and more.
+
+Many examples use small SVG icons. `pixel-icon` holds the one class that
+sizes and colours them, and is added automatically where it is needed.
+
+## Pixel wall
+
+`pixel-wall` is a section background made of even square cells. The grid is
+plain CSS; the hover reaction is a small script that draws only the lit cells
+on a canvas, and stops when nothing is lit. Visitors who ask for reduced
+motion get the still grid.
+
+```tsx
+import { PixelButton } from '@/components/ui/pixel-button'
+import { PixelWall } from '@/components/ui/pixel-wall'
+
+export function Hero() {
+  return (
+    <PixelWall dark reaction="both" cellSize={24}>
+      <h1>Ship it in pixels</h1>
+      <PixelButton variant="primary">Get started</PixelButton>
+    </PixelWall>
+  )
+}
+```
+
+| Prop       | What it does                                                           |
+| ---------- | ---------------------------------------------------------------------- |
+| `reaction` | `trail` (default), `spotlight`, `both` or `none`.                      |
+| `look`     | `lines` (default) draws a thin grid; `blocks` draws squares with gaps. |
+| `dark`     | Dark background with pale lines.                                       |
+| `cellSize` | Width and height of one cell in pixels. Defaults to 32.                |
+| `fade`     | How long a lit cell takes to fade, in milliseconds. Defaults to 900.   |
+| `radius`   | How far the spotlight reaches, in cells. Defaults to 4.5.              |
+
 ## Example
 
 ```tsx

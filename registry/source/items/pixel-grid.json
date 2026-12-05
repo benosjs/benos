@@ -1,0 +1,22 @@
+{
+  "name": "pixel-grid",
+  "title": "Pixel grid",
+  "description": "A grid that fits as many equal columns as the space allows, with a minimum column width.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-card"],
+  "files": [
+    {
+      "path": "pixel-grid.css",
+      "target": "css/pixel-grid.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-grid.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

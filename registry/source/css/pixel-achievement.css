@@ -1,0 +1,56 @@
+@import './pixel-tokens.css';
+
+/* --- Achievement --------------------------------------------------------------- */
+.benos-pixel-achievement {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 8px 14px 8px 8px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-achievement__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.benos-pixel-achievement__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.benos-pixel-achievement__label {
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.benos-pixel-achievement__title {
+  font-family: var(--benos-pixel-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.benos-pixel-achievement--success .benos-pixel-achievement__icon {
+  background: var(--benos-pixel-success);
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-side-nav",
+  "title": "Pixel side nav",
+  "description": "A vertical navigation with section headings. A thick bar marks the current page.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-side-nav.css",
+      "target": "css/pixel-side-nav.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-side-nav.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

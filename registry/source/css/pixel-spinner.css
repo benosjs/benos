@@ -1,0 +1,74 @@
+@import './pixel-tokens.css';
+
+/* --- Spinner ------------------------------------------------------------------- */
+/*
+ * Four squares in a two by two grid. The dim squares are drawn as backgrounds and
+ * one lit square jumps from cell to cell. --benos-pixel-spinner-cell sets the square size.
+ */
+.benos-pixel-spinner {
+  --benos-pixel-spinner-cell: 8px;
+  --benos-pixel-spinner-dim: color-mix(in srgb, currentColor 20%, transparent);
+
+  position: relative;
+  display: inline-block;
+  width: calc(var(--benos-pixel-spinner-cell) * 2.5);
+  height: calc(var(--benos-pixel-spinner-cell) * 2.5);
+  background:
+    linear-gradient(var(--benos-pixel-spinner-dim), var(--benos-pixel-spinner-dim)) left top,
+    linear-gradient(var(--benos-pixel-spinner-dim), var(--benos-pixel-spinner-dim)) right top,
+    linear-gradient(var(--benos-pixel-spinner-dim), var(--benos-pixel-spinner-dim)) right bottom,
+    linear-gradient(var(--benos-pixel-spinner-dim), var(--benos-pixel-spinner-dim)) left bottom;
+  background-repeat: no-repeat;
+  background-size: var(--benos-pixel-spinner-cell) var(--benos-pixel-spinner-cell);
+  color: var(--benos-pixel-ink);
+  vertical-align: middle;
+}
+
+.benos-pixel-spinner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--benos-pixel-spinner-cell);
+  height: var(--benos-pixel-spinner-cell);
+  background: currentColor;
+  animation: benos-pixel-spinner-turn 800ms steps(1) infinite;
+}
+
+@keyframes benos-pixel-spinner-turn {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(calc(var(--benos-pixel-spinner-cell) * 1.5), 0);
+  }
+  50% {
+    transform: translate(
+      calc(var(--benos-pixel-spinner-cell) * 1.5),
+      calc(var(--benos-pixel-spinner-cell) * 1.5)
+    );
+  }
+  75% {
+    transform: translate(0, calc(var(--benos-pixel-spinner-cell) * 1.5));
+  }
+}
+
+.benos-pixel-spinner--accent {
+  color: var(--benos-pixel-accent);
+}
+
+.benos-pixel-spinner--small {
+  --benos-pixel-spinner-cell: 4px;
+}
+
+.benos-pixel-spinner--large {
+  --benos-pixel-spinner-cell: 12px;
+}
+
+/* --- Reduced motion ------------------------------------------------------------ */
+/* The indicators hold still. The loading bar parks its block in the middle. */
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-spinner::before {
+    animation: none;
+  }
+}

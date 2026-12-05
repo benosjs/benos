@@ -1,0 +1,22 @@
+{
+  "name": "pixel-button-group",
+  "title": "Pixel button group",
+  "description": "Several buttons joined edge to edge, for a set of related actions or views.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-button-group.css",
+      "target": "css/pixel-button-group.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-button-group.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

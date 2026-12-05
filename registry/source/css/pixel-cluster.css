@@ -1,0 +1,21 @@
+@import './pixel-tokens.css';
+
+/* --- Cluster ------------------------------------------------------------------- */
+.benos-pixel-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--benos-pixel-cluster-gap, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-cluster--small {
+  --benos-pixel-cluster-gap: 6px;
+}
+
+/* Pushes the first and last items to opposite ends. */
+.benos-pixel-cluster--spread {
+  justify-content: space-between;
+}

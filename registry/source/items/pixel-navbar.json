@@ -1,0 +1,22 @@
+{
+  "name": "pixel-navbar",
+  "title": "Pixel navbar",
+  "description": "A top bar with a brand on the left and page links on the right.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-navbar.css",
+      "target": "css/pixel-navbar.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-navbar.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

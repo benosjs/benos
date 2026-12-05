@@ -1,0 +1,22 @@
+{
+  "name": "pixel-key-hint",
+  "title": "Pixel key hint",
+  "description": "A short control hint that pairs a key cap with an action, like \"Press A to jump\".",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-key-hint.css",
+      "target": "css/pixel-key-hint.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-key-hint.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

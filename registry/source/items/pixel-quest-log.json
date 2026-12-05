@@ -1,0 +1,22 @@
+{
+  "name": "pixel-quest-log",
+  "title": "Pixel quest log",
+  "description": "A list of quests with box markers that show which are done and which is active.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-quest-log.css",
+      "target": "css/pixel-quest-log.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-quest-log.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

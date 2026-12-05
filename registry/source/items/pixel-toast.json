@@ -1,0 +1,22 @@
+{
+  "name": "pixel-toast",
+  "title": "Pixel toast",
+  "description": "A small raised notification with a title, a line of text and a close button.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-toast.css",
+      "target": "css/pixel-toast.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-toast.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

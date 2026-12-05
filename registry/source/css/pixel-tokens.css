@@ -21,3 +21,11 @@
      loads it, and falls back to --benos-pixel-font when it does not. */
   --benos-pixel-font-display: 'Pixelify Sans', var(--benos-pixel-font);
 }
+
+/* Square corners everywhere. Browsers round some controls by default (text inputs
+   on phones, for one); this resets them. A component that wants a true circle sets
+   its own radius, which wins because its stylesheet comes later. */
+[class^='benos-pixel-'],
+[class*=' benos-pixel-'] {
+  border-radius: 0;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-timeline",
+  "title": "Pixel timeline",
+  "description": "A vertical list of events, with square markers joined by a line.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-timeline.css",
+      "target": "css/pixel-timeline.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-timeline.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

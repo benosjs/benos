@@ -1,0 +1,22 @@
+{
+  "name": "pixel-footer",
+  "title": "Pixel footer",
+  "description": "A page footer with a brand, a row of links and a line of small print.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-footer.css",
+      "target": "css/pixel-footer.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-footer.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

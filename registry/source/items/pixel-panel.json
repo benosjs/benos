@@ -1,0 +1,22 @@
+{
+  "name": "pixel-panel",
+  "title": "Pixel panel",
+  "description": "A bordered box with a filled title bar across the top and a body below.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-panel.css",
+      "target": "css/pixel-panel.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-panel.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

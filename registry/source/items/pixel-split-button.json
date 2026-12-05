@@ -1,0 +1,22 @@
+{
+  "name": "pixel-split-button",
+  "title": "Pixel split button",
+  "description": "A main action joined to an arrow that opens a short menu of related actions.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-split-button.css",
+      "target": "css/pixel-split-button.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-split-button.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-file-item",
+  "title": "Pixel file item",
+  "description": "A row for one file, with a type tile, the name, the size and an action.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-file-item.css",
+      "target": "css/pixel-file-item.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-file-item.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

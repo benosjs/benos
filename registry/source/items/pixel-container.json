@@ -1,0 +1,22 @@
+{
+  "name": "pixel-container",
+  "title": "Pixel container",
+  "description": "Centres page content and stops it getting too wide. Has padding on the left and right.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-container.css",
+      "target": "css/pixel-container.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-container.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

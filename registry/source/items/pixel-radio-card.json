@@ -1,0 +1,22 @@
+{
+  "name": "pixel-radio-card",
+  "title": "Pixel radio card",
+  "description": "A set of cards where one can be chosen, built from radio inputs.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-radio-card.css",
+      "target": "css/pixel-radio-card.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-radio-card.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

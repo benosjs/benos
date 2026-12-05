@@ -1,0 +1,19 @@
+@import './pixel-tokens.css';
+
+/* --- Grid ---------------------------------------------------------------------- */
+/* Fits as many columns as there is room for. No column is narrower than --benos-pixel-grid-min. */
+.benos-pixel-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(var(--benos-pixel-grid-min, 160px), 100%), 1fr)
+  );
+  gap: var(--benos-pixel-grid-gap, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-grid--small {
+  --benos-pixel-grid-gap: 8px;
+}

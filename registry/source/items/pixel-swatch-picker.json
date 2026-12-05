@@ -1,0 +1,22 @@
+{
+  "name": "pixel-swatch-picker",
+  "title": "Pixel swatch picker",
+  "description": "A row of colour squares to choose one from, built from radio inputs.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-swatch-picker.css",
+      "target": "css/pixel-swatch-picker.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-swatch-picker.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

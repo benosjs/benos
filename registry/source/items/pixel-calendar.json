@@ -1,0 +1,22 @@
+{
+  "name": "pixel-calendar",
+  "title": "Pixel calendar",
+  "description": "A month grid with today and selected states. Each day is a button.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-calendar.css",
+      "target": "css/pixel-calendar.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-calendar.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

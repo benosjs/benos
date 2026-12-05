@@ -1,0 +1,22 @@
+{
+  "name": "pixel-counter-badge",
+  "title": "Pixel counter badge",
+  "description": "A small count pinned to the corner of another element, such as an icon button.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-counter-badge.css",
+      "target": "css/pixel-counter-badge.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-counter-badge.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

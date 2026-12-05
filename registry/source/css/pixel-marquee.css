@@ -1,0 +1,101 @@
+@import './pixel-tokens.css';
+
+/* --- Marquee ------------------------------------------------------------------- */
+/*
+ * A strip that scrolls sideways for ever. Put the same list in it twice and mark
+ * the second copy aria-hidden. Each copy slides left by its own width plus one
+ * gap, which is exactly where the other copy started, so the loop has no jump.
+ */
+.benos-pixel-marquee {
+  --benos-pixel-marquee-duration: 18s;
+  --benos-pixel-marquee-gap: 28px;
+
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--benos-pixel-marquee-gap);
+  width: 100%;
+  padding: 8px 0;
+  border-block: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow: hidden;
+}
+
+.benos-pixel-marquee--accent {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-marquee--ink {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+}
+
+.benos-pixel-marquee__track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--benos-pixel-marquee-gap);
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: benos-pixel-marquee-scroll var(--benos-pixel-marquee-duration) linear infinite;
+}
+
+.benos-pixel-marquee--reverse .benos-pixel-marquee__track {
+  animation-direction: reverse;
+}
+
+.benos-pixel-marquee:hover .benos-pixel-marquee__track,
+.benos-pixel-marquee:focus-within .benos-pixel-marquee__track {
+  animation-play-state: paused;
+}
+
+.benos-pixel-marquee__item {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* A small square before each item. */
+.benos-pixel-marquee__item::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--benos-pixel-accent);
+}
+
+.benos-pixel-marquee--accent .benos-pixel-marquee__item::before {
+  background: currentColor;
+}
+
+@keyframes benos-pixel-marquee-scroll {
+  to {
+    transform: translateX(calc(-100% - var(--benos-pixel-marquee-gap)));
+  }
+}
+
+/* With motion turned off the strip stands still, hides the copy and wraps its
+   items so that none are cut off. */
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-marquee__track {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 4px;
+    padding: 0 12px;
+    animation: none;
+  }
+
+  .benos-pixel-marquee__track[aria-hidden='true'] {
+    display: none;
+  }
+}

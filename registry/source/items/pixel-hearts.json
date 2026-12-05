@@ -1,0 +1,22 @@
+{
+  "name": "pixel-hearts",
+  "title": "Pixel hearts",
+  "description": "A row of hearts for lives or health, with full and empty states.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-hearts.css",
+      "target": "css/pixel-hearts.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-hearts.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

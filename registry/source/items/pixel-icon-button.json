@@ -1,0 +1,22 @@
+{
+  "name": "pixel-icon-button",
+  "title": "Pixel icon button",
+  "description": "A square button that holds only an icon. Use it for common actions in tight spaces.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-icon-button.css",
+      "target": "css/pixel-icon-button.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-icon-button.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

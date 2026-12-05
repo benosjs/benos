@@ -1,0 +1,22 @@
+{
+  "name": "pixel-well",
+  "title": "Pixel well",
+  "description": "A sunken area with a hard inner shadow, for holding secondary content.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-card"],
+  "files": [
+    {
+      "path": "pixel-well.css",
+      "target": "css/pixel-well.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-well.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

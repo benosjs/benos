@@ -1,0 +1,22 @@
+{
+  "name": "pixel-chip",
+  "title": "Pixel chip",
+  "description": "A small tag with a button to remove it. Use it for filters and chosen items.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-chip.css",
+      "target": "css/pixel-chip.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-chip.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

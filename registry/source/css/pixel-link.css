@@ -1,0 +1,49 @@
+@import './pixel-tokens.css';
+
+/* --- Link ---------------------------------------------------------------------- */
+/* The underline is a solid 2px line that doubles on hover. */
+.benos-pixel-link {
+  color: var(--benos-pixel-ink);
+  font-weight: 600;
+  text-decoration: underline solid var(--benos-pixel-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
+}
+
+.benos-pixel-link:hover {
+  text-decoration-thickness: 4px;
+}
+
+.benos-pixel-link:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-link--muted {
+  color: var(--benos-pixel-muted);
+  font-weight: 400;
+  text-decoration-color: var(--benos-pixel-muted);
+}
+
+.benos-pixel-link--muted:hover {
+  color: var(--benos-pixel-ink);
+  text-decoration-color: var(--benos-pixel-ink);
+}
+
+/* The trailing arrow steps to the right on hover. */
+.benos-pixel-link__arrow {
+  margin-left: 6px;
+  transition: transform 120ms steps(2);
+}
+
+.benos-pixel-link:hover .benos-pixel-link__arrow {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-link__arrow {
+    transition: none;
+  }
+}

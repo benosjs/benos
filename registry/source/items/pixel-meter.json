@@ -1,0 +1,22 @@
+{
+  "name": "pixel-meter",
+  "title": "Pixel meter",
+  "description": "A chunky gauge on the standard meter element that changes colour when the value is low or high.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-input"],
+  "files": [
+    {
+      "path": "pixel-meter.css",
+      "target": "css/pixel-meter.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-meter.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

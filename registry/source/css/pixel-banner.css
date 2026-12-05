@@ -1,0 +1,47 @@
+@import './pixel-tokens.css';
+
+/* --- Banner -------------------------------------------------------------------- */
+/* A full-width strip. The text and the link wrap onto two lines when space is short. */
+.benos-pixel-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 16px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.benos-pixel-banner__text {
+  margin: 0;
+}
+
+.benos-pixel-banner__link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.benos-pixel-banner__link:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-banner--accent {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+/* An accent outline would not show on the accent background. */
+.benos-pixel-banner--accent .benos-pixel-banner__link:focus-visible {
+  outline-color: var(--benos-pixel-on-accent);
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-tree",
+  "title": "Pixel tree",
+  "description": "A nested list with pixel connector lines. Folders open and close without a script.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-tree.css",
+      "target": "css/pixel-tree.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-tree.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

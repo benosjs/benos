@@ -27,6 +27,8 @@ import { PixelSelect } from '../registry/source/components/pixel-select.js'
 import { PixelTabs } from '../registry/source/components/pixel-tabs.js'
 import { PixelTextarea } from '../registry/source/components/pixel-textarea.js'
 import { PixelToggle } from '../registry/source/components/pixel-toggle.js'
+import { PixelWall } from '../registry/source/components/pixel-wall.js'
+import type { WallReaction } from '../registry/source/components/pixel-wall-engine.js'
 
 expectTypeOf<PixelButtonVariant>().toEqualTypeOf<
   'default' | 'primary' | 'ghost'
@@ -40,6 +42,10 @@ expectTypeOf<PixelInputType>().toEqualTypeOf<
 >()
 expectTypeOf<PixelButtonProps['ref']>().toEqualTypeOf<
   ((element: HTMLButtonElement) => void) | undefined
+>()
+
+expectTypeOf<WallReaction>().toEqualTypeOf<
+  'none' | 'trail' | 'spotlight' | 'both'
 >()
 
 // Every component returns an element and accepts the props its docs show.
@@ -81,6 +87,9 @@ export const pixelExamples: JSX.Element[] = [
       { value: 'items', label: 'Items', content: 'A rusty sword.' },
     ]}
   />,
+  <PixelWall dark reaction="both" look="blocks" cellSize={24} fade={600}>
+    <h1>Ship it in pixels</h1>
+  </PixelWall>,
   <PixelDialog
     title="Quit without saving?"
     trigger="Quit game"
@@ -99,3 +108,5 @@ export const wrongVariant: JSX.Element = (
 export const missingValue: JSX.Element = <PixelProgress />
 // @ts-expect-error Tabs need a label for screen readers.
 export const unlabelledTabs: JSX.Element = <PixelTabs items={[]} />
+// @ts-expect-error The wall has four reactions, and "explode" is not one.
+export const wrongReaction: JSX.Element = <PixelWall reaction="explode" />

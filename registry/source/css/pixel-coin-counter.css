@@ -1,0 +1,47 @@
+@import './pixel-tokens.css';
+
+/* --- Coin counter -------------------------------------------------------------- */
+.benos-pixel-coin-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 6px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: 2px 2px 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.benos-pixel-coin-counter__icon {
+  display: inline-flex;
+  color: var(--benos-pixel-accent);
+  font-size: 16px;
+}
+
+.benos-pixel-coin-counter__count {
+  display: inline-block;
+}
+
+.benos-pixel-coin-counter--large {
+  gap: 8px;
+  padding: 4px 14px 4px 8px;
+  font-size: 20px;
+}
+
+.benos-pixel-coin-counter--large .benos-pixel-coin-counter__icon {
+  font-size: 24px;
+}
+
+/* No frame, for use inside a bar or a card. */
+.benos-pixel-coin-counter--plain {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}

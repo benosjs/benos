@@ -41,6 +41,8 @@
     "audit:template": "node scripts/audit-template.mjs",
     "registry:build": "node scripts/build-ui-registry.mjs",
     "registry:check": "node scripts/build-ui-registry.mjs --check",
+    "pixel:catalog": "node scripts/build-pixel-catalog.mjs",
+    "pixel:catalog:check": "node scripts/build-pixel-catalog.mjs --check",
     "gallery": "pnpm --filter @benosjs/ui-gallery dev",
     "gallery:build": "pnpm --filter @benosjs/ui-gallery build",
     "test:ui-cli:matrix": "node scripts/test-ui-cli-project.mjs",

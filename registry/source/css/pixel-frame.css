@@ -1,0 +1,49 @@
+@import './pixel-tokens.css';
+
+/* --- Frame --------------------------------------------------------------------- */
+/*
+ * A border with a square missing from each corner. It is drawn with four hard
+ * shadows, one per side, so the element has no real border. The margin keeps the
+ * shadows from overlapping whatever is next to the frame.
+ */
+.benos-pixel-frame {
+  --benos-pixel-frame-size: 4px;
+  --benos-pixel-frame-color: var(--benos-pixel-ink);
+
+  display: block;
+  box-sizing: border-box;
+  margin: var(--benos-pixel-frame-size);
+  padding: 12px;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow:
+    0 calc(var(--benos-pixel-frame-size) * -1) 0 var(--benos-pixel-frame-color),
+    0 var(--benos-pixel-frame-size) 0 var(--benos-pixel-frame-color),
+    calc(var(--benos-pixel-frame-size) * -1) 0 0 var(--benos-pixel-frame-color),
+    var(--benos-pixel-frame-size) 0 0 var(--benos-pixel-frame-color);
+}
+
+.benos-pixel-frame > :first-child {
+  margin-top: 0;
+}
+
+.benos-pixel-frame > :last-child {
+  margin-bottom: 0;
+}
+
+.benos-pixel-frame--accent {
+  --benos-pixel-frame-color: var(--benos-pixel-accent);
+}
+
+/* Adds a stepped drop shadow below and to the right. */
+.benos-pixel-frame--raised {
+  margin-right: calc(var(--benos-pixel-frame-size) * 2);
+  margin-bottom: calc(var(--benos-pixel-frame-size) * 2);
+  box-shadow:
+    0 calc(var(--benos-pixel-frame-size) * -1) 0 var(--benos-pixel-frame-color),
+    0 var(--benos-pixel-frame-size) 0 var(--benos-pixel-frame-color),
+    calc(var(--benos-pixel-frame-size) * -1) 0 0 var(--benos-pixel-frame-color),
+    var(--benos-pixel-frame-size) 0 0 var(--benos-pixel-frame-color),
+    var(--benos-pixel-frame-size) calc(var(--benos-pixel-frame-size) * 2) 0 var(--benos-pixel-ink),
+    calc(var(--benos-pixel-frame-size) * 2) var(--benos-pixel-frame-size) 0 var(--benos-pixel-ink);
+}

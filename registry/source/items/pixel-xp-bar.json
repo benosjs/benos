@@ -1,0 +1,22 @@
+{
+  "name": "pixel-xp-bar",
+  "title": "Pixel xp bar",
+  "description": "An experience bar with a level label and a points readout.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-xp-bar.css",
+      "target": "css/pixel-xp-bar.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-xp-bar.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

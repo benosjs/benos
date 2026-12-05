@@ -1,0 +1,73 @@
+@import './pixel-tokens.css';
+
+/* --- Floating action button ---------------------------------------------------- */
+/* A large square button for the main action on a screen. Add --corner to pin it
+   to the bottom right of the nearest positioned parent. */
+.benos-pixel-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-size: 24px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 60ms linear,
+    box-shadow 60ms linear;
+}
+
+.benos-pixel-fab:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: calc(var(--benos-pixel-shadow) + 1px) calc(var(--benos-pixel-shadow) + 1px) 0
+    var(--benos-pixel-ink);
+}
+
+.benos-pixel-fab:active {
+  transform: translate(var(--benos-pixel-shadow), var(--benos-pixel-shadow));
+  box-shadow: 0 0 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-fab:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-fab--plain {
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-fab--corner {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+}
+
+/* A positioned box to hold a cornered button, such as a panel or a demo area. */
+.benos-pixel-fab__frame {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 150px;
+  padding: 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-paper);
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-fab {
+    transition: none;
+  }
+}

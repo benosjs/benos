@@ -1,0 +1,22 @@
+{
+  "name": "pixel-fieldset",
+  "title": "Pixel fieldset",
+  "description": "A bordered group of controls with a legend that sits on the border.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-choice"],
+  "files": [
+    {
+      "path": "pixel-fieldset.css",
+      "target": "css/pixel-fieldset.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-fieldset.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

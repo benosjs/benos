@@ -1,0 +1,86 @@
+@import './pixel-tokens.css';
+
+/* --- Quest log ----------------------------------------------------------------- */
+.benos-pixel-quest-log {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-quest-log__heading {
+  margin: 0;
+  padding: 4px 10px;
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.benos-pixel-quest-log__list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.benos-pixel-quest-log__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* The marker is an empty box until the item is active or done. */
+.benos-pixel-quest-log__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-on-accent);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.benos-pixel-quest-log__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.benos-pixel-quest-log__meta {
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.benos-pixel-quest-log__item--done .benos-pixel-quest-log__marker {
+  background: var(--benos-pixel-success);
+}
+
+.benos-pixel-quest-log__item--done .benos-pixel-quest-log__name {
+  color: var(--benos-pixel-muted);
+  text-decoration: line-through;
+}
+
+.benos-pixel-quest-log__item--active {
+  background: color-mix(in srgb, var(--benos-pixel-accent) 12%, transparent);
+  font-weight: 700;
+}
+
+/* A solid square inside the box marks the quest in progress. */
+.benos-pixel-quest-log__item--active .benos-pixel-quest-log__marker {
+  background: var(--benos-pixel-accent);
+  box-shadow: inset 0 0 0 2px var(--benos-pixel-surface);
+}

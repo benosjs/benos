@@ -1,0 +1,86 @@
+@import './pixel-tokens.css';
+
+/* --- Radio card -------------------------------------------------------------- */
+/* Built like the checkbox card, with radio inputs so only one card can be chosen. */
+.benos-pixel-radio-card {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.benos-pixel-radio-card-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.benos-pixel-radio-card__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+}
+
+.benos-pixel-radio-card__box {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 10px 32px 10px 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-radio-card__title {
+  display: block;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.benos-pixel-radio-card__text {
+  display: block;
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.benos-pixel-radio-card__input:checked + .benos-pixel-radio-card__box {
+  border-color: var(--benos-pixel-accent);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);
+}
+
+/* The corner mark: a small square dot, left showing by a thick accent inset. */
+.benos-pixel-radio-card__input:checked + .benos-pixel-radio-card__box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  background: var(--benos-pixel-on-accent);
+  box-shadow: inset 0 0 0 7px var(--benos-pixel-accent);
+}
+
+.benos-pixel-radio-card__input:focus-visible + .benos-pixel-radio-card__box {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-radio-card__input:disabled + .benos-pixel-radio-card__box {
+  border-color: var(--benos-pixel-muted);
+  background: var(--benos-pixel-disabled);
+  color: var(--benos-pixel-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}

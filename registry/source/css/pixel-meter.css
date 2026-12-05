@@ -1,0 +1,89 @@
+@import './pixel-tokens.css';
+
+/* --- Meter --------------------------------------------------------------------- */
+/*
+ * Goes on a meter element. The browser picks the state from the low, high and
+ * optimum attributes: green when good, accent when middling, red when poor.
+ * Each browser needs its own selectors, so the fill rules are repeated.
+ */
+.benos-pixel-meter {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 24px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-radius: 0;
+  background: var(--benos-pixel-surface);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  -moz-appearance: none;
+}
+
+/* Safari only draws the styled parts once its own look is switched off. */
+@supports (font: -apple-system-body) {
+  .benos-pixel-meter {
+    -webkit-appearance: none;
+  }
+}
+
+.benos-pixel-meter::-webkit-meter-bar {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--benos-pixel-surface);
+}
+
+.benos-pixel-meter::-webkit-meter-optimum-value {
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--benos-pixel-success) 0 10px,
+    transparent 10px 12px
+  );
+}
+
+.benos-pixel-meter::-webkit-meter-suboptimum-value {
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--benos-pixel-accent) 0 10px,
+    transparent 10px 12px
+  );
+}
+
+.benos-pixel-meter::-webkit-meter-even-less-good-value {
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--benos-pixel-danger) 0 10px,
+    transparent 10px 12px
+  );
+}
+
+.benos-pixel-meter::-moz-meter-bar {
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--benos-pixel-success) 0 10px,
+    transparent 10px 12px
+  );
+}
+
+.benos-pixel-meter:-moz-meter-sub-optimum::-moz-meter-bar {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--benos-pixel-accent) 0 10px,
+    transparent 10px 12px
+  );
+}
+
+.benos-pixel-meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--benos-pixel-danger) 0 10px,
+    transparent 10px 12px
+  );
+}
+
+.benos-pixel-meter--small {
+  height: 14px;
+}

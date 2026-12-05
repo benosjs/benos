@@ -1,0 +1,22 @@
+{
+  "name": "pixel-file-drop",
+  "title": "Pixel file drop",
+  "description": "A dashed area to drop or choose a file, wrapped around a real file input.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-file-drop.css",
+      "target": "css/pixel-file-drop.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-file-drop.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

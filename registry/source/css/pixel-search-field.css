@@ -1,0 +1,31 @@
+@import './pixel-tokens.css';
+@import './pixel-input.css';
+
+/* --- Search field ------------------------------------------------------------ */
+/* Wraps a .benos-pixel-input and lays a search icon over its left edge. */
+.benos-pixel-search-field {
+  position: relative;
+  display: block;
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-search-field__icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  display: flex;
+  color: var(--benos-pixel-muted);
+  font-size: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.benos-pixel-search-field:focus-within .benos-pixel-search-field__icon {
+  color: var(--benos-pixel-accent);
+}
+
+/* Two classes, so the extra padding wins over .benos-pixel-input whatever the file order. */
+.benos-pixel-search-field .benos-pixel-search-field__input {
+  padding-left: 34px;
+  appearance: none;
+}

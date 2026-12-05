@@ -1,0 +1,22 @@
+{
+  "name": "pixel-rating",
+  "title": "Pixel rating",
+  "description": "Five stars built from radio inputs. Stars up to the chosen one fill in.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-rating.css",
+      "target": "css/pixel-rating.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-rating.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

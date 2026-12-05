@@ -1,0 +1,43 @@
+{
+  "name": "pixel-wall",
+  "title": "Pixel wall",
+  "description": "A section background of even pixels that can light up under the pointer.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.7.0"
+    }
+  ],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-wall.tsx",
+      "target": "components/pixel-wall.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-wall.tsx"
+    },
+    {
+      "path": "pixel-wall-engine.ts",
+      "target": "components/pixel-wall-engine.ts",
+      "contentType": "text/typescript",
+      "sourceFile": "components/pixel-wall-engine.ts"
+    },
+    {
+      "path": "pixel-wall.css",
+      "target": "css/pixel-wall.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-wall.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.7.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}
