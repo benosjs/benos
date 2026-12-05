@@ -17,6 +17,7 @@ const packages = [
   '@benosjs/vite',
   '@benosjs/eslint-plugin',
   '@benosjs/primitives',
+  '@benosjs/pixel',
   'benos',
   'create-benos',
 ]

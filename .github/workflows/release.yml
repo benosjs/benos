@@ -172,6 +172,8 @@ jobs:
         run: pnpm --filter @benosjs/eslint-plugin publish --access public --provenance --no-git-checks
       - name: Publish @benosjs/primitives with provenance
         run: pnpm --filter @benosjs/primitives publish --access public --provenance --no-git-checks
+      - name: Publish @benosjs/pixel with provenance
+        run: pnpm --filter @benosjs/pixel publish --access public --provenance --no-git-checks
       - name: Publish benos with provenance
         run: pnpm --filter benos publish --access public --provenance --no-git-checks
       - name: Publish create-benos with provenance

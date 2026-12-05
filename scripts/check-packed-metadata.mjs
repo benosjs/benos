@@ -21,6 +21,7 @@ const publishable = [
   'vite',
   'eslint-plugin',
   'primitives',
+  'pixel',
   'benos',
   'create-benos',
 ]

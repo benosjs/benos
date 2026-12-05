@@ -109,10 +109,34 @@ and consumer job passed and the `publish` job released all thirteen packages
 with provenance and no manual step. 0.7.1 (2026-11-03), 0.7.2 (2026-11-09),
 0.7.3 (2026-11-28) and 0.8.0 (2026-12-05) released the same way.
 
+## First publish of `@benosjs/pixel` (0.8.0)
+
+`@benosjs/pixel` was in the repository for 0.8.0 but marked private, so the
+0.8.0 release did not publish it. Its code is unchanged since the `v0.8.0`
+tag; only the `private` flag is removed. As with the other new packages, npm
+can only trust-publish a package that already exists, so its first version is
+published by hand, alone, outside a release:
+
+1. Merge the change that makes it public and adds it to the release lists.
+2. From the merged `main` commit, log in and publish 0.8.0:
+
+   ```sh
+   npm login
+   pnpm build
+   pnpm --filter @benosjs/pixel publish --dry-run --access public --publish-branch main
+   pnpm --filter @benosjs/pixel publish --access public --publish-branch main
+   npm view @benosjs/pixel@0.8.0 version
+   ```
+
+3. Configure trusted publishing for `@benosjs/pixel` with the same settings
+   as the other packages.
+
+From the next release on, the workflow publishes all fourteen packages.
+
 ## Automated release (default for future versions)
 
 The `.github/workflows/release.yml` workflow runs when a `v*` tag is pushed.
-It checks that the tag version matches all thirteen package manifests (from 0.6.0), runs the
+It checks that the tag version matches every package manifest (thirteen from 0.6.0, fourteen once `@benosjs/pixel` is published), runs the
 full verification suite and OS/package-manager consumer matrices, and checks
 the registry item URLs from that tag. Only after those jobs pass does the
 `publish` job wait for approval in the GitHub `release` environment. It then
@@ -184,6 +208,7 @@ pnpm --filter @benosjs/compiler publish --dry-run --access public --publish-bran
 pnpm --filter @benosjs/vite publish --dry-run --access public --publish-branch main
 pnpm --filter @benosjs/eslint-plugin publish --dry-run --access public --publish-branch main
 pnpm --filter @benosjs/primitives publish --dry-run --access public --publish-branch main
+pnpm --filter @benosjs/pixel publish --dry-run --access public --publish-branch main
 pnpm --filter benos publish --dry-run --access public --publish-branch main
 pnpm --filter create-benos publish --dry-run --access public --publish-branch main
 pnpm check:packed
@@ -204,6 +229,7 @@ pnpm --filter @benosjs/compiler publish --access public --publish-branch main
 pnpm --filter @benosjs/vite publish --access public --publish-branch main
 pnpm --filter @benosjs/eslint-plugin publish --access public --publish-branch main
 pnpm --filter @benosjs/primitives publish --access public --publish-branch main
+pnpm --filter @benosjs/pixel publish --access public --publish-branch main
 pnpm --filter benos publish --access public --publish-branch main
 pnpm --filter create-benos publish --access public --publish-branch main
 ```
