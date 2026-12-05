@@ -1,0 +1,28 @@
+{
+  "name": "pixel-progress",
+  "title": "Pixel progress bar",
+  "description": "A bar that fills in blocks, like a health bar.",
+  "type": "registry:component",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-progress.tsx",
+      "target": "components/pixel-progress.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-progress.tsx"
+    },
+    {
+      "path": "pixel-progress.css",
+      "target": "css/pixel-progress.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-progress.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-checkbox",
+  "title": "Pixel checkbox",
+  "description": "A square checkbox with a pixel tick.",
+  "type": "registry:component",
+  "dependencies": [],
+  "registryDependencies": ["pixel-choice"],
+  "files": [
+    {
+      "path": "pixel-checkbox.tsx",
+      "target": "components/pixel-checkbox.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-checkbox.tsx"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

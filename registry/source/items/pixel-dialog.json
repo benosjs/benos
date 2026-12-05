@@ -1,0 +1,53 @@
+{
+  "name": "pixel-dialog",
+  "title": "Pixel dialog",
+  "description": "An accessible modal with a hard shadow, in the pixel style.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.7.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.7.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.7.0"
+    },
+    {
+      "name": "@zag-js/dialog",
+      "version": "1.44.0"
+    }
+  ],
+  "registryDependencies": ["overlay-host", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-dialog.tsx",
+      "target": "components/pixel-dialog.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-dialog.tsx"
+    },
+    {
+      "path": "pixel-dialog.css",
+      "target": "css/pixel-dialog.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-dialog.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.7.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.7.0"
+    }
+  ]
+}

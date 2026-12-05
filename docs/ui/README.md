@@ -166,3 +166,8 @@ checker compiles each JSX example and runs TypeScript strict checking in CI.
 - [DropdownMenu](components/dropdown-menu.md)
 - [Toast](components/toast.md)
 - [SortableTable](components/sortable-table.md)
+
+### Pixel set
+
+A second look with hard borders and offset shadows, added with
+`benos add pixel-button` and friends. See the [pixel set guide](pixel.md).

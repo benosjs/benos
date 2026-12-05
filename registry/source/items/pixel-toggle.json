@@ -1,0 +1,22 @@
+{
+  "name": "pixel-toggle",
+  "title": "Pixel toggle",
+  "description": "An on-off switch with a sliding block.",
+  "type": "registry:component",
+  "dependencies": [],
+  "registryDependencies": ["pixel-choice"],
+  "files": [
+    {
+      "path": "pixel-toggle.tsx",
+      "target": "components/pixel-toggle.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-toggle.tsx"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

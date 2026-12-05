@@ -1,0 +1,22 @@
+{
+  "name": "pixel-tokens",
+  "title": "Pixel tokens",
+  "description": "Colours, sizes and fonts shared by every pixel component.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "pixel-tokens.css",
+      "target": "css/pixel-tokens.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-tokens.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

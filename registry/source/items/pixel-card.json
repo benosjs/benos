@@ -1,0 +1,28 @@
+{
+  "name": "pixel-card",
+  "title": "Pixel card",
+  "description": "A bordered panel with an optional title, text and footer.",
+  "type": "registry:component",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-card.tsx",
+      "target": "components/pixel-card.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-card.tsx"
+    },
+    {
+      "path": "pixel-card.css",
+      "target": "css/pixel-card.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-card.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}
