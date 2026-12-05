@@ -1,6 +1,6 @@
 # Benos roadmap
 
-Versions 0.2.0 through 0.7.3 are published. The phase plan and completed work live in
+Versions 0.2.0 through 0.8.0 are published. The phase plan and completed work live in
 [plan.md](./plan.md); this roadmap tracks shipped optional modules and upcoming
 framework work.
 
@@ -87,6 +87,15 @@ bin symlinks and Windows command shims. Users should install a current release.
   get the same `createUniqueId` values on the server and in hydration; and
   `onMount` runs for a component whose output holds a `<Portal>`, `<Show>`,
   `<For>`, or dynamic child that changes its nodes after mount.
+
+## Shipped in 0.8.0
+
+- **Pixel set:** 128 pixel-styled items in the UI registry, with hard borders,
+  offset shadows and square corners: `pixel-tokens`, thirteen Benos
+  components including a hover-reactive pixel wall, 112 stylesheet-and-markup
+  items in eight groups, and `pixel-icon`. See the
+  [pixel set guide](./ui/pixel.md). The sprite package `@benosjs/pixel` is in
+  the repository but private and unpublished.
 
 ## Upcoming framework modules
 
