@@ -11,6 +11,7 @@
     { "path": "./packages/compiler" },
     { "path": "./packages/vite" },
     { "path": "./packages/eslint-plugin" },
-    { "path": "./packages/primitives" }
+    { "path": "./packages/primitives" },
+    { "path": "./packages/pixel" }
   ]
 }

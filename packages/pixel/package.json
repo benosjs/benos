@@ -1,0 +1,43 @@
+{
+  "name": "@benosjs/pixel",
+  "version": "0.7.3",
+  "private": true,
+  "description": "Pixel art for Benos: a text sprite format, a renderer, generators and a sprite set.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benosjs/benos.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "benos",
+    "pixel-art",
+    "sprites",
+    "generator"
+  ],
+  "homepage": "https://github.com/benosjs/benos#readme",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "files": [
+    "dist/js",
+    "dist/types"
+  ],
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "development": "./dist/js/index.development.js",
+      "default": "./dist/js/index.production.js"
+    },
+    "./png": {
+      "types": "./dist/types/png.d.ts",
+      "development": "./dist/js/png.development.js",
+      "default": "./dist/js/png.production.js"
+    }
+  },
+  "bugs": {
+    "url": "https://github.com/benosjs/benos/issues"
+  }
+}
