@@ -11,7 +11,7 @@
       "dependencies": [
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/accordion",
@@ -19,7 +19,7 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:fd95ac2dd0e1281c3c487fa0a73d895c4c41bad8bf0e4fc0fdf3063a83a737e3"
+      "checksum": "sha256:4562f7b36007353cb987ace50f7374e801d7024467332ea9597672bba37eeea4"
     },
     {
       "name": "badge",
@@ -29,7 +29,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/badge.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:43a0118f723eaff90657c7d46659a154f0a8680724912e0524a49937e8f01b9b"
+      "checksum": "sha256:2a73cfa377ae06fbf3beaf99b59c9b6584c0ca8b76c5b90a1d2f4da9ae11a256"
     },
     {
       "name": "button",
@@ -39,7 +39,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/button.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:bd05a76ea6bbc4c14c5e24334e57f48578fb09b0098c48a23c2d95e585d0d88a"
+      "checksum": "sha256:c39fed77d508b4e565d12ecd1c20ffd792c031c5dae897d6ed139e953ee1b7b4"
     },
     {
       "name": "card",
@@ -49,7 +49,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/card.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:9005f420428d57eb285d8fab8901b16d29ff170f93047ca4d33644448d990a3f"
+      "checksum": "sha256:518d5542df1084f14beca618dec0da76ef3c5acb0b1113fd7f415d91359094e5"
     },
     {
       "name": "checkbox",
@@ -60,7 +60,7 @@
       "dependencies": [
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/checkbox",
@@ -68,7 +68,7 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:08fb50a4376de73d40ee902d4a69f2215cf7627bd9d9971fbd067705f15adc69"
+      "checksum": "sha256:c975dec3519076b7d7272e1f3f54028551c92413014d6f806928df964ed29f32"
     },
     {
       "name": "dialog",
@@ -79,15 +79,15 @@
       "dependencies": [
         {
           "name": "@benosjs/core",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/dom",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/dialog",
@@ -98,7 +98,7 @@
         "overlay-host",
         "button"
       ],
-      "checksum": "sha256:dfb3bba2786c9c753202dbd707a54ec342a34dff4a3d61f4a610057ff62668a4"
+      "checksum": "sha256:f35e11347a363c09c44fdd28b26bd299431a1f3c2446ea25aa430403d7aae8ef"
     },
     {
       "name": "dropdown-menu",
@@ -109,15 +109,15 @@
       "dependencies": [
         {
           "name": "@benosjs/core",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/dom",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/menu",
@@ -128,7 +128,7 @@
         "overlay-host",
         "button"
       ],
-      "checksum": "sha256:1e8ab1544f4b7886c7bfeef93c4cdb8764b4ee70456ced753c5888593b00d660"
+      "checksum": "sha256:e18d2276a746e2a114bb96dbff77ef08d0ebab25f274f0841e884088e4eee02e"
     },
     {
       "name": "field",
@@ -139,11 +139,11 @@
       "dependencies": [
         {
           "name": "@benosjs/forms",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:b2d7a03934e2853a90187ce2424bb80aa4d69db68cd0a06f13b34cf22ed4e382"
+      "checksum": "sha256:608d3832e16d09bdfd17a94410298960320432e6af35301bc2b04f1594cb90a8"
     },
     {
       "name": "input",
@@ -153,7 +153,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/input.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:b7a866c868d2664f4f4222143f352b6a4fd320f5af60e339a990b3552755a373"
+      "checksum": "sha256:294182ab166906a192a926aa0243fc01e0c9c7b328516f25685609e6c3cce7e0"
     },
     {
       "name": "label",
@@ -163,7 +163,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/label.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:554ea22eaf97e56581594f480efe500683d516ee2cd542dc23bf7f8f464a81a3"
+      "checksum": "sha256:4d33c7624c0a59eb103b9a393c56a61d7d2e0a468979eb206e3c32f58e563344"
     },
     {
       "name": "overlay-host",
@@ -173,7 +173,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/overlay-host.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:9b333c4a4bef9b2a5f73f7b32714656dc8af44be5c6b4a6bb30df8aca0c6be73"
+      "checksum": "sha256:7a87d136c7dbca9f3ebe9e5cdbbfca1f55eac105f60f6a6d1a1aa129d43c84f4"
     },
     {
       "name": "pixel-accordion",
@@ -185,7 +185,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:9ba62dd234be2c5109fd1a03a66550b55c50935dea52d9a85c428fd1d4c4c86b"
+      "checksum": "sha256:843f8cc2228d92f0e7b004c3f48a2163c2dfde0edc6a09d7c460466b6a2ea8a9"
     },
     {
       "name": "pixel-achievement",
@@ -198,7 +198,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:f9999ead081eea6a543fdd0fb2621d852ba46800ce30599ecbccc487af384979"
+      "checksum": "sha256:9baed6ac64077f23f5e72560eabfc28ad1f77ac6b1662e459780a96397a3d1a7"
     },
     {
       "name": "pixel-alert",
@@ -210,7 +210,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:6045a840116d8c3a2e17d92dc5127f01fceaca85a2fa107cf87f8edf1cfb766b"
+      "checksum": "sha256:f6bd22534bdce6dacabc56bceb31079807bada21c2151c16848b4fda9769f070"
     },
     {
       "name": "pixel-avatar-group",
@@ -223,7 +223,7 @@
         "pixel-tokens",
         "pixel-avatar"
       ],
-      "checksum": "sha256:e33e8a6e1b7e4f6a337f77ef0ac551e6929860fe6900b6b7bd0d4b0ac033063d"
+      "checksum": "sha256:490612235f03ba18039d7eeb12cc69f8018ad21911c9e3be3a0806a29f74323d"
     },
     {
       "name": "pixel-avatar",
@@ -235,7 +235,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:bec5cf3dd92ea9d7e0d7354239b9a9ad73e89b628aa4c6c30e19e4c38a07e15a"
+      "checksum": "sha256:eed1e8e0c5b80a91a05f8bb5d5a991188c7216cfffb3981608944241216d9821"
     },
     {
       "name": "pixel-badge",
@@ -247,7 +247,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:8c79ecdc7bb70627dc44ded978c81862be5a1d9fdd36c84bc3138073f3ceb986"
+      "checksum": "sha256:948a029e5514d22d7d0e11f1d20aca11f354522f98079070cb83c1ae1d6dd660"
     },
     {
       "name": "pixel-banner",
@@ -260,7 +260,7 @@
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:3f2f50d7eff1b13215f4cc98cff29aeea5b2370b7fb0670c3b208f4e4ef41ac0"
+      "checksum": "sha256:ec56a184c9c2210d222a8f1b0f5e914a84c9df802371c86c2654da8f2cf5caad"
     },
     {
       "name": "pixel-bar-chart",
@@ -272,7 +272,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:f10cefc20575ee65bf36bfca11a68fd638cb65b2eac2d8767751dd5454b19ac1"
+      "checksum": "sha256:0039dcd38491e8684fd32c883cf246380f94037e04adeba8e581469053ce3fbb"
     },
     {
       "name": "pixel-blockquote",
@@ -284,7 +284,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:8afd4ae945af8482babd0b82bb107eec12eaced414133894565780fc2b439e69"
+      "checksum": "sha256:2afc4d40b33fed4b62fc5bb7280d52d0a6a3e766130b368350f4a7ed21a5394f"
     },
     {
       "name": "pixel-bottom-bar",
@@ -297,7 +297,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:7bb4f0639ecfa5aa0c74dce957081f1d24aa6de4fa222ef5c5500c10bd7a13f2"
+      "checksum": "sha256:5230fecf35bfdb97af4487a93ab5496ccb7d13671e949866a0d81434402ecc99"
     },
     {
       "name": "pixel-breadcrumb",
@@ -309,7 +309,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:290fea2ead37738cc26208a5380f67ee5a85b7e164792f9222134ab14d5ad55a"
+      "checksum": "sha256:588fc18c740add0d3ad4e00d3231e45061befc97baf34855304f629036826dc0"
     },
     {
       "name": "pixel-button-group",
@@ -322,7 +322,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:099832757c0b098307293fb07f44a268ad3c383559221b82bdf6c172be6d994f"
+      "checksum": "sha256:4de44a52679dc121a6209019434f32ea55b8971dad968d0ff231194625765426"
     },
     {
       "name": "pixel-button",
@@ -334,7 +334,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:7608fa3ffb7eee7e1ab5a8967fec62230baec9761fc21ecc77f65742dbc68dcf"
+      "checksum": "sha256:ed0d3ea2410f4966e8fc044059309714ceb77c141b86ca0ff45e836d4da3c9ec"
     },
     {
       "name": "pixel-calendar",
@@ -347,7 +347,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:a99e110e59d465a993d5319ae489249c99fcb306b1b1905a176a98d437f68562"
+      "checksum": "sha256:b1e238639e73e22c184c1856af394282253774009cd4697657f0214307248466"
     },
     {
       "name": "pixel-callout",
@@ -359,7 +359,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:4144bc1223cc0d28d36b4160bf58549f227f67a8ddb957064fcb9683a8997d63"
+      "checksum": "sha256:29ce692c1e3f5ef6bd02e1766a548ffcd92f3f008759f7ec5d13e59ba826a8cd"
     },
     {
       "name": "pixel-card",
@@ -371,7 +371,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:a38a304dfc3e5ea3fa3674db438eef4dc8dd1866a635cff865e217cd4115d1b2"
+      "checksum": "sha256:ef0c9b52285b9f0cb1a29c72e2d4afd733699f2a0e30244b77002e0f14427cf7"
     },
     {
       "name": "pixel-chat-bubble",
@@ -383,7 +383,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:89fc670525d18e440535d5ca2b1af92350042a6834894f48541b7b5db1020d2a"
+      "checksum": "sha256:08891db51c92eebe6158a8f6d97dc86b4401eb91ab97a873124591b5632dcbc0"
     },
     {
       "name": "pixel-checkbox-card",
@@ -395,7 +395,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:7cd847ead49ffcf75e85bd048eb9a09917fb354ff8788794f14b8375b3dcb3a0"
+      "checksum": "sha256:94fd9af92282d09ef47bede6e7f748b744e426064104acaf1bd79f83a22086e4"
     },
     {
       "name": "pixel-checkbox",
@@ -407,7 +407,7 @@
       "registryDependencies": [
         "pixel-choice"
       ],
-      "checksum": "sha256:ccd7b88d336dc152dc00f95e00071f234e97f8c97436b7ffe7c15c13a7887165"
+      "checksum": "sha256:393b715890c25212f5936ec48ab3d00c797faa93772fdd01638f0d75e31eca49"
     },
     {
       "name": "pixel-chip",
@@ -420,7 +420,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:9a93c0fe8e4b19582460b46f26c568481342d2872a8698a521d82ddba4efc54c"
+      "checksum": "sha256:dca36b9e6b8ec6ec2446b219b12e1ac263fc37dbde605e9512aeb418d250ea01"
     },
     {
       "name": "pixel-choice",
@@ -432,7 +432,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:473f935366c39cff95ab2ea5195b93f8f46226c780d9de4dfc9247d72b247117"
+      "checksum": "sha256:68e4c72d6c1e8a2e0350a55622050e4b9286c0a06a99cb435f768e77be5e9545"
     },
     {
       "name": "pixel-close-button",
@@ -446,7 +446,7 @@
         "pixel-card",
         "pixel-icon"
       ],
-      "checksum": "sha256:192785a83eb43d3ed4e18d71357694a425c95dc57a51e7557c7aba4efb61b216"
+      "checksum": "sha256:faf3c2ef65f7b4ecabcf2698e9969ef0be3f582cc6ddebbc090ccb02035b8e22"
     },
     {
       "name": "pixel-cluster",
@@ -460,7 +460,7 @@
         "pixel-badge",
         "pixel-button"
       ],
-      "checksum": "sha256:f65783acfe5b93f065db31c0def73f6acfc449a4bf53361717a18612d937975c"
+      "checksum": "sha256:a24289fa877a612630be055785a5b748b6c6281b2aeb670e4a387a805a25e8c4"
     },
     {
       "name": "pixel-code-block",
@@ -472,7 +472,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:68a32bff31f4198d8f4560b557cf0c6f85f527d8732048a5aa98fc31c99153f7"
+      "checksum": "sha256:2ea8a3ae62274bef0fb882969e64fb4dccb467a24eedd46ddf128adcaa53b34d"
     },
     {
       "name": "pixel-coin-counter",
@@ -485,7 +485,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:7705fe4f7f924a14eb942fa7dc8e221545cecca78bd5323a648a2587b60f88e6"
+      "checksum": "sha256:1a95b7a2a3e53cde20a3cb476cb89bcab09128163c418612be83eeaf5581ee84"
     },
     {
       "name": "pixel-command-box",
@@ -497,7 +497,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:9d942f4126d9f75d13ef26d4c844164f35a8196a59b74c4dbcc9b0a09f7cc15c"
+      "checksum": "sha256:40e5adee0cc999a708911e05c0476df6f6512f1645ba1975b21f1a96d653c7ec"
     },
     {
       "name": "pixel-container",
@@ -509,7 +509,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:2c9a5948b440b85e0e0b473175d6388e331729d509a6e656f8fc250c02ac6cf5"
+      "checksum": "sha256:dc52cf221076dce449dfa92a0fca6c89a111049c0e31a773a44ee50b987a4aa6"
     },
     {
       "name": "pixel-context-menu",
@@ -521,7 +521,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:834635a3565606823be7df389efee079a5464ba26c2b94ab75b63680665ef1a9"
+      "checksum": "sha256:28b92e0134e8a2a00751d92d2c87baa8f0e4b9fadc57565cb16f02bf99e24f6c"
     },
     {
       "name": "pixel-cooldown",
@@ -534,7 +534,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:6e9b3b311a071db3ad0d950660591c01af7c3853fe1deaa5727f2f93c3f62a91"
+      "checksum": "sha256:8a517092dc79744f9ea2ee643e56869c93c09422ef932fe19a24167984b4cf0f"
     },
     {
       "name": "pixel-counter-badge",
@@ -548,7 +548,7 @@
         "pixel-button",
         "pixel-icon"
       ],
-      "checksum": "sha256:42442c497da5c5df8911d9e8f55f58998e6004bc38bf22d59fe15b33bf423a40"
+      "checksum": "sha256:541640102bf382538e77c30719f79a6e5159bf4431689a6f8a6474d6f0426d17"
     },
     {
       "name": "pixel-cta-band",
@@ -561,7 +561,7 @@
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:41aa2331c4ebe1ffad8be6e1856c7ef522b9560cf3f53460c603eb28f970cfa5"
+      "checksum": "sha256:b3af07810fa4107c6c8962cffaa00b145384b771cb3b58dd9c279b8b67cd99ab"
     },
     {
       "name": "pixel-d-pad",
@@ -574,7 +574,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:11d50a17bbfb054d3f6708455b38af9bdd2d148cc164ab47b207bc446ae9ebd6"
+      "checksum": "sha256:643ce7bc31d09a963149ce2e3551350911e647385475e034bb8598117b1b18af"
     },
     {
       "name": "pixel-date-field",
@@ -587,7 +587,7 @@
         "pixel-tokens",
         "pixel-input"
       ],
-      "checksum": "sha256:7df8c421228d7c83753edd92f267c7c846d3a6727263c80d7c2f63f17c234667"
+      "checksum": "sha256:9e8089a29a29aca3e454c23b0527b6637566692dcaea716f275ce55b56be1da4"
     },
     {
       "name": "pixel-description-list",
@@ -599,7 +599,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:bfbd540d8887030fbab843f687dbe749af4c02637094a07d45d1ade2abe78a38"
+      "checksum": "sha256:4b86b873634cf3efeb72618122d0af50f906a3bb387437072d727c15ec6a5c1e"
     },
     {
       "name": "pixel-dialog",
@@ -610,15 +610,15 @@
       "dependencies": [
         {
           "name": "@benosjs/core",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/dom",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/dialog",
@@ -629,7 +629,7 @@
         "overlay-host",
         "pixel-button"
       ],
-      "checksum": "sha256:62bba04ac19c403b9a262167aa253e86fd7391faa034f41b5ddca9d08f16413e"
+      "checksum": "sha256:dc74b93351a9b08abd891d72b61109f526463eedfae02031b0ba4f31755f5c07"
     },
     {
       "name": "pixel-dialogue-box",
@@ -642,7 +642,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:96842c718fc9f94cc7d883dfcfb8d1247c1104c4f3a1c272ef8f79efc2de67e7"
+      "checksum": "sha256:081f60b353e3004b7cae1f96dff9edc108489cbe970d14e163e5603e25591b47"
     },
     {
       "name": "pixel-digit-counter",
@@ -654,7 +654,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:7ef76d6a0bd442bb2dca2d39fa8f0de03f24ee4c53d85eef52ce372f832b027e"
+      "checksum": "sha256:4d799b7e71a19289cb09ab3569b7df5fe0a53bfb1852ae305ab2be602861a643"
     },
     {
       "name": "pixel-divider",
@@ -667,7 +667,7 @@
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:d5a274c482c943023f7a08cf8e89dc4e3e2dcb76c2e5f39aa13e8cd152b48e30"
+      "checksum": "sha256:52d670dc03fb7a5070332a68853edd2802cc2ec49a57b83dcd7c4126e9027109"
     },
     {
       "name": "pixel-dropdown",
@@ -679,7 +679,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:05572c1579ac4a8ee112baa37bacb64c0f0ef52ebcca9385bd0747e6a590dcf4"
+      "checksum": "sha256:88dcc4c6a080258dc77c9b216fa4a1b23aa85c2ce1ecdcd9efa5a3a57bff02e9"
     },
     {
       "name": "pixel-empty-state",
@@ -693,7 +693,7 @@
         "pixel-button",
         "pixel-icon"
       ],
-      "checksum": "sha256:01e639d8f353806c2f6b25020eef193e13b5b1749c117b307565d30606f097b7"
+      "checksum": "sha256:5f07507f8db399543dbbbde0688f313fe67279e9f281102b5ce76ebb4ca1a5e1"
     },
     {
       "name": "pixel-fab",
@@ -706,7 +706,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:9b01ee475d0e4467426668514c19abc96fcf879eface3ef776ceef0077d958fd"
+      "checksum": "sha256:43530d635f99c886cb799cb89a82f01fb9a22dfe920410c542ac5c4798de4294"
     },
     {
       "name": "pixel-faq",
@@ -718,7 +718,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:90c1ab6c1dba79a5086cc819d7759ed0f0a1405712eebbc0e822573490a302f4"
+      "checksum": "sha256:16f5dc6e50b1cbf4e22038560376dff742c041478585524f8a6cacc7a8e59681"
     },
     {
       "name": "pixel-feature-grid",
@@ -731,7 +731,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:55322381b1f65589091876dbec9a58ff6b60b4634e9cfc87946cd30994c27afb"
+      "checksum": "sha256:0d9c2f9fe3743f2309996414834d9f3ddd3bc71e64455b74cdb2453809081ed5"
     },
     {
       "name": "pixel-fieldset",
@@ -744,7 +744,7 @@
         "pixel-tokens",
         "pixel-choice"
       ],
-      "checksum": "sha256:127297b55b8b0c5de92395108228bd3e69e6c2d34dd587a68bb0f4f688a79206"
+      "checksum": "sha256:6da76cbefdd2a2aa9e5271738970907255452f90cd77681b535c85608dd9463b"
     },
     {
       "name": "pixel-file-drop",
@@ -757,7 +757,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:0052dbff374d2cba992b61f944b218f5956ae4887bec09fae34e07d77ca56974"
+      "checksum": "sha256:229d2c065814fd236ae2a4e69d86df31484b3372d69482c70cf6cefab458e158"
     },
     {
       "name": "pixel-file-item",
@@ -771,7 +771,7 @@
         "pixel-button",
         "pixel-icon"
       ],
-      "checksum": "sha256:8d9a617dfd9e12babc10676433139d4c01af9f9312415d9db318a0d39c80ad50"
+      "checksum": "sha256:1219efbd1b0d825dd3e943a0d200ca4cb9a7be11afe90dda23c2017686d5ed9d"
     },
     {
       "name": "pixel-footer-nav",
@@ -783,7 +783,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:103f0c9ca3f1ad9feb601da4f54d96bc2ffe744fa5004298d758d6f1111af246"
+      "checksum": "sha256:0e3029f389af19b385c10b238f7f7d7f587faa426279dc0e0ecf09b0bc340e05"
     },
     {
       "name": "pixel-footer",
@@ -795,7 +795,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:65691e46f39be1f155b07b23eeaf0566ca0a03a3004cf99a4887e5ff886b8c37"
+      "checksum": "sha256:b047a3157931acc62dfc9cb9bd0a5756250d70a0d2c314689c6f462db59b273b"
     },
     {
       "name": "pixel-form-row",
@@ -810,7 +810,7 @@
         "pixel-select",
         "pixel-textarea"
       ],
-      "checksum": "sha256:a92428e74779c9930b002ededa513dc84360baa4ee38ad63c00add9e05ed7a24"
+      "checksum": "sha256:79937321a98bd505e363a11e5ea1dbd93c50e19a87eae528bbfe41e49f9dc66d"
     },
     {
       "name": "pixel-frame",
@@ -823,7 +823,7 @@
         "pixel-tokens",
         "pixel-cluster"
       ],
-      "checksum": "sha256:6cd79c30a9f1092ae071413251189ceb408515ec32b16375df4728d813c4da3d"
+      "checksum": "sha256:aa55b936f589fda8161e27c1a482af6542bd164dde14e3e1f9d07f729caa89f3"
     },
     {
       "name": "pixel-grid",
@@ -836,7 +836,7 @@
         "pixel-tokens",
         "pixel-card"
       ],
-      "checksum": "sha256:0f9d2141b2022a21d975551a677f544bf59f9359b42f459e72c4876baf65b91a"
+      "checksum": "sha256:7f7cc462dc14331537bddd8e9d41a4d931d8008fb386cdf1bf409c9576cc335b"
     },
     {
       "name": "pixel-hearts",
@@ -849,7 +849,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:3b81e6a8c1214d199ef7ad319efc4e85b03fb4b47b57277feef16b757f99ce27"
+      "checksum": "sha256:cc8ebb4f39d5c532418e5bdf93817f719dcfd2e885d1e20bf1af8679f24a309e"
     },
     {
       "name": "pixel-hero",
@@ -863,7 +863,7 @@
         "pixel-button",
         "pixel-wall"
       ],
-      "checksum": "sha256:591ef818a5f2c16c9f50feb3301aa40a8305c527b7e26d30b59b5de06b849b93"
+      "checksum": "sha256:294ca92457a7cc2e5b3d3f2c535d50e71541a66368f5dc460b71518d14894b82"
     },
     {
       "name": "pixel-hotbar",
@@ -876,7 +876,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:3774fd64d138df4be38f5d3394cb49eb36c5ad335004490a0a330324d12e29a4"
+      "checksum": "sha256:665cef3231b83bfb95aa3cca8e5f620df99602c30b78964e08d301e8374fd873"
     },
     {
       "name": "pixel-icon-button",
@@ -890,7 +890,7 @@
         "pixel-button",
         "pixel-icon"
       ],
-      "checksum": "sha256:9667083ca3372c9a344073caf53542aa1f50134d3e8872a0c51ff83616b59e7c"
+      "checksum": "sha256:bd0e9376b803ce1543023d440546eb56be45a2c93465f8dd583b628f7246af9f"
     },
     {
       "name": "pixel-icon-input",
@@ -904,7 +904,7 @@
         "pixel-input",
         "pixel-icon"
       ],
-      "checksum": "sha256:c1cdc07b365adfc149bd54c2de42d5fdb06ad2d1027f97e26fcd4b689661b131"
+      "checksum": "sha256:a73fa0e446e2b42b8620a9b9690f7fdf666b7697fe11c2b233a5a46552e8c1d9"
     },
     {
       "name": "pixel-icon",
@@ -916,7 +916,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:e3bb5dc8ca88e9500e5fd6253df076f8e0357a259a0effb32f86ef4c0fce424c"
+      "checksum": "sha256:ff984e2be84eb7a8271265d8c8774899c82a46082861ac405be98155bce82113"
     },
     {
       "name": "pixel-input-group",
@@ -928,7 +928,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:8fe9f87fcf1e0ddd4a552ac99aa1ff8b4b1c8d1f81bf90d47cabc120dde2b072"
+      "checksum": "sha256:aa86aa764fcb76c540fd36076b4ee98a70567e88e828ceada57273409c08d58b"
     },
     {
       "name": "pixel-input",
@@ -940,7 +940,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:e4104e2bf0b332e2f727d2d8942c8b3ab3c7556992363f11dd1d80206db287f1"
+      "checksum": "sha256:142f5aa53947c12cca9708ab01c99ff17284fb170b5699876d9d13e870233568"
     },
     {
       "name": "pixel-inventory",
@@ -953,7 +953,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:8db1a56e60e34efc5af10b9fcfc51d8ccf7bd3bef3ab606535cf9f1c2f84a71f"
+      "checksum": "sha256:9b68c1a9f745023de5ccd2916ebbe965eaba393f358cc823a838367d7986fd8e"
     },
     {
       "name": "pixel-item-slot",
@@ -966,7 +966,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:5c4f7967140d448c7c10e49e5627cab5af3fc46dd84070ab703db0cac16e073c"
+      "checksum": "sha256:0e3bbf7ede2e16cbdf132eaa77a4fad44e219e2dbf477282ba872643e5996417"
     },
     {
       "name": "pixel-kbd",
@@ -978,7 +978,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:561cef9074c4f2c18b9b79eb23c3e544409146942a7991c9e49e8e0f6bddd24e"
+      "checksum": "sha256:4376883fd7618864e3bc83d11ada56e865ece65be9a41b6c5c3178e205b94205"
     },
     {
       "name": "pixel-key-hint",
@@ -990,7 +990,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:bb5c8b36f3dc42e0da9b0b9a48bfe5332a7c5a2f2fc8049759921e70d542fdab"
+      "checksum": "sha256:a9d67abf25bc538aedc8f87711b2929b73a1180fd8f22bdbe5f7575835046341"
     },
     {
       "name": "pixel-level-badge",
@@ -1002,7 +1002,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:a97df716a6ae0dd4c84683508a4c058a5c0bb5ed36d4abbc47d75fe852a8a711"
+      "checksum": "sha256:7e617801c0c26a6b4d9f11b4e3f10e79d491ef0cbdb66f2faa0871b54715a3b3"
     },
     {
       "name": "pixel-link",
@@ -1015,7 +1015,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:5b5bb666e41dd8b47b9cbcf6825666cc247abd3cddbb343a9465176117206330"
+      "checksum": "sha256:5ff13165ef9a1a9a8e9aa2a309d72f5a2a9bcfc97b2977e5e46f5f8fe1cb009e"
     },
     {
       "name": "pixel-list",
@@ -1030,7 +1030,7 @@
         "pixel-badge",
         "pixel-button"
       ],
-      "checksum": "sha256:a7644b890fb7ec9a6ca7b3b875ff21fd0db88811d006fab1d97f941df68a6adc"
+      "checksum": "sha256:2d9b1026e0528f64e9f5556fdef5661112390039c1a4aa9fe3e3f4cb707e2ab6"
     },
     {
       "name": "pixel-loading-bar",
@@ -1042,7 +1042,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:bf94ff0802b3a3d6f36bb35a3f94f9d98dbad4ed87f4ce869d385eee4e2c97b1"
+      "checksum": "sha256:c268d6de561f69883eac9d333542fce24c77c8c8a9f981e32a4eab71d9cc0b59"
     },
     {
       "name": "pixel-loading-dots",
@@ -1054,7 +1054,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:b9308f351b5a0fa6cd2c6d7efe3b0a9175faa823a1581fb87800078a4e9f8cde"
+      "checksum": "sha256:4bf3b11fd28eac739e0b2a9030f55ab7269df2aad2093ab63abaddb11819e199"
     },
     {
       "name": "pixel-logo-row",
@@ -1066,7 +1066,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:d1151bd88652f6256e78e38ee5ff1107224a1db66a5c7fcd4c9882eb7684277f"
+      "checksum": "sha256:4c125e7da1c4c79e0b292b55a2e1201a0d5535d1c351fe03f35d2f750d57bd41"
     },
     {
       "name": "pixel-marquee",
@@ -1078,7 +1078,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:4fe450372956e7493741cf24f54d17823c0f372d2d8c15c460bb9cc2645546fa"
+      "checksum": "sha256:0d321fb9b37cff22ec1972dd3e996b5851b75d272d6f5ab8136788f40b72476f"
     },
     {
       "name": "pixel-media-object",
@@ -1092,7 +1092,7 @@
         "pixel-icon",
         "pixel-stack"
       ],
-      "checksum": "sha256:ed963f7478a96d08ce237183a69d5b98a174878888270f7d043b5fdc527e2b80"
+      "checksum": "sha256:79314de48d38b7df1712c3bfc76f6f1b51405c55dfb047640a79d935b059c42c"
     },
     {
       "name": "pixel-menu",
@@ -1105,7 +1105,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:93868d0be8c7e8d852694934a68fd491e684e667a194db4c56f915ac5db35c2e"
+      "checksum": "sha256:f06011a0d95e8771da43ff16388e030e98572bd1919a5325bc9aea9888a2e755"
     },
     {
       "name": "pixel-meter",
@@ -1118,7 +1118,7 @@
         "pixel-tokens",
         "pixel-input"
       ],
-      "checksum": "sha256:e4a289c8eb3e9865ca245ffb59ad426c5bff6f00e968dfee63358a7ecd8f2592"
+      "checksum": "sha256:9d502928193974261b64e7cbfebaa49d756472cc04c253019912b890b1d680a8"
     },
     {
       "name": "pixel-nameplate",
@@ -1130,7 +1130,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:eeca3929f52478290d8a1bd85087b23c675388ef0c5292f914b520728764071a"
+      "checksum": "sha256:d627fc67d1a822ca4a61503b8bc8ab277a4a65f8e06efe9e49dbaf71ace9f223"
     },
     {
       "name": "pixel-navbar",
@@ -1143,7 +1143,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:001f234df820aad7ad272802947dbbb738e3a207a8d216d7466ff46809b832ee"
+      "checksum": "sha256:70ab77dc5591627699fa986f57fbb8312c7159230c9a211ed474d6054f5e07f8"
     },
     {
       "name": "pixel-newsletter",
@@ -1156,7 +1156,7 @@
         "pixel-tokens",
         "pixel-input"
       ],
-      "checksum": "sha256:7cc0d2f36b8480affdb20ac3f984992d8c31e528a367bf91a80579e4650d3102"
+      "checksum": "sha256:f9c846637e56ce887be3f7b57f9c890a3e6d4dd848ef6238ade996c4ffadc36e"
     },
     {
       "name": "pixel-number-stepper",
@@ -1170,7 +1170,7 @@
         "pixel-icon",
         "pixel-input"
       ],
-      "checksum": "sha256:eb0e080f0ae2130dc137a4470d766b21d73e82ff9d388d1766bd563da4a9e09c"
+      "checksum": "sha256:ec4fc488c84afa4e12e902a33d7736c09185605f409d030065ddeedf75e190c8"
     },
     {
       "name": "pixel-pagination",
@@ -1183,7 +1183,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:b12ee45213143b191947348330b6ecea53caa719435b6fd44094721c6618ea73"
+      "checksum": "sha256:9a5c4a3477e4b11da3111f3d307e0fb3770a4f6b66b42fbc615d8b34c274f958"
     },
     {
       "name": "pixel-panel",
@@ -1196,7 +1196,7 @@
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:4a0e89dd5fb1256d45d68f440abd2210665ba8d2537f14ca8c0fb48fd08678da"
+      "checksum": "sha256:1415c8a72c2b88395cbab9fe89485270a695f4af06b72bee9d9da52531ba4713"
     },
     {
       "name": "pixel-pill-button",
@@ -1209,7 +1209,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:515aac4649c0a79556d497a15d7a6cb5c1f1d861244bbe9b901573f1c52b6d8e"
+      "checksum": "sha256:3114344c96e9b1dab8c16874a61f52a3329837c960ee785f24d824ae083d73b8"
     },
     {
       "name": "pixel-pin-input",
@@ -1221,7 +1221,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:b9030117a1961c108e4a4242ceff4706b494e10ca5fa80683d004670129a5930"
+      "checksum": "sha256:3d975be75fc550d8a733f3e041fd1dfbf8c8408003e9dc42e863401d6a277c48"
     },
     {
       "name": "pixel-popover",
@@ -1234,7 +1234,7 @@
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:f8fb060733202851bdcc1955e3c3472fb4e6105ce5ec1bc6db4eacd6dd6f77c1"
+      "checksum": "sha256:509cbdadca16877a6c87f6e8e1794601622cdb25fb74040e5b2e4ae771308309"
     },
     {
       "name": "pixel-pricing",
@@ -1248,7 +1248,7 @@
         "pixel-badge",
         "pixel-button"
       ],
-      "checksum": "sha256:8c81ebb511c1bf5ff7afaf7b62acbe08cd4c0384baf44302c20d570f2a639af0"
+      "checksum": "sha256:fbf31e4adb6247477283ac0514c8d42f7b9bf129cdacbb7b12cf3dd91f454d1f"
     },
     {
       "name": "pixel-progress",
@@ -1260,7 +1260,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:521fbb9a76ee89db4cec098e6396a0b7375866ab8fb11da13ef9d201baffc440"
+      "checksum": "sha256:c7d8b351245a4d9a5626485b76d7a497d2b421730368440858ca392fd3bb8a02"
     },
     {
       "name": "pixel-quest-log",
@@ -1273,7 +1273,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:989a235601e101a5f0fbe48608b2b7ce3d76ee656eb86d71f5ec40bf5b41b165"
+      "checksum": "sha256:56fc9c00ac687250cda1b9002381fac911c93bebd9e9827c4003f7137df04b55"
     },
     {
       "name": "pixel-radio-card",
@@ -1285,7 +1285,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:b753db8090beea96603e3b21b0a723cb9ae8d08d46e04a0cf81c3f96cd4d2615"
+      "checksum": "sha256:a34d560a2626bbd193028790afbc320960e4297676c4b9078345ac3831a4d755"
     },
     {
       "name": "pixel-radio",
@@ -1297,7 +1297,7 @@
       "registryDependencies": [
         "pixel-choice"
       ],
-      "checksum": "sha256:175bdd26076982f463162c7350bcb563ce7905529dbcd619fb1a1a753f35abbd"
+      "checksum": "sha256:99703842419423458a97b397277f064ac9705656cb49aaaaf4ac320c298a4f11"
     },
     {
       "name": "pixel-rating",
@@ -1310,7 +1310,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:ecdf96d9b8b7dba2785f67a23c935b382dde3a5a44a837b20b14b02cc92bb222"
+      "checksum": "sha256:84734df2b45837074f6e4c349e092d0ea298b99765f578253807882438d2d2af"
     },
     {
       "name": "pixel-score",
@@ -1322,7 +1322,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:a43801c4e5518a6cd3bf6dd1b267abaa793c194042b1258b6f69d294acbe816a"
+      "checksum": "sha256:c5068f78b5ee50de960e65e00056cc058886244608c15904c73175c3cb1d26f9"
     },
     {
       "name": "pixel-scroll-area",
@@ -1334,7 +1334,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:93071594d00cbd04a178d990e18589a5b61e40cc52801dfbba1d4958c0125b80"
+      "checksum": "sha256:b958b0c02355d02d97ff94f577495ba6a19929d55989555499f849a3c707db73"
     },
     {
       "name": "pixel-search-field",
@@ -1348,7 +1348,7 @@
         "pixel-input",
         "pixel-icon"
       ],
-      "checksum": "sha256:6808b5c75cda07cd11c6be6fb59a63c04eff7ff5c5b7b3bf3510a2b49196b4d1"
+      "checksum": "sha256:cd85b855fc1b20076a4987cc8d5a59c11163ea0b305216f8c91882e3e995be0a"
     },
     {
       "name": "pixel-section-header",
@@ -1361,7 +1361,7 @@
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:89652a85cdc9fc2b15f0e56a27346b4eca565517a08240b564638542aceecefd"
+      "checksum": "sha256:ef1047418feb539cc9cc9aecd9846f34b5ec9fc109bcdeb68db758fea580c20b"
     },
     {
       "name": "pixel-segmented",
@@ -1373,7 +1373,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:39a03e2b9a5facfb9c9f6513d59db5d7abcbc78eef549091f2cdc4ef71dacdcd"
+      "checksum": "sha256:d7072bdfe6fed391dfdaf30e199763ac588db939725397e18700c1f6c731017b"
     },
     {
       "name": "pixel-select",
@@ -1385,7 +1385,7 @@
       "registryDependencies": [
         "pixel-input"
       ],
-      "checksum": "sha256:3d08f043e54d8d095b8986ac092e91f5311fc2acf1e56b3cb61acd61216ca3eb"
+      "checksum": "sha256:6f5962d56e452bfd99de853db642b26a910448dfa1389d9f10b67328419c7a2f"
     },
     {
       "name": "pixel-side-nav",
@@ -1397,7 +1397,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:f95a494873c90e0e778cef23dfb6899c50820f585ded3205cbc52fd1cb0ad2d5"
+      "checksum": "sha256:7594b0f08131bea6f12fe4aeda81b19549b6a5836c3937685831ab32abaa41d8"
     },
     {
       "name": "pixel-skeleton",
@@ -1410,7 +1410,7 @@
         "pixel-tokens",
         "pixel-card"
       ],
-      "checksum": "sha256:0ed9663306c61d2087b0ecc793da47244f593dcc5b56556ebb0f414d0ff27d83"
+      "checksum": "sha256:5fcb064213f30adcf8edb5481f6273cf9198a3f3c1a2408d18210f45b923b846"
     },
     {
       "name": "pixel-slider",
@@ -1423,7 +1423,7 @@
         "pixel-tokens",
         "pixel-input"
       ],
-      "checksum": "sha256:61843a2353568680a6103dbcc06a860faf374e0ba3f9f31d16643bcad526e725"
+      "checksum": "sha256:5599eb8b9933e092cee0fea8c9df2335cfe87d9d1b055c97d220d125f86b75e6"
     },
     {
       "name": "pixel-spinner",
@@ -1436,7 +1436,7 @@
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:21c680b67ffe5301cb4a0b38696bc02c005c87b8d4f2a3aa67b193dbcda00647"
+      "checksum": "sha256:291d5423a7ab6458b9c8c1e34e6e210630d136b9f5a05837fd100dda0a26b3d4"
     },
     {
       "name": "pixel-split-button",
@@ -1449,7 +1449,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:054f9b5f13db402970d03089f04838d64caf9463419862c02f94f0f86497a4e8"
+      "checksum": "sha256:681f1144ff2750505d4c1dc962ea419162334588c5e1634cdebf4c19c739512f"
     },
     {
       "name": "pixel-stack",
@@ -1463,7 +1463,7 @@
         "pixel-badge",
         "pixel-card"
       ],
-      "checksum": "sha256:81d8de75b83c2c349ab4c5c7172e86f078f155a43fedef7d779b26d446ff6c0e"
+      "checksum": "sha256:bef11438add3fce8a83b215fe094866caf343ee197115daac226da152e7707da"
     },
     {
       "name": "pixel-start-menu",
@@ -1475,7 +1475,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:609b7f11b83f79281e58f856a54ca7d6224b0ef1ebf594cdd3f8a96ba6e3134d"
+      "checksum": "sha256:01ac5a02e7f4e773877fdf148c07276cd742cfdfdc81a666ed25f55fb9c227a1"
     },
     {
       "name": "pixel-stat",
@@ -1488,7 +1488,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:eeaddba04c9c06b6d61d6b8162c749d2b6befb2b38f9bceb4db04004628588b7"
+      "checksum": "sha256:167a7727318be7a37fbbbe3a03ccae230c567633545ac4db17719541ceb6bc73"
     },
     {
       "name": "pixel-stats-band",
@@ -1500,7 +1500,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:53eb71de959a2e27b93268f2fbead78188ef281214e3f09165ba1817ec38e191"
+      "checksum": "sha256:928279219c21b068b83cb9c18b4e963569b86271cb93d4ad66acc14d6e08207a"
     },
     {
       "name": "pixel-status-dot",
@@ -1512,7 +1512,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:0f4c34dd99832865f6980a4d6cb2e18c6375d1cda60f58090de7e95d254f5214"
+      "checksum": "sha256:f44370ef04bc2b23424c27928f5182550c1fa1b69dcd7cc2db304b8354ca0272"
     },
     {
       "name": "pixel-stepped-divider",
@@ -1526,7 +1526,7 @@
         "pixel-hero",
         "pixel-wall"
       ],
-      "checksum": "sha256:21f9cf681c66e97ccc03915f9fac8045cec27a9b74e5770271a6ecc95943125b"
+      "checksum": "sha256:f8a52d3dafb5a5f0df9dd89448b06a37146c8bf852a08b821b636178bcd3edab"
     },
     {
       "name": "pixel-stepper",
@@ -1539,7 +1539,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:cd5846a604424037ab9321daf2440cff1f67b5ac167dda58522994d2a9ad871e"
+      "checksum": "sha256:eb450b076c6768c923bace8bec0f391197b57ed55e191f33b4cd2581d2ec096a"
     },
     {
       "name": "pixel-steps",
@@ -1551,7 +1551,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:20b13940fa9833f49d3b7494d2e6cdf305b7acf382bce574febcf4935fde0fb0"
+      "checksum": "sha256:7860bb3962200861cf01cf778a649e0cf0555027cdb215b6cc6522122d84e178"
     },
     {
       "name": "pixel-sticky-note",
@@ -1564,7 +1564,7 @@
         "pixel-tokens",
         "pixel-grid"
       ],
-      "checksum": "sha256:ae38bd6c5810f5fb9924d12ea96276d77364dad2f40b1964e07b4ca3e8cf33c9"
+      "checksum": "sha256:00ded2d919c56485b5fec222eb20211b2b2e5ca0e9ed9ef9f06035c04fdd0d30"
     },
     {
       "name": "pixel-swatch-picker",
@@ -1576,7 +1576,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:057eb95ef178c5f34ffebba6d416046622194f3540e592bc487b18d9adccccea"
+      "checksum": "sha256:8ec95bc298755ed2fe3c52502bf6860a5a694293aec7bd5ffc4233e1dc301c2a"
     },
     {
       "name": "pixel-table",
@@ -1588,7 +1588,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:a7c05bed008d2a1eb9174cf989f602d7294dc6bfb56ea310cec3b6b1d73d8aea"
+      "checksum": "sha256:ba9386ba4c88bfbced5759f09e9ba1333938b81e10de99456b4747bcdbf00896"
     },
     {
       "name": "pixel-tabs",
@@ -1599,7 +1599,7 @@
       "dependencies": [
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/tabs",
@@ -1609,7 +1609,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:de6b80c285663c74ba71d720d02c6a78e5b47b4d5af862888d6c4eac010931f1"
+      "checksum": "sha256:d6d5a81d5b80b6e8227cd4725a3e3e0a5df4015f79708760baa88a0634ecf249"
     },
     {
       "name": "pixel-tag-input",
@@ -1623,7 +1623,7 @@
         "pixel-icon",
         "pixel-input"
       ],
-      "checksum": "sha256:c755ed66a7dc934ae393f08cce7238d2f0f202597346175ccbc13724fe196189"
+      "checksum": "sha256:fad4de88770305c048d2f9890e70aac9512aa65f7b7a4d40ebd34f538d8345c3"
     },
     {
       "name": "pixel-tag",
@@ -1635,7 +1635,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:1a4573b707c1c6eade8b5a237077be5df9402170fdad8a820727cff03cf641e5"
+      "checksum": "sha256:e2aabd02a6ea5484e838100d61bd6f6602e6aa0363adede699c30724ece2f49a"
     },
     {
       "name": "pixel-team",
@@ -1647,7 +1647,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:c11702f0fc2acfea0608d684b2ba64aa471eeb830165010ff6682939048fb5b6"
+      "checksum": "sha256:13c182f955c14ac11331574ce94ada57049f8a9c9722ea66a50ee4343138fcae"
     },
     {
       "name": "pixel-testimonial",
@@ -1659,7 +1659,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:2bcd25cc11d1490156b1ba39ba49f2010fc12fe77f17f2cc97717ead40c0f7bc"
+      "checksum": "sha256:63b23f3755341c129be5a6a8057646dcc2f1d9e37b057758733362f4fe7dbde7"
     },
     {
       "name": "pixel-textarea",
@@ -1671,7 +1671,7 @@
       "registryDependencies": [
         "pixel-input"
       ],
-      "checksum": "sha256:5d65e32c06e8b4766cd0ac4723b2cfe6251472f6351c240336d6b0012a0c06f9"
+      "checksum": "sha256:28e26a78dc6020421bbed1bd20cdc99990cb688af94c49527025fcd3c1fa2552"
     },
     {
       "name": "pixel-timeline",
@@ -1683,7 +1683,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:073fc74ee43b7f96dc25b8d74a97ac434ecf3c0a0979ca62c75803601dbb883e"
+      "checksum": "sha256:0e1feef3b655b23b6d7eb90b8f09d71ddb7146586593e9c0164417ed50fcc6a4"
     },
     {
       "name": "pixel-toast",
@@ -1696,7 +1696,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:d640274201012017c8571d46abf1cd22ef28f920bdb8c7891f8e6ac08db78f74"
+      "checksum": "sha256:49d6de5790922ad5e42c69f4498e0edeecda87a1a3b61454b1f6a98886e9b39c"
     },
     {
       "name": "pixel-toc",
@@ -1708,7 +1708,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:6b224a7c45d36333603e6b7d87121907425a96239f717bf51f661260e57cc696"
+      "checksum": "sha256:fd29904905345b59687d3e4c8f5b9ad20581b5f23b74b352aeff1e615d4e1286"
     },
     {
       "name": "pixel-toggle-button",
@@ -1721,7 +1721,7 @@
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:779c5c0fe283b99b594e605b03399fd6e1f2b5ecbe3a4e017e62462d09834090"
+      "checksum": "sha256:41c126e452d5529fb56dde16525c31034bfd54e114611518c8b61b34eeec5d96"
     },
     {
       "name": "pixel-toggle",
@@ -1733,7 +1733,7 @@
       "registryDependencies": [
         "pixel-choice"
       ],
-      "checksum": "sha256:74c41e8ebc3c5b0411c12d4b0b97ff72d7e8bdc355c98736aaa66fcf605ead99"
+      "checksum": "sha256:3c49ca6bb53297e1be79b35a763d13f67280c0711d12fcc56b8e2391f5ff60a5"
     },
     {
       "name": "pixel-tokens",
@@ -1743,7 +1743,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-tokens.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:922ed4636d033ca980a339533bd47c75be40ab619db158f7f812833b6fe84f9a"
+      "checksum": "sha256:3b9741f6c87f3cdcd83301804344b07c603dc2bc8e0886ace1a86746e762784e"
     },
     {
       "name": "pixel-tooltip",
@@ -1756,7 +1756,7 @@
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:de98cb3f9145a0ca69c32d2643379774a59747540d82cd57dd6a4ec1abd609c7"
+      "checksum": "sha256:1291036f086353581c4f47021a82663b18787c8eeb744c5a2f048cfafd6a8ea6"
     },
     {
       "name": "pixel-tree",
@@ -1768,7 +1768,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:1d292cedd77c7c0333c84497392ca715fb3a013cc99fd6d3f25e16261e97ac7c"
+      "checksum": "sha256:3c3d1a05d99603a978ab60c3a6245f92b5b14013fa8cbe4d1ae196ae41e96bca"
     },
     {
       "name": "pixel-wall",
@@ -1779,13 +1779,13 @@
       "dependencies": [
         {
           "name": "@benosjs/core",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         }
       ],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:1a1758602d61533efa60a1b5b321d25ac97f0f2ceece3403e0bf23e9fee63483"
+      "checksum": "sha256:f26f99d3d86ec93742303c8306ec3dc6b2d055124860236e8c27606038bb1f5a"
     },
     {
       "name": "pixel-well",
@@ -1798,7 +1798,7 @@
         "pixel-tokens",
         "pixel-card"
       ],
-      "checksum": "sha256:a5a8753ea591aa1ebe9d6d28a3b2bdad750d04cfa45c72ed93d0d33538ee0f53"
+      "checksum": "sha256:ace1e8fb278c30a1028cba7af651fcb13fbc7d039bb005cbe086dde4ee34eaea"
     },
     {
       "name": "pixel-window",
@@ -1812,7 +1812,7 @@
         "pixel-button",
         "pixel-cluster"
       ],
-      "checksum": "sha256:d1a5e9865a4722485413074d5a8b8070f3ee9f8d4734c42a5336cc16ab34bdbc"
+      "checksum": "sha256:d0cc7e9cec0ae66cc466c43b1b6994b6d7292a1ac8a3f3b641684096cbb4a4d4"
     },
     {
       "name": "pixel-xp-bar",
@@ -1824,7 +1824,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:a6c51efca65063b67ec23b7a5e99cbb5ebbbf3911791e30dc29c8566cce5950a"
+      "checksum": "sha256:c393078e8a07e599adfd3e16e2d832bbb3870e28c3086e79c3ba23b6acfde27a"
     },
     {
       "name": "popover",
@@ -1835,15 +1835,15 @@
       "dependencies": [
         {
           "name": "@benosjs/core",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/dom",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/popover",
@@ -1854,7 +1854,7 @@
         "overlay-host",
         "button"
       ],
-      "checksum": "sha256:646f5293b85afdc85e94dd57ba9e0f29d617a47dd4ace3b30c48fbb66b40ff6a"
+      "checksum": "sha256:895fe6d6a60091810eb849990947a7526e83583b1735daf0e275609ca1ad192c"
     },
     {
       "name": "radio-group",
@@ -1865,7 +1865,7 @@
       "dependencies": [
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/radio-group",
@@ -1873,7 +1873,7 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:e9ad11bfc2ae66003543af32eead90093a33e235efad60c6ce961ebf7effde2b"
+      "checksum": "sha256:6cdda3a2924797b9a3c81ab4c64e7913cf34077a4a2ed6f33bbe4f7762cfeb57"
     },
     {
       "name": "select",
@@ -1884,7 +1884,7 @@
       "dependencies": [
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/select",
@@ -1892,7 +1892,7 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:47a7bc0cd27d213cba3425992b964a149f0e6ba3240259176750dfc42b93f27a"
+      "checksum": "sha256:a1113835f6db6a69d45bce3b8aad84a1f2010b988505ae11d337d27d86fefa44"
     },
     {
       "name": "separator",
@@ -1902,7 +1902,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/separator.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:9bd22dd3360cf28f79edc8a153d316aa17fc608d278cb211281d98e0e476314c"
+      "checksum": "sha256:507468ce0fdcff336fdfe158883d8398b22c996921ad16face5eee3df4f354ef"
     },
     {
       "name": "sortable-table",
@@ -1913,15 +1913,15 @@
       "dependencies": [
         {
           "name": "@benosjs/core",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/dom",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:8301ec35f6c255b88b1e9f6077fd204f1a2728e8df981623dfe431d11d761fe0"
+      "checksum": "sha256:0a3111acb5cd8e9dce4e253a7501fd51134c6bc08f4bcbb0974bc798ade41a30"
     },
     {
       "name": "switch",
@@ -1932,7 +1932,7 @@
       "dependencies": [
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/switch",
@@ -1940,7 +1940,7 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:067217eba4298f4dc5bba433ecc468e7ea3d627b2389aec084f6359c71574e52"
+      "checksum": "sha256:32d34bbcc90faa86e63635ea5895cfa1aa82d495b47890a7115979ce071ae439"
     },
     {
       "name": "tabs",
@@ -1951,7 +1951,7 @@
       "dependencies": [
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/tabs",
@@ -1959,7 +1959,7 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:4565597a460cc84efbbf5fae59828e4a9913c83b7c759015d2cb3edb2cdd2d4e"
+      "checksum": "sha256:ee843389982282db40ecd0c167e463126d1f2367ee483f431b3c61e73f029fb1"
     },
     {
       "name": "textarea",
@@ -1969,7 +1969,7 @@
       "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/textarea.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:952e704f980aad6a69fb21c8d175282db76989eca16343829d7ee563dfa355db"
+      "checksum": "sha256:f9432ecb00d217df7e2a910fecc0d78cb308955e1d3deb2aef57bd8554a95fc2"
     },
     {
       "name": "toast",
@@ -1980,15 +1980,15 @@
       "dependencies": [
         {
           "name": "@benosjs/core",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/dom",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/toast",
@@ -2002,7 +2002,7 @@
       "registryDependencies": [
         "overlay-host"
       ],
-      "checksum": "sha256:e5eb6fb7931b8e882e8b7b4d186ec84f85eac796b7e0ec931579a19f549deb6d"
+      "checksum": "sha256:ebf71af1e21306696e294658dee895e31856ae74dbefd31cd078fbbd10bb21d4"
     },
     {
       "name": "tooltip",
@@ -2013,15 +2013,15 @@
       "dependencies": [
         {
           "name": "@benosjs/core",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/dom",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@benosjs/primitives",
-          "version": "^0.7.0"
+          "version": "^0.8.0"
         },
         {
           "name": "@zag-js/tooltip",
@@ -2032,7 +2032,7 @@
         "overlay-host",
         "button"
       ],
-      "checksum": "sha256:ca10ac72e048cee8145bc9b772bf51c0043278124f4ccd2687806787add4e692"
+      "checksum": "sha256:1a5ac030c388b3d2041ca5c0dac59d859fc8337b59da227d78f180996c480a56"
     }
   ]
 }

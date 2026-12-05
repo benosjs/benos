@@ -28,7 +28,10 @@ All notable changes to Benos are documented here.
 
 - The registry index moves from release 0.7.0 to 0.8.0. The `benos` CLI reads
   the index from its own release tag, so 0.7.x CLIs keep the 0.7.0 index and
-  0.8.0 is needed to add pixel items. Existing items are unchanged.
+  0.8.0 is needed to add pixel items.
+- Raise every registry item's Benos ranges and minimum versions to 0.8.0. In
+  0.x a `^0.7.0` range excludes 0.8.0, so the old ranges would refuse to add
+  items to a 0.8.0 app. No existing component's code changed.
 - No package code changed; all thirteen packages move to 0.8.0 together
   because a release publishes them as one version.
 
