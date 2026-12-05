@@ -180,7 +180,7 @@ export function mountPixelWall(wall: HTMLElement, options: WallOptions = {}): ()
 
 /** Starts every wall on the page that asks for a reaction with a data-benos-pixel-wall attribute. */
 export function mountAllPixelWalls(root: ParentNode = document): Array<() => void> {
-  return [...root.querySelectorAll<HTMLElement>('[data-benos-pixel-wall]')].map((wall) =>
+  return Array.from(root.querySelectorAll<HTMLElement>('[data-benos-pixel-wall]')).map((wall) =>
     mountPixelWall(wall, {
       reaction: (wall.dataset.benosPixelWall || WALL_DEFAULTS.reaction) as WallReaction,
       ...(wall.dataset.benosPixelWallFade ? { fade: Number(wall.dataset.benosPixelWallFade) } : {}),

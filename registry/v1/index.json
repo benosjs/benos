@@ -1785,7 +1785,7 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:790748e9a23d4996f8784197cbf39b9deb4b7846567d0570813acc56f7a9d4ce"
+      "checksum": "sha256:1a1758602d61533efa60a1b5b321d25ac97f0f2ceece3403e0bf23e9fee63483"
     },
     {
       "name": "pixel-well",
