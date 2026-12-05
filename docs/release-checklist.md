@@ -107,7 +107,7 @@ first release expected to run end to end through the workflow: tag, verify,
 approve the `publish` job, done. It did, on 2026-10-31: every verification
 and consumer job passed and the `publish` job released all thirteen packages
 with provenance and no manual step. 0.7.1 (2026-11-03), 0.7.2 (2026-11-09),
-and 0.7.3 (2026-11-28) released the same way.
+0.7.3 (2026-11-28) and 0.8.0 (2026-12-05) released the same way.
 
 ## Automated release (default for future versions)
 
