@@ -13,6 +13,7 @@ const packages = [
   'vite',
   'eslint-plugin',
   'primitives',
+  'pixel',
 ]
 
 for (const name of packages) {
@@ -36,7 +37,9 @@ for (const name of packages) {
               'toast',
               'tooltip',
             ]
-          : ['index']
+          : name === 'pixel'
+            ? ['index', 'png']
+            : ['index']
 
   for (const mode of ['development', 'production']) {
     for (const entry of entries) {
