@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-choice",
+  "type": "registry:style",
+  "title": "Pixel choice styles",
+  "description": "Shared styles for the pixel checkbox, radio and toggle.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-choice.css",
+      "target": "css/pixel-choice.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Checkbox, radio and toggle ------------------------------------------------ */\n\n.benos-pixel-choice {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  cursor: pointer;\n}\n\n.benos-pixel-checkbox,\n.benos-pixel-radio {\n  box-sizing: border-box;\n  flex-shrink: 0;\n  width: 20px;\n  height: 20px;\n  margin: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface) no-repeat center;\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  appearance: none;\n  cursor: pointer;\n}\n\n.benos-pixel-checkbox:checked {\n  background-color: var(--benos-pixel-accent);\n  /* A stepped pixel tick. */\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M10 0h2v2h-2zM8 2h2v2H8zM6 4h2v2H6zM4 6h2v2H4zM2 4h2v2H2zM0 2h2v2H0zM2 8h2v2H2z'/%3E%3C/svg%3E\");\n}\n\n.benos-pixel-radio:checked {\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23d2431a' d='M2 0h4v2H2zM0 2h8v4H0zM2 6h4v2H2z'/%3E%3C/svg%3E\");\n}\n\n.benos-pixel-toggle {\n  position: relative;\n  box-sizing: border-box;\n  flex-shrink: 0;\n  width: 44px;\n  height: 24px;\n  margin: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-disabled);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  appearance: none;\n  cursor: pointer;\n}\n\n.benos-pixel-toggle::before {\n  content: '';\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  background: var(--benos-pixel-ink);\n  transition: transform 80ms steps(4);\n}\n\n.benos-pixel-toggle:checked {\n  background: var(--benos-pixel-accent);\n}\n\n.benos-pixel-toggle:checked::before {\n  transform: translateX(20px);\n  background: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-checkbox:focus-visible,\n.benos-pixel-radio:focus-visible,\n.benos-pixel-toggle:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-checkbox:disabled,\n.benos-pixel-radio:disabled,\n.benos-pixel-toggle:disabled {\n  border-color: var(--benos-pixel-muted);\n  background-color: var(--benos-pixel-disabled);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-toggle::before {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:726eaa9db41671679218620624e2d23cc3a36ee4051bc59035511f9c10ad9956"
+    }
+  ]
+}

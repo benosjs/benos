@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-panel",
+  "type": "registry:style",
+  "title": "Pixel panel",
+  "description": "A bordered box with a filled title bar across the top and a body below.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-panel.css",
+      "target": "css/pixel-panel.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Panel --------------------------------------------------------------------- */\n.benos-pixel-panel {\n  box-sizing: border-box;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-panel__title {\n  margin: 0;\n  padding: 6px 12px;\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1.4;\n}\n\n.benos-pixel-panel--accent .benos-pixel-panel__title {\n  border-bottom: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-panel__body {\n  padding: 12px;\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.benos-pixel-panel__body > :first-child {\n  margin-top: 0;\n}\n\n.benos-pixel-panel__body > :last-child {\n  margin-bottom: 0;\n}\n",
+      "checksum": "sha256:c17c0fcadc3e24a3880b2dd7d688eb00bb458b7f90ca2ff431859ea7b1410ea6"
+    }
+  ]
+}

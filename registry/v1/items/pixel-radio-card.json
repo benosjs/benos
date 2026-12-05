@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-radio-card",
+  "type": "registry:style",
+  "title": "Pixel radio card",
+  "description": "A set of cards where one can be chosen, built from radio inputs.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-radio-card.css",
+      "target": "css/pixel-radio-card.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Radio card -------------------------------------------------------------- */\n/* Built like the checkbox card, with radio inputs so only one card can be chosen. */\n.benos-pixel-radio-card {\n  position: relative;\n  display: block;\n  cursor: pointer;\n}\n\n.benos-pixel-radio-card-group {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));\n  gap: 12px;\n  min-width: 0;\n  margin: 0;\n  padding: 0;\n  border: 0;\n}\n\n.benos-pixel-radio-card__input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  opacity: 0;\n  appearance: none;\n}\n\n.benos-pixel-radio-card__box {\n  position: relative;\n  display: block;\n  box-sizing: border-box;\n  height: 100%;\n  padding: 10px 32px 10px 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-radio-card__title {\n  display: block;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1.4;\n}\n\n.benos-pixel-radio-card__text {\n  display: block;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.5;\n}\n\n.benos-pixel-radio-card__input:checked + .benos-pixel-radio-card__box {\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n/* The corner mark: a small square dot, left showing by a thick accent inset. */\n.benos-pixel-radio-card__input:checked + .benos-pixel-radio-card__box::after {\n  content: '';\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 22px;\n  height: 22px;\n  background: var(--benos-pixel-on-accent);\n  box-shadow: inset 0 0 0 7px var(--benos-pixel-accent);\n}\n\n.benos-pixel-radio-card__input:focus-visible + .benos-pixel-radio-card__box {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-radio-card__input:disabled + .benos-pixel-radio-card__box {\n  border-color: var(--benos-pixel-muted);\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:b2be1aa3f4881e5a9721e5b19f439242d0b6179eb2f3005578dd9e3200e21650"
+    }
+  ]
+}

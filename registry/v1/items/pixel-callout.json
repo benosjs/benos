@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-callout",
+  "type": "registry:style",
+  "title": "Pixel callout",
+  "description": "A note box with a label tab on its top edge, for tips, notes and warnings in longer text.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-callout.css",
+      "target": "css/pixel-callout.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Callout ------------------------------------------------------------------- */\n/* A note box. The label sits half over the top edge, so the box needs room above it. */\n.benos-pixel-callout {\n  position: relative;\n  box-sizing: border-box;\n  margin-top: 12px;\n  padding: 18px 14px 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.benos-pixel-callout__label {\n  position: absolute;\n  top: -13px;\n  left: 10px;\n  padding: 1px 8px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n}\n\n.benos-pixel-callout__text {\n  margin: 0;\n  font-size: 13px;\n}\n\n.benos-pixel-callout--tip .benos-pixel-callout__label {\n  background: var(--benos-pixel-success);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-callout--warning .benos-pixel-callout__label {\n  background: var(--benos-pixel-danger);\n  color: var(--benos-pixel-on-accent);\n}\n",
+      "checksum": "sha256:da7329a027c3e7e0b9a3db54bdddb7178a20472eedf4cacac698dab32b1aa872"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-cluster",
+  "type": "registry:style",
+  "title": "Pixel cluster",
+  "description": "A row that wraps onto new lines, for groups of buttons or tags.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-badge",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-cluster.css",
+      "target": "css/pixel-cluster.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Cluster ------------------------------------------------------------------- */\n.benos-pixel-cluster {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--benos-pixel-cluster-gap, 12px);\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-cluster--small {\n  --benos-pixel-cluster-gap: 6px;\n}\n\n/* Pushes the first and last items to opposite ends. */\n.benos-pixel-cluster--spread {\n  justify-content: space-between;\n}\n",
+      "checksum": "sha256:58c1e37ac28a95efc64c3cda7fcb441990c4a14643a2b7e60748728ecc7a9fe6"
+    }
+  ]
+}

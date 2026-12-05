@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-window",
+  "type": "registry:style",
+  "title": "Pixel window",
+  "description": "A desktop-style window with a title bar, three square control buttons and a body.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button",
+    "pixel-cluster"
+  ],
+  "files": [
+    {
+      "path": "pixel-window.css",
+      "target": "css/pixel-window.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Window -------------------------------------------------------------------- */\n.benos-pixel-window {\n  box-sizing: border-box;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-window__bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 4px 6px 4px 10px;\n  border-bottom: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));\n}\n\n.benos-pixel-window__title {\n  flex: 1;\n  min-width: 0;\n  margin: 0;\n  overflow: hidden;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1.4;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.benos-pixel-window__controls {\n  display: flex;\n  flex-shrink: 0;\n  gap: 4px;\n}\n\n/* Square buttons. The symbol is plain text, so each button needs an aria-label. */\n.benos-pixel-window__control {\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.benos-pixel-window__control:hover {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-surface);\n}\n\n.benos-pixel-window__control:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-window__body {\n  padding: 12px;\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.benos-pixel-window__body > :first-child {\n  margin-top: 0;\n}\n\n.benos-pixel-window__body > :last-child {\n  margin-bottom: 0;\n}\n",
+      "checksum": "sha256:adffb610af1d84de5774b92c85d1434bb1da7d823353db1669e588cd3b3520fd"
+    }
+  ]
+}

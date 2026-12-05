@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-divider",
+  "type": "registry:style",
+  "title": "Pixel divider",
+  "description": "A horizontal rule for separating content. Comes solid, dashed or with a label in the middle.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-divider.css",
+      "target": "css/pixel-divider.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Divider ------------------------------------------------------------------- */\n/* Use on an <hr>. The labelled variant goes on a <div role=\"separator\"> with text inside. */\n.benos-pixel-divider {\n  box-sizing: border-box;\n  height: var(--benos-pixel-border);\n  margin: 16px 0;\n  border: 0;\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-ink);\n}\n\n/* Square dashes with hard edges, drawn as a repeating strip. */\n.benos-pixel-divider--dashed {\n  background: repeating-linear-gradient(90deg, var(--benos-pixel-ink) 0 8px, transparent 8px 12px);\n}\n\n.benos-pixel-divider--labelled {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  height: auto;\n  background: none;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 1.4;\n}\n\n.benos-pixel-divider--labelled::before,\n.benos-pixel-divider--labelled::after {\n  content: '';\n  flex: 1;\n  height: var(--benos-pixel-border);\n  background: var(--benos-pixel-ink);\n}\n",
+      "checksum": "sha256:a5216ec5b067cceb815ee6f5138348545ba8242f27aac44b47ef9ba9869b5eb9"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-feature-grid",
+  "type": "registry:style",
+  "title": "Pixel feature grid",
+  "description": "A grid of features, each with an icon tile, a title and a line of text.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-feature-grid.css",
+      "target": "css/pixel-feature-grid.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Feature grid -------------------------------------------------------------- */\n/* As many columns as fit. Each item puts its icon tile on the left and its title\n   and text on the right. */\n.benos-pixel-feature-grid {\n  box-sizing: border-box;\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));\n  gap: 16px 24px;\n  width: 100%;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-feature-grid__item {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-content: start;\n  gap: 2px 12px;\n}\n\n.benos-pixel-feature-grid__icon {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  grid-row: span 2;\n  width: 36px;\n  height: 36px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  font-size: 16px;\n}\n\n.benos-pixel-feature-grid__title {\n  margin: 0;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 15px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n\n.benos-pixel-feature-grid__text {\n  margin: 0;\n  color: color-mix(in srgb, currentColor 72%, transparent);\n  font-size: 13px;\n  line-height: 1.45;\n}\n",
+      "checksum": "sha256:07b0b0092eeb6e8535bd0901a7313aece537462ce342a804c554a3990b9367c5"
+    }
+  ]
+}

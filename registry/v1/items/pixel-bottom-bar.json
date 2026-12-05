@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-bottom-bar",
+  "type": "registry:style",
+  "title": "Pixel bottom bar",
+  "description": "A mobile style tab bar with an icon and a label for each destination.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-bottom-bar.css",
+      "target": "css/pixel-bottom-bar.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n@import './pixel-icon.css';\n\n/* --- Bottom bar ---------------------------------------------------------------- */\n/* A tab bar for small screens. It sits in normal flow; pin it yourself if you need to. */\n.benos-pixel-bottom-bar {\n  box-sizing: border-box;\n  width: 100%;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-bottom-bar__list {\n  display: flex;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-bottom-bar__list > li {\n  flex: 1 1 0;\n  min-width: 0;\n}\n\n.benos-pixel-bottom-bar__item {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 4px;\n  padding: 8px 4px 6px;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.2;\n  text-decoration: none;\n}\n\n/* Icons are drawn larger than the label text. */\n.benos-pixel-bottom-bar__item .benos-pixel-icon {\n  width: 20px;\n  height: 20px;\n}\n\n.benos-pixel-bottom-bar__item:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, transparent);\n}\n\n.benos-pixel-bottom-bar__item[aria-current='page'] {\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-bottom-bar__item:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: -4px;\n}\n\n.benos-pixel-bottom-bar__item[aria-current='page']:focus-visible {\n  outline-color: var(--benos-pixel-on-accent);\n}\n",
+      "checksum": "sha256:ea8ad3acd800d6d78028bfc3e2ae3e294ae7915671626170ff1cc0e40da88340"
+    }
+  ]
+}

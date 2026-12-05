@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-skeleton",
+  "type": "registry:style",
+  "title": "Pixel skeleton",
+  "description": "Grey placeholder blocks that stand in for text and images while content loads.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-card"
+  ],
+  "files": [
+    {
+      "path": "pixel-skeleton.css",
+      "target": "css/pixel-skeleton.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Skeleton ------------------------------------------------------------------ */\n/* Grey blocks that stand in for content while it loads. The shade changes in steps. */\n.benos-pixel-skeleton {\n  display: block;\n  box-sizing: border-box;\n  width: 100%;\n  height: 12px;\n  background: color-mix(in srgb, var(--benos-pixel-ink) 14%, transparent);\n  animation: benos-pixel-skeleton-shimmer 1200ms steps(4) infinite alternate;\n}\n\n.benos-pixel-skeleton + .benos-pixel-skeleton {\n  margin-top: 8px;\n}\n\n.benos-pixel-skeleton--title {\n  width: 60%;\n  height: 20px;\n}\n\n.benos-pixel-skeleton--short {\n  width: 40%;\n}\n\n.benos-pixel-skeleton--box {\n  height: 72px;\n}\n\n@keyframes benos-pixel-skeleton-shimmer {\n  from {\n    opacity: 1;\n  }\n  to {\n    opacity: 0.4;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-skeleton {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:fe9dcfd178640b8e14938ae6529f65d3747688acf85b0407245b5aafa705bde7"
+    }
+  ]
+}

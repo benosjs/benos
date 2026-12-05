@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-description-list",
+  "type": "registry:style",
+  "title": "Pixel description list",
+  "description": "Term and value pairs in two columns. Use it for details such as stats or settings.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-description-list.css",
+      "target": "css/pixel-description-list.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Description list ---------------------------------------------------------- */\n/* A <dl> laid out as a two column grid: each <dt> on the left, its <dd> on the right. */\n.benos-pixel-description-list {\n  display: grid;\n  grid-template-columns: max-content 1fr;\n  box-sizing: border-box;\n  width: 100%;\n  margin: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n.benos-pixel-description-list > dt {\n  padding: 6px 12px;\n  border-right: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: color-mix(in srgb, var(--benos-pixel-ink) 8%, transparent);\n  font-family: var(--benos-pixel-font-display);\n  font-weight: 600;\n}\n\n.benos-pixel-description-list > dd {\n  min-width: 0;\n  margin: 0;\n  padding: 6px 12px;\n  font-family: var(--benos-pixel-font);\n  overflow-wrap: anywhere;\n}\n\n.benos-pixel-description-list > dt:not(:first-of-type),\n.benos-pixel-description-list > dd:not(:first-of-type) {\n  border-top: var(--benos-pixel-border) solid\n    color-mix(in srgb, var(--benos-pixel-ink) 15%, transparent);\n}\n\n/* One column, with each value under its term. For narrow spaces. */\n.benos-pixel-description-list--stacked {\n  grid-template-columns: 1fr;\n}\n\n.benos-pixel-description-list--stacked > dt {\n  border-right: 0;\n}\n\n.benos-pixel-description-list--stacked > dd:not(:first-of-type) {\n  border-top: 0;\n}\n",
+      "checksum": "sha256:dd5639e5aab826ab3d48494b348f036008a547a5fe3978c1e97c9b837050e297"
+    }
+  ]
+}

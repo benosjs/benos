@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-context-menu",
+  "type": "registry:style",
+  "title": "Pixel context menu",
+  "description": "A compact raised menu with shortcut hints and a separator, as shown after a right click.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-context-menu.css",
+      "target": "css/pixel-context-menu.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Context menu -------------------------------------------------------------- */\n/* The compact menu shown after a right click. Placing it at the pointer is up to you. */\n.benos-pixel-context-menu {\n  display: inline-block;\n  box-sizing: border-box;\n  min-width: 190px;\n  margin: 0;\n  padding: 3px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  list-style: none;\n}\n\n.benos-pixel-context-menu__item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 3px 8px;\n  border: 0;\n  background: none;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: left;\n  cursor: pointer;\n}\n\n.benos-pixel-context-menu__item:hover {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-context-menu__item--danger {\n  color: var(--benos-pixel-danger);\n}\n\n.benos-pixel-context-menu__item--danger:hover {\n  background: var(--benos-pixel-danger);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-context-menu__item:disabled,\n.benos-pixel-context-menu__item:disabled:hover {\n  background: none;\n  color: var(--benos-pixel-muted);\n  cursor: not-allowed;\n}\n\n.benos-pixel-context-menu__item:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: -2px;\n}\n\n/* Inherits its colour, so it stays readable on a hovered item. */\n.benos-pixel-context-menu__shortcut {\n  flex-shrink: 0;\n  font-family: var(--benos-pixel-font);\n  font-size: 11px;\n  font-weight: 400;\n  opacity: 0.75;\n}\n\n.benos-pixel-context-menu__separator {\n  height: var(--benos-pixel-border);\n  margin: 3px 0;\n  background: var(--benos-pixel-ink);\n}\n",
+      "checksum": "sha256:c32a3eaf8d172a7806ebc0b07fcf61a39440d8a22ba694d576313ae4cfb0f8ba"
+    }
+  ]
+}

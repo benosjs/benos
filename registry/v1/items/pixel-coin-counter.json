@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-coin-counter",
+  "type": "registry:style",
+  "title": "Pixel coin counter",
+  "description": "A coin icon next to a count, for currency in a header or a shop.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-coin-counter.css",
+      "target": "css/pixel-coin-counter.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Coin counter -------------------------------------------------------------- */\n.benos-pixel-coin-counter {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 2px 10px 2px 6px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  font-weight: 700;\n  font-variant-numeric: tabular-nums;\n  line-height: 1.5;\n  white-space: nowrap;\n}\n\n.benos-pixel-coin-counter__icon {\n  display: inline-flex;\n  color: var(--benos-pixel-accent);\n  font-size: 16px;\n}\n\n.benos-pixel-coin-counter__count {\n  display: inline-block;\n}\n\n.benos-pixel-coin-counter--large {\n  gap: 8px;\n  padding: 4px 14px 4px 8px;\n  font-size: 20px;\n}\n\n.benos-pixel-coin-counter--large .benos-pixel-coin-counter__icon {\n  font-size: 24px;\n}\n\n/* No frame, for use inside a bar or a card. */\n.benos-pixel-coin-counter--plain {\n  padding: 0;\n  border: 0;\n  background: transparent;\n  box-shadow: none;\n}\n",
+      "checksum": "sha256:58a53a21463ce9507422ed2e3727d180452a706275a0cd7d021fb635f1905039"
+    }
+  ]
+}

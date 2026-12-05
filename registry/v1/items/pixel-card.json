@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-card",
+  "type": "registry:component",
+  "title": "Pixel card",
+  "description": "A bordered panel with an optional title, text and footer.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-card.tsx",
+      "target": "components/pixel-card.tsx",
+      "contentType": "text/tsx",
+      "content": "import { splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type PixelCardProps = Omit<JSX.IntrinsicElements['div'], 'class' | 'ref'> & {\n  id?: string\n  class?: string\n  /** Adds a thick accent bar along the top. */\n  accent?: boolean\n  /** Removes the shadow, for cards inside other panels. */\n  flat?: boolean\n  ref?: (element: HTMLDivElement) => void\n}\n\n/** A bordered panel for grouping content. */\nexport function PixelCard(props: PixelCardProps): JSX.Element {\n  const [local, native] = splitProps(props, ['accent', 'flat', 'class', 'ref', 'children'] as const)\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n\n  return (\n    <div\n      {...native}\n      class={[\n        'benos-pixel-card',\n        local.accent && 'benos-pixel-card--accent',\n        local.flat && 'benos-pixel-card--flat',\n        local.class,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      ref={ref}\n    >\n      {local.children}\n    </div>\n  )\n}\n\ntype PartProps<Tag extends keyof JSX.IntrinsicElements> = Omit<\n  JSX.IntrinsicElements[Tag],\n  'class'\n> & { class?: string }\n\nconst join = (base: string, extra: string | undefined) => [base, extra].filter(Boolean).join(' ')\n\n/** The heading inside a card. */\nexport function PixelCardTitle(props: PartProps<'h3'>): JSX.Element {\n  const [local, native] = splitProps(props, ['class', 'children'] as const)\n  return (\n    <h3 {...native} class={join('benos-pixel-card__title', local.class)}>\n      {local.children}\n    </h3>\n  )\n}\n\n/** Muted body text inside a card. */\nexport function PixelCardText(props: PartProps<'p'>): JSX.Element {\n  const [local, native] = splitProps(props, ['class', 'children'] as const)\n  return (\n    <p {...native} class={join('benos-pixel-card__text', local.class)}>\n      {local.children}\n    </p>\n  )\n}\n\n/** A row for buttons at the bottom of a card. */\nexport function PixelCardFooter(props: PartProps<'div'>): JSX.Element {\n  const [local, native] = splitProps(props, ['class', 'children'] as const)\n  return (\n    <div {...native} class={join('benos-pixel-card__footer', local.class)}>\n      {local.children}\n    </div>\n  )\n}\n",
+      "checksum": "sha256:ab4ffe8bf2678e976269510ea6fdbf4b51676ebc02ab7485c10946821adc3574"
+    },
+    {
+      "path": "pixel-card.css",
+      "target": "css/pixel-card.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Card ---------------------------------------------------------------------- */\n\n.benos-pixel-card {\n  box-sizing: border-box;\n  padding: 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-card--flat {\n  box-shadow: none;\n}\n\n.benos-pixel-card--accent {\n  border-top-width: 8px;\n  border-top-color: var(--benos-pixel-accent);\n}\n\n.benos-pixel-card__title {\n  margin: 0 0 4px;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 16px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n\n.benos-pixel-card__text {\n  margin: 0;\n  color: var(--benos-pixel-muted);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.benos-pixel-card__footer {\n  display: flex;\n  gap: 12px;\n  margin-top: 16px;\n}\n",
+      "checksum": "sha256:83baebaeb1504e0422e8e16dbb8da40b9afde3f29e39599c2e9504ac9b2922cb"
+    }
+  ]
+}

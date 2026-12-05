@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-list",
+  "type": "registry:style",
+  "title": "Pixel list",
+  "description": "A bordered list of rows, each with a title, meta text and an optional badge at the end.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-avatar",
+    "pixel-badge",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-list.css",
+      "target": "css/pixel-list.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- List ---------------------------------------------------------------------- */\n.benos-pixel-list {\n  box-sizing: border-box;\n  width: 100%;\n  margin: 0;\n  padding: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  list-style: none;\n}\n\n.benos-pixel-list--flat {\n  box-shadow: none;\n}\n\n.benos-pixel-list__item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 8px 12px;\n}\n\n.benos-pixel-list__item + .benos-pixel-list__item {\n  border-top: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n}\n\n/* The text column. It takes the free space and lets long titles be cut off. */\n.benos-pixel-list__body {\n  flex: 1;\n  min-width: 0;\n}\n\n.benos-pixel-list__title {\n  display: block;\n  overflow: hidden;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.benos-pixel-list__meta {\n  display: block;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.4;\n}\n",
+      "checksum": "sha256:51eb99dd07de21b041a1fb40c4eb38be4eda805ae401f2f21bebbb78273a855a"
+    }
+  ]
+}

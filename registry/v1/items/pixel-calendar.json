@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-calendar",
+  "type": "registry:style",
+  "title": "Pixel calendar",
+  "description": "A month grid with today and selected states. Each day is a button.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-calendar.css",
+      "target": "css/pixel-calendar.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Calendar ------------------------------------------------------------------ */\n.benos-pixel-calendar {\n  display: inline-block;\n  box-sizing: border-box;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-calendar__header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 2px 4px;\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-calendar__title {\n  margin: 0;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 700;\n  line-height: 1.4;\n}\n\n.benos-pixel-calendar__nav {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font-size: 12px;\n  cursor: pointer;\n}\n\n.benos-pixel-calendar__nav:hover {\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-calendar__grid {\n  margin: 2px;\n  border-collapse: collapse;\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  text-align: center;\n}\n\n.benos-pixel-calendar__grid th {\n  padding: 2px 0;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.benos-pixel-calendar__grid td {\n  padding: 1px;\n}\n\n.benos-pixel-calendar__day {\n  display: block;\n  box-sizing: border-box;\n  width: 28px;\n  height: 24px;\n  padding: 0;\n  border: var(--benos-pixel-border) solid transparent;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.benos-pixel-calendar__day:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, transparent);\n}\n\n.benos-pixel-calendar__day--outside {\n  color: var(--benos-pixel-muted);\n}\n\n.benos-pixel-calendar__day--today {\n  border-color: var(--benos-pixel-ink);\n  font-weight: 700;\n}\n\n.benos-pixel-calendar__day--selected,\n.benos-pixel-calendar__day[aria-pressed='true'] {\n  border-color: var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  font-weight: 700;\n}\n\n.benos-pixel-calendar__day:disabled {\n  color: var(--benos-pixel-disabled);\n  background: transparent;\n  cursor: not-allowed;\n}\n\n.benos-pixel-calendar__nav:focus-visible,\n.benos-pixel-calendar__day:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n",
+      "checksum": "sha256:dd61b0a62c61a47efcfaf99bf8a3c819edfb551f442231f71d944432d8d72031"
+    }
+  ]
+}

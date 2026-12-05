@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-avatar",
+  "type": "registry:style",
+  "title": "Pixel avatar",
+  "description": "A square avatar that shows initials or an image, with an optional status corner.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-avatar.css",
+      "target": "css/pixel-avatar.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Avatar -------------------------------------------------------------------- */\n.benos-pixel-avatar {\n  position: relative;\n  display: inline-flex;\n  flex-shrink: 0;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 40px;\n  height: 40px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1;\n  text-transform: uppercase;\n}\n\n.benos-pixel-avatar--small {\n  width: 28px;\n  height: 28px;\n  font-size: 11px;\n}\n\n.benos-pixel-avatar--large {\n  width: 56px;\n  height: 56px;\n  font-size: 20px;\n}\n\n.benos-pixel-avatar--ink {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n/* Small pixel art stays sharp when it is scaled up. */\n.benos-pixel-avatar__image {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  image-rendering: pixelated;\n}\n\n/* A square in the bottom right corner. Green means online. */\n.benos-pixel-avatar__status {\n  position: absolute;\n  right: -5px;\n  bottom: -5px;\n  box-sizing: border-box;\n  width: 12px;\n  height: 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-success);\n}\n\n.benos-pixel-avatar__status--away {\n  background: var(--benos-pixel-disabled);\n}\n\n.benos-pixel-avatar__status--busy {\n  background: var(--benos-pixel-danger);\n}\n",
+      "checksum": "sha256:9b17ca99010be682665b7ff798fe08c181463e6b5027ce74d1c289a4cecb5f24"
+    }
+  ]
+}

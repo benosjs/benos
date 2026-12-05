@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-tokens",
+  "type": "registry:style",
+  "title": "Pixel tokens",
+  "description": "Colours, sizes and fonts shared by every pixel component.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "pixel-tokens.css",
+      "target": "css/pixel-tokens.css",
+      "contentType": "text/css",
+      "content": "/*\n * Colours, sizes and fonts shared by every pixel component. Override these\n * variables in your own stylesheet to restyle the whole set.\n */\n\n:root {\n  --benos-pixel-ink: #1d1b26;\n  --benos-pixel-paper: #faf8f3;\n  --benos-pixel-surface: #ffffff;\n  --benos-pixel-muted: #6b6878;\n  --benos-pixel-accent: #d2431a;\n  --benos-pixel-on-accent: #ffffff;\n  --benos-pixel-danger: #b3261e;\n  --benos-pixel-success: #1f7a4a;\n  --benos-pixel-disabled: #c9c5ba;\n\n  --benos-pixel-border: 2px;\n  --benos-pixel-shadow: 4px;\n  --benos-pixel-font: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;\n  /* Headings, buttons, labels, badges and tabs. Uses Pixelify Sans when the page\n     loads it, and falls back to --benos-pixel-font when it does not. */\n  --benos-pixel-font-display: 'Pixelify Sans', var(--benos-pixel-font);\n}\n\n/* Square corners everywhere. Browsers round some controls by default (text inputs\n   on phones, for one); this resets them. A component that wants a true circle sets\n   its own radius, which wins because its stylesheet comes later. */\n[class^='benos-pixel-'],\n[class*=' benos-pixel-'] {\n  border-radius: 0;\n}\n",
+      "checksum": "sha256:dad2cbc4c29576b98388841d40290da025db14ade9d3ce762c10369355aa8ee3"
+    }
+  ]
+}

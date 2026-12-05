@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-input-group",
+  "type": "registry:style",
+  "title": "Pixel input group",
+  "description": "An input joined to a fixed label or a button, drawn as one field.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-input-group.css",
+      "target": "css/pixel-input-group.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/*\n * Form components: grouped inputs, pickers, selectable cards and form layout.\n * Needs kit.css for the --benos-pixel-* variables.\n */\n/* --- Input group ------------------------------------------------------------- */\n/* The border and shadow sit on the wrapper, so the input and its add-on read as one field. */\n.benos-pixel-input-group {\n  display: flex;\n  align-items: stretch;\n  box-sizing: border-box;\n  width: 100%;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-input-group:focus-within {\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-input-group__input {\n  flex: 1;\n  box-sizing: border-box;\n  min-width: 0;\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.4;\n}\n\n/* The wrapper shows the focus state for the input. */\n.benos-pixel-input-group__input:focus {\n  outline: none;\n}\n\n.benos-pixel-input-group__input::placeholder {\n  color: var(--benos-pixel-muted);\n}\n\n.benos-pixel-input-group__addon {\n  display: flex;\n  align-items: center;\n  padding: 8px 10px;\n  border-right: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 13px;\n  white-space: nowrap;\n}\n\n.benos-pixel-input-group__button {\n  padding: 8px 14px;\n  border: 0;\n  border-radius: 0;\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n/* An add-on or button placed after the input draws its divider on the left instead. */\n.benos-pixel-input-group__input ~ .benos-pixel-input-group__addon,\n.benos-pixel-input-group__input ~ .benos-pixel-input-group__button {\n  border-right: 0;\n  border-left: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n}\n\n.benos-pixel-input-group__button:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n",
+      "checksum": "sha256:144d2ced0cb3a4d3c5c41196b85d74947b963f89337df99d46d47cfe3b4ffed8"
+    }
+  ]
+}

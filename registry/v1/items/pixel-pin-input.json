@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-pin-input",
+  "type": "registry:style",
+  "title": "Pixel pin input",
+  "description": "A row of single-character boxes for a short code.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-pin-input.css",
+      "target": "css/pixel-pin-input.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Pin input --------------------------------------------------------------- */\n/* One box per character. Moving on to the next box as you type needs a script. */\n.benos-pixel-pin-input {\n  display: flex;\n  gap: 8px;\n}\n\n.benos-pixel-pin-input__box {\n  flex: 0 1 40px;\n  box-sizing: border-box;\n  width: 40px;\n  min-width: 0;\n  height: 48px;\n  padding: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 20px;\n  font-weight: 700;\n  text-align: center;\n}\n\n.benos-pixel-pin-input__box::placeholder {\n  color: var(--benos-pixel-disabled);\n}\n\n.benos-pixel-pin-input__box:focus {\n  outline: none;\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-pin-input__box:disabled {\n  border-color: var(--benos-pixel-muted);\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:eaa24f9491b1842be8827ece6b44d43fd50204e4c4aa874beb315716de563027"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-footer",
+  "type": "registry:style",
+  "title": "Pixel footer",
+  "description": "A page footer with a brand, a row of links and a line of small print.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-footer.css",
+      "target": "css/pixel-footer.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Footer -------------------------------------------------------------------- */\n/* Brand on the left, links on the right, small print on its own row below. */\n.benos-pixel-footer {\n  box-sizing: border-box;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px 24px;\n  width: 100%;\n  padding: 16px clamp(12px, 4%, 32px);\n  border-top: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-footer--ink {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-footer__brand {\n  color: inherit;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 16px;\n  font-weight: 700;\n  text-decoration: none;\n}\n\n.benos-pixel-footer__links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 16px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-footer__link {\n  color: inherit;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 600;\n  text-decoration: none;\n}\n\n.benos-pixel-footer__link:hover {\n  text-decoration: underline;\n  text-decoration-thickness: var(--benos-pixel-border);\n  text-underline-offset: 3px;\n}\n\n.benos-pixel-footer__brand:focus-visible,\n.benos-pixel-footer__link:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-footer__small {\n  flex-basis: 100%;\n  margin: 0;\n  padding-top: 10px;\n  border-top: var(--benos-pixel-border) solid color-mix(in srgb, currentColor 16%, transparent);\n  color: color-mix(in srgb, currentColor 68%, transparent);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.4;\n}\n",
+      "checksum": "sha256:d164878278849021c0872cadab26e27beb06d372603a7731fe2aeda5d68890b1"
+    }
+  ]
+}

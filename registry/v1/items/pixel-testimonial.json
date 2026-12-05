@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-testimonial",
+  "type": "registry:style",
+  "title": "Pixel testimonial",
+  "description": "A quote card with an initials tile, a name and a role.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-testimonial.css",
+      "target": "css/pixel-testimonial.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Testimonial --------------------------------------------------------------- */\n.benos-pixel-testimonial {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  width: 100%;\n  max-width: 440px;\n  margin: 0;\n  padding: 14px 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-testimonial__quote {\n  margin: 0;\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n/* A large opening quote mark above the text. */\n.benos-pixel-testimonial__quote::before {\n  content: '\\201C';\n  display: block;\n  height: 18px;\n  color: var(--benos-pixel-accent);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 36px;\n  font-weight: 700;\n  line-height: 1;\n}\n\n.benos-pixel-testimonial__person {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n.benos-pixel-testimonial__avatar {\n  box-sizing: border-box;\n  display: flex;\n  flex-shrink: 0;\n  align-items: center;\n  justify-content: center;\n  width: 36px;\n  height: 36px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n}\n\n.benos-pixel-testimonial__name {\n  display: block;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n\n.benos-pixel-testimonial__role {\n  display: block;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.4;\n}\n",
+      "checksum": "sha256:61cfee3dcb1dbb991bb56b6b1d442f4aa1371bda82ce20198b54475f4fb0a9b6"
+    }
+  ]
+}

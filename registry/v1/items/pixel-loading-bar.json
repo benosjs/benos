@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-loading-bar",
+  "type": "registry:style",
+  "title": "Pixel loading bar",
+  "description": "A bar with a block that marches across in steps, for work with no known length.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-loading-bar.css",
+      "target": "css/pixel-loading-bar.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Loading bar --------------------------------------------------------------- */\n/* For work with no known length. A block a quarter of the width marches across. */\n.benos-pixel-loading-bar {\n  position: relative;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  height: 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-accent);\n  overflow: hidden;\n}\n\n.benos-pixel-loading-bar::before {\n  content: '';\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 0;\n  width: 25%;\n  background: currentColor;\n  animation: benos-pixel-loading-bar-march 1200ms steps(10) infinite;\n}\n\n@keyframes benos-pixel-loading-bar-march {\n  from {\n    transform: translateX(-100%);\n  }\n  to {\n    transform: translateX(400%);\n  }\n}\n\n.benos-pixel-loading-bar--success {\n  color: var(--benos-pixel-success);\n}\n\n.benos-pixel-loading-bar--raised {\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-loading-bar::before {\n    animation: none;\n  }\n\n  .benos-pixel-loading-bar::before {\n    transform: translateX(150%);\n  }\n}\n",
+      "checksum": "sha256:aa48a8a16b42e9c5a9a634b7cf820ee57e9284355fae568ceb386adb1ae6805f"
+    }
+  ]
+}

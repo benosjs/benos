@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-loading-dots",
+  "type": "registry:style",
+  "title": "Pixel loading dots",
+  "description": "Three square dots that blink one after the other, for short waits and typing indicators.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-loading-dots.css",
+      "target": "css/pixel-loading-dots.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Loading dots -------------------------------------------------------------- */\n/* Three squares. Each one lights up for a third of the loop, one after the other. */\n.benos-pixel-loading-dots {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  color: var(--benos-pixel-ink);\n  vertical-align: middle;\n}\n\n.benos-pixel-loading-dots__dot {\n  width: 8px;\n  height: 8px;\n  background: currentColor;\n  opacity: 0.25;\n  animation: benos-pixel-loading-dots-blink 900ms steps(1) infinite;\n}\n\n.benos-pixel-loading-dots__dot:nth-child(2) {\n  animation-delay: 300ms;\n}\n\n.benos-pixel-loading-dots__dot:nth-child(3) {\n  animation-delay: 600ms;\n}\n\n@keyframes benos-pixel-loading-dots-blink {\n  0% {\n    opacity: 1;\n  }\n  33%,\n  100% {\n    opacity: 0.25;\n  }\n}\n\n.benos-pixel-loading-dots--accent {\n  color: var(--benos-pixel-accent);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-loading-dots__dot {\n    animation: none;\n  }\n\n  .benos-pixel-loading-dots__dot {\n    opacity: 1;\n  }\n}\n",
+      "checksum": "sha256:ef2a051ecc8a4eeb11dd52409dcd40bce5eff90fdad509ca772e4f634c98349b"
+    }
+  ]
+}

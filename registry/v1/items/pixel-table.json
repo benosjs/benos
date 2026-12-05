@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-table",
+  "type": "registry:style",
+  "title": "Pixel table",
+  "description": "A bordered data table with a filled header row. Zebra and compact variants are included.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-table.css",
+      "target": "css/pixel-table.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/*\n * Data display components: tables, lists, avatars, tags, code, charts and other\n * ways of showing information. Uses the --benos-pixel-* variables from kit.css.\n */\n/* --- Table --------------------------------------------------------------------- */\n.benos-pixel-table {\n  box-sizing: border-box;\n  width: 100%;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-collapse: collapse;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 13px;\n  line-height: 1.4;\n  text-align: left;\n}\n\n.benos-pixel-table th,\n.benos-pixel-table td {\n  padding: 8px 10px;\n}\n\n.benos-pixel-table thead th {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  font-family: var(--benos-pixel-font-display);\n  font-weight: 600;\n}\n\n.benos-pixel-table tbody tr + tr {\n  border-top: var(--benos-pixel-border) solid\n    color-mix(in srgb, var(--benos-pixel-ink) 15%, transparent);\n}\n\n.benos-pixel-table tbody th {\n  font-weight: 600;\n}\n\n/* Right-aligns a column of numbers. Add it to the header cell and the body cells. */\n.benos-pixel-table__number {\n  text-align: right;\n}\n\n.benos-pixel-table--zebra tbody tr:nth-child(even) {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 7%, transparent);\n}\n\n.benos-pixel-table--compact th,\n.benos-pixel-table--compact td {\n  padding: 3px 8px;\n}\n",
+      "checksum": "sha256:c6bddefcf471551e29a6f19619d8351973a5471a794104876a8ca6c91b8ac632"
+    }
+  ]
+}

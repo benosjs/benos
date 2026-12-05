@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-slider",
+  "type": "registry:style",
+  "title": "Pixel slider",
+  "description": "A range input with a chunky track and a square thumb.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-input"
+  ],
+  "files": [
+    {
+      "path": "pixel-slider.css",
+      "target": "css/pixel-slider.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Slider ------------------------------------------------------------------ */\n/* A range input. The track and thumb are styled twice, once per browser engine. */\n.benos-pixel-slider {\n  display: block;\n  box-sizing: border-box;\n  width: 100%;\n  height: 28px;\n  margin: 0;\n  padding: 0;\n  background: transparent;\n  -webkit-appearance: none;\n  appearance: none;\n  cursor: pointer;\n}\n\n.benos-pixel-slider::-webkit-slider-runnable-track {\n  box-sizing: border-box;\n  height: 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n}\n\n/* The negative margin centres the thumb on the track. */\n.benos-pixel-slider::-webkit-slider-thumb {\n  box-sizing: border-box;\n  width: 16px;\n  height: 24px;\n  margin-top: -8px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-accent);\n  -webkit-appearance: none;\n}\n\n.benos-pixel-slider::-moz-range-track {\n  box-sizing: border-box;\n  height: 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-slider::-moz-range-thumb {\n  box-sizing: border-box;\n  width: 16px;\n  height: 24px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-accent);\n}\n\n.benos-pixel-slider:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-slider:disabled {\n  cursor: not-allowed;\n}\n\n.benos-pixel-slider:disabled::-webkit-slider-thumb {\n  border-color: var(--benos-pixel-muted);\n  background: var(--benos-pixel-disabled);\n}\n\n.benos-pixel-slider:disabled::-moz-range-thumb {\n  border-color: var(--benos-pixel-muted);\n  background: var(--benos-pixel-disabled);\n}\n\n/* A row of small labels under the slider, such as the lowest and highest value. */\n.benos-pixel-slider__scale {\n  display: flex;\n  justify-content: space-between;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n}\n",
+      "checksum": "sha256:570c140b46188b52dee3715f16bf97a96ae45e4d8d5ff2840f123233454d4a16"
+    }
+  ]
+}

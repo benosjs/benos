@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-split-button",
+  "type": "registry:style",
+  "title": "Pixel split button",
+  "description": "A main action joined to an arrow that opens a short menu of related actions.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-split-button.css",
+      "target": "css/pixel-split-button.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Split button -------------------------------------------------------------- */\n/* A main button joined to an arrow. The arrow is the summary of a details\n   element, so the menu opens and closes without a script. */\n.benos-pixel-split-button {\n  position: relative;\n  display: inline-flex;\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-split-button__main,\n.benos-pixel-split-button__toggle {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  height: 36px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.benos-pixel-split-button__main {\n  gap: 8px;\n  padding: 0 14px;\n}\n\n.benos-pixel-split-button__toggle {\n  width: 32px;\n  margin-left: calc(var(--benos-pixel-border) * -1);\n  list-style: none;\n  user-select: none;\n}\n\n.benos-pixel-split-button__toggle::-webkit-details-marker {\n  display: none;\n}\n\n.benos-pixel-split-button__main:hover,\n.benos-pixel-split-button__toggle:hover,\n.benos-pixel-split-button__menu[open] > .benos-pixel-split-button__toggle {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 25%, var(--benos-pixel-accent));\n}\n\n.benos-pixel-split-button__main:focus-visible,\n.benos-pixel-split-button__toggle:focus-visible {\n  position: relative;\n  z-index: 1;\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-split-button__list {\n  position: absolute;\n  top: calc(100% + 8px);\n  left: 0;\n  z-index: 10;\n  box-sizing: border-box;\n  min-width: 100%;\n  margin: 0;\n  padding: 4px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  list-style: none;\n}\n\n.benos-pixel-split-button__item {\n  display: block;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 6px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: left;\n  text-decoration: none;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.benos-pixel-split-button__item:hover {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-split-button__item:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 0;\n}\n",
+      "checksum": "sha256:e3095730fe2f7124233f472d94e4d76dc7b181a152ffcf497266ae96ff0c6275"
+    }
+  ]
+}

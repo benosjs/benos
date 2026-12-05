@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-spinner",
+  "type": "registry:style",
+  "title": "Pixel spinner",
+  "description": "A loading spinner made of four squares that light up in turn.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-spinner.css",
+      "target": "css/pixel-spinner.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Spinner ------------------------------------------------------------------- */\n/*\n * Four squares in a two by two grid. The dim squares are drawn as backgrounds and\n * one lit square jumps from cell to cell. --benos-pixel-spinner-cell sets the square size.\n */\n.benos-pixel-spinner {\n  --benos-pixel-spinner-cell: 8px;\n  --benos-pixel-spinner-dim: color-mix(in srgb, currentColor 20%, transparent);\n\n  position: relative;\n  display: inline-block;\n  width: calc(var(--benos-pixel-spinner-cell) * 2.5);\n  height: calc(var(--benos-pixel-spinner-cell) * 2.5);\n  background:\n    linear-gradient(var(--benos-pixel-spinner-dim), var(--benos-pixel-spinner-dim)) left top,\n    linear-gradient(var(--benos-pixel-spinner-dim), var(--benos-pixel-spinner-dim)) right top,\n    linear-gradient(var(--benos-pixel-spinner-dim), var(--benos-pixel-spinner-dim)) right bottom,\n    linear-gradient(var(--benos-pixel-spinner-dim), var(--benos-pixel-spinner-dim)) left bottom;\n  background-repeat: no-repeat;\n  background-size: var(--benos-pixel-spinner-cell) var(--benos-pixel-spinner-cell);\n  color: var(--benos-pixel-ink);\n  vertical-align: middle;\n}\n\n.benos-pixel-spinner::before {\n  content: '';\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: var(--benos-pixel-spinner-cell);\n  height: var(--benos-pixel-spinner-cell);\n  background: currentColor;\n  animation: benos-pixel-spinner-turn 800ms steps(1) infinite;\n}\n\n@keyframes benos-pixel-spinner-turn {\n  0% {\n    transform: translate(0, 0);\n  }\n  25% {\n    transform: translate(calc(var(--benos-pixel-spinner-cell) * 1.5), 0);\n  }\n  50% {\n    transform: translate(\n      calc(var(--benos-pixel-spinner-cell) * 1.5),\n      calc(var(--benos-pixel-spinner-cell) * 1.5)\n    );\n  }\n  75% {\n    transform: translate(0, calc(var(--benos-pixel-spinner-cell) * 1.5));\n  }\n}\n\n.benos-pixel-spinner--accent {\n  color: var(--benos-pixel-accent);\n}\n\n.benos-pixel-spinner--small {\n  --benos-pixel-spinner-cell: 4px;\n}\n\n.benos-pixel-spinner--large {\n  --benos-pixel-spinner-cell: 12px;\n}\n\n/* --- Reduced motion ------------------------------------------------------------ */\n/* The indicators hold still. The loading bar parks its block in the middle. */\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-spinner::before {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:90751d343540af6346c69fe54f117e199f01729398a22508db08487a09a26aca"
+    }
+  ]
+}

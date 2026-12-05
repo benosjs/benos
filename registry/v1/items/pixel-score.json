@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-score",
+  "type": "registry:style",
+  "title": "Pixel score",
+  "description": "A labelled score readout with large monospace digits.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-score.css",
+      "target": "css/pixel-score.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Score --------------------------------------------------------------------- */\n.benos-pixel-score {\n  display: inline-flex;\n  flex-direction: column;\n  gap: 2px;\n  box-sizing: border-box;\n  padding: 8px 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-score__label {\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 12px;\n  font-weight: 600;\n  letter-spacing: 1px;\n  text-transform: uppercase;\n}\n\n.benos-pixel-score__value {\n  font-family: var(--benos-pixel-font);\n  font-size: 28px;\n  font-weight: 700;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 2px;\n  line-height: 1.1;\n}\n\n/* Light digits on a dark panel, like an arcade cabinet. */\n.benos-pixel-score--dark {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-score--dark .benos-pixel-score__label {\n  color: var(--benos-pixel-disabled);\n}\n",
+      "checksum": "sha256:59d3e702091362fbec4c15f405753e6b5ef4890778d3dc754189fcf5fa3c08f0"
+    }
+  ]
+}

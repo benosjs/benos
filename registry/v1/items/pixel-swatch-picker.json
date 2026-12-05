@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-swatch-picker",
+  "type": "registry:style",
+  "title": "Pixel swatch picker",
+  "description": "A row of colour squares to choose one from, built from radio inputs.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-swatch-picker.css",
+      "target": "css/pixel-swatch-picker.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Swatch picker ----------------------------------------------------------- */\n/* Each swatch is the radio input itself, drawn as a colour square. */\n.benos-pixel-swatch-picker {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  min-width: 0;\n  margin: 0;\n  padding: 0;\n  border: 0;\n}\n\n.benos-pixel-swatch-picker__swatch {\n  box-sizing: border-box;\n  flex-shrink: 0;\n  width: 28px;\n  height: 28px;\n  margin: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  appearance: none;\n  cursor: pointer;\n}\n\n.benos-pixel-swatch-picker__swatch--ink {\n  background: var(--benos-pixel-ink);\n}\n\n.benos-pixel-swatch-picker__swatch--paper {\n  background: var(--benos-pixel-paper);\n}\n\n.benos-pixel-swatch-picker__swatch--muted {\n  background: var(--benos-pixel-muted);\n}\n\n.benos-pixel-swatch-picker__swatch--accent {\n  background: var(--benos-pixel-accent);\n}\n\n.benos-pixel-swatch-picker__swatch--danger {\n  background: var(--benos-pixel-danger);\n}\n\n.benos-pixel-swatch-picker__swatch--success {\n  background: var(--benos-pixel-success);\n}\n\n.benos-pixel-swatch-picker__swatch--disabled {\n  background: var(--benos-pixel-disabled);\n}\n\n/* The chosen swatch drops its shadow so the outline reads cleanly. */\n.benos-pixel-swatch-picker__swatch:checked {\n  box-shadow: none;\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n/* Keyboard focus is a thicker outline, so it differs from the chosen one. */\n.benos-pixel-swatch-picker__swatch:focus-visible {\n  outline: 4px solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n",
+      "checksum": "sha256:bbea5c358524704d025dbbf6d6f38f73761d07547422eb50c26c0b63b7408205"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-digit-counter",
+  "type": "registry:style",
+  "title": "Pixel digit counter",
+  "description": "A row of separate boxed digits, like an arcade score or an odometer.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-digit-counter.css",
+      "target": "css/pixel-digit-counter.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Digit counter ------------------------------------------------------------- */\n.benos-pixel-digit-counter {\n  display: inline-flex;\n  align-items: flex-end;\n  gap: 4px;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 22px;\n  font-weight: 700;\n  line-height: 1;\n}\n\n.benos-pixel-digit-counter__digit {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 1.2em;\n  height: 1.7em;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  box-shadow: 2px 2px 0 var(--benos-pixel-accent);\n}\n\n/* For leading zeros, so the real number stands out. */\n.benos-pixel-digit-counter__digit--dim {\n  color: color-mix(in srgb, var(--benos-pixel-paper) 40%, transparent);\n}\n\n/* A comma, colon or point between digits. It has no box. */\n.benos-pixel-digit-counter__separator {\n  padding-bottom: 0.2em;\n}\n\n.benos-pixel-digit-counter--light .benos-pixel-digit-counter__digit {\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-digit-counter--light .benos-pixel-digit-counter__digit--dim {\n  color: var(--benos-pixel-disabled);\n}\n\n.benos-pixel-digit-counter--small {\n  gap: 3px;\n  font-size: 14px;\n}\n\n.benos-pixel-digit-counter--large {\n  font-size: 32px;\n}\n",
+      "checksum": "sha256:c1326bc8f285d637caef32789ca6cc564d2ccd7a44b6dbb0aa9d021caf895263"
+    }
+  ]
+}

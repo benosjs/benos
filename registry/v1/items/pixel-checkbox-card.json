@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-checkbox-card",
+  "type": "registry:style",
+  "title": "Pixel checkbox card",
+  "description": "A card you can tick. Checked cards get an accent border and a tick in the corner.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-checkbox-card.css",
+      "target": "css/pixel-checkbox-card.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Checkbox card ----------------------------------------------------------- */\n/*\n * A label holding a hidden checkbox and a box. The box comes right after the\n * checkbox, so it can change when the checkbox is checked or focused.\n */\n.benos-pixel-checkbox-card {\n  position: relative;\n  display: block;\n  cursor: pointer;\n}\n\n.benos-pixel-checkbox-card-group {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));\n  gap: 12px;\n  min-width: 0;\n  margin: 0;\n  padding: 0;\n  border: 0;\n}\n\n.benos-pixel-checkbox-card__input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  opacity: 0;\n  appearance: none;\n}\n\n.benos-pixel-checkbox-card__box {\n  position: relative;\n  display: block;\n  box-sizing: border-box;\n  height: 100%;\n  padding: 10px 32px 10px 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-checkbox-card__title {\n  display: block;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1.4;\n}\n\n.benos-pixel-checkbox-card__text {\n  display: block;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.5;\n}\n\n.benos-pixel-checkbox-card__input:checked + .benos-pixel-checkbox-card__box {\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n/* The tick corner: an accent square, with a stepped tick cut out of a flat fill. */\n.benos-pixel-checkbox-card__input:checked + .benos-pixel-checkbox-card__box::before {\n  content: '';\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 22px;\n  height: 22px;\n  background: var(--benos-pixel-accent);\n}\n\n.benos-pixel-checkbox-card__input:checked + .benos-pixel-checkbox-card__box::after {\n  content: '';\n  position: absolute;\n  top: 5px;\n  right: 4px;\n  width: 12px;\n  height: 10px;\n  background: var(--benos-pixel-on-accent);\n  -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h2v2h-2zM8 2h2v2H8zM6 4h2v2H6zM4 6h2v2H4zM2 4h2v2H2zM0 2h2v2H0zM2 8h2v2H2z'/%3E%3C/svg%3E\")\n    center / 12px 10px no-repeat;\n  mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h2v2h-2zM8 2h2v2H8zM6 4h2v2H6zM4 6h2v2H4zM2 4h2v2H2zM0 2h2v2H0zM2 8h2v2H2z'/%3E%3C/svg%3E\")\n    center / 12px 10px no-repeat;\n}\n\n.benos-pixel-checkbox-card__input:focus-visible + .benos-pixel-checkbox-card__box {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-checkbox-card__input:disabled + .benos-pixel-checkbox-card__box {\n  border-color: var(--benos-pixel-muted);\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:276774e1acbdab51b9834e37171a14fb5b06cbff3c9d481dc15133b6278e5f64"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-toggle",
+  "type": "registry:component",
+  "title": "Pixel toggle",
+  "description": "An on-off switch with a sliding block.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-choice"
+  ],
+  "files": [
+    {
+      "path": "pixel-toggle.tsx",
+      "target": "components/pixel-toggle.tsx",
+      "contentType": "text/tsx",
+      "content": "import { splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type PixelToggleProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'ref' | 'type'> & {\n  id?: string\n  class?: string\n  ref?: (element: HTMLInputElement) => void\n}\n\n/**\n * An on-off switch. It is a checkbox underneath, announced as a switch. Text inside the component becomes its label.\n * `class` and `ref` go to the input itself.\n */\nexport function PixelToggle(props: PixelToggleProps): JSX.Element {\n  const [local, native] = splitProps(props, ['class', 'ref', 'children'] as const)\n  const ref = (element: HTMLInputElement) => local.ref?.(element)\n  const input = (\n    <input\n      {...native}\n      type=\"checkbox\"\n      role=\"switch\"\n      class={['benos-pixel-toggle', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    />\n  )\n  if (local.children === undefined || local.children === null) return input\n\n  return (\n    <label class=\"benos-pixel-choice\">\n      {input}\n      {local.children}\n    </label>\n  )\n}\n",
+      "checksum": "sha256:a7fc7cd5e67f869c54fe989ad45dbe6e1c6e07cb35a75cceeb5e7cd30f0b2009"
+    }
+  ]
+}

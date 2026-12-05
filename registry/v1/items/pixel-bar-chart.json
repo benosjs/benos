@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-bar-chart",
+  "type": "registry:style",
+  "title": "Pixel bar chart",
+  "description": "A simple bar chart made with CSS. Each bar gets its height from an inline --value.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-bar-chart.css",
+      "target": "css/pixel-bar-chart.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Bar chart ----------------------------------------------------------------- */\n/*\n * Set each bar's height with an inline custom property from 0 to 100:\n * style=\"--value: 60\". The bottom 20px of every column is kept for its label.\n */\n.benos-pixel-bar-chart {\n  display: flex;\n  gap: 8px;\n  box-sizing: border-box;\n  width: 100%;\n  height: 150px;\n  margin: 0;\n  padding: 24px 12px 4px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  list-style: none;\n}\n\n.benos-pixel-bar-chart__item {\n  position: relative;\n  display: flex;\n  flex: 1;\n  align-items: flex-end;\n  box-sizing: border-box;\n  min-width: 0;\n  height: 100%;\n  padding-bottom: 20px;\n}\n\n.benos-pixel-bar-chart__bar {\n  position: relative;\n  box-sizing: border-box;\n  width: 100%;\n  height: calc(var(--value, 0) * 1%);\n  min-height: var(--benos-pixel-border);\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n}\n\n.benos-pixel-bar-chart__bar--muted {\n  background: var(--benos-pixel-disabled);\n}\n\n.benos-pixel-bar-chart__bar--success {\n  background: var(--benos-pixel-success);\n}\n\n/* An optional number that sits on top of the bar. Put it inside the bar. */\n.benos-pixel-bar-chart__value {\n  position: absolute;\n  right: -4px;\n  bottom: 100%;\n  left: -4px;\n  margin-bottom: 4px;\n  font-family: var(--benos-pixel-font);\n  font-size: 11px;\n  line-height: 1.2;\n  text-align: center;\n}\n\n.benos-pixel-bar-chart__label {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  overflow: hidden;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 11px;\n  line-height: 20px;\n  text-align: center;\n  white-space: nowrap;\n}\n",
+      "checksum": "sha256:da8c66d1dc913dc433ffccd5e83cd55715c2a4b96b2b045b10014475494b7575"
+    }
+  ]
+}

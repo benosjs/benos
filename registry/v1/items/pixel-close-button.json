@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-close-button",
+  "type": "registry:style",
+  "title": "Pixel close button",
+  "description": "A small square x button for closing panels, dialogs and notices.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-card",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-close-button.css",
+      "target": "css/pixel-close-button.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Close button -------------------------------------------------------------- */\n/* A small square x for closing a panel. Give it an aria-label. */\n.benos-pixel-close-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  font-size: 12px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.benos-pixel-close-button:hover {\n  background: var(--benos-pixel-danger);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-close-button:active {\n  transform: translate(2px, 2px);\n  box-shadow: none;\n}\n\n.benos-pixel-close-button:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n/* Floats the button to the top right of a panel. Put it before the panel's content. */\n.benos-pixel-close-button--end {\n  float: right;\n  margin: 0 0 8px 12px;\n}\n",
+      "checksum": "sha256:a593cabc9b4783195d5442e0157df82e9e27e9c3d90bbd058facfe7e77ca8f7b"
+    }
+  ]
+}

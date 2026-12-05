@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-toc",
+  "type": "registry:style",
+  "title": "Pixel table of contents",
+  "description": "An \"on this page\" list of section links with nested levels and a current item.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-toc.css",
+      "target": "css/pixel-toc.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Table of contents --------------------------------------------------------- */\n.benos-pixel-toc {\n  box-sizing: border-box;\n  width: 100%;\n  max-width: 220px;\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-toc__title {\n  margin: 0 0 8px;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n\n/* The list has a faint rail down its left side. The current link colours its part of the rail. */\n.benos-pixel-toc__list {\n  margin: 0;\n  padding: 0;\n  border-left: var(--benos-pixel-border) solid\n    color-mix(in srgb, var(--benos-pixel-ink) 20%, transparent);\n  list-style: none;\n}\n\n.benos-pixel-toc__list .benos-pixel-toc__list {\n  margin-left: calc(var(--benos-pixel-border) * -1);\n  border-left: 0;\n}\n\n.benos-pixel-toc__link {\n  display: block;\n  margin-left: calc(var(--benos-pixel-border) * -1);\n  padding: 3px 8px 3px 10px;\n  border-left: var(--benos-pixel-border) solid transparent;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 13px;\n  line-height: 1.4;\n  text-decoration: none;\n}\n\n/* Nested links are indented, but their rail stays in line with the parent list. */\n.benos-pixel-toc__list .benos-pixel-toc__list .benos-pixel-toc__link {\n  margin-left: 0;\n  padding-left: 24px;\n}\n\n.benos-pixel-toc__link:hover {\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-toc__link[aria-current] {\n  border-left-color: var(--benos-pixel-accent);\n  color: var(--benos-pixel-ink);\n  font-weight: 700;\n}\n\n.benos-pixel-toc__link:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: -2px;\n}\n",
+      "checksum": "sha256:20aa02562189bf2576016967c9322f768ac99bafea669e6335900785ff32299d"
+    }
+  ]
+}

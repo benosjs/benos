@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-cooldown",
+  "type": "registry:style",
+  "title": "Pixel cooldown",
+  "description": "An ability slot with a dark overlay and a seconds number while it recharges.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-cooldown.css",
+      "target": "css/pixel-cooldown.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Cooldown ------------------------------------------------------------------ */\n/*\n * Set --value (0 to 100) to the share of the cooldown still left. The dark overlay\n * covers that much of the slot from the bottom up, so it drains as the ability recharges.\n */\n.benos-pixel-cooldown {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 48px;\n  height: 48px;\n  margin: 0;\n  padding: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  appearance: none;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-size: 24px;\n  line-height: 1;\n}\n\n.benos-pixel-cooldown::after {\n  content: '';\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: calc(var(--value, 0) * 1%);\n  max-height: 100%;\n  background: color-mix(in srgb, var(--benos-pixel-ink) 70%, transparent);\n  pointer-events: none;\n}\n\n/* The seconds sit on their own dark chip so they stay readable above and below the overlay edge. */\n.benos-pixel-cooldown__time {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  z-index: 1;\n  padding: 1px 4px;\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1.2;\n  transform: translate(-50%, -50%);\n}\n\n.benos-pixel-cooldown--ready {\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\nbutton.benos-pixel-cooldown:enabled {\n  cursor: pointer;\n}\n\n.benos-pixel-cooldown:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n",
+      "checksum": "sha256:33ccdc52867e7d5cfe2e63f8c7b13a17ecb9b3d048e92656350b819c3bc410d4"
+    }
+  ]
+}

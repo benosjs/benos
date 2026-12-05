@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-quest-log",
+  "type": "registry:style",
+  "title": "Pixel quest log",
+  "description": "A list of quests with box markers that show which are done and which is active.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-quest-log.css",
+      "target": "css/pixel-quest-log.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Quest log ----------------------------------------------------------------- */\n.benos-pixel-quest-log {\n  box-sizing: border-box;\n  width: 100%;\n  max-width: 320px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-quest-log__heading {\n  margin: 0;\n  padding: 4px 10px;\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 700;\n  line-height: 1.4;\n}\n\n.benos-pixel-quest-log__list {\n  margin: 0;\n  padding: 4px 0;\n  list-style: none;\n}\n\n.benos-pixel-quest-log__item {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 5px 10px;\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n/* The marker is an empty box until the item is active or done. */\n.benos-pixel-quest-log__marker {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  flex-shrink: 0;\n  width: 16px;\n  height: 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-on-accent);\n  font-size: 10px;\n  line-height: 1;\n}\n\n.benos-pixel-quest-log__name {\n  flex: 1;\n  min-width: 0;\n}\n\n.benos-pixel-quest-log__meta {\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  white-space: nowrap;\n}\n\n.benos-pixel-quest-log__item--done .benos-pixel-quest-log__marker {\n  background: var(--benos-pixel-success);\n}\n\n.benos-pixel-quest-log__item--done .benos-pixel-quest-log__name {\n  color: var(--benos-pixel-muted);\n  text-decoration: line-through;\n}\n\n.benos-pixel-quest-log__item--active {\n  background: color-mix(in srgb, var(--benos-pixel-accent) 12%, transparent);\n  font-weight: 700;\n}\n\n/* A solid square inside the box marks the quest in progress. */\n.benos-pixel-quest-log__item--active .benos-pixel-quest-log__marker {\n  background: var(--benos-pixel-accent);\n  box-shadow: inset 0 0 0 2px var(--benos-pixel-surface);\n}\n",
+      "checksum": "sha256:e375b6044c359e49a7ab83826eec641016a8d4c74bc7113452b359a0dec074ff"
+    }
+  ]
+}

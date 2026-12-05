@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-start-menu",
+  "type": "registry:style",
+  "title": "Pixel start menu",
+  "description": "A vertical title-screen menu. A pointer arrow marks the hovered or focused item.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-start-menu.css",
+      "target": "css/pixel-start-menu.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Start menu ---------------------------------------------------------------- */\n.benos-pixel-start-menu {\n  display: inline-flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-start-menu__item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  margin: 0;\n  padding: 4px 12px 4px 4px;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 16px;\n  font-weight: 700;\n  line-height: 1.4;\n  text-align: left;\n  text-decoration: none;\n  cursor: pointer;\n}\n\n/* The pointer is a stepped arrow cut out of a small block. It keeps its space while hidden. */\n.benos-pixel-start-menu__item::before {\n  content: '';\n  flex-shrink: 0;\n  width: 6px;\n  height: 10px;\n  background: var(--benos-pixel-accent);\n  clip-path: polygon(\n    0 0,\n    2px 0,\n    2px 2px,\n    4px 2px,\n    4px 4px,\n    6px 4px,\n    6px 6px,\n    4px 6px,\n    4px 8px,\n    2px 8px,\n    2px 10px,\n    0 10px\n  );\n  visibility: hidden;\n}\n\n.benos-pixel-start-menu__item:hover::before,\n.benos-pixel-start-menu__item:focus-visible::before,\n.benos-pixel-start-menu__item--selected::before {\n  visibility: visible;\n}\n\n.benos-pixel-start-menu__item:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-start-menu__item:disabled,\n.benos-pixel-start-menu__item[aria-disabled='true'] {\n  color: var(--benos-pixel-muted);\n  cursor: not-allowed;\n}\n\n.benos-pixel-start-menu__item:disabled::before,\n.benos-pixel-start-menu__item[aria-disabled='true']::before {\n  visibility: hidden;\n}\n",
+      "checksum": "sha256:76efa33a2ecb0ae02b81aa1f436e4d2202c504738fcad7a71719cec6fd66e7dd"
+    }
+  ]
+}

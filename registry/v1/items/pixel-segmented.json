@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-segmented",
+  "type": "registry:style",
+  "title": "Pixel segmented control",
+  "description": "A radio group drawn as joined buttons, with the chosen one filled in.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-segmented.css",
+      "target": "css/pixel-segmented.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Segmented control ------------------------------------------------------- */\n/* Radio inputs and their labels in turn. The checked input fills the label after it. */\n.benos-pixel-segmented {\n  position: relative;\n  display: inline-flex;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-segmented--full {\n  display: flex;\n}\n\n.benos-pixel-segmented__input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  opacity: 0;\n  appearance: none;\n}\n\n.benos-pixel-segmented__option {\n  padding: 6px 14px;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: center;\n  white-space: nowrap;\n  cursor: pointer;\n  user-select: none;\n}\n\n.benos-pixel-segmented--full .benos-pixel-segmented__option {\n  flex: 1;\n}\n\n.benos-pixel-segmented__option ~ .benos-pixel-segmented__option {\n  border-left: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n}\n\n.benos-pixel-segmented__option:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));\n}\n\n.benos-pixel-segmented__input:checked + .benos-pixel-segmented__option {\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-segmented__input:focus-visible + .benos-pixel-segmented__option {\n  position: relative;\n  z-index: 1;\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-segmented__input:disabled + .benos-pixel-segmented__option {\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:3f18467e3e7eb03e6d07c2e4e99b784d9a38003ca15c3a7e0cad3a8ea582e73d"
+    }
+  ]
+}

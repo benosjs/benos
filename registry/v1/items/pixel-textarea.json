@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-textarea",
+  "type": "registry:component",
+  "title": "Pixel textarea",
+  "description": "A multi-line text field that matches the pixel input.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-input"
+  ],
+  "files": [
+    {
+      "path": "pixel-textarea.tsx",
+      "target": "components/pixel-textarea.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type PixelTextareaProps = Omit<JSX.IntrinsicElements['textarea'], 'class' | 'ref'> & {\n  id?: string\n  class?: string\n  invalid?: boolean\n  ref?: (element: HTMLTextAreaElement) => void\n}\n\n/** A multi-line text field that matches the pixel input. */\nexport function PixelTextarea(props: PixelTextareaProps): JSX.Element {\n  const merged = mergeProps({ invalid: false }, props)\n  const [local, native] = splitProps(merged, ['class', 'invalid', 'ref', 'children'] as const)\n  const ref = (element: HTMLTextAreaElement) => local.ref?.(element)\n\n  return (\n    <textarea\n      {...native}\n      class={['benos-pixel-textarea', local.class].filter(Boolean).join(' ')}\n      aria-invalid={local.invalid ? 'true' : undefined}\n      ref={ref}\n    >\n      {local.children}\n    </textarea>\n  )\n}\n",
+      "checksum": "sha256:c8d9ead6edc425f9600c5a9a1c2b391488ece54d4e4fa92e9d14aae00fa3ff28"
+    },
+    {
+      "path": "pixel-textarea.css",
+      "target": "css/pixel-textarea.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-input.css';\n\n/* --- Textarea ------------------------------------------------------------------ */\n\n.benos-pixel-textarea {\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  min-height: 96px;\n  padding: 8px 10px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.5;\n  resize: vertical;\n}\n\n.benos-pixel-textarea::placeholder {\n  color: var(--benos-pixel-muted);\n}\n\n.benos-pixel-textarea:focus {\n  outline: none;\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-textarea:disabled {\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  border-color: var(--benos-pixel-muted);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:18dfc65e36a85bc8e165c3e58bec1a9f9f0f961a7b9b6dcf01fa0aa336eb38c2"
+    }
+  ]
+}

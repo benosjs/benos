@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-stack",
+  "type": "registry:style",
+  "title": "Pixel stack",
+  "description": "Puts its children in a column with an even gap between them.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-badge",
+    "pixel-card"
+  ],
+  "files": [
+    {
+      "path": "pixel-stack.css",
+      "target": "css/pixel-stack.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Stack --------------------------------------------------------------------- */\n/* Children lose their own margins, so the gap is the only space between them. */\n.benos-pixel-stack {\n  display: flex;\n  flex-direction: column;\n  gap: var(--benos-pixel-stack-gap, 16px);\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-stack > * {\n  margin: 0;\n}\n\n.benos-pixel-stack--small {\n  --benos-pixel-stack-gap: 8px;\n}\n\n.benos-pixel-stack--large {\n  --benos-pixel-stack-gap: 32px;\n}\n",
+      "checksum": "sha256:1476d2857ab0b15c48b203830afb3e9bebdef52930dbc4a48e68f854f5219e27"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-icon-input",
+  "type": "registry:style",
+  "title": "Pixel icon input",
+  "description": "A text input with an icon inside its left or right edge.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-input",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-icon-input.css",
+      "target": "css/pixel-icon-input.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n@import './pixel-input.css';\n\n/* --- Icon input -------------------------------------------------------------- */\n/* Wraps a .benos-pixel-input and lays an icon over its left edge, or its right edge. */\n.benos-pixel-icon-input {\n  position: relative;\n  display: block;\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-icon-input__icon {\n  position: absolute;\n  top: 50%;\n  left: 12px;\n  display: flex;\n  color: var(--benos-pixel-muted);\n  font-size: 14px;\n  transform: translateY(-50%);\n  pointer-events: none;\n}\n\n.benos-pixel-icon-input:focus-within .benos-pixel-icon-input__icon {\n  color: var(--benos-pixel-accent);\n}\n\n/* Two classes, so the extra padding wins over .benos-pixel-input whatever the file order. */\n.benos-pixel-icon-input .benos-pixel-icon-input__input {\n  padding-left: 34px;\n}\n\n.benos-pixel-icon-input--right .benos-pixel-icon-input__icon {\n  right: 12px;\n  left: auto;\n}\n\n.benos-pixel-icon-input--right .benos-pixel-icon-input__input {\n  padding-right: 34px;\n  padding-left: 10px;\n}\n",
+      "checksum": "sha256:6f72266b21d091b33d63973745add206ef7dccdb9d5f5ae8d334c25e42d5bf65"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-level-badge",
+  "type": "registry:style",
+  "title": "Pixel level badge",
+  "description": "A square emblem that shows a level number under a small \"LV\" label.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-level-badge.css",
+      "target": "css/pixel-level-badge.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Level badge --------------------------------------------------------------- */\n/* The inset shadows draw a second frame inside the border, like an emblem. */\n.benos-pixel-level-badge {\n  --benos-pixel-level-badge-bg: var(--benos-pixel-surface);\n  --benos-pixel-level-badge-fg: var(--benos-pixel-ink);\n\n  display: inline-flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  box-sizing: border-box;\n  width: 52px;\n  height: 52px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-level-badge-bg);\n  color: var(--benos-pixel-level-badge-fg);\n  box-shadow:\n    inset 0 0 0 2px var(--benos-pixel-level-badge-bg),\n    inset 0 0 0 4px var(--benos-pixel-level-badge-fg),\n    var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  line-height: 1;\n}\n\n.benos-pixel-level-badge__label {\n  font-family: var(--benos-pixel-font);\n  font-size: 9px;\n  font-weight: 700;\n  letter-spacing: 1px;\n  text-transform: uppercase;\n}\n\n.benos-pixel-level-badge__number {\n  font-family: var(--benos-pixel-font-display);\n  font-size: 20px;\n  font-weight: 700;\n  font-variant-numeric: tabular-nums;\n}\n\n.benos-pixel-level-badge--accent {\n  --benos-pixel-level-badge-bg: var(--benos-pixel-accent);\n  --benos-pixel-level-badge-fg: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-level-badge--dark {\n  --benos-pixel-level-badge-bg: var(--benos-pixel-ink);\n  --benos-pixel-level-badge-fg: var(--benos-pixel-paper);\n}\n",
+      "checksum": "sha256:cf287e730d79061be7cae6f5572d5431cc7b99de85fbd17dd4c3a5372166f3ea"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-frame",
+  "type": "registry:style",
+  "title": "Pixel frame",
+  "description": "A decorative pixel border with notched corners that goes around any content.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-cluster"
+  ],
+  "files": [
+    {
+      "path": "pixel-frame.css",
+      "target": "css/pixel-frame.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Frame --------------------------------------------------------------------- */\n/*\n * A border with a square missing from each corner. It is drawn with four hard\n * shadows, one per side, so the element has no real border. The margin keeps the\n * shadows from overlapping whatever is next to the frame.\n */\n.benos-pixel-frame {\n  --benos-pixel-frame-size: 4px;\n  --benos-pixel-frame-color: var(--benos-pixel-ink);\n\n  display: block;\n  box-sizing: border-box;\n  margin: var(--benos-pixel-frame-size);\n  padding: 12px;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow:\n    0 calc(var(--benos-pixel-frame-size) * -1) 0 var(--benos-pixel-frame-color),\n    0 var(--benos-pixel-frame-size) 0 var(--benos-pixel-frame-color),\n    calc(var(--benos-pixel-frame-size) * -1) 0 0 var(--benos-pixel-frame-color),\n    var(--benos-pixel-frame-size) 0 0 var(--benos-pixel-frame-color);\n}\n\n.benos-pixel-frame > :first-child {\n  margin-top: 0;\n}\n\n.benos-pixel-frame > :last-child {\n  margin-bottom: 0;\n}\n\n.benos-pixel-frame--accent {\n  --benos-pixel-frame-color: var(--benos-pixel-accent);\n}\n\n/* Adds a stepped drop shadow below and to the right. */\n.benos-pixel-frame--raised {\n  margin-right: calc(var(--benos-pixel-frame-size) * 2);\n  margin-bottom: calc(var(--benos-pixel-frame-size) * 2);\n  box-shadow:\n    0 calc(var(--benos-pixel-frame-size) * -1) 0 var(--benos-pixel-frame-color),\n    0 var(--benos-pixel-frame-size) 0 var(--benos-pixel-frame-color),\n    calc(var(--benos-pixel-frame-size) * -1) 0 0 var(--benos-pixel-frame-color),\n    var(--benos-pixel-frame-size) 0 0 var(--benos-pixel-frame-color),\n    var(--benos-pixel-frame-size) calc(var(--benos-pixel-frame-size) * 2) 0 var(--benos-pixel-ink),\n    calc(var(--benos-pixel-frame-size) * 2) var(--benos-pixel-frame-size) 0 var(--benos-pixel-ink);\n}\n",
+      "checksum": "sha256:9e58236d9b5ef2281efef2fefbd623af0987783512cb3bc0967954cc408adee8"
+    }
+  ]
+}

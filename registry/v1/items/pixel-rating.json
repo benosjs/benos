@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-rating",
+  "type": "registry:style",
+  "title": "Pixel rating",
+  "description": "Five stars built from radio inputs. Stars up to the chosen one fill in.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-rating.css",
+      "target": "css/pixel-rating.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Rating ------------------------------------------------------------------ */\n/*\n * The stars are written highest first and shown in reverse, so \"every star after\n * the checked one\" in the markup means \"every star up to it\" on screen.\n */\n.benos-pixel-rating {\n  position: relative;\n  display: inline-flex;\n  flex-direction: row-reverse;\n  justify-content: flex-end;\n  margin: 0;\n  padding: 0;\n  border: 0;\n}\n\n.benos-pixel-rating__input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  opacity: 0;\n  appearance: none;\n}\n\n.benos-pixel-rating__star {\n  display: flex;\n  padding: 2px;\n  color: color-mix(in srgb, var(--benos-pixel-ink) 25%, transparent);\n  font-size: 24px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.benos-pixel-rating__input:checked ~ .benos-pixel-rating__star,\n.benos-pixel-rating__star:hover,\n.benos-pixel-rating__star:hover ~ .benos-pixel-rating__star {\n  color: var(--benos-pixel-accent);\n}\n\n.benos-pixel-rating__input:focus-visible + .benos-pixel-rating__star {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-rating--small .benos-pixel-rating__star {\n  font-size: 16px;\n}\n",
+      "checksum": "sha256:a010f4726d6f5bbaec60ed4707488abb631c7295b9f80960e04ad21f68aa3c7d"
+    }
+  ]
+}

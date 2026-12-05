@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-dialog",
+  "type": "registry:component",
+  "title": "Pixel dialog",
+  "description": "An accessible modal with a hard shadow, in the pixel style.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.7.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.7.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.7.0"
+    },
+    {
+      "name": "@zag-js/dialog",
+      "version": "1.44.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.7.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "overlay-host",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-dialog.tsx",
+      "target": "components/pixel-dialog.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createDialog } from '@benosjs/primitives/dialog'\nimport { mergeProps, Portal, Show, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\nimport type { DialogOptions } from '@benosjs/primitives/dialog'\nimport { createOverlayHost } from './overlay-host.js'\nimport type { PixelButtonProps } from './pixel-button.js'\n\nexport type PixelDialogTriggerRenderProps = Omit<PixelButtonProps, 'children' | 'variant' | 'size'>\nexport type PixelDialogTrigger = Child | ((props: PixelDialogTriggerRenderProps) => JSX.Element)\n\nexport type PixelDialogProps = Pick<\n  DialogOptions,\n  | 'open'\n  | 'defaultOpen'\n  | 'modal'\n  | 'trapFocus'\n  | 'preventScroll'\n  | 'closeOnEscape'\n  | 'closeOnInteractOutside'\n  | 'restoreFocus'\n  | 'role'\n  | 'dir'\n  | 'onOpenChange'\n> & {\n  id?: string\n  class?: string\n  title: Child\n  description?: Child\n  trigger: PixelDialogTrigger\n  triggerVariant?: 'default' | 'primary' | 'ghost'\n  triggerSize?: 'small' | 'regular' | 'large'\n  triggerClass?: string\n  closeLabel?: string\n  children: Child\n  'aria-label'?: string\n  ref?: (element: HTMLDivElement) => void\n}\n\n/** A modal with focus trapping and Escape to close, in the pixel style. */\nexport function PixelDialog(props: PixelDialogProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      modal: true,\n      trapFocus: true,\n      preventScroll: true,\n      closeOnEscape: true,\n      closeOnInteractOutside: true,\n      restoreFocus: true,\n      role: 'dialog' as const,\n      closeLabel: 'Close dialog',\n      triggerVariant: 'default' as const,\n      triggerSize: 'regular' as const,\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'title',\n    'description',\n    'trigger',\n    'triggerVariant',\n    'triggerSize',\n    'triggerClass',\n    'children',\n    'closeLabel',\n    'open',\n    'defaultOpen',\n    'modal',\n    'trapFocus',\n    'preventScroll',\n    'closeOnEscape',\n    'closeOnInteractOutside',\n    'restoreFocus',\n    'role',\n    'dir',\n    'onOpenChange',\n    'aria-label',\n  ] as const)\n  let rootElement: HTMLDivElement | undefined\n  const target = createOverlayHost(\n    () => rootElement,\n    () => local.dir,\n  )\n  const machine = createDialog(\n    () => ({\n      ...(local.id === undefined ? {} : { id: local.id }),\n      ...(local.open === undefined ? {} : { open: local.open }),\n      ...(local.defaultOpen === undefined ? {} : { defaultOpen: local.defaultOpen }),\n      modal: local.modal,\n      trapFocus: local.trapFocus,\n      preventScroll: local.preventScroll,\n      closeOnEscape: local.closeOnEscape,\n      closeOnInteractOutside: local.closeOnInteractOutside,\n      restoreFocus: local.restoreFocus,\n      role: local.role,\n      ...(local.dir === undefined ? {} : { dir: local.dir }),\n      ...(local.onOpenChange === undefined ? {} : { onOpenChange: local.onOpenChange }),\n      ...(local['aria-label'] === undefined ? {} : { 'aria-label': local['aria-label'] }),\n    }),\n    () => rootElement,\n  )\n  const api = machine.api\n  const machineTriggerProps = api().getTriggerProps()\n  const machineTriggerRef = machineTriggerProps.ref as\n    ((element: HTMLButtonElement) => void) | undefined\n  const triggerRef = (element: HTMLButtonElement) => machineTriggerRef?.(element)\n  const triggerProps = {\n    ...machineTriggerProps,\n    type: 'button',\n    tabIndex: 0,\n    dir: 'auto',\n    ref: triggerRef,\n  } as PixelDialogTriggerRenderProps\n  const trigger =\n    typeof local.trigger === 'function' ? (\n      local.trigger(triggerProps)\n    ) : (\n      <button\n        {...triggerProps}\n        class={[\n          'benos-pixel-button',\n          local.triggerVariant !== 'default' && 'benos-pixel-button--' + local.triggerVariant,\n          local.triggerSize !== 'regular' && 'benos-pixel-button--' + local.triggerSize,\n          local.triggerClass,\n        ]\n          .filter(Boolean)\n          .join(' ')}\n      >\n        {local.trigger}\n      </button>\n    )\n  const ref = (element: HTMLDivElement) => {\n    rootElement = element\n    local.ref?.(element)\n  }\n\n  return (\n    <div\n      {...native}\n      id={local.id}\n      class={['benos-pixel-dialog', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      {trigger}\n      <Show when={api().open}>\n        <Portal mount={target()}>\n          <div class=\"benos-pixel-dialog__positioner\" {...api().getPositionerProps()}>\n            <div class=\"benos-pixel-dialog__backdrop\" {...api().getBackdropProps()} />\n            <section\n              class=\"benos-pixel-dialog__content\"\n              {...api().getContentProps()}\n              {...(local['aria-label'] === undefined ? {} : { 'aria-label': local['aria-label'] })}\n            >\n              <header class=\"benos-pixel-dialog__header\">\n                <h2 class=\"benos-pixel-dialog__title\" {...api().getTitleProps()} dir=\"auto\">\n                  {local.title}\n                </h2>\n                {local.description !== undefined && (\n                  <p\n                    class=\"benos-pixel-dialog__description\"\n                    {...api().getDescriptionProps()}\n                    dir=\"auto\"\n                  >\n                    {local.description}\n                  </p>\n                )}\n              </header>\n              <div class=\"benos-pixel-dialog__body\" dir=\"auto\">\n                {local.children}\n              </div>\n              <button\n                class=\"benos-pixel-button benos-pixel-button--primary\"\n                type=\"button\"\n                tabIndex={0}\n                {...api().getCloseTriggerProps()}\n                dir=\"auto\"\n              >\n                {local.closeLabel}\n              </button>\n            </section>\n          </div>\n        </Portal>\n      </Show>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:8ec2673075679ad556313ac7bfd60a119b548baf14c57c91a8e5184689986a4e"
+    },
+    {
+      "path": "pixel-dialog.css",
+      "target": "css/pixel-dialog.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-button.css';\n\n/* --- Dialog -------------------------------------------------------------------- */\n\n.benos-pixel-dialog__positioner {\n  position: fixed;\n  inset: 0;\n  z-index: var(--benos-z-dialog, 30);\n  display: grid;\n  align-items: center;\n  justify-items: center;\n  padding: 16px;\n  overflow: auto;\n}\n\n.benos-pixel-dialog__positioner[hidden],\n.benos-pixel-dialog__positioner[data-state='closed'] {\n  display: none;\n  pointer-events: none;\n  visibility: hidden;\n}\n\n/* A flat dim, with no blur, to stay in the pixel style. */\n.benos-pixel-dialog__backdrop {\n  position: fixed;\n  inset: 0;\n  background: color-mix(in srgb, var(--benos-pixel-ink) 60%, transparent);\n}\n\n.benos-pixel-dialog__content {\n  position: relative;\n  z-index: 1;\n  box-sizing: border-box;\n  width: min(420px, calc(100vw - 32px));\n  max-height: calc(100dvh - 32px);\n  padding: 20px;\n  overflow: auto;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: calc(var(--benos-pixel-shadow) * 2) calc(var(--benos-pixel-shadow) * 2) 0\n    var(--benos-pixel-ink);\n}\n\n.benos-pixel-dialog__title {\n  margin: 0;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 18px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n\n.benos-pixel-dialog__description {\n  margin: 8px 0 0;\n  color: var(--benos-pixel-muted);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.benos-pixel-dialog__body {\n  padding: 16px 0 20px;\n  font-size: 14px;\n  line-height: 1.5;\n}\n",
+      "checksum": "sha256:08218940890bd716028a804f8650958998c4387b5f8087f82bec228bde4ab725"
+    }
+  ]
+}

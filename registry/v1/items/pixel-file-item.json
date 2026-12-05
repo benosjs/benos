@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-file-item",
+  "type": "registry:style",
+  "title": "Pixel file item",
+  "description": "A row for one file, with a type tile, the name, the size and an action.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-file-item.css",
+      "target": "css/pixel-file-item.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- File item ----------------------------------------------------------------- */\n.benos-pixel-file-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 8px 10px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-file-item--flat {\n  box-shadow: none;\n}\n\n/* The tile that shows the file type, such as PNG. */\n.benos-pixel-file-item__type {\n  display: inline-flex;\n  flex-shrink: 0;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 36px;\n  height: 36px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  font-family: var(--benos-pixel-font);\n  font-size: 10px;\n  font-weight: 700;\n  text-transform: uppercase;\n}\n\n.benos-pixel-file-item__type--accent {\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-file-item__body {\n  flex: 1;\n  min-width: 0;\n}\n\n.benos-pixel-file-item__name {\n  display: block;\n  overflow: hidden;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.benos-pixel-file-item__size {\n  display: block;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.4;\n}\n",
+      "checksum": "sha256:43b90b9057c0843895fef5bee18540e861d584d0d39bc1a2e68453ee8f8ad219"
+    }
+  ]
+}

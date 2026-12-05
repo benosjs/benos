@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-pagination",
+  "type": "registry:style",
+  "title": "Pixel pagination",
+  "description": "Previous and next buttons with numbered pages. The current page is filled.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-pagination.css",
+      "target": "css/pixel-pagination.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Pagination ---------------------------------------------------------------- */\n.benos-pixel-pagination {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-pagination__page {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  min-width: 32px;\n  height: 32px;\n  padding: 0 6px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 13px;\n  font-weight: 700;\n  text-decoration: none;\n}\n\n.benos-pixel-pagination__page:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));\n}\n\n.benos-pixel-pagination__page[aria-current='page'] {\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-pagination__page[aria-disabled='true'] {\n  border-color: var(--benos-pixel-muted);\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  box-shadow: none;\n  pointer-events: none;\n}\n\n.benos-pixel-pagination__page:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n/* The \"...\" between page numbers that are far apart. */\n.benos-pixel-pagination__gap {\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 13px;\n}\n",
+      "checksum": "sha256:4037cb4194332be0cbfaa52756e52db49cb085c0316deda16b8367a869215564"
+    }
+  ]
+}

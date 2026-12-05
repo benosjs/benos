@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-empty-state",
+  "type": "registry:style",
+  "title": "Pixel empty state",
+  "description": "A centred block with a title, a line of text and a button, for places with nothing in them yet.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-empty-state.css",
+      "target": "css/pixel-empty-state.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Empty state --------------------------------------------------------------- */\n/* A centred placeholder for a list or page with nothing in it yet. */\n.benos-pixel-empty-state {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 6px;\n  box-sizing: border-box;\n  padding: 20px 16px;\n  border: var(--benos-pixel-border) dashed var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  text-align: center;\n}\n\n.benos-pixel-empty-state__icon {\n  font-size: 24px;\n  line-height: 1;\n  color: var(--benos-pixel-muted);\n}\n\n.benos-pixel-empty-state__title {\n  margin: 0;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 16px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n\n.benos-pixel-empty-state__text {\n  margin: 0 0 8px;\n  color: var(--benos-pixel-muted);\n  font-size: 13px;\n  line-height: 1.5;\n}\n",
+      "checksum": "sha256:21b3f20920cad99435c1412921991ec0cba2c32011d936a0476d213b85eacb34"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-blockquote",
+  "type": "registry:style",
+  "title": "Pixel blockquote",
+  "description": "A quote with a thick accent bar on the left and a line saying who said it.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-blockquote.css",
+      "target": "css/pixel-blockquote.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Blockquote ---------------------------------------------------------------- */\n.benos-pixel-blockquote {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px 0 4px 16px;\n  border-left: 8px solid var(--benos-pixel-accent);\n  color: var(--benos-pixel-ink);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.benos-pixel-blockquote__text {\n  margin: 0;\n}\n\n/* The attribution line, with a small square before the name. */\n.benos-pixel-blockquote__cite {\n  display: block;\n  margin-top: 8px;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  font-style: normal;\n}\n\n.benos-pixel-blockquote__cite::before {\n  content: '';\n  display: inline-block;\n  width: 6px;\n  height: 6px;\n  margin-right: 8px;\n  background: var(--benos-pixel-ink);\n}\n\n.benos-pixel-blockquote--boxed {\n  padding: 12px 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-left: 8px solid var(--benos-pixel-accent);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n",
+      "checksum": "sha256:f247dcc419c1e41b14756565b892691fa4cf6c7674811977837b104740c57ee6"
+    }
+  ]
+}

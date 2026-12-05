@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-chat-bubble",
+  "type": "registry:style",
+  "title": "Pixel chat bubble",
+  "description": "Message bubbles with a stepped pixel tail, for incoming and outgoing messages.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-chat-bubble.css",
+      "target": "css/pixel-chat-bubble.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Chat bubble --------------------------------------------------------------- */\n.benos-pixel-chat-bubble {\n  position: relative;\n  box-sizing: border-box;\n  width: fit-content;\n  max-width: calc(100% - 40px);\n  margin: 0 0 0 10px;\n  padding: 6px 10px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-size: 14px;\n  line-height: 1.4;\n}\n\n/*\n * The tail is one 4px square with two copies made by box-shadow, which gives\n * three squares in a stair shape at the bottom corner.\n */\n.benos-pixel-chat-bubble::before {\n  content: '';\n  position: absolute;\n  bottom: calc(var(--benos-pixel-border) * -1);\n  left: -6px;\n  width: 4px;\n  height: 4px;\n  background: var(--benos-pixel-ink);\n  box-shadow:\n    0 -4px 0 var(--benos-pixel-ink),\n    -4px 0 0 var(--benos-pixel-ink);\n}\n\n/* Outgoing messages sit on the right, in the accent colour, with the tail mirrored. */\n.benos-pixel-chat-bubble--out {\n  align-self: flex-end;\n  margin: 0 10px 0 auto;\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-chat-bubble--out::before {\n  right: -6px;\n  left: auto;\n  box-shadow:\n    0 -4px 0 var(--benos-pixel-ink),\n    4px 0 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-chat-bubble__name {\n  display: block;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 12px;\n  font-weight: 700;\n}\n\n.benos-pixel-chat-bubble__text {\n  margin: 0;\n}\n\n.benos-pixel-chat-bubble__time {\n  display: block;\n  margin-top: 2px;\n  color: color-mix(in srgb, currentColor 75%, transparent);\n  font-family: var(--benos-pixel-font);\n  font-size: 11px;\n}\n\n/* Wraps a conversation and puts space between the bubbles. */\n.benos-pixel-chat-bubble__thread {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 10px;\n  box-sizing: border-box;\n  width: 100%;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n",
+      "checksum": "sha256:568960274cd2f116614d2cc3b182413067a9aed1238dbdd34c31cb741a634403"
+    }
+  ]
+}

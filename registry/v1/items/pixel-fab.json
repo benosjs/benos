@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-fab",
+  "type": "registry:style",
+  "title": "Pixel floating action button",
+  "description": "A large square button for the one main action on a screen, usually pinned to a corner.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-fab.css",
+      "target": "css/pixel-fab.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Floating action button ---------------------------------------------------- */\n/* A large square button for the main action on a screen. Add --corner to pin it\n   to the bottom right of the nearest positioned parent. */\n.benos-pixel-fab {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 56px;\n  height: 56px;\n  padding: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-size: 24px;\n  line-height: 1;\n  text-decoration: none;\n  cursor: pointer;\n  transition:\n    transform 60ms linear,\n    box-shadow 60ms linear;\n}\n\n.benos-pixel-fab:hover {\n  transform: translate(-1px, -1px);\n  box-shadow: calc(var(--benos-pixel-shadow) + 1px) calc(var(--benos-pixel-shadow) + 1px) 0\n    var(--benos-pixel-ink);\n}\n\n.benos-pixel-fab:active {\n  transform: translate(var(--benos-pixel-shadow), var(--benos-pixel-shadow));\n  box-shadow: 0 0 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-fab:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-fab--plain {\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-fab--corner {\n  position: absolute;\n  right: 16px;\n  bottom: 16px;\n}\n\n/* A positioned box to hold a cornered button, such as a panel or a demo area. */\n.benos-pixel-fab__frame {\n  position: relative;\n  box-sizing: border-box;\n  width: 100%;\n  min-height: 150px;\n  padding: 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-paper);\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.5;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-fab {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:48ef6c951dca994a60f8f592257262db73925b082ef7d9d8ddd84e14fe733460"
+    }
+  ]
+}

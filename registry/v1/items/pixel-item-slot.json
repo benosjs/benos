@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-item-slot",
+  "type": "registry:style",
+  "title": "Pixel item slot",
+  "description": "A single framed item with a quantity in the corner and border colours for rarity.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-item-slot.css",
+      "target": "css/pixel-item-slot.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Item slot ----------------------------------------------------------------- */\n/* One framed item. The rarity variants recolour the border and the shadow. */\n.benos-pixel-item-slot {\n  --benos-pixel-item-slot-color: var(--benos-pixel-ink);\n\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 48px;\n  height: 48px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-item-slot-color);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0\n    var(--benos-pixel-item-slot-color);\n  font-size: 24px;\n  line-height: 1;\n}\n\n.benos-pixel-item-slot__count {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  padding: 1px 3px;\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  font-family: var(--benos-pixel-font);\n  font-size: 10px;\n  font-weight: 700;\n  line-height: 1.2;\n}\n\n.benos-pixel-item-slot--uncommon {\n  --benos-pixel-item-slot-color: var(--benos-pixel-success);\n}\n\n.benos-pixel-item-slot--rare {\n  --benos-pixel-item-slot-color: var(--benos-pixel-accent);\n}\n\n.benos-pixel-item-slot--cursed {\n  --benos-pixel-item-slot-color: var(--benos-pixel-danger);\n}\n\n.benos-pixel-item-slot--empty {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 10%, var(--benos-pixel-surface));\n  box-shadow: none;\n}\n",
+      "checksum": "sha256:49a49a692fc3208f4f39b55cc0aae8ccd58480160494fd8d3dcdfc1869f226c1"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-hero",
+  "type": "registry:style",
+  "title": "Pixel hero",
+  "description": "The opening block of a page: a big heading, a line of text and one or two buttons.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button",
+    "pixel-wall"
+  ],
+  "files": [
+    {
+      "path": "pixel-hero.css",
+      "target": "css/pixel-hero.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/*\n * Page sections: larger blocks made for landing pages. Each one fills the width it\n * is given and stacks its columns when that width is narrow, so it works inside a\n * small box as well as across a whole page.\n */\n/* --- Hero ---------------------------------------------------------------------- */\n/* The hero is a size container, so the heading scales with the hero's own width\n   (cqi units) and not with the browser window. Text colour is inherited, so it\n   also works on a dark pixel wall. */\n.benos-pixel-hero {\n  container-type: inline-size;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 12px;\n  width: 100%;\n  padding: clamp(8px, 5%, 56px);\n}\n\n.benos-pixel-hero--center {\n  align-items: center;\n  text-align: center;\n}\n\n.benos-pixel-hero__eyebrow {\n  margin: 0;\n  color: var(--benos-pixel-accent);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.benos-pixel-hero__title {\n  margin: 0;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 32px;\n  font-size: clamp(22px, 8cqi, 52px);\n  font-weight: 700;\n  line-height: 1.1;\n}\n\n.benos-pixel-hero__text {\n  max-width: 52ch;\n  margin: 0;\n  color: color-mix(in srgb, currentColor 72%, transparent);\n  font-size: 14px;\n  font-size: clamp(14px, 2.4cqi, 17px);\n  line-height: 1.5;\n}\n\n.benos-pixel-hero__actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 12px;\n  margin-top: 4px;\n}\n\n.benos-pixel-hero--center .benos-pixel-hero__actions {\n  justify-content: center;\n}\n",
+      "checksum": "sha256:7c7e0969605d1ade6ce2a72b60282122a31568015dc49164ebf049dd712b79ea"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-xp-bar",
+  "type": "registry:style",
+  "title": "Pixel xp bar",
+  "description": "An experience bar with a level label and a points readout.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-xp-bar.css",
+      "target": "css/pixel-xp-bar.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- XP bar -------------------------------------------------------------------- */\n/* Set the fill with --value (0 to 100) on the wrapper, for example style=\"--value: 64\". */\n.benos-pixel-xp-bar {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  row-gap: 8px;\n  box-sizing: border-box;\n  width: 100%;\n  max-width: 320px;\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-xp-bar__level {\n  display: flex;\n  align-items: center;\n  padding: 0 8px;\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 700;\n  white-space: nowrap;\n}\n\n.benos-pixel-xp-bar__track {\n  display: block;\n  box-sizing: border-box;\n  height: 24px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  overflow: hidden;\n}\n\n/* The fill is cut into blocks, like the progress bar. */\n.benos-pixel-xp-bar__fill {\n  display: block;\n  width: calc(var(--value, 0) * 1%);\n  max-width: 100%;\n  height: 100%;\n  background: repeating-linear-gradient(\n    90deg,\n    var(--benos-pixel-accent) 0 10px,\n    transparent 10px 12px\n  );\n}\n\n.benos-pixel-xp-bar__text {\n  grid-column: 1 / -1;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  text-align: right;\n}\n",
+      "checksum": "sha256:40ddda8619c170baf312eea493f03c4b4d208af9312b80d12481c62d1bc312d5"
+    }
+  ]
+}

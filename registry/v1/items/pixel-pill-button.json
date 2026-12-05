@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-pill-button",
+  "type": "registry:style",
+  "title": "Pixel pill button",
+  "description": "A compact, low button for dense toolbars and table rows.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-pill-button.css",
+      "target": "css/pixel-pill-button.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Pill button --------------------------------------------------------------- */\n/* A low button for dense toolbars. The corners stay square. */\n.benos-pixel-pill-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  box-sizing: border-box;\n  padding: 1px 10px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.5;\n  text-decoration: none;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.benos-pixel-pill-button:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));\n}\n\n.benos-pixel-pill-button:active {\n  transform: translate(2px, 2px);\n  box-shadow: none;\n}\n\n.benos-pixel-pill-button:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-pill-button--accent {\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-pill-button--accent:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 25%, var(--benos-pixel-accent));\n}\n\n.benos-pixel-pill-button:disabled {\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  border-color: var(--benos-pixel-muted);\n  box-shadow: none;\n  transform: none;\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:8ee0c08dcfcd7ae6fd28304449e3a393fde07dba44fc19dd1f5613be94e61a8a"
+    }
+  ]
+}
