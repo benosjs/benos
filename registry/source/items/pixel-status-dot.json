@@ -1,0 +1,22 @@
+{
+  "name": "pixel-status-dot",
+  "title": "Pixel status dot",
+  "description": "A small square indicator with a label, for showing whether a player or service is online.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-status-dot.css",
+      "target": "css/pixel-status-dot.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-status-dot.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

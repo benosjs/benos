@@ -1,0 +1,62 @@
+@import './pixel-tokens.css';
+@import './pixel-icon.css';
+
+/* --- Bottom bar ---------------------------------------------------------------- */
+/* A tab bar for small screens. It sits in normal flow; pin it yourself if you need to. */
+.benos-pixel-bottom-bar {
+  box-sizing: border-box;
+  width: 100%;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-bottom-bar__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-bottom-bar__list > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.benos-pixel-bottom-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+/* Icons are drawn larger than the label text. */
+.benos-pixel-bottom-bar__item .benos-pixel-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.benos-pixel-bottom-bar__item:hover {
+  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, transparent);
+}
+
+.benos-pixel-bottom-bar__item[aria-current='page'] {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-bottom-bar__item:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: -4px;
+}
+
+.benos-pixel-bottom-bar__item[aria-current='page']:focus-visible {
+  outline-color: var(--benos-pixel-on-accent);
+}

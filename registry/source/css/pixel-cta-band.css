@@ -1,0 +1,54 @@
+@import './pixel-tokens.css';
+
+/* --- CTA band ------------------------------------------------------------------ */
+/* The heading and the button share a row, and the button drops below when the
+   band is narrow. */
+.benos-pixel-cta-band {
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: 100%;
+  padding: 16px clamp(16px, 5%, 40px);
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-cta-band--ink {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+}
+
+.benos-pixel-cta-band--center {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.benos-pixel-cta-band__body {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.benos-pixel-cta-band--center .benos-pixel-cta-band__body {
+  flex: 0 1 auto;
+}
+
+.benos-pixel-cta-band__title {
+  margin: 0;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 20px;
+  font-size: clamp(18px, 5cqi, 28px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.benos-pixel-cta-band__text {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}

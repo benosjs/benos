@@ -1,0 +1,22 @@
+{
+  "name": "pixel-blockquote",
+  "title": "Pixel blockquote",
+  "description": "A quote with a thick accent bar on the left and a line saying who said it.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-blockquote.css",
+      "target": "css/pixel-blockquote.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-blockquote.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-input",
+  "type": "registry:component",
+  "title": "Pixel input",
+  "description": "A text field with a label and hint, in the pixel style.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-input.tsx",
+      "target": "components/pixel-input.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\n\nexport type PixelInputType = 'email' | 'number' | 'password' | 'search' | 'tel' | 'text' | 'url'\n\nexport type PixelInputProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'ref' | 'type'> & {\n  id?: string\n  class?: string\n  type?: PixelInputType\n  /** Error styling. Also sets aria-invalid for screen readers. */\n  invalid?: boolean\n  ref?: (element: HTMLInputElement) => void\n}\n\n/** A text field. The shadow turns to the accent colour on focus. */\nexport function PixelInput(props: PixelInputProps): JSX.Element {\n  const merged = mergeProps({ type: 'text' as const, invalid: false }, props)\n  const [local, native] = splitProps(merged, ['class', 'invalid', 'ref', 'children'] as const)\n  const ref = (element: HTMLInputElement) => local.ref?.(element)\n\n  return (\n    <input\n      {...native}\n      class={['benos-pixel-input', local.class].filter(Boolean).join(' ')}\n      aria-invalid={local.invalid ? 'true' : undefined}\n      ref={ref}\n    />\n  )\n}\n\nexport type PixelFieldProps = Omit<JSX.IntrinsicElements['label'], 'class'> & {\n  class?: string\n  label: Child\n  /** Helper text under the control. */\n  hint?: Child\n  /** Error text under the control. Shown instead of the hint. */\n  error?: Child\n}\n\n/** Wraps an input, textarea or select with its label and helper text. */\nexport function PixelField(props: PixelFieldProps): JSX.Element {\n  const [local, native] = splitProps(props, [\n    'class',\n    'label',\n    'hint',\n    'error',\n    'children',\n  ] as const)\n\n  return (\n    <label {...native} class={['benos-pixel-field', local.class].filter(Boolean).join(' ')}>\n      <span class=\"benos-pixel-label\">{local.label}</span>\n      {local.children}\n      {local.error !== undefined ? (\n        <span class=\"benos-pixel-hint benos-pixel-hint--error\">{local.error}</span>\n      ) : (\n        local.hint !== undefined && <span class=\"benos-pixel-hint\">{local.hint}</span>\n      )}\n    </label>\n  )\n}\n",
+      "checksum": "sha256:7d9f95f47f7583eae7e2a56c01b081d496c8fd64abee8d91de9482648d66052c"
+    },
+    {
+      "path": "pixel-input.css",
+      "target": "css/pixel-input.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Input --------------------------------------------------------------------- */\n\n.benos-pixel-field {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.benos-pixel-label {\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.benos-pixel-input {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 8px 10px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.4;\n}\n\n.benos-pixel-input::placeholder {\n  color: var(--benos-pixel-muted);\n}\n\n.benos-pixel-input:focus {\n  outline: none;\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-input--invalid,\n.benos-pixel-input[aria-invalid='true'] {\n  border-color: var(--benos-pixel-danger);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-danger);\n}\n\n.benos-pixel-input:disabled {\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  border-color: var(--benos-pixel-muted);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n\n.benos-pixel-hint {\n  color: var(--benos-pixel-muted);\n  font-size: 12px;\n}\n\n.benos-pixel-hint--error {\n  color: var(--benos-pixel-danger);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-button {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:8500b48e2b05d27bda4e5ccadad4de25e3328ae2ec78f7538dddbe8afd3f916f"
+    }
+  ]
+}

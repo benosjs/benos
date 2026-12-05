@@ -1,0 +1,50 @@
+@import './pixel-tokens.css';
+
+/* --- Level badge --------------------------------------------------------------- */
+/* The inset shadows draw a second frame inside the border, like an emblem. */
+.benos-pixel-level-badge {
+  --benos-pixel-level-badge-bg: var(--benos-pixel-surface);
+  --benos-pixel-level-badge-fg: var(--benos-pixel-ink);
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-level-badge-bg);
+  color: var(--benos-pixel-level-badge-fg);
+  box-shadow:
+    inset 0 0 0 2px var(--benos-pixel-level-badge-bg),
+    inset 0 0 0 4px var(--benos-pixel-level-badge-fg),
+    var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  line-height: 1;
+}
+
+.benos-pixel-level-badge__label {
+  font-family: var(--benos-pixel-font);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.benos-pixel-level-badge__number {
+  font-family: var(--benos-pixel-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.benos-pixel-level-badge--accent {
+  --benos-pixel-level-badge-bg: var(--benos-pixel-accent);
+  --benos-pixel-level-badge-fg: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-level-badge--dark {
+  --benos-pixel-level-badge-bg: var(--benos-pixel-ink);
+  --benos-pixel-level-badge-fg: var(--benos-pixel-paper);
+}

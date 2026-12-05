@@ -1,0 +1,22 @@
+{
+  "name": "pixel-cta-band",
+  "title": "Pixel cta band",
+  "description": "A filled band with a heading and a button, for the one action you want people to take.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-cta-band.css",
+      "target": "css/pixel-cta-band.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-cta-band.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

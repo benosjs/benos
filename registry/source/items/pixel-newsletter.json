@@ -1,0 +1,22 @@
+{
+  "name": "pixel-newsletter",
+  "title": "Pixel newsletter",
+  "description": "A sign-up block: a heading, an email input joined to a button, and a small note.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-input"],
+  "files": [
+    {
+      "path": "pixel-newsletter.css",
+      "target": "css/pixel-newsletter.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-newsletter.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

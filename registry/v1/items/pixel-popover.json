@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-popover",
+  "type": "registry:style",
+  "title": "Pixel popover",
+  "description": "A button that opens a small raised panel beneath it, built on details and summary.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-popover.css",
+      "target": "css/pixel-popover.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Popover ------------------------------------------------------------------- */\n/* Built on details and summary, so it opens and closes without a script. */\n.benos-pixel-popover {\n  position: relative;\n  display: inline-block;\n}\n\n.benos-pixel-popover__toggle {\n  list-style: none;\n  cursor: pointer;\n}\n\n.benos-pixel-popover__toggle::-webkit-details-marker {\n  display: none;\n}\n\n.benos-pixel-popover__toggle:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-popover__panel {\n  position: absolute;\n  top: calc(100% + 10px);\n  left: 0;\n  z-index: 10;\n  box-sizing: border-box;\n  width: max-content;\n  max-width: 220px;\n  padding: 10px 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-size: 13px;\n  line-height: 1.5;\n}\n\n.benos-pixel-popover__title {\n  margin: 0 0 2px;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n}\n\n.benos-pixel-popover__text {\n  margin: 0;\n  color: var(--benos-pixel-muted);\n}\n\n/* Lines the panel up with the right edge of the button instead of the left. */\n.benos-pixel-popover--right .benos-pixel-popover__panel {\n  right: 0;\n  left: auto;\n}\n",
+      "checksum": "sha256:22b37db1b54e8cd6132081396c81a10ee26e625839844ef2d15ef999e325d407"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+@import '../../../registry/source/css/pixel-tokens.css';
+@import '../../../registry/source/css/pixel-button.css';
+@import '../../../registry/source/css/pixel-card.css';
+@import '../../../registry/source/css/pixel-input.css';
+@import '../../../registry/source/css/pixel-textarea.css';
+@import '../../../registry/source/css/pixel-select.css';
+@import '../../../registry/source/css/pixel-choice.css';
+@import '../../../registry/source/css/pixel-progress.css';
+@import '../../../registry/source/css/pixel-badge.css';
+@import '../../../registry/source/css/pixel-tabs.css';
+@import '../../../registry/source/css/pixel-dialog.css';
+
+body {
+  margin: 0;
+  background: var(--benos-pixel-paper);
+  color: var(--benos-pixel-ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.pixel-gallery {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.pixel-gallery h1 {
+  margin: 0 0 4px;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 32px;
+}
+
+.pixel-gallery > p {
+  margin: 0 0 32px;
+  color: var(--benos-pixel-muted);
+}
+
+.pixel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.pixel-sample h2 {
+  margin: 0 0 12px;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 16px;
+}
+
+.pixel-sample__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-button",
+  "type": "registry:component",
+  "title": "Pixel button",
+  "description": "A chunky button that presses into its own hard shadow.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-button.tsx",
+      "target": "components/pixel-button.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type PixelButtonVariant = 'default' | 'primary' | 'ghost'\nexport type PixelButtonSize = 'small' | 'regular' | 'large'\n\nexport type PixelButtonProps = Omit<JSX.IntrinsicElements['button'], 'class' | 'ref'> & {\n  id?: string\n  class?: string\n  /** `primary` for the main action, `ghost` for minor ones. */\n  variant?: PixelButtonVariant\n  size?: PixelButtonSize\n  ref?: (element: HTMLButtonElement) => void\n}\n\n/** A chunky button that presses into its own hard shadow. */\nexport function PixelButton(props: PixelButtonProps): JSX.Element {\n  const merged = mergeProps(\n    { type: 'button' as const, variant: 'default' as const, size: 'regular' as const },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'variant',\n    'size',\n    'class',\n    'ref',\n    'children',\n  ] as const)\n  const ref = (element: HTMLButtonElement) => local.ref?.(element)\n\n  return (\n    <button\n      {...native}\n      class={[\n        'benos-pixel-button',\n        local.variant !== 'default' && 'benos-pixel-button--' + local.variant,\n        local.size !== 'regular' && 'benos-pixel-button--' + local.size,\n        local.class,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      ref={ref}\n    >\n      {local.children}\n    </button>\n  )\n}\n",
+      "checksum": "sha256:5b4e10e71864c2533241473360be5d981b1fe4131edc06a04f6001040ec2a114"
+    },
+    {
+      "path": "pixel-button.css",
+      "target": "css/pixel-button.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Button -------------------------------------------------------------------- */\n\n.benos-pixel-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  box-sizing: border-box;\n  padding: 8px 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-decoration: none;\n  cursor: pointer;\n  user-select: none;\n  transition:\n    transform 60ms linear,\n    box-shadow 60ms linear;\n}\n\n.benos-pixel-button:hover {\n  transform: translate(-1px, -1px);\n  box-shadow: calc(var(--benos-pixel-shadow) + 1px) calc(var(--benos-pixel-shadow) + 1px) 0\n    var(--benos-pixel-ink);\n}\n\n/* Pressing pushes the button into its shadow. */\n.benos-pixel-button:active {\n  transform: translate(var(--benos-pixel-shadow), var(--benos-pixel-shadow));\n  box-shadow: 0 0 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-button:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-button--primary {\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-button--ghost {\n  background: transparent;\n  box-shadow: none;\n}\n\n.benos-pixel-button--ghost:hover,\n.benos-pixel-button--ghost:active {\n  transform: none;\n  box-shadow: none;\n  background: var(--benos-pixel-surface);\n}\n\n.benos-pixel-button--small {\n  padding: 4px 10px;\n  font-size: 12px;\n}\n\n.benos-pixel-button--large {\n  padding: 12px 24px;\n  font-size: 16px;\n}\n\n.benos-pixel-button:disabled,\n.benos-pixel-button[aria-disabled='true'] {\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  border-color: var(--benos-pixel-muted);\n  box-shadow: none;\n  transform: none;\n  cursor: not-allowed;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-button {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:3ff0b90c1386dff24d08bed91c08a1525a9d0d990ef5adff4c46926602c1bae6"
+    }
+  ]
+}

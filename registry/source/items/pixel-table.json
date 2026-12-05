@@ -1,0 +1,22 @@
+{
+  "name": "pixel-table",
+  "title": "Pixel table",
+  "description": "A bordered data table with a filled header row. Zebra and compact variants are included.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-table.css",
+      "target": "css/pixel-table.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-table.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-avatar-group",
+  "title": "Pixel avatar group",
+  "description": "A row of overlapping avatars, with a tile at the end that counts the ones not shown.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-avatar"],
+  "files": [
+    {
+      "path": "pixel-avatar-group.css",
+      "target": "css/pixel-avatar-group.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-avatar-group.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

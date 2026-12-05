@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-tag",
+  "type": "registry:style",
+  "title": "Pixel tag",
+  "description": "A small flat label for categories. Lighter than a badge, with an optional dot.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-tag.css",
+      "target": "css/pixel-tag.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Tag ----------------------------------------------------------------------- */\n/* Flat and light, for categories. The text is a darkened version of the tint. */\n.benos-pixel-tag {\n  --benos-pixel-tag-color: var(--benos-pixel-ink);\n\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 2px 8px;\n  background: color-mix(in srgb, var(--benos-pixel-tag-color) 14%, transparent);\n  color: color-mix(in srgb, var(--benos-pixel-tag-color) 75%, var(--benos-pixel-ink));\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  font-weight: 400;\n  line-height: 1.5;\n  white-space: nowrap;\n}\n\n.benos-pixel-tag--accent {\n  --benos-pixel-tag-color: var(--benos-pixel-accent);\n}\n\n.benos-pixel-tag--success {\n  --benos-pixel-tag-color: var(--benos-pixel-success);\n}\n\n.benos-pixel-tag--danger {\n  --benos-pixel-tag-color: var(--benos-pixel-danger);\n}\n\n.benos-pixel-tag__dot {\n  flex-shrink: 0;\n  width: 6px;\n  height: 6px;\n  background: var(--benos-pixel-tag-color);\n}\n",
+      "checksum": "sha256:5f958f3b8dbec6c5ed17694e110a4ac01161b12f57217031f4da6ccd5baa0901"
+    }
+  ]
+}

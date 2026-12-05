@@ -1,0 +1,44 @@
+@import './pixel-tokens.css';
+
+/* --- Skeleton ------------------------------------------------------------------ */
+/* Grey blocks that stand in for content while it loads. The shade changes in steps. */
+.benos-pixel-skeleton {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 12px;
+  background: color-mix(in srgb, var(--benos-pixel-ink) 14%, transparent);
+  animation: benos-pixel-skeleton-shimmer 1200ms steps(4) infinite alternate;
+}
+
+.benos-pixel-skeleton + .benos-pixel-skeleton {
+  margin-top: 8px;
+}
+
+.benos-pixel-skeleton--title {
+  width: 60%;
+  height: 20px;
+}
+
+.benos-pixel-skeleton--short {
+  width: 40%;
+}
+
+.benos-pixel-skeleton--box {
+  height: 72px;
+}
+
+@keyframes benos-pixel-skeleton-shimmer {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-skeleton {
+    animation: none;
+  }
+}

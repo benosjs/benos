@@ -1,0 +1,22 @@
+{
+  "name": "pixel-stepper",
+  "title": "Pixel stepper",
+  "description": "Numbered steps in a row joined by lines, showing which are done, current and still to come.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-stepper.css",
+      "target": "css/pixel-stepper.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-stepper.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

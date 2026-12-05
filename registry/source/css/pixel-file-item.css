@@ -1,0 +1,66 @@
+@import './pixel-tokens.css';
+
+/* --- File item ----------------------------------------------------------------- */
+.benos-pixel-file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-file-item--flat {
+  box-shadow: none;
+}
+
+/* The tile that shows the file type, such as PNG. */
+.benos-pixel-file-item__type {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  font-family: var(--benos-pixel-font);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.benos-pixel-file-item__type--accent {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-file-item__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.benos-pixel-file-item__name {
+  display: block;
+  overflow: hidden;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.benos-pixel-file-item__size {
+  display: block;
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  line-height: 1.4;
+}

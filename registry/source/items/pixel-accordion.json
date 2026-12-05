@@ -1,0 +1,22 @@
+{
+  "name": "pixel-accordion",
+  "title": "Pixel accordion",
+  "description": "Stacked rows that open and close. Built on details and summary, so it needs no script.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-accordion.css",
+      "target": "css/pixel-accordion.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-accordion.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

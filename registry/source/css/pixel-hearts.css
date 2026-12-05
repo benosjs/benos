@@ -1,0 +1,29 @@
+@import './pixel-tokens.css';
+
+/*
+ * Game interface pieces: lives, bars, inventories, dialogue and menus.
+ * They use the same variables as the rest of the kit.
+ */
+/* --- Hearts -------------------------------------------------------------------- */
+/* A row of heart icons. The icon size follows the font size, so 24px gives clean 2x pixels. */
+.benos-pixel-hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--benos-pixel-danger);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.benos-pixel-hearts__heart {
+  display: inline-flex;
+}
+
+.benos-pixel-hearts__heart--empty {
+  color: var(--benos-pixel-disabled);
+}
+
+.benos-pixel-hearts--small {
+  gap: 2px;
+  font-size: 12px;
+}

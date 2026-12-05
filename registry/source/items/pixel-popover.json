@@ -1,0 +1,22 @@
+{
+  "name": "pixel-popover",
+  "title": "Pixel popover",
+  "description": "A button that opens a small raised panel beneath it, built on details and summary.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-popover.css",
+      "target": "css/pixel-popover.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-popover.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

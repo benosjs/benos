@@ -1,0 +1,70 @@
+@import './pixel-tokens.css';
+
+/* --- Footer -------------------------------------------------------------------- */
+/* Brand on the left, links on the right, small print on its own row below. */
+.benos-pixel-footer {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  width: 100%;
+  padding: 16px clamp(12px, 4%, 32px);
+  border-top: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-footer--ink {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+}
+
+.benos-pixel-footer__brand {
+  color: inherit;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.benos-pixel-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-footer__link {
+  color: inherit;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.benos-pixel-footer__link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--benos-pixel-border);
+  text-underline-offset: 3px;
+}
+
+.benos-pixel-footer__brand:focus-visible,
+.benos-pixel-footer__link:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-footer__small {
+  flex-basis: 100%;
+  margin: 0;
+  padding-top: 10px;
+  border-top: var(--benos-pixel-border) solid color-mix(in srgb, currentColor 16%, transparent);
+  color: color-mix(in srgb, currentColor 68%, transparent);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  line-height: 1.4;
+}

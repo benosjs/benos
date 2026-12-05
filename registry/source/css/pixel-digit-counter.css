@@ -1,0 +1,55 @@
+@import './pixel-tokens.css';
+
+/* --- Digit counter ------------------------------------------------------------- */
+.benos-pixel-digit-counter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.benos-pixel-digit-counter__digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.2em;
+  height: 1.7em;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  box-shadow: 2px 2px 0 var(--benos-pixel-accent);
+}
+
+/* For leading zeros, so the real number stands out. */
+.benos-pixel-digit-counter__digit--dim {
+  color: color-mix(in srgb, var(--benos-pixel-paper) 40%, transparent);
+}
+
+/* A comma, colon or point between digits. It has no box. */
+.benos-pixel-digit-counter__separator {
+  padding-bottom: 0.2em;
+}
+
+.benos-pixel-digit-counter--light .benos-pixel-digit-counter__digit {
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: 2px 2px 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-digit-counter--light .benos-pixel-digit-counter__digit--dim {
+  color: var(--benos-pixel-disabled);
+}
+
+.benos-pixel-digit-counter--small {
+  gap: 3px;
+  font-size: 14px;
+}
+
+.benos-pixel-digit-counter--large {
+  font-size: 32px;
+}

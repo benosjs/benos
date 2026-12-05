@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-tooltip",
+  "type": "registry:style",
+  "title": "Pixel tooltip",
+  "description": "A small label that appears next to a control on hover and on keyboard focus, with no script.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-tooltip.css",
+      "target": "css/pixel-tooltip.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Tooltip ------------------------------------------------------------------- */\n/* Wrap the trigger and the tip together. The tip shows on hover and on keyboard focus. */\n.benos-pixel-tooltip {\n  position: relative;\n  display: inline-block;\n}\n\n.benos-pixel-tooltip__tip {\n  position: absolute;\n  bottom: calc(100% + 8px);\n  left: 50%;\n  z-index: 10;\n  box-sizing: border-box;\n  width: max-content;\n  max-width: 200px;\n  padding: 4px 8px;\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.4;\n  text-align: center;\n  transform: translateX(-50%);\n  visibility: hidden;\n  pointer-events: none;\n}\n\n/* The pointer is a small square that joins the tip to the trigger. */\n.benos-pixel-tooltip__tip::after {\n  content: '';\n  position: absolute;\n  top: 100%;\n  left: 50%;\n  width: 6px;\n  height: 4px;\n  margin-left: -3px;\n  background: var(--benos-pixel-ink);\n}\n\n.benos-pixel-tooltip:hover .benos-pixel-tooltip__tip,\n.benos-pixel-tooltip:focus-within .benos-pixel-tooltip__tip,\n.benos-pixel-tooltip--open .benos-pixel-tooltip__tip {\n  visibility: visible;\n}\n\n.benos-pixel-tooltip--bottom .benos-pixel-tooltip__tip {\n  top: calc(100% + 8px);\n  bottom: auto;\n}\n\n.benos-pixel-tooltip--bottom .benos-pixel-tooltip__tip::after {\n  top: auto;\n  bottom: 100%;\n}\n",
+      "checksum": "sha256:409a9f76293218e1e4744f4e0ad81b7daead7119ee832ecb10bd229ff92bd5b4"
+    }
+  ]
+}

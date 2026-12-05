@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-side-nav",
+  "type": "registry:style",
+  "title": "Pixel side nav",
+  "description": "A vertical navigation with section headings. A thick bar marks the current page.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-side-nav.css",
+      "target": "css/pixel-side-nav.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Side nav ------------------------------------------------------------------ */\n.benos-pixel-side-nav {\n  box-sizing: border-box;\n  width: 100%;\n  max-width: 220px;\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-side-nav__heading {\n  margin: 12px 0 4px;\n  padding-left: 14px;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.benos-pixel-side-nav__heading:first-child {\n  margin-top: 0;\n}\n\n.benos-pixel-side-nav__list {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n/* Every link keeps a clear left border so the text does not shift when the bar appears. */\n.benos-pixel-side-nav__link {\n  display: block;\n  padding: 4px 8px;\n  border-left: 6px solid transparent;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-decoration: none;\n}\n\n.benos-pixel-side-nav__link:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, transparent);\n}\n\n.benos-pixel-side-nav__link[aria-current='page'] {\n  border-left-color: var(--benos-pixel-accent);\n  background: var(--benos-pixel-surface);\n}\n\n.benos-pixel-side-nav__link:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: -2px;\n}\n",
+      "checksum": "sha256:cf1eb9bedfde71ef0c5ca81d327cb7591b87f465ae89f99f574d89ecaeb3a965"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-icon",
+  "type": "registry:style",
+  "title": "Pixel icon",
+  "description": "Sizes and colours an inline SVG pixel icon to match the text around it.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-icon.css",
+      "target": "css/pixel-icon.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Icon ---------------------------------------------------------------------- */\n\n/* Sizes an inline SVG to the text around it, fills it with the text colour and keeps its edges sharp. */\n.benos-pixel-icon {\n  display: inline-block;\n  width: 1em;\n  height: 1em;\n  vertical-align: -0.125em;\n  fill: currentColor;\n  shape-rendering: crispEdges;\n}\n",
+      "checksum": "sha256:0af5000344ac4a5fb20e929d6d475d4eb3978d361ad8928cdf695edb7b97ea23"
+    }
+  ]
+}

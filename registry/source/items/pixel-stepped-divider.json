@@ -1,0 +1,22 @@
+{
+  "name": "pixel-stepped-divider",
+  "title": "Pixel stepped divider",
+  "description": "A decorative stepped edge to put between two sections, in a few colours and shapes.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-hero", "pixel-wall"],
+  "files": [
+    {
+      "path": "pixel-stepped-divider.css",
+      "target": "css/pixel-stepped-divider.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-stepped-divider.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

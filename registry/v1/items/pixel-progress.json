@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-progress",
+  "type": "registry:component",
+  "title": "Pixel progress bar",
+  "description": "A bar that fills in blocks, like a health bar.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-progress.tsx",
+      "target": "components/pixel-progress.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type PixelProgressProps = Omit<\n  JSX.IntrinsicElements['progress'],\n  'class' | 'ref' | 'value' | 'max'\n> & {\n  id?: string\n  class?: string\n  value: number\n  max?: number\n  /** `success` gives a green fill. */\n  variant?: 'default' | 'success'\n  size?: 'regular' | 'small'\n  ref?: (element: HTMLProgressElement) => void\n}\n\n/** A bar that fills in blocks, like a health bar. */\nexport function PixelProgress(props: PixelProgressProps): JSX.Element {\n  // Only `max` needs a default; an unset variant or size simply adds no class.\n  const merged = mergeProps({ max: 100 }, props)\n  const [local, native] = splitProps(merged, [\n    'value',\n    'max',\n    'variant',\n    'size',\n    'class',\n    'ref',\n    'children',\n  ] as const)\n  const ref = (element: HTMLProgressElement) => local.ref?.(element)\n  // Shown by browsers that cannot draw a progress element.\n  const fallback = () => `${Math.round((local.value / local.max) * 100)}%`\n\n  return (\n    <progress\n      {...native}\n      class={[\n        'benos-pixel-progress',\n        local.variant === 'success' && 'benos-pixel-progress--success',\n        local.size === 'small' && 'benos-pixel-progress--small',\n        local.class,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      value={local.value}\n      max={local.max}\n      ref={ref}\n    >\n      {local.children ?? fallback()}\n    </progress>\n  )\n}\n",
+      "checksum": "sha256:f59225ce6a453a15035d59d38f50a1133bb2892ca4af35a37d901153fb8ea7f3"
+    },
+    {
+      "path": "pixel-progress.css",
+      "target": "css/pixel-progress.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Progress bar -------------------------------------------------------------- */\n\n.benos-pixel-progress {\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  height: 24px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  color: var(--benos-pixel-accent);\n  appearance: none;\n  overflow: hidden;\n}\n\n.benos-pixel-progress::-webkit-progress-bar {\n  background: var(--benos-pixel-surface);\n}\n\n/* The fill is cut into blocks, like a health bar. */\n.benos-pixel-progress::-webkit-progress-value {\n  background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 12px);\n}\n\n.benos-pixel-progress::-moz-progress-bar {\n  background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 12px);\n}\n\n.benos-pixel-progress--success {\n  color: var(--benos-pixel-success);\n}\n\n.benos-pixel-progress--small {\n  height: 14px;\n}\n",
+      "checksum": "sha256:adad7738e20e90d993887def0549a8f4f30aee85a49c66a4c332e0d1a0a8c0fe"
+    }
+  ]
+}

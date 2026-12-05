@@ -1,0 +1,22 @@
+{
+  "name": "pixel-bar-chart",
+  "title": "Pixel bar chart",
+  "description": "A simple bar chart made with CSS. Each bar gets its height from an inline --value.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-bar-chart.css",
+      "target": "css/pixel-bar-chart.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-bar-chart.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

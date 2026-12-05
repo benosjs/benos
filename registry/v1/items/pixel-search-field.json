@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-search-field",
+  "type": "registry:style",
+  "title": "Pixel search field",
+  "description": "A search input with a search icon inside its left edge.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-input",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-search-field.css",
+      "target": "css/pixel-search-field.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n@import './pixel-input.css';\n\n/* --- Search field ------------------------------------------------------------ */\n/* Wraps a .benos-pixel-input and lays a search icon over its left edge. */\n.benos-pixel-search-field {\n  position: relative;\n  display: block;\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-search-field__icon {\n  position: absolute;\n  top: 50%;\n  left: 12px;\n  display: flex;\n  color: var(--benos-pixel-muted);\n  font-size: 14px;\n  transform: translateY(-50%);\n  pointer-events: none;\n}\n\n.benos-pixel-search-field:focus-within .benos-pixel-search-field__icon {\n  color: var(--benos-pixel-accent);\n}\n\n/* Two classes, so the extra padding wins over .benos-pixel-input whatever the file order. */\n.benos-pixel-search-field .benos-pixel-search-field__input {\n  padding-left: 34px;\n  appearance: none;\n}\n",
+      "checksum": "sha256:6a6ba2a01075eb23231c85e9be0dcff8328a46833839b4a3c769140096afb4dc"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-number-stepper",
+  "title": "Pixel number stepper",
+  "description": "A number input between a minus and a plus button, joined edge to edge.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon", "pixel-input"],
+  "files": [
+    {
+      "path": "pixel-number-stepper.css",
+      "target": "css/pixel-number-stepper.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-number-stepper.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

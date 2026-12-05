@@ -1,0 +1,42 @@
+@import './pixel-tokens.css';
+
+/* --- Card ---------------------------------------------------------------------- */
+
+.benos-pixel-card {
+  box-sizing: border-box;
+  padding: 16px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-card--flat {
+  box-shadow: none;
+}
+
+.benos-pixel-card--accent {
+  border-top-width: 8px;
+  border-top-color: var(--benos-pixel-accent);
+}
+
+.benos-pixel-card__title {
+  margin: 0 0 4px;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.benos-pixel-card__text {
+  margin: 0;
+  color: var(--benos-pixel-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.benos-pixel-card__footer {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}

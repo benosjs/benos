@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-file-drop",
+  "type": "registry:style",
+  "title": "Pixel file drop",
+  "description": "A dashed area to drop or choose a file, wrapped around a real file input.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-file-drop.css",
+      "target": "css/pixel-file-drop.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- File drop --------------------------------------------------------------- */\n/*\n * The real file input is stretched over the whole area and made see-through, so\n * clicking, dropping a file and keyboard focus all work without a script.\n */\n.benos-pixel-file-drop {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 4px;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 20px 16px;\n  border: var(--benos-pixel-border) dashed var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  text-align: center;\n}\n\n.benos-pixel-file-drop:hover {\n  border-color: var(--benos-pixel-accent);\n  background: color-mix(in srgb, var(--benos-pixel-accent) 8%, var(--benos-pixel-surface));\n}\n\n.benos-pixel-file-drop:focus-within {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-file-drop__input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n\n.benos-pixel-file-drop__icon {\n  display: flex;\n  font-size: 24px;\n}\n\n.benos-pixel-file-drop__title {\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n}\n\n.benos-pixel-file-drop__hint {\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n}\n",
+      "checksum": "sha256:cdf2ded49c139757d01989d5d35c0ad681b93411b595cfb27805d031d58018b7"
+    }
+  ]
+}

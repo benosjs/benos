@@ -1,0 +1,31 @@
+@import './pixel-tokens.css';
+
+/* --- Badge --------------------------------------------------------------------- */
+
+.benos-pixel-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.benos-pixel-badge--accent {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-badge--success {
+  background: var(--benos-pixel-success);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-badge--danger {
+  background: var(--benos-pixel-danger);
+  color: var(--benos-pixel-on-accent);
+}

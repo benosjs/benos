@@ -1,0 +1,67 @@
+@import './pixel-tokens.css';
+
+/* --- Avatar -------------------------------------------------------------------- */
+.benos-pixel-avatar {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.benos-pixel-avatar--small {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.benos-pixel-avatar--large {
+  width: 56px;
+  height: 56px;
+  font-size: 20px;
+}
+
+.benos-pixel-avatar--ink {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+}
+
+/* Small pixel art stays sharp when it is scaled up. */
+.benos-pixel-avatar__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+/* A square in the bottom right corner. Green means online. */
+.benos-pixel-avatar__status {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-success);
+}
+
+.benos-pixel-avatar__status--away {
+  background: var(--benos-pixel-disabled);
+}
+
+.benos-pixel-avatar__status--busy {
+  background: var(--benos-pixel-danger);
+}

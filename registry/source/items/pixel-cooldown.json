@@ -1,0 +1,22 @@
+{
+  "name": "pixel-cooldown",
+  "title": "Pixel cooldown",
+  "description": "An ability slot with a dark overlay and a seconds number while it recharges.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-cooldown.css",
+      "target": "css/pixel-cooldown.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-cooldown.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

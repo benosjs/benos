@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-tag-input",
+  "type": "registry:style",
+  "title": "Pixel tag input",
+  "description": "A box that looks like one input, holding chips followed by a text input.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon",
+    "pixel-input"
+  ],
+  "files": [
+    {
+      "path": "pixel-tag-input.css",
+      "target": "css/pixel-tag-input.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Tag input --------------------------------------------------------------- */\n/* A box that looks like one input. Adding and removing chips needs a script. */\n.benos-pixel-tag-input {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 6px 8px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  cursor: text;\n}\n\n.benos-pixel-tag-input:focus-within {\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-tag-input__chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 0 4px 0 8px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.6;\n  white-space: nowrap;\n}\n\n.benos-pixel-tag-input__remove {\n  display: flex;\n  padding: 2px;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n  color: var(--benos-pixel-ink);\n  font-size: 10px;\n  cursor: pointer;\n}\n\n.benos-pixel-tag-input__remove:hover {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-surface);\n}\n\n.benos-pixel-tag-input__remove:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-tag-input__input {\n  flex: 1;\n  box-sizing: border-box;\n  min-width: 80px;\n  padding: 2px;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.4;\n}\n\n/* The wrapper shows the focus state for the input. */\n.benos-pixel-tag-input__input:focus {\n  outline: none;\n}\n\n.benos-pixel-tag-input__input::placeholder {\n  color: var(--benos-pixel-muted);\n}\n",
+      "checksum": "sha256:747a338743a9821f770a8e376b157b92d3b8d2b37f603a390c22daca031e4600"
+    }
+  ]
+}

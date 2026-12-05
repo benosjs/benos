@@ -1,0 +1,54 @@
+@import './pixel-tokens.css';
+
+/* --- List ---------------------------------------------------------------------- */
+.benos-pixel-list {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  list-style: none;
+}
+
+.benos-pixel-list--flat {
+  box-shadow: none;
+}
+
+.benos-pixel-list__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.benos-pixel-list__item + .benos-pixel-list__item {
+  border-top: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+}
+
+/* The text column. It takes the free space and lets long titles be cut off. */
+.benos-pixel-list__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.benos-pixel-list__title {
+  display: block;
+  overflow: hidden;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.benos-pixel-list__meta {
+  display: block;
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  line-height: 1.4;
+}

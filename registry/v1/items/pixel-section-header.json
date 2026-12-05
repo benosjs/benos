@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-section-header",
+  "type": "registry:style",
+  "title": "Pixel section header",
+  "description": "A heading with a small label above it and an optional action on the right.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-section-header.css",
+      "target": "css/pixel-section-header.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Section header ------------------------------------------------------------ */\n.benos-pixel-section-header {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 8px 12px;\n  padding-bottom: 10px;\n  border-bottom: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-section-header__text {\n  min-width: 0;\n}\n\n.benos-pixel-section-header__label {\n  display: block;\n  margin: 0 0 2px;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.4;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.benos-pixel-section-header__title {\n  margin: 0;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 20px;\n  font-weight: 700;\n  line-height: 1.2;\n}\n\n/* The extra margin leaves room for a button's shadow above the rule. */\n.benos-pixel-section-header__action {\n  flex-shrink: 0;\n  margin-bottom: var(--benos-pixel-shadow);\n}\n",
+      "checksum": "sha256:8744c709dfc866bd41db3be1ed9b056107d45edbfd3845c5e63561d73984b884"
+    }
+  ]
+}

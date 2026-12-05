@@ -1,0 +1,22 @@
+{
+  "name": "pixel-kbd",
+  "title": "Pixel kbd",
+  "description": "A keyboard key cap, for showing shortcuts and controls.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-kbd.css",
+      "target": "css/pixel-kbd.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-kbd.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

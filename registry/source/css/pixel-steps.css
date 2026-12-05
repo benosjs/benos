@@ -1,0 +1,62 @@
+@import './pixel-tokens.css';
+
+/* --- Steps --------------------------------------------------------------------- */
+/* Use on an ordered list. The number tiles come from a CSS counter, so the
+   markup needs no numbers. */
+.benos-pixel-steps {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: benos-pixel-steps;
+}
+
+.benos-pixel-steps--vertical {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 420px;
+}
+
+.benos-pixel-steps__step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 0 12px;
+  counter-increment: benos-pixel-steps;
+}
+
+.benos-pixel-steps__step::before {
+  content: counter(benos-pixel-steps);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+  box-shadow: 2px 2px 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.benos-pixel-steps__title {
+  margin: 0;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.benos-pixel-steps__text {
+  margin: 0;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-size: 13px;
+  line-height: 1.45;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-icon-input",
+  "title": "Pixel icon input",
+  "description": "A text input with an icon inside its left or right edge.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-input", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-icon-input.css",
+      "target": "css/pixel-icon-input.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-icon-input.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

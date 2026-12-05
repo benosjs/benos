@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-scroll-area",
+  "type": "registry:style",
+  "title": "Pixel scroll area",
+  "description": "A fixed-height box that scrolls its content, with a chunky square scrollbar.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-scroll-area.css",
+      "target": "css/pixel-scroll-area.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Scroll area --------------------------------------------------------------- */\n/* Give it tabindex=\"0\" and a label so keyboard users can scroll it. */\n.benos-pixel-scroll-area {\n  box-sizing: border-box;\n  height: var(--benos-pixel-scroll-area-height, 140px);\n  padding: 10px 12px;\n  overflow: auto;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.benos-pixel-scroll-area > :first-child {\n  margin-top: 0;\n}\n\n.benos-pixel-scroll-area > :last-child {\n  margin-bottom: 0;\n}\n\n.benos-pixel-scroll-area:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-scroll-area::-webkit-scrollbar {\n  width: 16px;\n  height: 16px;\n}\n\n.benos-pixel-scroll-area::-webkit-scrollbar-track {\n  border-left: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-paper);\n}\n\n/* The see-through border leaves a gap around the square thumb. */\n.benos-pixel-scroll-area::-webkit-scrollbar-thumb {\n  border: 2px solid transparent;\n  border-left-width: 4px;\n  background: var(--benos-pixel-ink);\n  background-clip: padding-box;\n}\n\n.benos-pixel-scroll-area::-webkit-scrollbar-thumb:hover {\n  background-color: var(--benos-pixel-accent);\n}\n\n.benos-pixel-scroll-area::-webkit-scrollbar-corner {\n  background: var(--benos-pixel-paper);\n}\n\n/* Browsers without the -webkit- parts get plain colours instead. Setting\n   scrollbar-color everywhere would switch the chunky version off in Chrome. */\n@supports not selector(::-webkit-scrollbar) {\n  .benos-pixel-scroll-area {\n    scrollbar-color: var(--benos-pixel-ink) var(--benos-pixel-paper);\n  }\n}\n",
+      "checksum": "sha256:055f4273ae474f73f4f7c83d688738d389b296896750935f2d483b7afbb9ad78"
+    }
+  ]
+}

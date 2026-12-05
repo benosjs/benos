@@ -1,0 +1,22 @@
+{
+  "name": "pixel-spinner",
+  "title": "Pixel spinner",
+  "description": "A loading spinner made of four squares that light up in turn.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-spinner.css",
+      "target": "css/pixel-spinner.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-spinner.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

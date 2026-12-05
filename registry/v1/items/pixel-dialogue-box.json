@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-dialogue-box",
+  "type": "registry:style",
+  "title": "Pixel dialogue box",
+  "description": "An RPG text box with a speaker name tab and a blinking arrow for the next line.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-dialogue-box.css",
+      "target": "css/pixel-dialogue-box.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Dialogue box -------------------------------------------------------------- */\n/* The name tab sits on the top edge of the box and overlaps its border by one line. */\n.benos-pixel-dialogue-box {\n  box-sizing: border-box;\n  width: 100%;\n  max-width: 420px;\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-dialogue-box__name {\n  position: relative;\n  z-index: 1;\n  display: inline-block;\n  margin: 0 0 calc(var(--benos-pixel-border) * -1) 12px;\n  padding: 2px 10px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 700;\n  line-height: 1.4;\n}\n\n.benos-pixel-dialogue-box__body {\n  position: relative;\n  box-sizing: border-box;\n  padding: 12px 28px 16px 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-dialogue-box__text {\n  margin: 0;\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n/* The arrow blinks on and off in two hard steps. */\n.benos-pixel-dialogue-box__next {\n  position: absolute;\n  right: 8px;\n  bottom: 6px;\n  display: inline-flex;\n  color: var(--benos-pixel-accent);\n  font-size: 12px;\n  line-height: 1;\n  animation: benos-pixel-dialogue-box-blink 1s steps(1) infinite;\n}\n\n@keyframes benos-pixel-dialogue-box-blink {\n  50% {\n    opacity: 0;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-dialogue-box__next {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:fc8f515318b20cac87c87f6fff4fec9561c5a023b998b7f07401b64a3f87fd05"
+    }
+  ]
+}

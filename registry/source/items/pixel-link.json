@@ -1,0 +1,22 @@
+{
+  "name": "pixel-link",
+  "title": "Pixel link",
+  "description": "A text link with a solid pixel underline that gets thicker on hover.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-link.css",
+      "target": "css/pixel-link.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-link.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

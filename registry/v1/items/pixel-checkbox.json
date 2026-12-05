@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-checkbox",
+  "type": "registry:component",
+  "title": "Pixel checkbox",
+  "description": "A square checkbox with a pixel tick.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-choice"
+  ],
+  "files": [
+    {
+      "path": "pixel-checkbox.tsx",
+      "target": "components/pixel-checkbox.tsx",
+      "contentType": "text/tsx",
+      "content": "import { splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type PixelCheckboxProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'ref' | 'type'> & {\n  id?: string\n  class?: string\n  ref?: (element: HTMLInputElement) => void\n}\n\n/**\n * A square box with a pixel tick. Text inside the component becomes its label.\n * `class` and `ref` go to the input itself.\n */\nexport function PixelCheckbox(props: PixelCheckboxProps): JSX.Element {\n  const [local, native] = splitProps(props, ['class', 'ref', 'children'] as const)\n  const ref = (element: HTMLInputElement) => local.ref?.(element)\n  const input = (\n    <input\n      {...native}\n      type=\"checkbox\"\n      class={['benos-pixel-checkbox', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    />\n  )\n  if (local.children === undefined || local.children === null) return input\n\n  return (\n    <label class=\"benos-pixel-choice\">\n      {input}\n      {local.children}\n    </label>\n  )\n}\n",
+      "checksum": "sha256:b7da7f6a40d61b6da22a38badc26f7db0cc65a518f2ab2dbbe2ecfc10649aaff"
+    }
+  ]
+}

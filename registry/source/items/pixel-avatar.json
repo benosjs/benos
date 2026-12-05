@@ -1,0 +1,22 @@
+{
+  "name": "pixel-avatar",
+  "title": "Pixel avatar",
+  "description": "A square avatar that shows initials or an image, with an optional status corner.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-avatar.css",
+      "target": "css/pixel-avatar.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-avatar.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

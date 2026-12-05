@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-accordion",
+  "type": "registry:style",
+  "title": "Pixel accordion",
+  "description": "Stacked rows that open and close. Built on details and summary, so it needs no script.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-accordion.css",
+      "target": "css/pixel-accordion.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Accordion ----------------------------------------------------------------- */\n/* Each row is a <details> element, so it opens and closes without a script. */\n.benos-pixel-accordion {\n  box-sizing: border-box;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-accordion__item + .benos-pixel-accordion__item {\n  border-top: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n}\n\n.benos-pixel-accordion__summary {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 10px 12px;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  list-style: none;\n  cursor: pointer;\n}\n\n/* Hides the browser's own triangle. */\n.benos-pixel-accordion__summary::-webkit-details-marker {\n  display: none;\n}\n\n.benos-pixel-accordion__summary::after {\n  content: '+';\n  flex-shrink: 0;\n  font-family: var(--benos-pixel-font);\n  font-size: 16px;\n  font-weight: 700;\n  line-height: 1;\n}\n\n.benos-pixel-accordion__item[open] > .benos-pixel-accordion__summary::after {\n  content: '-';\n}\n\n.benos-pixel-accordion__summary:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 8%, transparent);\n}\n\n.benos-pixel-accordion__summary:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-accordion__body {\n  margin: 0;\n  padding: 0 12px 12px;\n  color: var(--benos-pixel-muted);\n  font-size: 14px;\n  line-height: 1.5;\n}\n",
+      "checksum": "sha256:5ff3dea1cd04ae4f1d936b9c62c077ea0fd184a08c746c42f09c54a0ff7a620b"
+    }
+  ]
+}

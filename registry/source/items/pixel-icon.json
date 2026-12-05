@@ -1,0 +1,22 @@
+{
+  "name": "pixel-icon",
+  "title": "Pixel icon",
+  "description": "Sizes and colours an inline SVG pixel icon to match the text around it.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-icon.css",
+      "target": "css/pixel-icon.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-icon.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

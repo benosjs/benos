@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-container",
+  "type": "registry:style",
+  "title": "Pixel container",
+  "description": "Centres page content and stops it getting too wide. Has padding on the left and right.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-container.css",
+      "target": "css/pixel-container.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Container ----------------------------------------------------------------- */\n.benos-pixel-container {\n  box-sizing: border-box;\n  width: 100%;\n  max-width: var(--benos-pixel-container-max, 960px);\n  margin-right: auto;\n  margin-left: auto;\n  padding-right: 16px;\n  padding-left: 16px;\n}\n\n.benos-pixel-container--narrow {\n  --benos-pixel-container-max: 640px;\n}\n\n.benos-pixel-container--wide {\n  --benos-pixel-container-max: 1200px;\n}\n\n/* A dashed outline for checking a layout. It takes up no space. */\n.benos-pixel-container--outlined {\n  outline: var(--benos-pixel-border) dashed var(--benos-pixel-muted);\n  outline-offset: calc(var(--benos-pixel-border) * -1);\n}\n",
+      "checksum": "sha256:da52d482c6e38cbe9c5094b1003daed01ed02104804273b4efd212e6cc7dc48f"
+    }
+  ]
+}

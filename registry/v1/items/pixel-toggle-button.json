@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-toggle-button",
+  "type": "registry:style",
+  "title": "Pixel toggle button",
+  "description": "A button that stays pressed in while it is on. Use it for settings with two states.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-toggle-button.css",
+      "target": "css/pixel-toggle-button.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Toggle button ------------------------------------------------------------- */\n/* A label wrapping a hidden checkbox and a visible face. While the box is\n   checked the face sits pushed into its shadow. */\n.benos-pixel-toggle-button {\n  position: relative;\n  display: inline-block;\n  cursor: pointer;\n  user-select: none;\n}\n\n.benos-pixel-toggle-button__input {\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  opacity: 0;\n  appearance: none;\n}\n\n.benos-pixel-toggle-button__face {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  box-sizing: border-box;\n  padding: 8px 14px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  transition:\n    transform 60ms linear,\n    box-shadow 60ms linear;\n}\n\n.benos-pixel-toggle-button__input:checked + .benos-pixel-toggle-button__face {\n  transform: translate(var(--benos-pixel-shadow), var(--benos-pixel-shadow));\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  box-shadow: 0 0 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-toggle-button__input:focus-visible + .benos-pixel-toggle-button__face {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-toggle-button__input:disabled + .benos-pixel-toggle-button__face {\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  border-color: var(--benos-pixel-muted);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-toggle-button__face {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:9326eb5936531860bbce54d59473af192b1b79a7a7aad4beaab03b27f709ef1b"
+    }
+  ]
+}

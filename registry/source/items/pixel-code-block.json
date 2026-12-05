@@ -1,0 +1,22 @@
+{
+  "name": "pixel-code-block",
+  "title": "Pixel code block",
+  "description": "A dark block for code, with an optional title bar and line numbers.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-code-block.css",
+      "target": "css/pixel-code-block.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-code-block.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

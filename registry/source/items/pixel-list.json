@@ -1,0 +1,27 @@
+{
+  "name": "pixel-list",
+  "title": "Pixel list",
+  "description": "A bordered list of rows, each with a title, meta text and an optional badge at the end.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-avatar",
+    "pixel-badge",
+    "pixel-button"
+  ],
+  "files": [
+    {
+      "path": "pixel-list.css",
+      "target": "css/pixel-list.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-list.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

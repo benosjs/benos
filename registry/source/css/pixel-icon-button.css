@@ -1,0 +1,71 @@
+@import './pixel-tokens.css';
+@import './pixel-button.css';
+
+/*
+ * Action components: buttons in other shapes, links and chips.
+ * They follow the same rules as .benos-pixel-button in kit.css.
+ */
+/* --- Icon button --------------------------------------------------------------- */
+/* A square button with only an icon inside. Give it an aria-label. */
+.benos-pixel-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-size: 16px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 60ms linear,
+    box-shadow 60ms linear;
+}
+
+.benos-pixel-icon-button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: calc(var(--benos-pixel-shadow) + 1px) calc(var(--benos-pixel-shadow) + 1px) 0
+    var(--benos-pixel-ink);
+}
+
+.benos-pixel-icon-button:active {
+  transform: translate(var(--benos-pixel-shadow), var(--benos-pixel-shadow));
+  box-shadow: 0 0 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-icon-button:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-icon-button--accent {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-icon-button--small {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.benos-pixel-icon-button:disabled {
+  background: var(--benos-pixel-disabled);
+  color: var(--benos-pixel-muted);
+  border-color: var(--benos-pixel-muted);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-icon-button {
+    transition: none;
+  }
+}

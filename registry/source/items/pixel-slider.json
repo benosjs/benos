@@ -1,0 +1,22 @@
+{
+  "name": "pixel-slider",
+  "title": "Pixel slider",
+  "description": "A range input with a chunky track and a square thumb.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-input"],
+  "files": [
+    {
+      "path": "pixel-slider.css",
+      "target": "css/pixel-slider.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-slider.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

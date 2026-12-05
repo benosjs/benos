@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-achievement",
+  "type": "registry:style",
+  "title": "Pixel achievement",
+  "description": "An \"achievement unlocked\" toast with an icon tile, a small label and a title.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-achievement.css",
+      "target": "css/pixel-achievement.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Achievement --------------------------------------------------------------- */\n.benos-pixel-achievement {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  box-sizing: border-box;\n  max-width: 100%;\n  padding: 8px 14px 8px 8px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-achievement__icon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  flex-shrink: 0;\n  width: 40px;\n  height: 40px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  font-size: 24px;\n  line-height: 1;\n}\n\n.benos-pixel-achievement__body {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n}\n\n.benos-pixel-achievement__label {\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 11px;\n  letter-spacing: 0.5px;\n  text-transform: uppercase;\n}\n\n.benos-pixel-achievement__title {\n  font-family: var(--benos-pixel-font-display);\n  font-size: 15px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n\n.benos-pixel-achievement--success .benos-pixel-achievement__icon {\n  background: var(--benos-pixel-success);\n}\n",
+      "checksum": "sha256:14d146f15ced180e91d9d1d098006bff5f49de64a7ac6a7210227ce45c067ee9"
+    }
+  ]
+}

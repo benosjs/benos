@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-radio",
+  "type": "registry:component",
+  "title": "Pixel radio",
+  "description": "A square radio button for picking one option from a group.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-choice"
+  ],
+  "files": [
+    {
+      "path": "pixel-radio.tsx",
+      "target": "components/pixel-radio.tsx",
+      "contentType": "text/tsx",
+      "content": "import { splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type PixelRadioProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'ref' | 'type'> & {\n  id?: string\n  class?: string\n  ref?: (element: HTMLInputElement) => void\n}\n\n/**\n * For picking one option from a group; radios with the same name belong together. Text inside the component becomes its label.\n * `class` and `ref` go to the input itself.\n */\nexport function PixelRadio(props: PixelRadioProps): JSX.Element {\n  const [local, native] = splitProps(props, ['class', 'ref', 'children'] as const)\n  const ref = (element: HTMLInputElement) => local.ref?.(element)\n  const input = (\n    <input\n      {...native}\n      type=\"radio\"\n      class={['benos-pixel-radio', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    />\n  )\n  if (local.children === undefined || local.children === null) return input\n\n  return (\n    <label class=\"benos-pixel-choice\">\n      {input}\n      {local.children}\n    </label>\n  )\n}\n",
+      "checksum": "sha256:b47329c83440e40a986aad5cf74585c418597f2cbce1a6567c3c4c35b3b3a419"
+    }
+  ]
+}

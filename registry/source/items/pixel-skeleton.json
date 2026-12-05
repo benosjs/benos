@@ -1,0 +1,22 @@
+{
+  "name": "pixel-skeleton",
+  "title": "Pixel skeleton",
+  "description": "Grey placeholder blocks that stand in for text and images while content loads.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-card"],
+  "files": [
+    {
+      "path": "pixel-skeleton.css",
+      "target": "css/pixel-skeleton.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-skeleton.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

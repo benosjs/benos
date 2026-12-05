@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-button-group",
+  "type": "registry:style",
+  "title": "Pixel button group",
+  "description": "Several buttons joined edge to edge, for a set of related actions or views.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-button-group.css",
+      "target": "css/pixel-button-group.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Button group -------------------------------------------------------------- */\n/* The group carries the shadow. Each item overlaps the one before it by one\n   border width, so neighbours share a single line. */\n.benos-pixel-button-group {\n  display: inline-flex;\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-button-group__item {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  box-sizing: border-box;\n  padding: 8px 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-decoration: none;\n  cursor: pointer;\n}\n\n.benos-pixel-button-group__item + .benos-pixel-button-group__item {\n  margin-left: calc(var(--benos-pixel-border) * -1);\n}\n\n.benos-pixel-button-group__item:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));\n}\n\n.benos-pixel-button-group__item:active,\n.benos-pixel-button-group__item--active {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-button-group__item--active:hover {\n  background: var(--benos-pixel-ink);\n}\n\n/* Lift the focused item so its outline is not covered by its neighbours. */\n.benos-pixel-button-group__item:focus-visible {\n  z-index: 1;\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-button-group__item:disabled {\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:66f90caf285753e8f30e5933a3b4a96ea6a361fbd10bcb483e08aaab884c8d15"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-window",
+  "title": "Pixel window",
+  "description": "A desktop-style window with a title bar, three square control buttons and a body.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button", "pixel-cluster"],
+  "files": [
+    {
+      "path": "pixel-window.css",
+      "target": "css/pixel-window.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-window.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-stat",
+  "type": "registry:style",
+  "title": "Pixel stat",
+  "description": "One big number with a label and a small note saying how it changed.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-stat.css",
+      "target": "css/pixel-stat.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Stat ---------------------------------------------------------------------- */\n.benos-pixel-stat {\n  display: inline-flex;\n  flex-direction: column;\n  gap: 2px;\n  box-sizing: border-box;\n  min-width: 120px;\n  padding: 12px 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-stat__label {\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 12px;\n  font-weight: 600;\n  text-transform: uppercase;\n}\n\n.benos-pixel-stat__value {\n  font-family: var(--benos-pixel-font);\n  font-size: 28px;\n  font-weight: 700;\n  line-height: 1.1;\n}\n\n.benos-pixel-stat__change {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n}\n\n.benos-pixel-stat__change--up {\n  color: var(--benos-pixel-success);\n}\n\n.benos-pixel-stat__change--down {\n  color: var(--benos-pixel-danger);\n}\n",
+      "checksum": "sha256:e40a0c3ee49d67ad2209c2d1a4d6c55fb1508400eb074c6d46d8fd9cae43e0ca"
+    }
+  ]
+}

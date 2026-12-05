@@ -1,0 +1,75 @@
+@import './pixel-tokens.css';
+
+/* --- Context menu -------------------------------------------------------------- */
+/* The compact menu shown after a right click. Placing it at the pointer is up to you. */
+.benos-pixel-context-menu {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 190px;
+  margin: 0;
+  padding: 3px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  list-style: none;
+}
+
+.benos-pixel-context-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.benos-pixel-context-menu__item:hover {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+}
+
+.benos-pixel-context-menu__item--danger {
+  color: var(--benos-pixel-danger);
+}
+
+.benos-pixel-context-menu__item--danger:hover {
+  background: var(--benos-pixel-danger);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-context-menu__item:disabled,
+.benos-pixel-context-menu__item:disabled:hover {
+  background: none;
+  color: var(--benos-pixel-muted);
+  cursor: not-allowed;
+}
+
+.benos-pixel-context-menu__item:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: -2px;
+}
+
+/* Inherits its colour, so it stays readable on a hovered item. */
+.benos-pixel-context-menu__shortcut {
+  flex-shrink: 0;
+  font-family: var(--benos-pixel-font);
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.benos-pixel-context-menu__separator {
+  height: var(--benos-pixel-border);
+  margin: 3px 0;
+  background: var(--benos-pixel-ink);
+}

@@ -1,0 +1,59 @@
+@import './pixel-tokens.css';
+
+/* --- Pagination ---------------------------------------------------------------- */
+.benos-pixel-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-pagination__page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: 2px 2px 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.benos-pixel-pagination__page:hover {
+  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));
+}
+
+.benos-pixel-pagination__page[aria-current='page'] {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-pagination__page[aria-disabled='true'] {
+  border-color: var(--benos-pixel-muted);
+  background: var(--benos-pixel-disabled);
+  color: var(--benos-pixel-muted);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.benos-pixel-pagination__page:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+/* The "..." between page numbers that are far apart. */
+.benos-pixel-pagination__gap {
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 13px;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-tooltip",
+  "title": "Pixel tooltip",
+  "description": "A small label that appears next to a control on hover and on keyboard focus, with no script.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-tooltip.css",
+      "target": "css/pixel-tooltip.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-tooltip.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

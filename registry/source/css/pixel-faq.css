@@ -1,0 +1,64 @@
+@import './pixel-tokens.css';
+
+/* --- FAQ ----------------------------------------------------------------------- */
+/* Each question is a details element, so it opens and closes without a script. */
+.benos-pixel-faq {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.benos-pixel-faq__item {
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+.benos-pixel-faq__question::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus sign that becomes a minus sign while the answer is open. */
+.benos-pixel-faq__question::after {
+  content: '+';
+  flex-shrink: 0;
+  color: var(--benos-pixel-accent);
+  font-family: var(--benos-pixel-font);
+  font-size: 16px;
+}
+
+.benos-pixel-faq__item[open] > .benos-pixel-faq__question::after {
+  content: '-';
+}
+
+.benos-pixel-faq__question:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-faq__answer {
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-top: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  color: var(--benos-pixel-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-kbd",
+  "type": "registry:style",
+  "title": "Pixel kbd",
+  "description": "A keyboard key cap, for showing shortcuts and controls.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-kbd.css",
+      "target": "css/pixel-kbd.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Kbd ----------------------------------------------------------------------- */\n/* The thick bottom border makes the key look raised. */\n.benos-pixel-kbd {\n  display: inline-block;\n  box-sizing: border-box;\n  min-width: 26px;\n  padding: 2px 6px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-bottom-width: 4px;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: center;\n  white-space: nowrap;\n}\n\n.benos-pixel-kbd--dark {\n  border-color: var(--benos-pixel-muted);\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-kbd--small {\n  min-width: 20px;\n  padding: 0 4px;\n  border-bottom-width: 3px;\n  font-size: 11px;\n}\n",
+      "checksum": "sha256:5f216035b74c1e7834ee8390e642c019e4243af014f27c587184fd6ac0763109"
+    }
+  ]
+}

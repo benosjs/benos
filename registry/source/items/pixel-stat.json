@@ -1,0 +1,22 @@
+{
+  "name": "pixel-stat",
+  "title": "Pixel stat",
+  "description": "One big number with a label and a small note saying how it changed.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-stat.css",
+      "target": "css/pixel-stat.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-stat.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

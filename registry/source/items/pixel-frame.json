@@ -1,0 +1,22 @@
+{
+  "name": "pixel-frame",
+  "title": "Pixel frame",
+  "description": "A decorative pixel border with notched corners that goes around any content.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-cluster"],
+  "files": [
+    {
+      "path": "pixel-frame.css",
+      "target": "css/pixel-frame.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-frame.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

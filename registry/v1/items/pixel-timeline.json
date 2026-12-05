@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-timeline",
+  "type": "registry:style",
+  "title": "Pixel timeline",
+  "description": "A vertical list of events, with square markers joined by a line.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-timeline.css",
+      "target": "css/pixel-timeline.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Timeline ------------------------------------------------------------------ */\n.benos-pixel-timeline {\n  margin: 0;\n  padding: 0;\n  color: var(--benos-pixel-ink);\n  list-style: none;\n}\n\n.benos-pixel-timeline__item {\n  position: relative;\n  padding: 0 0 16px 26px;\n}\n\n.benos-pixel-timeline__item:last-child {\n  padding-bottom: 0;\n}\n\n/* The square marker. */\n.benos-pixel-timeline__item::before {\n  content: '';\n  position: absolute;\n  top: 3px;\n  left: 0;\n  box-sizing: border-box;\n  width: 12px;\n  height: 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n}\n\n/* The line that runs from this marker down to the next one. */\n.benos-pixel-timeline__item::after {\n  content: '';\n  position: absolute;\n  top: 15px;\n  bottom: -3px;\n  left: 5px;\n  width: 2px;\n  background: var(--benos-pixel-ink);\n}\n\n.benos-pixel-timeline__item:last-child::after {\n  display: none;\n}\n\n.benos-pixel-timeline__item--done::before {\n  background: var(--benos-pixel-ink);\n}\n\n.benos-pixel-timeline__item--current::before {\n  background: var(--benos-pixel-accent);\n}\n\n.benos-pixel-timeline__title {\n  display: block;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.3;\n}\n\n.benos-pixel-timeline__time {\n  display: block;\n  color: var(--benos-pixel-muted);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.4;\n}\n\n.benos-pixel-timeline__text {\n  margin: 2px 0 0;\n  color: var(--benos-pixel-muted);\n  font-size: 13px;\n  line-height: 1.4;\n}\n",
+      "checksum": "sha256:e9c2ed4922999ee97dfbe01efce869a5dac85048601bb7d86af8e377fb6c027b"
+    }
+  ]
+}

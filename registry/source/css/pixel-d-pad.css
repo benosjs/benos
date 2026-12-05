@@ -1,0 +1,69 @@
+@import './pixel-tokens.css';
+
+/* --- D-pad --------------------------------------------------------------------- */
+/*
+ * A three by three grid with buttons on the four arms. Put the centre block first in
+ * the markup so the buttons paint over its shadow.
+ */
+.benos-pixel-d-pad {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 40px);
+  grid-template-rows: repeat(3, 40px);
+}
+
+.benos-pixel-d-pad__centre {
+  grid-area: 2 / 2;
+  background: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-d-pad__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  appearance: none;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.benos-pixel-d-pad__button--up {
+  grid-area: 1 / 2;
+}
+
+.benos-pixel-d-pad__button--left {
+  grid-area: 2 / 1;
+}
+
+.benos-pixel-d-pad__button--right {
+  grid-area: 2 / 3;
+}
+
+.benos-pixel-d-pad__button--down {
+  grid-area: 3 / 2;
+}
+
+.benos-pixel-d-pad__button:hover {
+  background: color-mix(in srgb, var(--benos-pixel-accent) 15%, var(--benos-pixel-surface));
+}
+
+.benos-pixel-d-pad__button:active {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-d-pad__button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}

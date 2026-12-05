@@ -1,0 +1,71 @@
+@import './pixel-tokens.css';
+
+/* --- Number stepper ---------------------------------------------------------- */
+/* Visual only: the buttons are plain buttons and need a script to change the value. */
+.benos-pixel-number-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-number-stepper__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.benos-pixel-number-stepper__button:hover {
+  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));
+}
+
+.benos-pixel-number-stepper__button:active {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-number-stepper__input {
+  box-sizing: border-box;
+  width: 56px;
+  margin: 0;
+  padding: 8px 4px;
+  border: solid var(--benos-pixel-ink);
+  border-width: 0 var(--benos-pixel-border);
+  border-radius: 0;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  /* Hide the browser's own small arrows. */
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.benos-pixel-number-stepper__input::-webkit-inner-spin-button,
+.benos-pixel-number-stepper__input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* Lift the focused part so its outline is not covered by its neighbours. */
+.benos-pixel-number-stepper__button:focus-visible,
+.benos-pixel-number-stepper__input:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}

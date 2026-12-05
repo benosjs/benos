@@ -1,0 +1,22 @@
+{
+  "name": "pixel-loading-dots",
+  "title": "Pixel loading dots",
+  "description": "Three square dots that blink one after the other, for short waits and typing indicators.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-loading-dots.css",
+      "target": "css/pixel-loading-dots.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-loading-dots.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

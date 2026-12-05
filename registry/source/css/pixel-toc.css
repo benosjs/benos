@@ -1,0 +1,64 @@
+@import './pixel-tokens.css';
+
+/* --- Table of contents --------------------------------------------------------- */
+.benos-pixel-toc {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 220px;
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-toc__title {
+  margin: 0 0 8px;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* The list has a faint rail down its left side. The current link colours its part of the rail. */
+.benos-pixel-toc__list {
+  margin: 0;
+  padding: 0;
+  border-left: var(--benos-pixel-border) solid
+    color-mix(in srgb, var(--benos-pixel-ink) 20%, transparent);
+  list-style: none;
+}
+
+.benos-pixel-toc__list .benos-pixel-toc__list {
+  margin-left: calc(var(--benos-pixel-border) * -1);
+  border-left: 0;
+}
+
+.benos-pixel-toc__link {
+  display: block;
+  margin-left: calc(var(--benos-pixel-border) * -1);
+  padding: 3px 8px 3px 10px;
+  border-left: var(--benos-pixel-border) solid transparent;
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+/* Nested links are indented, but their rail stays in line with the parent list. */
+.benos-pixel-toc__list .benos-pixel-toc__list .benos-pixel-toc__link {
+  margin-left: 0;
+  padding-left: 24px;
+}
+
+.benos-pixel-toc__link:hover {
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-toc__link[aria-current] {
+  border-left-color: var(--benos-pixel-accent);
+  color: var(--benos-pixel-ink);
+  font-weight: 700;
+}
+
+.benos-pixel-toc__link:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: -2px;
+}

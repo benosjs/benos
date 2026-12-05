@@ -1,0 +1,40 @@
+@import './pixel-tokens.css';
+@import './pixel-input.css';
+
+/* --- Icon input -------------------------------------------------------------- */
+/* Wraps a .benos-pixel-input and lays an icon over its left edge, or its right edge. */
+.benos-pixel-icon-input {
+  position: relative;
+  display: block;
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-icon-input__icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  display: flex;
+  color: var(--benos-pixel-muted);
+  font-size: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.benos-pixel-icon-input:focus-within .benos-pixel-icon-input__icon {
+  color: var(--benos-pixel-accent);
+}
+
+/* Two classes, so the extra padding wins over .benos-pixel-input whatever the file order. */
+.benos-pixel-icon-input .benos-pixel-icon-input__input {
+  padding-left: 34px;
+}
+
+.benos-pixel-icon-input--right .benos-pixel-icon-input__icon {
+  right: 12px;
+  left: auto;
+}
+
+.benos-pixel-icon-input--right .benos-pixel-icon-input__input {
+  padding-right: 34px;
+  padding-left: 10px;
+}

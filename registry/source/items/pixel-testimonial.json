@@ -1,0 +1,22 @@
+{
+  "name": "pixel-testimonial",
+  "title": "Pixel testimonial",
+  "description": "A quote card with an initials tile, a name and a role.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-testimonial.css",
+      "target": "css/pixel-testimonial.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-testimonial.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

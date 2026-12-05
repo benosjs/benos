@@ -1,0 +1,22 @@
+{
+  "name": "pixel-hero",
+  "title": "Pixel hero",
+  "description": "The opening block of a page: a big heading, a line of text and one or two buttons.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button", "pixel-wall"],
+  "files": [
+    {
+      "path": "pixel-hero.css",
+      "target": "css/pixel-hero.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-hero.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

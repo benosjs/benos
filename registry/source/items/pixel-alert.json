@@ -1,0 +1,22 @@
+{
+  "name": "pixel-alert",
+  "title": "Pixel alert",
+  "description": "An inline message box with a thick coloured bar on the left, for notes, successes and errors.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-alert.css",
+      "target": "css/pixel-alert.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-alert.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-nameplate",
+  "title": "Pixel nameplate",
+  "description": "A compact plate with a character name, a level and a thin health bar.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-nameplate.css",
+      "target": "css/pixel-nameplate.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-nameplate.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

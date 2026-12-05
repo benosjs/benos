@@ -1,0 +1,22 @@
+{
+  "name": "pixel-item-slot",
+  "title": "Pixel item slot",
+  "description": "A single framed item with a quantity in the corner and border colours for rarity.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-item-slot.css",
+      "target": "css/pixel-item-slot.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-item-slot.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

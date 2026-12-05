@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-hearts",
+  "type": "registry:style",
+  "title": "Pixel hearts",
+  "description": "A row of hearts for lives or health, with full and empty states.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-hearts.css",
+      "target": "css/pixel-hearts.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/*\n * Game interface pieces: lives, bars, inventories, dialogue and menus.\n * They use the same variables as the rest of the kit.\n */\n/* --- Hearts -------------------------------------------------------------------- */\n/* A row of heart icons. The icon size follows the font size, so 24px gives clean 2x pixels. */\n.benos-pixel-hearts {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  color: var(--benos-pixel-danger);\n  font-size: 24px;\n  line-height: 1;\n}\n\n.benos-pixel-hearts__heart {\n  display: inline-flex;\n}\n\n.benos-pixel-hearts__heart--empty {\n  color: var(--benos-pixel-disabled);\n}\n\n.benos-pixel-hearts--small {\n  gap: 2px;\n  font-size: 12px;\n}\n",
+      "checksum": "sha256:845551676dcad114de3619fbeacf45c02174ed74f97e5143a967f48d66cbdc99"
+    }
+  ]
+}

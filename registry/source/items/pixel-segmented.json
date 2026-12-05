@@ -1,0 +1,22 @@
+{
+  "name": "pixel-segmented",
+  "title": "Pixel segmented control",
+  "description": "A radio group drawn as joined buttons, with the chosen one filled in.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-segmented.css",
+      "target": "css/pixel-segmented.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-segmented.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

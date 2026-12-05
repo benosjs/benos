@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-chip",
+  "type": "registry:style",
+  "title": "Pixel chip",
+  "description": "A small tag with a button to remove it. Use it for filters and chosen items.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-chip.css",
+      "target": "css/pixel-chip.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Chip ---------------------------------------------------------------------- */\n/* A small tag with a button to remove it. */\n.benos-pixel-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  box-sizing: border-box;\n  padding: 2px 8px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: 2px 2px 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n}\n\n.benos-pixel-chip--selected {\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n}\n\n.benos-pixel-chip__remove {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 16px;\n  height: 16px;\n  margin-right: -4px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font-size: 10px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.benos-pixel-chip__remove:hover {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-chip__remove:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n/* On the accent fill an accent outline would not show, so use ink. */\n.benos-pixel-chip--selected .benos-pixel-chip__remove:focus-visible {\n  outline-color: var(--benos-pixel-ink);\n}\n",
+      "checksum": "sha256:12e7ac92710f99e69e0e6af304a65d8bd38722f57f1567206b9d7410d0806e6c"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-score",
+  "title": "Pixel score",
+  "description": "A labelled score readout with large monospace digits.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-score.css",
+      "target": "css/pixel-score.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-score.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

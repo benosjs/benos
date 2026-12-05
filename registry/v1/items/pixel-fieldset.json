@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-fieldset",
+  "type": "registry:style",
+  "title": "Pixel fieldset",
+  "description": "A bordered group of controls with a legend that sits on the border.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-choice"
+  ],
+  "files": [
+    {
+      "path": "pixel-fieldset.css",
+      "target": "css/pixel-fieldset.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Fieldset ---------------------------------------------------------------- */\n/* For a real fieldset element. The browser places the legend on the top border. */\n.benos-pixel-fieldset {\n  box-sizing: border-box;\n  min-width: 0;\n  margin: 0;\n  padding: 10px 16px 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-fieldset--flat {\n  box-shadow: none;\n}\n\n.benos-pixel-fieldset__legend {\n  padding: 0 8px;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1.4;\n}\n\n/* Stacks the controls inside with even gaps. */\n.benos-pixel-fieldset__body {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 10px;\n}\n\n.benos-pixel-fieldset:disabled {\n  border-color: var(--benos-pixel-muted);\n  box-shadow: none;\n}\n\n.benos-pixel-fieldset:disabled .benos-pixel-fieldset__legend {\n  color: var(--benos-pixel-muted);\n}\n",
+      "checksum": "sha256:0d4ee7d2c07bbe8a05d39a8dd8ef4458f9ad5cf3ecf93f7aa90b288304b0c0bc"
+    }
+  ]
+}

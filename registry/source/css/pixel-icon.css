@@ -1,0 +1,13 @@
+@import './pixel-tokens.css';
+
+/* --- Icon ---------------------------------------------------------------------- */
+
+/* Sizes an inline SVG to the text around it, fills it with the text colour and keeps its edges sharp. */
+.benos-pixel-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}

@@ -1,0 +1,28 @@
+{
+  "name": "pixel-badge",
+  "title": "Pixel badge",
+  "description": "A small bordered label for statuses, counts and tags.",
+  "type": "registry:component",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-badge.tsx",
+      "target": "components/pixel-badge.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-badge.tsx"
+    },
+    {
+      "path": "pixel-badge.css",
+      "target": "css/pixel-badge.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-badge.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

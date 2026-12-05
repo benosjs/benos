@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-link",
+  "type": "registry:style",
+  "title": "Pixel link",
+  "description": "A text link with a solid pixel underline that gets thicker on hover.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-link.css",
+      "target": "css/pixel-link.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Link ---------------------------------------------------------------------- */\n/* The underline is a solid 2px line that doubles on hover. */\n.benos-pixel-link {\n  color: var(--benos-pixel-ink);\n  font-weight: 600;\n  text-decoration: underline solid var(--benos-pixel-accent);\n  text-decoration-thickness: 2px;\n  text-underline-offset: 4px;\n  text-decoration-skip-ink: none;\n  cursor: pointer;\n}\n\n.benos-pixel-link:hover {\n  text-decoration-thickness: 4px;\n}\n\n.benos-pixel-link:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-link--muted {\n  color: var(--benos-pixel-muted);\n  font-weight: 400;\n  text-decoration-color: var(--benos-pixel-muted);\n}\n\n.benos-pixel-link--muted:hover {\n  color: var(--benos-pixel-ink);\n  text-decoration-color: var(--benos-pixel-ink);\n}\n\n/* The trailing arrow steps to the right on hover. */\n.benos-pixel-link__arrow {\n  margin-left: 6px;\n  transition: transform 120ms steps(2);\n}\n\n.benos-pixel-link:hover .benos-pixel-link__arrow {\n  transform: translateX(4px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-link__arrow {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:82ba2f0c80e742a6d66fb4eb33b59618232b976875aacb881eb267f59f021e19"
+    }
+  ]
+}

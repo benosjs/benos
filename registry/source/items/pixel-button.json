@@ -1,0 +1,28 @@
+{
+  "name": "pixel-button",
+  "title": "Pixel button",
+  "description": "A chunky button that presses into its own hard shadow.",
+  "type": "registry:component",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-button.tsx",
+      "target": "components/pixel-button.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-button.tsx"
+    },
+    {
+      "path": "pixel-button.css",
+      "target": "css/pixel-button.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-button.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

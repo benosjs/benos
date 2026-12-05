@@ -1,0 +1,22 @@
+{
+  "name": "pixel-choice",
+  "title": "Pixel choice styles",
+  "description": "Shared styles for the pixel checkbox, radio and toggle.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-choice.css",
+      "target": "css/pixel-choice.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-choice.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

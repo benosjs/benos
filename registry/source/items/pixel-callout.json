@@ -1,0 +1,22 @@
+{
+  "name": "pixel-callout",
+  "title": "Pixel callout",
+  "description": "A note box with a label tab on its top edge, for tips, notes and warnings in longer text.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-callout.css",
+      "target": "css/pixel-callout.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-callout.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

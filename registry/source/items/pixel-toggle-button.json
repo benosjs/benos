@@ -1,0 +1,22 @@
+{
+  "name": "pixel-toggle-button",
+  "title": "Pixel toggle button",
+  "description": "A button that stays pressed in while it is on. Use it for settings with two states.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-toggle-button.css",
+      "target": "css/pixel-toggle-button.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-toggle-button.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

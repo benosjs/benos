@@ -1,0 +1,59 @@
+@import './pixel-tokens.css';
+
+/* --- Status dot ---------------------------------------------------------------- */
+/* A square marker before a label. Without a variant the square is empty. */
+.benos-pixel-status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.benos-pixel-status-dot::before {
+  content: '';
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+}
+
+.benos-pixel-status-dot--online::before {
+  background: var(--benos-pixel-success);
+}
+
+.benos-pixel-status-dot--away::before {
+  background: var(--benos-pixel-accent);
+}
+
+.benos-pixel-status-dot--busy::before {
+  background: var(--benos-pixel-danger);
+}
+
+.benos-pixel-status-dot--offline::before {
+  background: var(--benos-pixel-disabled);
+}
+
+.benos-pixel-status-dot--blink::before {
+  animation: benos-pixel-status-dot-blink 1000ms steps(1) infinite;
+}
+
+@keyframes benos-pixel-status-dot-blink {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-status-dot--blink::before {
+    animation: none;
+  }
+}

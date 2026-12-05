@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-newsletter",
+  "type": "registry:style",
+  "title": "Pixel newsletter",
+  "description": "A sign-up block: a heading, an email input joined to a button, and a small note.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-input"
+  ],
+  "files": [
+    {
+      "path": "pixel-newsletter.css",
+      "target": "css/pixel-newsletter.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Newsletter ---------------------------------------------------------------- */\n.benos-pixel-newsletter {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  width: 100%;\n  max-width: 440px;\n}\n\n.benos-pixel-newsletter__title {\n  margin: 0;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 18px;\n  font-weight: 700;\n  line-height: 1.25;\n}\n\n/* The row carries the border and shadow, so the input and button inside it read\n   as one joined control. */\n.benos-pixel-newsletter__row {\n  box-sizing: border-box;\n  display: flex;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-newsletter__row:focus-within {\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-newsletter__input {\n  box-sizing: border-box;\n  flex: 1 1 0;\n  width: 100%;\n  min-width: 0;\n  padding: 8px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.4;\n}\n\n.benos-pixel-newsletter__input::placeholder {\n  color: var(--benos-pixel-muted);\n}\n\n/* The row shows the focus state for the input. */\n.benos-pixel-newsletter__input:focus {\n  outline: none;\n}\n\n.benos-pixel-newsletter__button {\n  flex-shrink: 0;\n  padding: 8px 14px;\n  border: 0;\n  border-left: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-accent);\n  color: var(--benos-pixel-on-accent);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  cursor: pointer;\n}\n\n.benos-pixel-newsletter__button:hover,\n.benos-pixel-newsletter__button:active {\n  background: var(--benos-pixel-ink);\n}\n\n.benos-pixel-newsletter__button:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-newsletter__note {\n  margin: 0;\n  color: color-mix(in srgb, currentColor 68%, transparent);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  line-height: 1.4;\n}\n",
+      "checksum": "sha256:93e87feab64392fc39b7be49ade718e82c82263975d1ca377f9e5beb10f8257e"
+    }
+  ]
+}

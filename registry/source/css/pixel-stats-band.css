@@ -1,0 +1,58 @@
+@import './pixel-tokens.css';
+
+/* --- Stats band ---------------------------------------------------------------- */
+/* The ink background shows through the 2px gaps and draws the lines between the
+   cells. Each cell lists its label first in the markup and shows the number on
+   top. */
+.benos-pixel-stats-band {
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--benos-pixel-border);
+  width: 100%;
+  margin: 0;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-stats-band__item {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 84px;
+  flex-direction: column-reverse;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 8px;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  text-align: center;
+}
+
+.benos-pixel-stats-band__value {
+  margin: 0;
+  font-family: var(--benos-pixel-font);
+  font-size: 24px;
+  font-size: clamp(20px, 7cqi, 36px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.benos-pixel-stats-band__label {
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.benos-pixel-stats-band--accent .benos-pixel-stats-band__item {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-stats-band--accent .benos-pixel-stats-band__label {
+  color: inherit;
+}

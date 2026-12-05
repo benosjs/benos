@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-select",
+  "type": "registry:component",
+  "title": "Pixel select",
+  "description": "A dropdown with a stepped pixel arrow that keeps the browser menu.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-input"
+  ],
+  "files": [
+    {
+      "path": "pixel-select.tsx",
+      "target": "components/pixel-select.tsx",
+      "contentType": "text/tsx",
+      "content": "import { splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type PixelSelectProps = Omit<JSX.IntrinsicElements['select'], 'class' | 'ref'> & {\n  id?: string\n  class?: string\n  ref?: (element: HTMLSelectElement) => void\n}\n\n/** A dropdown with a stepped pixel arrow. It keeps the browser's own menu. */\nexport function PixelSelect(props: PixelSelectProps): JSX.Element {\n  const [local, native] = splitProps(props, ['class', 'ref', 'children'] as const)\n  const ref = (element: HTMLSelectElement) => local.ref?.(element)\n\n  return (\n    <select\n      {...native}\n      class={['benos-pixel-select', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      {local.children}\n    </select>\n  )\n}\n",
+      "checksum": "sha256:c890559eebb4cd4837eca4d25672516f8211e15e444a0bb3bf1335fa99528cd2"
+    },
+    {
+      "path": "pixel-select.css",
+      "target": "css/pixel-select.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-input.css';\n\n/* --- Select -------------------------------------------------------------------- */\n\n.benos-pixel-select {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 8px 36px 8px 10px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  /* A stepped pixel arrow, drawn as an inline image. */\n  background: var(--benos-pixel-surface)\n    url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%231d1b26' d='M0 0h10v2H0zM2 2h6v2H2zM4 4h2v2H4z'/%3E%3C/svg%3E\")\n    no-repeat right 12px center;\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.4;\n  appearance: none;\n  cursor: pointer;\n}\n\n.benos-pixel-select:focus {\n  outline: none;\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-select:disabled {\n  background-color: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  border-color: var(--benos-pixel-muted);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:c004eb465d711b0a1a63061875d98d6bc06059c65a382dab35a2ed9039aa3c97"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-achievement",
+  "title": "Pixel achievement",
+  "description": "An \"achievement unlocked\" toast with an icon tile, a small label and a title.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-achievement.css",
+      "target": "css/pixel-achievement.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-achievement.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

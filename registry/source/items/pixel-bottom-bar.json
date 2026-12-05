@@ -1,0 +1,22 @@
+{
+  "name": "pixel-bottom-bar",
+  "title": "Pixel bottom bar",
+  "description": "A mobile style tab bar with an icon and a label for each destination.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-bottom-bar.css",
+      "target": "css/pixel-bottom-bar.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-bottom-bar.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-digit-counter",
+  "title": "Pixel digit counter",
+  "description": "A row of separate boxed digits, like an arcade score or an odometer.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-digit-counter.css",
+      "target": "css/pixel-digit-counter.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-digit-counter.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

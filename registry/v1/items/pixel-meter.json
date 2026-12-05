@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-meter",
+  "type": "registry:style",
+  "title": "Pixel meter",
+  "description": "A chunky gauge on the standard meter element that changes colour when the value is low or high.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-input"
+  ],
+  "files": [
+    {
+      "path": "pixel-meter.css",
+      "target": "css/pixel-meter.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Meter --------------------------------------------------------------------- */\n/*\n * Goes on a meter element. The browser picks the state from the low, high and\n * optimum attributes: green when good, accent when middling, red when poor.\n * Each browser needs its own selectors, so the fill rules are repeated.\n */\n.benos-pixel-meter {\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  height: 24px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  -moz-appearance: none;\n}\n\n/* Safari only draws the styled parts once its own look is switched off. */\n@supports (font: -apple-system-body) {\n  .benos-pixel-meter {\n    -webkit-appearance: none;\n  }\n}\n\n.benos-pixel-meter::-webkit-meter-bar {\n  height: 100%;\n  border: 0;\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n}\n\n.benos-pixel-meter::-webkit-meter-optimum-value {\n  border-radius: 0;\n  background: repeating-linear-gradient(\n    90deg,\n    var(--benos-pixel-success) 0 10px,\n    transparent 10px 12px\n  );\n}\n\n.benos-pixel-meter::-webkit-meter-suboptimum-value {\n  border-radius: 0;\n  background: repeating-linear-gradient(\n    90deg,\n    var(--benos-pixel-accent) 0 10px,\n    transparent 10px 12px\n  );\n}\n\n.benos-pixel-meter::-webkit-meter-even-less-good-value {\n  border-radius: 0;\n  background: repeating-linear-gradient(\n    90deg,\n    var(--benos-pixel-danger) 0 10px,\n    transparent 10px 12px\n  );\n}\n\n.benos-pixel-meter::-moz-meter-bar {\n  border-radius: 0;\n  background: repeating-linear-gradient(\n    90deg,\n    var(--benos-pixel-success) 0 10px,\n    transparent 10px 12px\n  );\n}\n\n.benos-pixel-meter:-moz-meter-sub-optimum::-moz-meter-bar {\n  background: repeating-linear-gradient(\n    90deg,\n    var(--benos-pixel-accent) 0 10px,\n    transparent 10px 12px\n  );\n}\n\n.benos-pixel-meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {\n  background: repeating-linear-gradient(\n    90deg,\n    var(--benos-pixel-danger) 0 10px,\n    transparent 10px 12px\n  );\n}\n\n.benos-pixel-meter--small {\n  height: 14px;\n}\n",
+      "checksum": "sha256:8c802bf70373902eee6e973e65771816bfe117da587649a78133a49a4ba9030a"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+@import './pixel-tokens.css';
+
+/* --- Inventory ----------------------------------------------------------------- */
+/* The dark background shows through the gaps and draws the grid lines. */
+.benos-pixel-inventory {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--benos-pixel-inventory-columns, 4), 40px);
+  gap: var(--benos-pixel-border);
+  margin: 0;
+  padding: var(--benos-pixel-border);
+  list-style: none;
+  background: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-inventory__slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.benos-pixel-inventory__slot:hover {
+  background: color-mix(in srgb, var(--benos-pixel-accent) 15%, var(--benos-pixel-surface));
+}
+
+.benos-pixel-inventory__slot--empty {
+  background: color-mix(in srgb, var(--benos-pixel-ink) 10%, var(--benos-pixel-surface));
+}
+
+.benos-pixel-inventory__slot--selected,
+.benos-pixel-inventory__slot[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--benos-pixel-accent);
+}
+
+.benos-pixel-inventory__slot:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}

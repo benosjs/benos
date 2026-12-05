@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-status-dot",
+  "type": "registry:style",
+  "title": "Pixel status dot",
+  "description": "A small square indicator with a label, for showing whether a player or service is online.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-status-dot.css",
+      "target": "css/pixel-status-dot.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Status dot ---------------------------------------------------------------- */\n/* A square marker before a label. Without a variant the square is empty. */\n.benos-pixel-status-dot {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n.benos-pixel-status-dot::before {\n  content: '';\n  box-sizing: border-box;\n  flex-shrink: 0;\n  width: 12px;\n  height: 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n}\n\n.benos-pixel-status-dot--online::before {\n  background: var(--benos-pixel-success);\n}\n\n.benos-pixel-status-dot--away::before {\n  background: var(--benos-pixel-accent);\n}\n\n.benos-pixel-status-dot--busy::before {\n  background: var(--benos-pixel-danger);\n}\n\n.benos-pixel-status-dot--offline::before {\n  background: var(--benos-pixel-disabled);\n}\n\n.benos-pixel-status-dot--blink::before {\n  animation: benos-pixel-status-dot-blink 1000ms steps(1) infinite;\n}\n\n@keyframes benos-pixel-status-dot-blink {\n  0% {\n    opacity: 1;\n  }\n  50%,\n  100% {\n    opacity: 0.25;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-pixel-status-dot--blink::before {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:12145d81807274911f6a5035381e573b969efe54bf3ef0c353ac60d1f1955299"
+    }
+  ]
+}

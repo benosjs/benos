@@ -1,0 +1,22 @@
+{
+  "name": "pixel-empty-state",
+  "title": "Pixel empty state",
+  "description": "A centred block with a title, a line of text and a button, for places with nothing in them yet.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-empty-state.css",
+      "target": "css/pixel-empty-state.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-empty-state.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

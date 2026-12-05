@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-stepped-divider",
+  "type": "registry:style",
+  "title": "Pixel stepped divider",
+  "description": "A decorative stepped edge to put between two sections, in a few colours and shapes.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-hero",
+    "pixel-wall"
+  ],
+  "files": [
+    {
+      "path": "pixel-stepped-divider.css",
+      "target": "css/pixel-stepped-divider.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Pixel divider ------------------------------------------------------------- */\n/*\n * A stepped edge to put between two sections. It is three rows of square blocks\n * drawn as repeating backgrounds: a solid bottom row, a middle row and a top row\n * with fewer blocks. The hard colour stops draw blocks, not shading. Set\n * --benos-pixel-stepped-divider-color to the colour of the section below and\n * --benos-pixel-stepped-divider-bg to the colour of the section above.\n */\n.benos-pixel-stepped-divider {\n  --benos-pixel-stepped-divider-size: 8px;\n  --benos-pixel-stepped-divider-color: var(--benos-pixel-ink);\n  --benos-pixel-stepped-divider-bg: transparent;\n\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  height: calc(var(--benos-pixel-stepped-divider-size) * 3);\n  margin: 0;\n  border: 0;\n  background-color: var(--benos-pixel-stepped-divider-bg);\n  /* Teeth: each one is three blocks wide at the base and one block wide on top. */\n  background-image:\n    linear-gradient(\n      to right,\n      transparent 50%,\n      var(--benos-pixel-stepped-divider-color) 50% 75%,\n      transparent 75%\n    ),\n    linear-gradient(to right, transparent 25%, var(--benos-pixel-stepped-divider-color) 25%),\n    linear-gradient(\n      var(--benos-pixel-stepped-divider-color),\n      var(--benos-pixel-stepped-divider-color)\n    );\n  background-position:\n    0 0,\n    0 var(--benos-pixel-stepped-divider-size),\n    0 calc(var(--benos-pixel-stepped-divider-size) * 2);\n  background-size:\n    calc(var(--benos-pixel-stepped-divider-size) * 4) var(--benos-pixel-stepped-divider-size),\n    calc(var(--benos-pixel-stepped-divider-size) * 4) var(--benos-pixel-stepped-divider-size),\n    100% var(--benos-pixel-stepped-divider-size);\n  background-repeat: repeat-x;\n}\n\n/* Scattered blocks that thin out towards the top, like a dither. */\n.benos-pixel-stepped-divider--dissolve {\n  background-image:\n    linear-gradient(\n      to right,\n      transparent 25%,\n      var(--benos-pixel-stepped-divider-color) 25% 50%,\n      transparent 50%\n    ),\n    linear-gradient(\n      to right,\n      var(--benos-pixel-stepped-divider-color) 25%,\n      transparent 25% 50%,\n      var(--benos-pixel-stepped-divider-color) 50% 75%,\n      transparent 75%\n    ),\n    linear-gradient(\n      var(--benos-pixel-stepped-divider-color),\n      var(--benos-pixel-stepped-divider-color)\n    );\n}\n\n/* Turns the edge upside down, for when the coloured section is above. */\n.benos-pixel-stepped-divider--flip {\n  transform: scaleY(-1);\n}\n\n.benos-pixel-stepped-divider--large {\n  --benos-pixel-stepped-divider-size: 16px;\n}\n\n.benos-pixel-stepped-divider--accent {\n  --benos-pixel-stepped-divider-color: var(--benos-pixel-accent);\n}\n\n.benos-pixel-stepped-divider--surface {\n  --benos-pixel-stepped-divider-color: var(--benos-pixel-surface);\n}\n\n.benos-pixel-stepped-divider--paper {\n  --benos-pixel-stepped-divider-color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-stepped-divider--on-ink {\n  --benos-pixel-stepped-divider-bg: var(--benos-pixel-ink);\n}\n",
+      "checksum": "sha256:b6139fbbbb67e7d8570f739c003e3f7a24fde8838bb27f6470fab70e707444cf"
+    }
+  ]
+}

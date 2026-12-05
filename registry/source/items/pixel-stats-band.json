@@ -1,0 +1,22 @@
+{
+  "name": "pixel-stats-band",
+  "title": "Pixel stats band",
+  "description": "A band of three or four big numbers, each with a short label.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-stats-band.css",
+      "target": "css/pixel-stats-band.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-stats-band.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

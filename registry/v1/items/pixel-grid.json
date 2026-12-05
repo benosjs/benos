@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-grid",
+  "type": "registry:style",
+  "title": "Pixel grid",
+  "description": "A grid that fits as many equal columns as the space allows, with a minimum column width.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-card"
+  ],
+  "files": [
+    {
+      "path": "pixel-grid.css",
+      "target": "css/pixel-grid.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Grid ---------------------------------------------------------------------- */\n/* Fits as many columns as there is room for. No column is narrower than --benos-pixel-grid-min. */\n.benos-pixel-grid {\n  display: grid;\n  grid-template-columns: repeat(\n    auto-fit,\n    minmax(min(var(--benos-pixel-grid-min, 160px), 100%), 1fr)\n  );\n  gap: var(--benos-pixel-grid-gap, 16px);\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-grid--small {\n  --benos-pixel-grid-gap: 8px;\n}\n",
+      "checksum": "sha256:e352b73aaf498a520152d7c2d6f9aaf79b04534cf18cfbc1ad1c23aa8b046217"
+    }
+  ]
+}

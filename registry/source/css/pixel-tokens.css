@@ -1,0 +1,31 @@
+/*
+ * Colours, sizes and fonts shared by every pixel component. Override these
+ * variables in your own stylesheet to restyle the whole set.
+ */
+
+:root {
+  --benos-pixel-ink: #1d1b26;
+  --benos-pixel-paper: #faf8f3;
+  --benos-pixel-surface: #ffffff;
+  --benos-pixel-muted: #6b6878;
+  --benos-pixel-accent: #d2431a;
+  --benos-pixel-on-accent: #ffffff;
+  --benos-pixel-danger: #b3261e;
+  --benos-pixel-success: #1f7a4a;
+  --benos-pixel-disabled: #c9c5ba;
+
+  --benos-pixel-border: 2px;
+  --benos-pixel-shadow: 4px;
+  --benos-pixel-font: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* Headings, buttons, labels, badges and tabs. Uses Pixelify Sans when the page
+     loads it, and falls back to --benos-pixel-font when it does not. */
+  --benos-pixel-font-display: 'Pixelify Sans', var(--benos-pixel-font);
+}
+
+/* Square corners everywhere. Browsers round some controls by default (text inputs
+   on phones, for one); this resets them. A component that wants a true circle sets
+   its own radius, which wins because its stylesheet comes later. */
+[class^='benos-pixel-'],
+[class*=' benos-pixel-'] {
+  border-radius: 0;
+}

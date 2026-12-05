@@ -1,0 +1,107 @@
+@import './pixel-tokens.css';
+
+/* --- Tree ---------------------------------------------------------------------- */
+/* A nested list. Folders are details elements, so they open and close on their own. */
+.benos-pixel-tree,
+.benos-pixel-tree__group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-tree {
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.benos-pixel-tree__group {
+  margin-left: 6px;
+  padding-left: 16px;
+}
+
+.benos-pixel-tree__item {
+  position: relative;
+}
+
+/* Connector lines: a short branch to each item, and a trunk that stops at the last one. */
+.benos-pixel-tree__group > .benos-pixel-tree__item::before,
+.benos-pixel-tree__group > .benos-pixel-tree__item::after {
+  content: '';
+  position: absolute;
+  left: -16px;
+  background: var(--benos-pixel-ink);
+}
+
+.benos-pixel-tree__group > .benos-pixel-tree__item::before {
+  top: 12px;
+  width: 12px;
+  height: var(--benos-pixel-border);
+}
+
+.benos-pixel-tree__group > .benos-pixel-tree__item::after {
+  top: 0;
+  bottom: 0;
+  width: var(--benos-pixel-border);
+}
+
+.benos-pixel-tree__group > .benos-pixel-tree__item:last-child::after {
+  bottom: auto;
+  height: 14px;
+}
+
+.benos-pixel-tree__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 6px;
+  color: var(--benos-pixel-ink);
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+
+.benos-pixel-tree__label::-webkit-details-marker {
+  display: none;
+}
+
+/* Folder labels get a small box that shows a plus when closed and a minus when open. */
+summary.benos-pixel-tree__label {
+  font-weight: 700;
+}
+
+summary.benos-pixel-tree__label::before {
+  content: '+';
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+details[open] > summary.benos-pixel-tree__label::before {
+  content: '-';
+}
+
+.benos-pixel-tree__label:hover {
+  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, transparent);
+}
+
+.benos-pixel-tree__label[aria-current] {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+}
+
+.benos-pixel-tree__label:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 0;
+}

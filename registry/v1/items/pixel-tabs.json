@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-tabs",
+  "type": "registry:component",
+  "title": "Pixel tabs",
+  "description": "Accessible tabs with the open tab joined to its panel, in the pixel style.",
+  "dependencies": [
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.7.0"
+    },
+    {
+      "name": "@zag-js/tabs",
+      "version": "1.44.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.7.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-tabs.tsx",
+      "target": "components/pixel-tabs.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createTabs } from '@benosjs/primitives/tabs'\nimport { mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\nimport type { TabsOptions } from '@benosjs/primitives/tabs'\n\nexport interface PixelTabsItem {\n  value: string\n  label: string\n  content: Child\n  disabled?: boolean\n}\n\nexport type PixelTabsProps = Pick<\n  TabsOptions,\n  | 'value'\n  | 'defaultValue'\n  | 'orientation'\n  | 'activationMode'\n  | 'loopFocus'\n  | 'dir'\n  | 'onValueChange'\n> & {\n  id?: string\n  class?: string\n  label: string\n  items: readonly PixelTabsItem[]\n  title?: string\n  'aria-label'?: string\n  'aria-labelledby'?: string\n  'aria-describedby'?: string\n  ref?: (element: HTMLDivElement) => void\n}\n\n/** Tabbed panels with tab roles and arrow-key navigation, in the pixel style. */\nexport function PixelTabs(props: PixelTabsProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      orientation: 'horizontal' as const,\n      activationMode: 'automatic' as const,\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'label',\n    'items',\n    'value',\n    'defaultValue',\n    'orientation',\n    'activationMode',\n    'loopFocus',\n    'dir',\n    'onValueChange',\n  ] as const)\n  const machine = createTabs(() => {\n    const defaultValue = local.defaultValue ?? local.items[0]?.value\n    return {\n      ...(local.id === undefined ? {} : { id: local.id }),\n      ...(local.value === undefined ? {} : { value: local.value }),\n      ...(defaultValue === undefined ? {} : { defaultValue }),\n      orientation: local.orientation,\n      activationMode: local.activationMode,\n      ...(local.loopFocus === undefined ? {} : { loopFocus: local.loopFocus }),\n      ...(local.dir === undefined ? {} : { dir: local.dir }),\n      ...(local.onValueChange === undefined ? {} : { onValueChange: local.onValueChange }),\n    }\n  })\n  const api = machine.api\n  const root = api().getRootProps()\n  const rootRef = root.ref as ((element: HTMLDivElement) => void) | undefined\n  const ref = (element: HTMLDivElement) => {\n    rootRef?.(element)\n    local.ref?.(element)\n  }\n  const labelId = `benos-pixel-tabs-label-${local.id ?? String(root.id)}`\n\n  return (\n    <div\n      {...root}\n      {...native}\n      id={local.id}\n      dir={local.dir}\n      class={['benos-pixel-tabs', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      <div class=\"benos-pixel-tabs__label\" id={labelId}>\n        {local.label}\n      </div>\n      <div\n        class=\"benos-pixel-tabs__list\"\n        aria-labelledby={labelId}\n        {...api().getListProps()}\n        dir={local.dir}\n      >\n        {local.items.map((item) => (\n          <button\n            class=\"benos-pixel-tabs__trigger\"\n            type=\"button\"\n            {...api().getTriggerProps({\n              value: item.value,\n              disabled: item.disabled,\n            })}\n            dir={local.dir}\n          >\n            {item.label}\n          </button>\n        ))}\n      </div>\n      {local.items.map((item) => (\n        <div\n          class=\"benos-pixel-tabs__panel\"\n          {...api().getContentProps({ value: item.value })}\n          dir={local.dir}\n        >\n          {item.content}\n        </div>\n      ))}\n    </div>\n  )\n}\n",
+      "checksum": "sha256:53c706c6defafc5687f5086fe10763a61e4114aaea64729b0dcd2a6450449e85"
+    },
+    {
+      "path": "pixel-tabs.css",
+      "target": "css/pixel-tabs.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Tabs ---------------------------------------------------------------------- */\n\n.benos-pixel-tabs {\n  display: flex;\n  flex-wrap: wrap;\n  color: var(--benos-pixel-ink);\n}\n\n.benos-pixel-tabs__label {\n  width: 100%;\n  margin-bottom: 8px;\n  font-family: var(--benos-pixel-font-display);\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.benos-pixel-tabs__list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0 4px;\n  min-width: 0;\n}\n\n.benos-pixel-tabs__trigger {\n  position: relative;\n  top: var(--benos-pixel-border);\n  padding: 6px 14px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n/* The open tab joins its panel: same fill, and no line between them. */\n.benos-pixel-tabs__trigger[data-selected] {\n  z-index: 1;\n  border-bottom-color: var(--benos-pixel-surface);\n  background: var(--benos-pixel-surface);\n}\n\n.benos-pixel-tabs__trigger:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-tabs__trigger[data-disabled] {\n  color: var(--benos-pixel-muted);\n  cursor: not-allowed;\n}\n\n.benos-pixel-tabs__panel {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 16px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.benos-pixel-tabs__panel[hidden] {\n  display: none;\n}\n\n/* Side tabs: the list runs down the left and the open tab joins the panel on its right. */\n.benos-pixel-tabs[data-orientation='vertical'] {\n  flex-wrap: nowrap;\n  align-items: flex-start;\n}\n\n.benos-pixel-tabs[data-orientation='vertical'] .benos-pixel-tabs__label {\n  display: none;\n}\n\n.benos-pixel-tabs[data-orientation='vertical'] .benos-pixel-tabs__list {\n  flex-direction: column;\n  flex-wrap: nowrap;\n  gap: 4px 0;\n}\n\n.benos-pixel-tabs[data-orientation='vertical'] .benos-pixel-tabs__trigger {\n  top: 0;\n  left: var(--benos-pixel-border);\n  text-align: start;\n}\n\n.benos-pixel-tabs[data-orientation='vertical'] .benos-pixel-tabs__trigger[data-selected] {\n  border-bottom-color: var(--benos-pixel-ink);\n  border-right-color: var(--benos-pixel-surface);\n}\n",
+      "checksum": "sha256:24f002c4f0db5015eb06131c1eb4fdc86d2db935839f2c6d77b61063566b4a63"
+    }
+  ]
+}

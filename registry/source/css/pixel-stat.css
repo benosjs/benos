@@ -1,0 +1,47 @@
+@import './pixel-tokens.css';
+
+/* --- Stat ---------------------------------------------------------------------- */
+.benos-pixel-stat {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 120px;
+  padding: 12px 16px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-stat__label {
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.benos-pixel-stat__value {
+  font-family: var(--benos-pixel-font);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.benos-pixel-stat__change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--benos-pixel-muted);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+}
+
+.benos-pixel-stat__change--up {
+  color: var(--benos-pixel-success);
+}
+
+.benos-pixel-stat__change--down {
+  color: var(--benos-pixel-danger);
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-checkbox-card",
+  "title": "Pixel checkbox card",
+  "description": "A card you can tick. Checked cards get an accent border and a tick in the corner.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-checkbox-card.css",
+      "target": "css/pixel-checkbox-card.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-checkbox-card.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

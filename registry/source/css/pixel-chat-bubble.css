@@ -1,0 +1,81 @@
+@import './pixel-tokens.css';
+
+/* --- Chat bubble --------------------------------------------------------------- */
+.benos-pixel-chat-bubble {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100% - 40px);
+  margin: 0 0 0 10px;
+  padding: 6px 10px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/*
+ * The tail is one 4px square with two copies made by box-shadow, which gives
+ * three squares in a stair shape at the bottom corner.
+ */
+.benos-pixel-chat-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: calc(var(--benos-pixel-border) * -1);
+  left: -6px;
+  width: 4px;
+  height: 4px;
+  background: var(--benos-pixel-ink);
+  box-shadow:
+    0 -4px 0 var(--benos-pixel-ink),
+    -4px 0 0 var(--benos-pixel-ink);
+}
+
+/* Outgoing messages sit on the right, in the accent colour, with the tail mirrored. */
+.benos-pixel-chat-bubble--out {
+  align-self: flex-end;
+  margin: 0 10px 0 auto;
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-chat-bubble--out::before {
+  right: -6px;
+  left: auto;
+  box-shadow:
+    0 -4px 0 var(--benos-pixel-ink),
+    4px 0 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-chat-bubble__name {
+  display: block;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.benos-pixel-chat-bubble__text {
+  margin: 0;
+}
+
+.benos-pixel-chat-bubble__time {
+  display: block;
+  margin-top: 2px;
+  color: color-mix(in srgb, currentColor 75%, transparent);
+  font-family: var(--benos-pixel-font);
+  font-size: 11px;
+}
+
+/* Wraps a conversation and puts space between the bubbles. */
+.benos-pixel-chat-bubble__thread {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

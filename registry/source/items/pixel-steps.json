@@ -1,0 +1,22 @@
+{
+  "name": "pixel-steps",
+  "title": "Pixel steps",
+  "description": "A numbered \"how it works\" sequence with a number tile, title and text for each step.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-steps.css",
+      "target": "css/pixel-steps.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-steps.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

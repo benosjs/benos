@@ -1,0 +1,44 @@
+@import './pixel-tokens.css';
+
+/* --- Pin input --------------------------------------------------------------- */
+/* One box per character. Moving on to the next box as you type needs a script. */
+.benos-pixel-pin-input {
+  display: flex;
+  gap: 8px;
+}
+
+.benos-pixel-pin-input__box {
+  flex: 0 1 40px;
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-radius: 0;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.benos-pixel-pin-input__box::placeholder {
+  color: var(--benos-pixel-disabled);
+}
+
+.benos-pixel-pin-input__box:focus {
+  outline: none;
+  border-color: var(--benos-pixel-accent);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);
+}
+
+.benos-pixel-pin-input__box:disabled {
+  border-color: var(--benos-pixel-muted);
+  background: var(--benos-pixel-disabled);
+  color: var(--benos-pixel-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}

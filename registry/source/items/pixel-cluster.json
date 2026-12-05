@@ -1,0 +1,22 @@
+{
+  "name": "pixel-cluster",
+  "title": "Pixel cluster",
+  "description": "A row that wraps onto new lines, for groups of buttons or tags.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-badge", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-cluster.css",
+      "target": "css/pixel-cluster.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-cluster.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

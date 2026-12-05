@@ -1,0 +1,22 @@
+{
+  "name": "pixel-stack",
+  "title": "Pixel stack",
+  "description": "Puts its children in a column with an even gap between them.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-badge", "pixel-card"],
+  "files": [
+    {
+      "path": "pixel-stack.css",
+      "target": "css/pixel-stack.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-stack.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

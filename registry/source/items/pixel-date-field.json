@@ -1,0 +1,22 @@
+{
+  "name": "pixel-date-field",
+  "title": "Pixel date field",
+  "description": "A date input styled to match the text input.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-input"],
+  "files": [
+    {
+      "path": "pixel-date-field.css",
+      "target": "css/pixel-date-field.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-date-field.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

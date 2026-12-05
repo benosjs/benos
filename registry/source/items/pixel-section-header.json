@@ -1,0 +1,22 @@
+{
+  "name": "pixel-section-header",
+  "title": "Pixel section header",
+  "description": "A heading with a small label above it and an optional action on the right.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-button"],
+  "files": [
+    {
+      "path": "pixel-section-header.css",
+      "target": "css/pixel-section-header.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-section-header.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

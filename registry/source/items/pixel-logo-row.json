@@ -1,0 +1,22 @@
+{
+  "name": "pixel-logo-row",
+  "title": "Pixel logo row",
+  "description": "A row of evenly spaced name tiles under a small label, such as \"Trusted by\".",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-logo-row.css",
+      "target": "css/pixel-logo-row.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-logo-row.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-toc",
+  "title": "Pixel table of contents",
+  "description": "An \"on this page\" list of section links with nested levels and a current item.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-toc.css",
+      "target": "css/pixel-toc.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-toc.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

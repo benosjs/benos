@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-breadcrumb",
+  "type": "registry:style",
+  "title": "Pixel breadcrumb",
+  "description": "A trail of links showing where the current page sits. The last item is the page itself.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-breadcrumb.css",
+      "target": "css/pixel-breadcrumb.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Breadcrumb ---------------------------------------------------------------- */\n.benos-pixel-breadcrumb {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 8px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n.benos-pixel-breadcrumb__item {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n\n/* The separator is a stepped chevron, cut out of a small block with clip-path. */\n.benos-pixel-breadcrumb__item + .benos-pixel-breadcrumb__item::before {\n  content: '';\n  flex-shrink: 0;\n  width: 6px;\n  height: 10px;\n  background: var(--benos-pixel-muted);\n  clip-path: polygon(\n    0 0,\n    2px 0,\n    2px 2px,\n    4px 2px,\n    4px 4px,\n    6px 4px,\n    6px 6px,\n    4px 6px,\n    4px 8px,\n    2px 8px,\n    2px 10px,\n    0 10px,\n    0 8px,\n    2px 8px,\n    2px 6px,\n    4px 6px,\n    4px 4px,\n    2px 4px,\n    2px 2px,\n    0 2px\n  );\n}\n\n/* A plain slash instead of the chevron. */\n.benos-pixel-breadcrumb--slash\n  .benos-pixel-breadcrumb__item\n  + .benos-pixel-breadcrumb__item::before {\n  content: '/';\n  width: auto;\n  height: auto;\n  background: none;\n  color: var(--benos-pixel-muted);\n  clip-path: none;\n}\n\n.benos-pixel-breadcrumb__link {\n  color: var(--benos-pixel-ink);\n  text-decoration: underline;\n  text-decoration-thickness: 2px;\n  text-underline-offset: 3px;\n}\n\n.benos-pixel-breadcrumb__link:hover {\n  color: var(--benos-pixel-accent);\n}\n\n.benos-pixel-breadcrumb__link:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-breadcrumb__current {\n  color: var(--benos-pixel-muted);\n  font-weight: 700;\n}\n",
+      "checksum": "sha256:23498ffe402360ace33428d2cb0c21f12e8d6ffede0ae17f954562dd4faaa74d"
+    }
+  ]
+}

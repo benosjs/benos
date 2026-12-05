@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-date-field",
+  "type": "registry:style",
+  "title": "Pixel date field",
+  "description": "A date input styled to match the text input.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-input"
+  ],
+  "files": [
+    {
+      "path": "pixel-date-field.css",
+      "target": "css/pixel-date-field.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n@import './pixel-input.css';\n\n/* --- Date field -------------------------------------------------------------- */\n/* A date input made to match .benos-pixel-input. The calendar button stays the browser's own. */\n.benos-pixel-date-field {\n  display: block;\n  box-sizing: border-box;\n  width: 100%;\n  min-height: 40px;\n  padding: 8px 10px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  border-radius: 0;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.4;\n  -webkit-appearance: none;\n  appearance: none;\n}\n\n.benos-pixel-date-field::-webkit-calendar-picker-indicator {\n  cursor: pointer;\n}\n\n.benos-pixel-date-field::-webkit-date-and-time-value {\n  text-align: left;\n}\n\n.benos-pixel-date-field:focus {\n  outline: none;\n  border-color: var(--benos-pixel-accent);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-date-field[aria-invalid='true'] {\n  border-color: var(--benos-pixel-danger);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-danger);\n}\n\n.benos-pixel-date-field:disabled {\n  border-color: var(--benos-pixel-muted);\n  background: var(--benos-pixel-disabled);\n  color: var(--benos-pixel-muted);\n  box-shadow: none;\n  cursor: not-allowed;\n}\n",
+      "checksum": "sha256:c245346ee6752ca6bc9298ab3af6eedc870089881fa93a0d28884df694b7b5d4"
+    }
+  ]
+}

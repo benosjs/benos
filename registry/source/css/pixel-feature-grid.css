@@ -1,0 +1,52 @@
+@import './pixel-tokens.css';
+
+/* --- Feature grid -------------------------------------------------------------- */
+/* As many columns as fit. Each item puts its icon tile on the left and its title
+   and text on the right. */
+.benos-pixel-feature-grid {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 16px 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benos-pixel-feature-grid__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 2px 12px;
+}
+
+.benos-pixel-feature-grid__icon {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+  box-shadow: 2px 2px 0 var(--benos-pixel-ink);
+  font-size: 16px;
+}
+
+.benos-pixel-feature-grid__title {
+  margin: 0;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.benos-pixel-feature-grid__text {
+  margin: 0;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-size: 13px;
+  line-height: 1.45;
+}

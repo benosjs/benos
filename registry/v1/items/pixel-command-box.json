@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-command-box",
+  "type": "registry:style",
+  "title": "Pixel command box",
+  "description": "The look of a command palette: a search input above a list of results with key hints.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-command-box.css",
+      "target": "css/pixel-command-box.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Command box --------------------------------------------------------------- */\n/* The look of a command palette: a search input joined to a list of results. */\n.benos-pixel-command-box {\n  box-sizing: border-box;\n  width: 100%;\n  max-width: 360px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-command-box__input {\n  display: block;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0;\n  border-bottom: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  appearance: none;\n  background: var(--benos-pixel-paper);\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 14px;\n  line-height: 1.4;\n}\n\n.benos-pixel-command-box__input::placeholder {\n  color: var(--benos-pixel-muted);\n}\n\n.benos-pixel-command-box__input:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: -2px;\n}\n\n.benos-pixel-command-box__list {\n  margin: 0;\n  padding: 4px;\n  list-style: none;\n}\n\n.benos-pixel-command-box__item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 5px 8px;\n  border: 0;\n  background: none;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: left;\n  text-decoration: none;\n  cursor: pointer;\n}\n\n.benos-pixel-command-box__item:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, transparent);\n}\n\n/* The result that Enter would run. */\n.benos-pixel-command-box__item--active,\n.benos-pixel-command-box__item--active:hover {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-command-box__item:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: -2px;\n}\n\n.benos-pixel-command-box__hint {\n  flex-shrink: 0;\n  padding: 0 5px;\n  border: 1px solid currentColor;\n  font-family: var(--benos-pixel-font);\n  font-size: 11px;\n  font-weight: 400;\n  line-height: 1.5;\n  white-space: nowrap;\n}\n",
+      "checksum": "sha256:0317422dc3b936d7bfe21afff223c513041c092bbeea14d19ee744dc09d58f5d"
+    }
+  ]
+}

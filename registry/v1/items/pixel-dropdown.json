@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-dropdown",
+  "type": "registry:style",
+  "title": "Pixel dropdown",
+  "description": "A button that opens a small menu panel below it. Built on details and summary.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-dropdown.css",
+      "target": "css/pixel-dropdown.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Dropdown ------------------------------------------------------------------ */\n/* Built on details and summary, so it opens and closes without a script. */\n.benos-pixel-dropdown {\n  position: relative;\n  display: inline-block;\n}\n\n.benos-pixel-dropdown__toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  padding: 8px 14px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  list-style: none;\n  cursor: pointer;\n  user-select: none;\n}\n\n.benos-pixel-dropdown__toggle::-webkit-details-marker {\n  display: none;\n}\n\n/* A stepped arrow that points down, and up while the panel is open. */\n.benos-pixel-dropdown__toggle::after {\n  content: '';\n  width: 10px;\n  height: 6px;\n  background: currentColor;\n  clip-path: polygon(\n    0 0,\n    10px 0,\n    10px 2px,\n    8px 2px,\n    8px 4px,\n    6px 4px,\n    6px 6px,\n    4px 6px,\n    4px 4px,\n    2px 4px,\n    2px 2px,\n    0 2px\n  );\n}\n\n.benos-pixel-dropdown[open] > .benos-pixel-dropdown__toggle::after {\n  transform: scaleY(-1);\n}\n\n.benos-pixel-dropdown__toggle:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n.benos-pixel-dropdown__panel {\n  position: absolute;\n  top: calc(100% + 8px);\n  left: 0;\n  z-index: 10;\n  box-sizing: border-box;\n  min-width: 160px;\n  margin: 0;\n  padding: 4px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n  list-style: none;\n}\n\n/* Lines the panel up with the right edge of the button instead. */\n.benos-pixel-dropdown--end .benos-pixel-dropdown__panel {\n  right: 0;\n  left: auto;\n}\n\n.benos-pixel-dropdown__item {\n  display: block;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 6px 10px;\n  border: 0;\n  background: none;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: left;\n  text-decoration: none;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.benos-pixel-dropdown__item:hover {\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n}\n\n.benos-pixel-dropdown__item:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: -2px;\n}\n",
+      "checksum": "sha256:a0f138dcd2733edccd3e306d754d232da4c1f3a5ae335151193be7c622441555"
+    }
+  ]
+}

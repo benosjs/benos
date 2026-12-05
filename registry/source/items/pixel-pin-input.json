@@ -1,0 +1,22 @@
+{
+  "name": "pixel-pin-input",
+  "title": "Pixel pin input",
+  "description": "A row of single-character boxes for a short code.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-pin-input.css",
+      "target": "css/pixel-pin-input.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-pin-input.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

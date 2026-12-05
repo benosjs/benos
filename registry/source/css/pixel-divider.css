@@ -1,0 +1,37 @@
+@import './pixel-tokens.css';
+
+/* --- Divider ------------------------------------------------------------------- */
+/* Use on an <hr>. The labelled variant goes on a <div role="separator"> with text inside. */
+.benos-pixel-divider {
+  box-sizing: border-box;
+  height: var(--benos-pixel-border);
+  margin: 16px 0;
+  border: 0;
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-ink);
+}
+
+/* Square dashes with hard edges, drawn as a repeating strip. */
+.benos-pixel-divider--dashed {
+  background: repeating-linear-gradient(90deg, var(--benos-pixel-ink) 0 8px, transparent 8px 12px);
+}
+
+.benos-pixel-divider--labelled {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: auto;
+  background: none;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.benos-pixel-divider--labelled::before,
+.benos-pixel-divider--labelled::after {
+  content: '';
+  flex: 1;
+  height: var(--benos-pixel-border);
+  background: var(--benos-pixel-ink);
+}

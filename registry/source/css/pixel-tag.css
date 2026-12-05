@@ -1,0 +1,38 @@
+@import './pixel-tokens.css';
+
+/* --- Tag ----------------------------------------------------------------------- */
+/* Flat and light, for categories. The text is a darkened version of the tint. */
+.benos-pixel-tag {
+  --benos-pixel-tag-color: var(--benos-pixel-ink);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--benos-pixel-tag-color) 14%, transparent);
+  color: color-mix(in srgb, var(--benos-pixel-tag-color) 75%, var(--benos-pixel-ink));
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.benos-pixel-tag--accent {
+  --benos-pixel-tag-color: var(--benos-pixel-accent);
+}
+
+.benos-pixel-tag--success {
+  --benos-pixel-tag-color: var(--benos-pixel-success);
+}
+
+.benos-pixel-tag--danger {
+  --benos-pixel-tag-color: var(--benos-pixel-danger);
+}
+
+.benos-pixel-tag__dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--benos-pixel-tag-color);
+}

@@ -1,0 +1,36 @@
+@import './pixel-input.css';
+
+/* --- Select -------------------------------------------------------------------- */
+
+.benos-pixel-select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 36px 8px 10px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-radius: 0;
+  /* A stepped pixel arrow, drawn as an inline image. */
+  background: var(--benos-pixel-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%231d1b26' d='M0 0h10v2H0zM2 2h6v2H2zM4 4h2v2H4z'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 14px;
+  line-height: 1.4;
+  appearance: none;
+  cursor: pointer;
+}
+
+.benos-pixel-select:focus {
+  outline: none;
+  border-color: var(--benos-pixel-accent);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);
+}
+
+.benos-pixel-select:disabled {
+  background-color: var(--benos-pixel-disabled);
+  color: var(--benos-pixel-muted);
+  border-color: var(--benos-pixel-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}

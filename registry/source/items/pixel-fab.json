@@ -1,0 +1,22 @@
+{
+  "name": "pixel-fab",
+  "title": "Pixel floating action button",
+  "description": "A large square button for the one main action on a screen, usually pinned to a corner.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-fab.css",
+      "target": "css/pixel-fab.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-fab.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

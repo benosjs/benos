@@ -1,0 +1,56 @@
+@import './pixel-tokens.css';
+
+/* --- Tooltip ------------------------------------------------------------------- */
+/* Wrap the trigger and the tip together. The tip shows on hover and on keyboard focus. */
+.benos-pixel-tooltip {
+  position: relative;
+  display: inline-block;
+}
+
+.benos-pixel-tooltip__tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 10;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 200px;
+  padding: 4px 8px;
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The pointer is a small square that joins the tip to the trigger. */
+.benos-pixel-tooltip__tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 6px;
+  height: 4px;
+  margin-left: -3px;
+  background: var(--benos-pixel-ink);
+}
+
+.benos-pixel-tooltip:hover .benos-pixel-tooltip__tip,
+.benos-pixel-tooltip:focus-within .benos-pixel-tooltip__tip,
+.benos-pixel-tooltip--open .benos-pixel-tooltip__tip {
+  visibility: visible;
+}
+
+.benos-pixel-tooltip--bottom .benos-pixel-tooltip__tip {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+.benos-pixel-tooltip--bottom .benos-pixel-tooltip__tip::after {
+  top: auto;
+  bottom: 100%;
+}

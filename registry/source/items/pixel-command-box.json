@@ -1,0 +1,22 @@
+{
+  "name": "pixel-command-box",
+  "title": "Pixel command box",
+  "description": "The look of a command palette: a search input above a list of results with key hints.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-command-box.css",
+      "target": "css/pixel-command-box.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-command-box.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

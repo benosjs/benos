@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-inventory",
+  "type": "registry:style",
+  "title": "Pixel inventory",
+  "description": "A grid of square item slots. Slots can be filled, empty or selected.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-inventory.css",
+      "target": "css/pixel-inventory.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Inventory ----------------------------------------------------------------- */\n/* The dark background shows through the gaps and draws the grid lines. */\n.benos-pixel-inventory {\n  display: inline-grid;\n  grid-template-columns: repeat(var(--benos-pixel-inventory-columns, 4), 40px);\n  gap: var(--benos-pixel-border);\n  margin: 0;\n  padding: var(--benos-pixel-border);\n  list-style: none;\n  background: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-inventory__slot {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: 40px;\n  height: 40px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-size: 20px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.benos-pixel-inventory__slot:hover {\n  background: color-mix(in srgb, var(--benos-pixel-accent) 15%, var(--benos-pixel-surface));\n}\n\n.benos-pixel-inventory__slot--empty {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 10%, var(--benos-pixel-surface));\n}\n\n.benos-pixel-inventory__slot--selected,\n.benos-pixel-inventory__slot[aria-pressed='true'] {\n  box-shadow: inset 0 0 0 3px var(--benos-pixel-accent);\n}\n\n.benos-pixel-inventory__slot:focus-visible {\n  position: relative;\n  z-index: 1;\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n",
+      "checksum": "sha256:5ac8061f2e979d7760bf475a013eed03d18572b6613eea9cf301a6f674f8d520"
+    }
+  ]
+}

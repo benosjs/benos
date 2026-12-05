@@ -1,0 +1,45 @@
+@import './pixel-tokens.css';
+
+/* --- Callout ------------------------------------------------------------------- */
+/* A note box. The label sits half over the top edge, so the box needs room above it. */
+.benos-pixel-callout {
+  position: relative;
+  box-sizing: border-box;
+  margin-top: 12px;
+  padding: 18px 14px 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.benos-pixel-callout__label {
+  position: absolute;
+  top: -13px;
+  left: 10px;
+  padding: 1px 8px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-paper);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.benos-pixel-callout__text {
+  margin: 0;
+  font-size: 13px;
+}
+
+.benos-pixel-callout--tip .benos-pixel-callout__label {
+  background: var(--benos-pixel-success);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-callout--warning .benos-pixel-callout__label {
+  background: var(--benos-pixel-danger);
+  color: var(--benos-pixel-on-accent);
+}

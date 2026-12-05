@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-avatar-group",
+  "type": "registry:style",
+  "title": "Pixel avatar group",
+  "description": "A row of overlapping avatars, with a tile at the end that counts the ones not shown.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-avatar"
+  ],
+  "files": [
+    {
+      "path": "pixel-avatar-group.css",
+      "target": "css/pixel-avatar-group.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Avatar group -------------------------------------------------------------- */\n/* Each avatar slides over the one before it. The padding makes up for the first one. */\n.benos-pixel-avatar-group {\n  display: inline-flex;\n  align-items: center;\n  margin: 0;\n  padding: 0 0 0 10px;\n  list-style: none;\n}\n\n.benos-pixel-avatar-group > * {\n  margin-left: -10px;\n}\n\n/* The tile that says how many more there are. Use it together with benos-pixel-avatar. */\n.benos-pixel-avatar-group__more {\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n}\n",
+      "checksum": "sha256:2bf8a1dbf4b570247d3bd22a18d4f147115fac1f2c93bb9c352403b46c5d6647"
+    }
+  ]
+}

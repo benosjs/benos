@@ -1,0 +1,39 @@
+@import './pixel-tokens.css';
+
+/* --- Key hint ------------------------------------------------------------------ */
+.benos-pixel-key-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--benos-pixel-ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* The shadow only drops straight down, so the cap looks like a raised key. */
+.benos-pixel-key-hint__key {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 24px;
+  margin-bottom: 3px;
+  padding: 1px 6px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: 0 3px 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.benos-pixel-key-hint__label {
+  font-family: var(--benos-pixel-font-display);
+  font-weight: 600;
+}
+
+.benos-pixel-key-hint--muted {
+  color: var(--benos-pixel-muted);
+}

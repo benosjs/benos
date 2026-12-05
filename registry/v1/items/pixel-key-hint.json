@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-key-hint",
+  "type": "registry:style",
+  "title": "Pixel key hint",
+  "description": "A short control hint that pairs a key cap with an action, like \"Press A to jump\".",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-key-hint.css",
+      "target": "css/pixel-key-hint.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Key hint ------------------------------------------------------------------ */\n.benos-pixel-key-hint {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--benos-pixel-ink);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n/* The shadow only drops straight down, so the cap looks like a raised key. */\n.benos-pixel-key-hint__key {\n  display: inline-block;\n  box-sizing: border-box;\n  min-width: 24px;\n  margin-bottom: 3px;\n  padding: 1px 6px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: 0 3px 0 var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font);\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1.4;\n  text-align: center;\n  white-space: nowrap;\n}\n\n.benos-pixel-key-hint__label {\n  font-family: var(--benos-pixel-font-display);\n  font-weight: 600;\n}\n\n.benos-pixel-key-hint--muted {\n  color: var(--benos-pixel-muted);\n}\n",
+      "checksum": "sha256:70551ea5e9e0813c85f0e9e32d6ab946de950dc0e39f47e34f51c6b6f8bc719e"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pixel-breadcrumb",
+  "title": "Pixel breadcrumb",
+  "description": "A trail of links showing where the current page sits. The last item is the page itself.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-breadcrumb.css",
+      "target": "css/pixel-breadcrumb.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-breadcrumb.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

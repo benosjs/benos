@@ -1,0 +1,81 @@
+@import './pixel-tokens.css';
+
+/* --- Window -------------------------------------------------------------------- */
+.benos-pixel-window {
+  box-sizing: border-box;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-window__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  border-bottom: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, var(--benos-pixel-surface));
+}
+
+.benos-pixel-window__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.benos-pixel-window__controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+/* Square buttons. The symbol is plain text, so each button needs an aria-label. */
+.benos-pixel-window__control {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.benos-pixel-window__control:hover {
+  background: var(--benos-pixel-ink);
+  color: var(--benos-pixel-surface);
+}
+
+.benos-pixel-window__control:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-window__body {
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.benos-pixel-window__body > :first-child {
+  margin-top: 0;
+}
+
+.benos-pixel-window__body > :last-child {
+  margin-bottom: 0;
+}

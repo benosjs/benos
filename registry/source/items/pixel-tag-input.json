@@ -1,0 +1,22 @@
+{
+  "name": "pixel-tag-input",
+  "title": "Pixel tag input",
+  "description": "A box that looks like one input, holding chips followed by a text input.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon", "pixel-input"],
+  "files": [
+    {
+      "path": "pixel-tag-input.css",
+      "target": "css/pixel-tag-input.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-tag-input.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

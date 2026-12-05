@@ -1,0 +1,22 @@
+{
+  "name": "pixel-team",
+  "title": "Pixel team",
+  "description": "A grid of people cards, each with an initials tile, a name and a role.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens"],
+  "files": [
+    {
+      "path": "pixel-team.css",
+      "target": "css/pixel-team.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-team.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

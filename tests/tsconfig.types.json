@@ -31,6 +31,7 @@
     "./ui-batch2.types.ts",
     "./ui-batch3.types.ts",
     "./ui-batch4.types.ts",
+    "./ui-pixel.types.tsx",
     "../registry/source/components/*.tsx"
   ]
 }

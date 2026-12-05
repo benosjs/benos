@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-navbar",
+  "type": "registry:style",
+  "title": "Pixel navbar",
+  "description": "A top bar with a brand on the left and page links on the right.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens",
+    "pixel-icon"
+  ],
+  "files": [
+    {
+      "path": "pixel-navbar.css",
+      "target": "css/pixel-navbar.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/*\n * Navigation components: bars, menus, trails and trees for moving around a site.\n * Part of the kit. Uses the --benos-pixel-* variables defined in kit.css.\n */\n/* --- Navbar -------------------------------------------------------------------- */\n/* A top bar. The brand sits on the left and the links are pushed to the right. */\n.benos-pixel-navbar {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 4px 12px;\n  box-sizing: border-box;\n  padding: 6px 12px;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-surface);\n  color: var(--benos-pixel-ink);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);\n}\n\n.benos-pixel-navbar__brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 16px;\n  font-weight: 700;\n  line-height: 1.4;\n  text-decoration: none;\n}\n\n.benos-pixel-navbar__links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.benos-pixel-navbar__link {\n  display: block;\n  padding: 4px 6px;\n  color: var(--benos-pixel-ink);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-decoration: none;\n}\n\n.benos-pixel-navbar__link:hover {\n  background: color-mix(in srgb, var(--benos-pixel-ink) 12%, transparent);\n}\n\n/* The current page gets a thick accent bar under its link. */\n.benos-pixel-navbar__link[aria-current='page'] {\n  box-shadow: inset 0 -4px 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-navbar__brand:focus-visible,\n.benos-pixel-navbar__link:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n",
+      "checksum": "sha256:a9bc07f2ae109bb60ca650f9d596811892966406e1735690149347ec034990d8"
+    }
+  ]
+}

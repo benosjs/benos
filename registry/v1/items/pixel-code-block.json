@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "pixel-code-block",
+  "type": "registry:style",
+  "title": "Pixel code block",
+  "description": "A dark block for code, with an optional title bar and line numbers.",
+  "dependencies": [],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ],
+  "registryDependencies": [
+    "pixel-tokens"
+  ],
+  "files": [
+    {
+      "path": "pixel-code-block.css",
+      "target": "css/pixel-code-block.css",
+      "contentType": "text/css",
+      "content": "@import './pixel-tokens.css';\n\n/* --- Code block ---------------------------------------------------------------- */\n.benos-pixel-code-block {\n  box-sizing: border-box;\n  width: 100%;\n  min-width: 0;\n  margin: 0;\n  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);\n  background: var(--benos-pixel-ink);\n  color: var(--benos-pixel-paper);\n  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);\n}\n\n.benos-pixel-code-block__title {\n  padding: 4px 12px;\n  border-bottom: var(--benos-pixel-border) solid\n    color-mix(in srgb, var(--benos-pixel-paper) 25%, transparent);\n  background: color-mix(in srgb, var(--benos-pixel-paper) 10%, transparent);\n  font-family: var(--benos-pixel-font-display);\n  font-size: 12px;\n  font-weight: 600;\n}\n\n/* Long lines scroll sideways instead of wrapping. */\n.benos-pixel-code-block__body {\n  margin: 0;\n  padding: 10px 12px;\n  overflow-x: auto;\n  font-family: var(--benos-pixel-font);\n  font-size: 13px;\n  line-height: 1.5;\n  tab-size: 2;\n  white-space: pre;\n}\n\n.benos-pixel-code-block__body code {\n  font-family: inherit;\n  font-size: inherit;\n}\n\n.benos-pixel-code-block__body:focus-visible {\n  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);\n  outline-offset: 2px;\n}\n\n/*\n * Line numbers: wrap each line in a benos-pixel-code-block__line span. A CSS counter\n * numbers them. The spans are blocks, so the line breaks between them are\n * collapsed to avoid blank lines.\n */\n.benos-pixel-code-block--numbered .benos-pixel-code-block__body {\n  counter-reset: benos-pixel-code-block-line;\n  white-space: normal;\n}\n\n.benos-pixel-code-block--numbered .benos-pixel-code-block__body code {\n  display: block;\n  width: max-content;\n  min-width: 100%;\n}\n\n.benos-pixel-code-block__line {\n  display: block;\n  white-space: pre;\n}\n\n.benos-pixel-code-block--numbered .benos-pixel-code-block__line::before {\n  content: counter(benos-pixel-code-block-line);\n  counter-increment: benos-pixel-code-block-line;\n  display: inline-block;\n  width: 2ch;\n  margin-right: 12px;\n  color: color-mix(in srgb, var(--benos-pixel-paper) 55%, transparent);\n  text-align: right;\n  user-select: none;\n}\n",
+      "checksum": "sha256:67ca69da15e531df2d892257ea4c041e781f4800cc01b777b8a3a5ce25d6f3f4"
+    }
+  ]
+}

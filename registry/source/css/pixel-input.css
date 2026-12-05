@@ -1,0 +1,69 @@
+@import './pixel-tokens.css';
+
+/* --- Input --------------------------------------------------------------------- */
+
+.benos-pixel-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.benos-pixel-label {
+  color: var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.benos-pixel-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-radius: 0;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.benos-pixel-input::placeholder {
+  color: var(--benos-pixel-muted);
+}
+
+.benos-pixel-input:focus {
+  outline: none;
+  border-color: var(--benos-pixel-accent);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-accent);
+}
+
+.benos-pixel-input--invalid,
+.benos-pixel-input[aria-invalid='true'] {
+  border-color: var(--benos-pixel-danger);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-danger);
+}
+
+.benos-pixel-input:disabled {
+  background: var(--benos-pixel-disabled);
+  color: var(--benos-pixel-muted);
+  border-color: var(--benos-pixel-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.benos-pixel-hint {
+  color: var(--benos-pixel-muted);
+  font-size: 12px;
+}
+
+.benos-pixel-hint--error {
+  color: var(--benos-pixel-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-button {
+    transition: none;
+  }
+}

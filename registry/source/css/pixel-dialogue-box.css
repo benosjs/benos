@@ -1,0 +1,65 @@
+@import './pixel-tokens.css';
+
+/* --- Dialogue box -------------------------------------------------------------- */
+/* The name tab sits on the top edge of the box and overlaps its border by one line. */
+.benos-pixel-dialogue-box {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  color: var(--benos-pixel-ink);
+}
+
+.benos-pixel-dialogue-box__name {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin: 0 0 calc(var(--benos-pixel-border) * -1) 12px;
+  padding: 2px 10px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.benos-pixel-dialogue-box__body {
+  position: relative;
+  box-sizing: border-box;
+  padding: 12px 28px 16px 12px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  background: var(--benos-pixel-surface);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-dialogue-box__text {
+  margin: 0;
+  font-family: var(--benos-pixel-font);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* The arrow blinks on and off in two hard steps. */
+.benos-pixel-dialogue-box__next {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  display: inline-flex;
+  color: var(--benos-pixel-accent);
+  font-size: 12px;
+  line-height: 1;
+  animation: benos-pixel-dialogue-box-blink 1s steps(1) infinite;
+}
+
+@keyframes benos-pixel-dialogue-box-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-dialogue-box__next {
+    animation: none;
+  }
+}

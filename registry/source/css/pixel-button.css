@@ -1,0 +1,87 @@
+@import './pixel-tokens.css';
+
+/* --- Button -------------------------------------------------------------------- */
+
+.benos-pixel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  border: var(--benos-pixel-border) solid var(--benos-pixel-ink);
+  border-radius: 0;
+  background: var(--benos-pixel-surface);
+  color: var(--benos-pixel-ink);
+  box-shadow: var(--benos-pixel-shadow) var(--benos-pixel-shadow) 0 var(--benos-pixel-ink);
+  font-family: var(--benos-pixel-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 60ms linear,
+    box-shadow 60ms linear;
+}
+
+.benos-pixel-button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: calc(var(--benos-pixel-shadow) + 1px) calc(var(--benos-pixel-shadow) + 1px) 0
+    var(--benos-pixel-ink);
+}
+
+/* Pressing pushes the button into its shadow. */
+.benos-pixel-button:active {
+  transform: translate(var(--benos-pixel-shadow), var(--benos-pixel-shadow));
+  box-shadow: 0 0 0 var(--benos-pixel-ink);
+}
+
+.benos-pixel-button:focus-visible {
+  outline: var(--benos-pixel-border) solid var(--benos-pixel-accent);
+  outline-offset: 2px;
+}
+
+.benos-pixel-button--primary {
+  background: var(--benos-pixel-accent);
+  color: var(--benos-pixel-on-accent);
+}
+
+.benos-pixel-button--ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+.benos-pixel-button--ghost:hover,
+.benos-pixel-button--ghost:active {
+  transform: none;
+  box-shadow: none;
+  background: var(--benos-pixel-surface);
+}
+
+.benos-pixel-button--small {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.benos-pixel-button--large {
+  padding: 12px 24px;
+  font-size: 16px;
+}
+
+.benos-pixel-button:disabled,
+.benos-pixel-button[aria-disabled='true'] {
+  background: var(--benos-pixel-disabled);
+  color: var(--benos-pixel-muted);
+  border-color: var(--benos-pixel-muted);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pixel-button {
+    transition: none;
+  }
+}

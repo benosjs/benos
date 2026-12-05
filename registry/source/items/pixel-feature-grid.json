@@ -1,0 +1,22 @@
+{
+  "name": "pixel-feature-grid",
+  "title": "Pixel feature grid",
+  "description": "A grid of features, each with an icon tile, a title and a line of text.",
+  "type": "registry:style",
+  "dependencies": [],
+  "registryDependencies": ["pixel-tokens", "pixel-icon"],
+  "files": [
+    {
+      "path": "pixel-feature-grid.css",
+      "target": "css/pixel-feature-grid.css",
+      "contentType": "text/css",
+      "sourceFile": "css/pixel-feature-grid.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

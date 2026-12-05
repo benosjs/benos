@@ -1,0 +1,22 @@
+{
+  "name": "pixel-radio",
+  "title": "Pixel radio",
+  "description": "A square radio button for picking one option from a group.",
+  "type": "registry:component",
+  "dependencies": [],
+  "registryDependencies": ["pixel-choice"],
+  "files": [
+    {
+      "path": "pixel-radio.tsx",
+      "target": "components/pixel-radio.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/pixel-radio.tsx"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.7.0"
+    }
+  ]
+}

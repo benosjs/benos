@@ -1,0 +1,26 @@
+@import './pixel-tokens.css';
+
+/* --- Container ----------------------------------------------------------------- */
+.benos-pixel-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--benos-pixel-container-max, 960px);
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: 16px;
+  padding-left: 16px;
+}
+
+.benos-pixel-container--narrow {
+  --benos-pixel-container-max: 640px;
+}
+
+.benos-pixel-container--wide {
+  --benos-pixel-container-max: 1200px;
+}
+
+/* A dashed outline for checking a layout. It takes up no space. */
+.benos-pixel-container--outlined {
+  outline: var(--benos-pixel-border) dashed var(--benos-pixel-muted);
+  outline-offset: calc(var(--benos-pixel-border) * -1);
+}
