@@ -1,6 +1,6 @@
 {
   "name": "@benosjs/pixel",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "private": true,
   "description": "Pixel art for Benos: a text sprite format, a renderer, generators and a sprite set.",
   "repository": {
