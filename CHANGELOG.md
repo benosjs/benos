@@ -2,6 +2,39 @@
 
 All notable changes to Benos are documented here.
 
+## [0.8.0] — 2026-12-05
+
+### Added
+
+- A pixel set in the UI registry: 128 new items with hard borders, offset
+  shadows and square corners. `pixel-tokens` holds the colours and fonts;
+  thirteen items are Benos components with their styles (button, card, input,
+  textarea, select, checkbox, radio, toggle, progress, badge, tabs, dialog and
+  a hover-reactive pixel wall); 112 are stylesheet-and-markup items in eight
+  groups (actions, forms, feedback, layout, navigation, data display, game
+  interface and page sections); and `pixel-icon` sizes inline SVG icons.
+  Classes use the `benos-pixel-` prefix and variables `--benos-pixel-`.
+  `benos add pixel-button` adds an item with the items it depends on. Each
+  item needs `@benosjs/dom` 0.7.0 or later.
+- Docs for the set in `docs/ui/pixel.md` and one page per stylesheet item in
+  `docs/ui/pixel/`, built with the gallery pages from
+  `registry/source/pixel/catalog.json` by `pnpm pixel:catalog`.
+- `@benosjs/pixel` in the repository: a text sprite format with a renderer,
+  sprite sheets, PNG output, recolouring, a character builder with walk and
+  idle frames, image to pixel art, seeded generators and a 62-piece sprite
+  set. It is marked private and is not published in this release.
+
+### Changed
+
+- The registry index moves from release 0.7.0 to 0.8.0. The `benos` CLI reads
+  the index from its own release tag, so 0.7.x CLIs keep the 0.7.0 index and
+  0.8.0 is needed to add pixel items.
+- Raise every registry item's Benos ranges and minimum versions to 0.8.0. In
+  0.x a `^0.7.0` range excludes 0.8.0, so the old ranges would refuse to add
+  items to a 0.8.0 app. No existing component's code changed.
+- No package code changed; all thirteen packages move to 0.8.0 together
+  because a release publishes them as one version.
+
 ## [0.7.3] — 2026-11-28
 
 ### Fixed

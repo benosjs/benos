@@ -8,17 +8,17 @@
   "dependencies": [
     {
       "name": "@benosjs/core",
-      "version": "^0.7.0"
+      "version": "^0.8.0"
     }
   ],
   "minimumBenosVersions": [
     {
       "name": "@benosjs/core",
-      "version": "0.7.0"
+      "version": "0.8.0"
     },
     {
       "name": "@benosjs/dom",
-      "version": "0.7.0"
+      "version": "0.8.0"
     }
   ],
   "registryDependencies": [
