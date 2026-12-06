@@ -33,9 +33,10 @@ if (desk) {
   for building a text map from rectangles, lines and circles.
 - **Rendering:** `renderSprite` and `drawSprite` produce RGBA pixels that fit a
   canvas `ImageData`. `packSheet` lays many sprites out on one sheet.
-- **A sprite set:** `SPRITES` is a 62-piece tech office set in one shared
-  palette, and `SPRITE_ANIMATIONS` holds walk and idle frames for two
-  characters.
+- **A sprite set:** `SPRITES` is a 68-piece tech office set in one shared
+  palette, and `SPRITE_ANIMATIONS` holds walk and idle frames for eight
+  characters: a designer, a manager, a software engineer, a tech lead, a QA
+  engineer, a DevOps engineer, a product manager and an intern.
 - **Recolouring:** `recolour`, `shiftHue`, `mapPalette` and a few presets.
 - **A character builder:** `buildCharacter` stacks body, hair, clothes and an
   accessory into a sprite; `animateCharacter` gives any of them a walk and an

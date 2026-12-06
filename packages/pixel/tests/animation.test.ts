@@ -49,6 +49,18 @@ describe('character animation', () => {
       'designer-idle',
       'manager-walk',
       'manager-idle',
+      'software-engineer-walk',
+      'software-engineer-idle',
+      'tech-lead-walk',
+      'tech-lead-idle',
+      'qa-engineer-walk',
+      'qa-engineer-idle',
+      'devops-engineer-walk',
+      'devops-engineer-idle',
+      'product-manager-walk',
+      'product-manager-idle',
+      'intern-walk',
+      'intern-idle',
     ])
     for (const animation of SPRITE_ANIMATIONS) {
       const strip = animationStrip(animation)
