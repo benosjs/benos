@@ -2,6 +2,22 @@
 
 All notable changes to Benos are documented here.
 
+## [0.8.1] — Unreleased
+
+### Added
+
+- Six office staff in `@benosjs/pixel`'s sprite set: a software engineer, a
+  tech lead, a QA engineer, a DevOps engineer, a product manager and an
+  intern, built with the character builder so they match the designer and
+  the manager. Each has walk and idle animations in `SPRITE_ANIMATIONS`. The
+  set grows from 62 to 68 sprites.
+
+### Changed
+
+- All fourteen packages move to 0.8.1 together, the first release to publish
+  `@benosjs/pixel` through the release workflow. No other package code
+  changed. The registry stays at release 0.8.0.
+
 ## [0.8.0] — 2026-12-05
 
 ### Added
