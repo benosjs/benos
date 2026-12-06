@@ -134,7 +134,7 @@ describe('sprite sheet', () => {
       expect(frame.y + frame.height).toBeLessThanOrEqual(sheet.bitmap.height)
     }
     expect(sheet.bitmap.width).toBeLessThanOrEqual(128)
-    expect(Object.keys(sheet.frames)).toHaveLength(62)
+    expect(Object.keys(sheet.frames)).toHaveLength(68)
   })
 
   it('never overlaps two frames', () => {
@@ -163,9 +163,9 @@ describe('sprite sheet', () => {
 })
 
 describe('sprite set', () => {
-  it('has 62 sprites with unique ids', () => {
-    expect(SPRITES).toHaveLength(62)
-    expect(new Set(SPRITES.map((sprite) => sprite.id)).size).toBe(62)
+  it('has 68 sprites with unique ids', () => {
+    expect(SPRITES).toHaveLength(68)
+    expect(new Set(SPRITES.map((sprite) => sprite.id)).size).toBe(68)
   })
 
   for (const sprite of SPRITES) {
