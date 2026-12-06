@@ -129,9 +129,11 @@ export const SPRITES: Sprite[] = [
 ]
 
 /** Walk and idle animations for every built character: the designer, the manager and the staff. */
-export const SPRITE_ANIMATIONS: SpriteAnimation[] = [designer, manager, ...STAFF].flatMap(
-  (character) => animateCharacter(character),
-)
+export const SPRITE_ANIMATIONS: SpriteAnimation[] = [
+  designer,
+  manager,
+  ...STAFF,
+].flatMap((character) => animateCharacter(character))
 
 export function findSprite(id: string): Sprite | undefined {
   return SPRITES.find((sprite) => sprite.id === id)
