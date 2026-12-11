@@ -208,7 +208,9 @@ Router (current route, params, loaders), query (cache entries, staleness, in-fli
 
 Use the devtools on the dashboard and record what they found in `docs/devtools-findings.md`, documentation, CHANGELOG, a pull request, and the extension packages ready for store submission. Stop before merging.
 
-## Phase 10 — Server rendering at Solid's speed — planned
+## Phase 10 — Server rendering at Solid's speed — complete
+
+**Outcome (2026-12-11, [SR-10e](./checkpoints/sr-10e.md)):** 4–6× faster than 0.8.1 and HTML level with the smallest competitor (scorecard S8 met). `renderToString` is still 4.3× (1k rows) and 5.9× (5k) the fastest competitor, so S7 is missed; the compiler server output that would close it moves to Phase 11.
 
 Server rendering is Benos's largest gap: `renderToString` is 17–23× slower than Solid's on a 1,000-row page, and its HTML is twice the size ([ssr-findings.md](./ssr-findings.md), 2026-10-31). The cause is that Benos builds a node tree on the server and then serializes it, while Solid's compiler emits string templates. This phase gives the compiler a server output, built from the same analysis as the client output, and shortens the hydration markers that make up the extra HTML. It runs alongside Phase 8 because it touches `@benosjs/server`, the compiler, and the hydrate entry, not core or the DOM renderer. The brief is [server-speed-plan.md](./server-speed-plan.md), with checkpoints `docs/checkpoints/sr-<step>.md`. SR-0, the brief, is waiting for approval.
 
