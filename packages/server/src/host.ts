@@ -41,6 +41,7 @@ import {
   fragment,
   insert,
   moveChildren,
+  raw,
   remove,
   text,
   type Namespace,
@@ -51,9 +52,12 @@ import {
 } from './nodes.js'
 import {
   elementPath,
+  escapeText,
   noscriptElements,
+  openTag,
   rawTextElements,
   rcdataElements,
+  voidElements,
 } from './serialize.js'
 
 type Props = Record<PropertyKey, unknown>
@@ -109,8 +113,9 @@ function bind<T>(
   get: () => T,
   apply: (value: T) => void,
   where: () => string,
+  read?: { value: T },
 ): void {
-  const initial = untrack(get)
+  const initial = read ? read.value : untrack(get)
   // Decide from what the getter read, before applying its value: applying it
   // may mount a boundary that starts a resource, and that resource cannot be
   // something this getter read.
@@ -583,12 +588,203 @@ function buildSkeleton(
   return { root: root as SElement, nodes }
 }
 
+/**
+ * A settled template written as a string. `statics` surround the holes in
+ * document order; a hole is an element whose attributes are bound (its static
+ * attributes first, as the tree applies them) or a child anchor.
+ */
+interface StringProgram {
+  statics: string[]
+  holes: ({
+    tag: string
+    ns: Namespace
+    attributes: [string, unknown][]
+  } | null)[]
+  /** Hole index per binding; -1 for an event. */
+  slots: number[]
+}
+const programs = new WeakMap<object, StringProgram | null>()
+
+/**
+ * Compiles a template into a string program, or null when it needs the tree:
+ * more than one root, or an element whose content the serializer treats
+ * specially (raw text, RCDATA, noscript, textarea).
+ */
+function compileProgram(
+  definition: DirectTemplateDescriptor['definition'],
+): StringProgram | null {
+  let ops = skeletons.get(definition)
+  if (!ops) skeletons.set(definition, (ops = compileSkeleton(definition.html)))
+  const program: StringProgram = { statics: [''], holes: [], slots: [] }
+  const keys = new Map<string, number>()
+  // Each open element's path and how many children it has so far.
+  const stack: { path: number[]; count: number }[] = []
+  let roots = 0
+  ops.forEach((op, index) => {
+    if (op.kind === 2) {
+      stack.pop()
+      return
+    }
+    const top = stack[stack.length - 1]
+    const path = top ? [...top.path, top.count++] : []
+    if (!top) roots++
+    keys.set(path.join(), index)
+    if (op.kind === 1) stack.push({ path, count: 0 })
+  })
+  if (roots !== 1 || ops[0]?.kind !== 1) return null
+  const bound = new Set<number>()
+  const statics = new Map<number, [string, unknown][]>()
+  for (const attribute of definition.attributes) {
+    const at = keys.get(attribute.path.join())
+    if (at === undefined || ops[at]?.kind !== 1) return null
+    let list = statics.get(at)
+    if (!list) statics.set(at, (list = []))
+    list.push([attribute.name, attribute.value])
+  }
+  const targets = definition.bindings.map((binding) => {
+    if (binding.kind === 'event') return -1
+    const at = keys.get(binding.path.join())
+    const op = at === undefined ? undefined : ops[at]
+    if (!op || op.kind !== (binding.kind === 'child' ? 0 : 1)) return -2
+    if (op.kind === 1) bound.add(at as number)
+    return at as number
+  })
+  if (targets.includes(-2)) return null
+  const holeOf = new Map<number, number>()
+  const tags: string[] = []
+  ops.forEach((op, index) => {
+    let piece = ''
+    if (op.kind === 1) {
+      if (
+        rawTextElements.has(op.tag) ||
+        rcdataElements.has(op.tag) ||
+        noscriptElements.has(op.tag)
+      )
+        program.slots.push(-2)
+      tags.push(op.tag)
+      const attributes = statics.get(index) ?? []
+      if (bound.has(index)) {
+        holeOf.set(index, program.holes.length)
+        program.holes.push({ tag: op.tag, ns: op.ns, attributes })
+        program.statics.push('')
+        return
+      }
+      const scratch = element(op.tag, op.ns)
+      for (const [name, value] of attributes) applyOneProp(scratch, name, value)
+      piece = openTag(scratch)
+    } else if (op.kind === 2) {
+      const tag = tags.pop() as string
+      piece = voidElements.has(tag) ? '' : `</${tag}>`
+    } else if (op.kind === 3) piece = escapeText(op.data)
+    else if (targets.includes(index)) {
+      holeOf.set(index, program.holes.length)
+      program.holes.push(null)
+      program.statics.push('')
+      return
+    } else piece = '<!---->'
+    program.statics[program.statics.length - 1] += piece
+  })
+  if (program.slots.includes(-2)) return null
+  program.slots = targets.map((at) =>
+    at < 0 ? -1 : (holeOf.get(at) as number),
+  )
+  return program
+}
+
+/** An element hole with its static attributes applied. */
+function scratchFor(program: StringProgram, hole: number): SElement {
+  const spec = program.holes[hole] as NonNullable<
+    StringProgram['holes'][number]
+  >
+  const target = element(spec.tag, spec.ns)
+  for (const [name, value] of spec.attributes) applyOneProp(target, name, value)
+  return target
+}
+
+/** A child value the string path writes itself: text, or nothing. */
+function isPlain(value: unknown): boolean {
+  return (
+    value === null ||
+    value === undefined ||
+    typeof value === 'boolean' ||
+    typeof value === 'string' ||
+    typeof value === 'number'
+  )
+}
+
+/** What the string path read before handing a template to the tree. */
+interface ReadSoFar {
+  index: number
+  values: unknown[]
+  ordinals: number[]
+}
+
+/**
+ * Production, with nothing pending: reads every binding once, in order, and
+ * writes the template as one string. Returns what was read when a binding
+ * needs the tree (a child that is not plain text, or a read that left data
+ * pending), so the tree continues from that binding without reading again.
+ */
+function renderString(
+  descriptor: DirectTemplateDescriptor,
+  program: StringProgram,
+): string | ReadSoFar {
+  const { bindings } = descriptor.definition
+  const read: ReadSoFar = { index: 0, values: [], ordinals: [] }
+  const out: string[] = []
+  for (; read.index < bindings.length; read.index++) {
+    const binding = bindings[read.index] as (typeof bindings)[number]
+    const hole = program.slots[read.index] as number
+    if (hole < 0) continue
+    const child = binding.kind === 'child'
+    if (child) read.ordinals[read.index] = claimInternalOrdinal()
+    const value = untrack(() => binding.get(descriptor.values))
+    read.values[read.index] = value
+    if (needsEffect() || (child && !isPlain(value))) return read
+    if (child) {
+      out[hole] =
+        typeof value === 'string' || typeof value === 'number'
+          ? `<!--b-->${escapeText(String(value))}<!--/b-->`
+          : '<!--b--><!----><!--/b-->'
+      continue
+    }
+    const target = ((out as unknown[])[hole] ??= scratchFor(program, hole))
+    applyOneProp(target as SElement, binding.name ?? '', value)
+  }
+  let html = program.statics[0] as string
+  for (let hole = 0; hole < program.holes.length; hole++) {
+    const part = (out as unknown[])[hole] ?? scratchFor(program, hole)
+    html +=
+      (typeof part === 'string' ? part : openTag(part as SElement)) +
+      (program.statics[hole + 1] as string)
+  }
+  return html
+}
+
 function mountDirectTemplate(
   descriptor: DirectTemplateDescriptor,
   parent: SContainer,
   before: SNode | null,
   owner: InternalOwner,
 ): Range {
+  let read: ReadSoFar | null = null
+  if (!development && !needsEffect()) {
+    const definition = descriptor.definition
+    let program = programs.get(definition)
+    if (program === undefined)
+      programs.set(definition, (program = compileProgram(definition)))
+    if (program) {
+      const result = runWithOwner(owner, () =>
+        renderString(descriptor, program),
+      )
+      if (typeof result === 'string') {
+        const node = raw(result)
+        insert(parent, node, before)
+        return { nodes: [node], owner }
+      }
+      read = result
+    }
+  }
   const { root, nodes } = buildSkeleton(descriptor.definition, parent, before)
   for (const attribute of descriptor.definition.attributes) {
     const target = nodeAtPath(root, attribute.path)
@@ -604,12 +800,20 @@ function mountDirectTemplate(
     )
     descriptor.definition.bindings.forEach((binding, index) => {
       const target = targets[index] as SNode
+      // Bindings the string path already read and wrote need no binding:
+      // they were settled, so production evaluates them once.
+      const known =
+        read && index <= read.index ? { value: read.values[index] } : undefined
+      const done = read !== null && index < read.index
       if (binding.kind === 'attribute') {
-        if (target.kind === 1)
+        if (target.kind !== 1) return
+        if (done) applyOneProp(target, binding.name ?? '', known?.value)
+        else
           bind(
             () => binding.get(descriptor.values),
             (value) => applyOneProp(target, binding.name ?? '', value),
             () => elementPath(target),
+            known,
           )
       } else if (binding.kind === 'child') {
         const container = target.kind === 8 ? target.parent : null
@@ -619,8 +823,19 @@ function mountDirectTemplate(
         const open = comment('b')
         const close = comment('/b')
         insert(container, open, target)
+        if (done) {
+          const value = known?.value
+          insert(
+            container,
+            typeof value === 'string' || typeof value === 'number'
+              ? text(String(value))
+              : comment(''),
+            target,
+          )
+        }
         insert(container, close, target)
         remove(target)
+        if (done) return
         const slot: Slot = {
           parent: container,
           open,
@@ -629,7 +844,9 @@ function mountDirectTemplate(
           range: { nodes: [open, close], owner },
           initialized: false,
           value: undefined,
-          ordinal: claimInternalOrdinal(),
+          ordinal: known
+            ? (read?.ordinals[index] as number)
+            : claimInternalOrdinal(),
         }
         onCleanup(() => {
           disposeMounted(slot.current)
@@ -647,6 +864,7 @@ function mountDirectTemplate(
               createChildMount(value, container, at, branch),
             ),
           () => pathOf(container),
+          known as { value: Child } | undefined,
         )
       }
       // Events attach on the client only.

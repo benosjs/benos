@@ -1,6 +1,6 @@
 import type { SContainer, SElement, SNode } from './nodes.js'
 
-const voidElements = new Set([
+export const voidElements = new Set([
   'area',
   'base',
   'br',
@@ -75,7 +75,7 @@ export function escapeText(value: string): string {
   )
 }
 
-function escapeAttribute(value: string): string {
+export function escapeAttribute(value: string): string {
   if (!attributeSpecial.test(value)) return value
   return value.replace(/[&<"]/g, (c) =>
     c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&quot;',
@@ -140,24 +140,25 @@ export function serializeNodes(nodes: readonly SNode[]): string {
   return out
 }
 
+export function openTag(node: SElement, skipValue = false): string {
+  let out = `<${node.tag}`
+  for (const name in node.attrs) {
+    const value = node.attrs[name]
+    if (value === undefined || (skipValue && name === 'value')) continue
+    out += ` ${name}="${escapeAttribute(value)}"`
+  }
+  return `${out}>`
+}
+
 function serialize(node: SNode): string {
   if (node.kind === 3) return escapeText(node.data)
   if (node.kind === 8) return `<!--${node.data}-->`
+  if (node.kind === 4) return node.html
   const tag = node.tag
-  let out = `<${tag}`
   // A textarea's value is its text content; the DOM renderer sets the
   // property, which the parser reads back from the content.
   const textareaValue = tag === 'textarea' ? node.attrs.value : undefined
-  for (const name in node.attrs) {
-    const value = node.attrs[name]
-    if (
-      value === undefined ||
-      (textareaValue !== undefined && name === 'value')
-    )
-      continue
-    out += ` ${name}="${escapeAttribute(value)}"`
-  }
-  out += '>'
+  const out = openTag(node, textareaValue !== undefined)
   if (textareaValue !== undefined)
     return `${out}${escapeText(textareaValue)}</${tag}>`
   if (voidElements.has(tag)) {

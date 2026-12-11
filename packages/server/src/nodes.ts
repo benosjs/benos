@@ -33,6 +33,12 @@ export interface SComment extends Linked {
   data: string
 }
 
+/** Markup already serialized: a settled template rendered as a string. */
+export interface SRaw extends Linked {
+  readonly kind: 4
+  readonly html: string
+}
+
 export interface SFragment {
   readonly kind: 11
   readonly parent: null
@@ -40,7 +46,7 @@ export interface SFragment {
   last: SNode | null
 }
 
-export type SNode = SElement | SText | SComment
+export type SNode = SElement | SText | SComment | SRaw
 export type SContainer = SElement | SFragment
 
 export function fragment(): SFragment {
@@ -63,6 +69,10 @@ export function element(tag: string, ns: Namespace): SElement {
 
 export function text(data: string): SText {
   return { kind: 3, data, parent: null, prev: null, next: null }
+}
+
+export function raw(html: string): SRaw {
+  return { kind: 4, html, parent: null, prev: null, next: null }
 }
 
 export function comment(data: string): SComment {

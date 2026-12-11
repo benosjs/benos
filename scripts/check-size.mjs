@@ -77,7 +77,7 @@ const checks = [
   [
     '@benosjs/server (core and DOM external)',
     await bundledSize(['server'], ['@benosjs/core', '@benosjs/dom']),
-    8_448,
+    9_216,
   ],
 ]
 
