@@ -49,7 +49,6 @@ import {
   type SContainer,
   type SElement,
   type SNode,
-  type SRaw,
 } from './nodes.js'
 import {
   elementPath,
@@ -603,8 +602,15 @@ interface StringProgram {
   } | null)[]
   /** Hole index per binding; -1 for an event. */
   slots: number[]
+  /** Child holes that are their element's only child: no slot pair. */
+  bare: boolean[]
 }
 const programs = new WeakMap<object, StringProgram | null>()
+let stringPath = true
+/** Tests only: compare the string path with the tree it replaces. */
+export function setStringPath(enabled: boolean): void {
+  stringPath = enabled
+}
 
 /**
  * Compiles a template into a string program, or null when it needs the tree:
@@ -616,7 +622,12 @@ function compileProgram(
 ): StringProgram | null {
   let ops = skeletons.get(definition)
   if (!ops) skeletons.set(definition, (ops = compileSkeleton(definition.html)))
-  const program: StringProgram = { statics: [''], holes: [], slots: [] }
+  const program: StringProgram = {
+    statics: [''],
+    holes: [],
+    slots: [],
+    bare: [],
+  }
   const keys = new Map<string, number>()
   // Each open element's path and how many children it has so far.
   const stack: { path: number[]; count: number }[] = []
@@ -679,6 +690,8 @@ function compileProgram(
     } else if (op.kind === 3) piece = escapeText(op.data)
     else if (targets.includes(index)) {
       holeOf.set(index, program.holes.length)
+      program.bare[program.holes.length] =
+        ops[index - 1]?.kind === 1 && ops[index + 1]?.kind === 2
       program.holes.push(null)
       program.statics.push('')
       return
@@ -745,10 +758,11 @@ function renderString(
     if (request?.pendingCount || (child && !isPlain(value)))
       return { index, values, ordinals }
     if (child) {
-      out[hole] =
+      const content =
         typeof value === 'string' || typeof value === 'number'
-          ? `<!--b-->${escapeText(String(value))}<!--/b-->`
-          : '<!--b--><!----><!--/b-->'
+          ? escapeText(String(value))
+          : '<!---->'
+      out[hole] = program.bare[hole] ? content : `<!--b-->${content}<!--/b-->`
       continue
     }
     applyOneProp(
@@ -775,7 +789,7 @@ function mountDirectTemplate(
 ): Range {
   let read: ReadSoFar | null = null
   const request = development ? undefined : internalRequest()
-  if (!development && !request?.pendingCount) {
+  if (!development && stringPath && !request?.pendingCount) {
     const definition = descriptor.definition
     let program = programs.get(definition)
     if (program === undefined)
@@ -826,11 +840,17 @@ function mountDirectTemplate(
       } else if (binding.kind === 'child') {
         const container = target.kind === 8 ? target.parent : null
         if (!container) return
-        // The anchor becomes a slot pair, as a plan anchor does.
+        // The anchor becomes a slot pair, as a plan anchor does, unless it is
+        // its element's only child: then the element bounds the slot, and the
+        // marker stays out of the tree, as in RCDATA (protocol v2).
         rejectDynamicContent(container, 'children')
-        const open = comment('b')
-        const close = comment('/b')
-        insert(container, open, target)
+        const bare =
+          container.kind === 1 &&
+          container.first === target &&
+          target.next === null
+        const open = bare ? null : comment('b')
+        const close = comment(bare ? '' : '/b')
+        if (open) insert(container, open, target)
         if (done) {
           const value = known?.value
           insert(
@@ -841,7 +861,7 @@ function mountDirectTemplate(
             target,
           )
         }
-        insert(container, close, target)
+        if (!bare) insert(container, close, target)
         remove(target)
         if (done) return
         const slot: Slot = {
@@ -849,7 +869,7 @@ function mountDirectTemplate(
           open,
           marker: close,
           current: null,
-          range: { nodes: [open, close], owner },
+          range: { nodes: open ? [open, close] : [], owner },
           initialized: false,
           value: undefined,
           ordinal: known
@@ -860,7 +880,7 @@ function mountDirectTemplate(
           disposeMounted(slot.current)
           slot.current = null
           if (!tearingDown) {
-            remove(open)
+            if (open) remove(open)
             remove(close)
           }
           slot.range.nodes = []
@@ -1154,9 +1174,9 @@ function mountShow(
 
 interface ForEntry {
   owner: InternalOwner
-  /** The row's single node when it was merged with its markers. */
-  open: SComment | SRaw
-  close: SComment | SRaw
+  /** The item pair, or the item's one element when it has no pair. */
+  open: SNode
+  close: SNode
   nodes: SNode[]
   item: unknown
   value?: ReturnType<typeof signal<unknown>>
@@ -1233,7 +1253,6 @@ function mountFor(
             nodes: [],
             item,
           } as unknown as ForEntry
-          const request = development ? undefined : internalRequest()
           let child!: Child
           runWithOwner(itemOwner, () => {
             child =
@@ -1252,15 +1271,12 @@ function mountFor(
           })
           entry.nodes = mountValue(child, parent, slot.marker, itemOwner).nodes
           const only = entry.nodes[0]
-          // A settled row written as a string takes its markers into the same
-          // node, in production with nothing pending.
+          // An item that is one element needs no item pair: nothing can merge
+          // with a neighbour, and the client passes the pair by anyway.
           if (
             entry.nodes.length === 1 &&
-            only?.kind === 4 &&
-            request &&
-            !request.pendingCount
+            (only?.kind === 1 || only?.kind === 4)
           ) {
-            only.html = `<!--i-->${only.html}<!--/i-->`
             entry.open = entry.close = only
             entry.nodes = []
           } else {

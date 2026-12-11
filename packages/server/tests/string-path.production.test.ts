@@ -1,11 +1,8 @@
 // The production server writes a settled compiled template as one string
 // instead of building its node tree. Its HTML must stay byte-identical to the
-// tree's, ids included, so this file renders compiled fixtures in production
-// and compares them with HTML recorded from the tree-only production server
-// (0.8.1). To record again from another build, point BENOS_SERVER_BASE at that
-// build's dist/js/index.production.js and run this file once. The host reads
-// NODE_ENV at module load, so everything is imported after it is set.
-import { readFileSync, writeFileSync } from 'node:fs'
+// tree's, ids and streamed patches included, so this file renders compiled
+// fixtures in production both ways and compares them. The host reads NODE_ENV
+// at module load, so everything is imported after it is set.
 import { describe, expect, it, vi } from 'vitest'
 
 vi.stubEnv('NODE_ENV', 'production')
@@ -16,13 +13,8 @@ const dom = await import('@benosjs/dom')
 const domInternal = await import('@benosjs/dom/internal')
 const { transformJsx } = await import('../../compiler/src/index.js')
 const server = await import('../src/index.js')
+const { setStringPath } = await import('../src/host.js')
 type Child = import('@benosjs/dom').Child
-
-const expectedFile = new URL('./string-path.expected.json', import.meta.url)
-const base = process.env.BENOS_SERVER_BASE
-const reference = base
-  ? ((await import(/* @vite-ignore */ base)) as typeof server)
-  : null
 
 const codec = {
   id: 'item',
@@ -174,25 +166,27 @@ const render = async (
   return `${page}\n${chunks.join('|')}`
 }
 
-describe('string path parity (production)', async () => {
-  if (reference) {
-    const recorded: Record<string, string> = {}
-    for (const [name, source] of Object.entries(fixtures))
-      for (const optimization of ['safe', 'none'] as const)
-        recorded[`${name} (${optimization})`] = await render(
-          reference,
-          compile(source, optimization),
-        )
-    writeFileSync(expectedFile, `${JSON.stringify(recorded, null, 2)}\n`)
-  }
-  const expected = JSON.parse(readFileSync(expectedFile, 'utf8')) as Record<
-    string,
-    string
-  >
+describe('string path parity (production)', () => {
   for (const [name, source] of Object.entries(fixtures))
     for (const optimization of ['safe', 'none'] as const)
       it(`${name} (${optimization})`, async () => {
-        const html = await render(server, compile(source, optimization))
-        expect(html).toBe(expected[`${name} (${optimization})`])
+        const app = compile(source, optimization)
+        setStringPath(false)
+        const tree = await render(server, app)
+        setStringPath(true)
+        expect(await render(server, app)).toBe(tree)
       })
+})
+
+describe('protocol v2 markers', () => {
+  it('drops the pair of an only-child text and of a one-element item', async () => {
+    const app = compile(
+      `const App = () => { const n = signal(1); return <ul><For each={['a', 'b']}>{(item) => <li>{item()}</li>}</For><li>{n()}{n() + 1}</li></ul> }`,
+      'safe',
+    )
+    const { html } = await server.renderToString(app)
+    expect(html).toContain('<li>a</li><li>b</li>')
+    expect(html).toContain('<li><!--b-->1<!--/b--><!--b-->2<!--/b--></li>')
+    expect(html).not.toContain('<!--i-->')
+  })
 })

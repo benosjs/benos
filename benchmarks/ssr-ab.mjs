@@ -57,8 +57,11 @@ const rows = makeRows(rowCount)
 const render = (name) => builds[name].renderToString(() => jsx(App, { rows }))
 const html = {}
 for (const name in builds) html[name] = (await render(name)).html
-if (html.base !== html.current)
-  throw new Error('the two builds render different HTML')
+const same = html.base === html.current
+if (!same && !process.env.SSR_AB_ALLOW_DIFFERENT_HTML)
+  throw new Error(
+    'the two builds render different HTML (set SSR_AB_ALLOW_DIFFERENT_HTML=1 to compare anyway)',
+  )
 
 async function batch(name, count) {
   const start = performance.now()
@@ -85,7 +88,7 @@ const median = (list) => [...list].sort((a, b) => a - b)[list.length >> 1]
 const show = (list) =>
   `${median(list).toFixed(3)} ms [${Math.min(...list).toFixed(3)}–${Math.max(...list).toFixed(3)}]`
 console.log(
-  `${rowCount} rows, load ${load.toFixed(2)} → ${loadavg()[0].toFixed(2)}, HTML identical (${html.base.length} B)`,
+  `${rowCount} rows, load ${load.toFixed(2)} → ${loadavg()[0].toFixed(2)}, HTML ${same ? `identical (${html.base.length} B)` : `${html.base.length} B → ${html.current.length} B`}`,
 )
 console.log(`base    ${show(results.base)}`)
 console.log(
