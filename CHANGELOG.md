@@ -45,6 +45,13 @@ All notable changes to Benos are documented here.
   props (with a quick fix), signal reads in a component body that never
   update, and `<For>` over objects without `by`. A VS Code extension in
   `editors/vscode` bundles it with snippets. Guide: `docs/editor.md`.
+- An interactive tutorial and playground (`examples/tutorial`): eight lessons
+  with a live editor, compiled in the browser by the real compiler; the
+  playground keeps your code in the address.
+- `@benosjs/vite` links each compiler warning to its section in the new
+  `docs/diagnostics.md`.
+- `llms.txt` and `llms-full.txt` at the repository root index the
+  documentation for AI tools (`pnpm check:llms` keeps them current).
 
 ### Changed
 

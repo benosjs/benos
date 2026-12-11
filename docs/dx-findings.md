@@ -21,6 +21,19 @@ predecessor. Both change when user code runs, so they are raised first.
 `controlledLoader.resolve` settles every pending request for a key, so tests
 pass either way.
 
+## Template ids collide when the same file is compiled twice
+
+Found while building the tutorial (2026-12-11). The compiler names a template
+`<file>:<position>`, and the DOM runtime caches template prototypes by that id
+per document (`packages/dom/src/index.ts`, `templatePrototypes` and
+`directTemplatePrototypes`). Two different sources compiled under the same file
+name reuse the first one's prototype: the tutorial's lesson 5 rendered into
+lesson 1's `<button>`. Apps never compile two sources under one name, and
+today's Vite integration reloads the page on edits, so nothing ships broken.
+Hot module replacement that keeps the page (15d) must not reuse stale
+prototypes: in development the id should include a hash of the template's
+markup. The tutorial gives each compile its own file name.
+
 ## New packages need a first manual publish
 
 npm only allows trusted publishing on a package that already exists

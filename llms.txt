@@ -1,0 +1,29 @@
+# Benos
+
+> Benos is a TypeScript-first fine-grained frontend framework. Components run once, signals update DOM bindings synchronously, and ownership makes effects, listeners, refs, and cleanup deterministic. First-party router, async resources, query, forms, server rendering with streaming, and a UI registry.
+
+Key rules: components run once, so read props through `props.name` (never destructure them) and read signals inside JSX, functions, `computed`, or `effect`. Lists use `<For each by>`; conditionals use `<Show when fallback>`. Start an app with `npm create benos@latest`.
+
+## Guides
+
+- [Getting started](https://github.com/benosjs/benos/blob/main/docs/getting-started.md): Benos v0.1 targets Node.js `^22.18.0 || ^24.11.0 || >=26.0.0`. It uses TypeScript/TSX, the Benos compiler, and Vite. Components run once; signal reads in bindings keep the DOM current without rerunning the component func
+- [Router guide](https://github.com/benosjs/benos/blob/main/docs/router.md): `@benosjs/router` adds typed routes, nested layouts, route loaders, pending navigation, and accessible client navigation to a Benos app. Route params are inferred from the path string, so a misspelled param or a missing 
+- [Async guide](https://github.com/benosjs/benos/blob/main/docs/async.md): `@benosjs/async` connects promises to Benos signals. It provides `resource()` for owned, cancellable data loading, `<Suspense>` for loading fallbacks, and `startTransition()` for keeping the current view while new conten
+- [Query guide](https://github.com/benosjs/benos/blob/main/docs/query.md): `@benosjs/query` is a typed cache for server data. A query definition names one cache entry per argument. Components and route loaders that ask for the same entry share one request and one value; mutations say which entr
+- [Forms guide](https://github.com/benosjs/benos/blob/main/docs/forms.md): `@benosjs/forms` turns server data into an editable form and the form's values into a mutation. A form follows the record it edits: fields you have not touched show the latest server data, fields you have edited keep you
+- [Server rendering guide](https://github.com/benosjs/benos/blob/main/docs/ssr.md): `@benosjs/server` renders a Benos app to HTML on any runtime with Web APIs (Node 20+, Bun, Deno, edge workers), in one piece or as a stream, and `@benosjs/dom/hydrate` makes that HTML interactive in the browser by claimi
+- [Testing Benos components](https://github.com/benosjs/benos/blob/main/docs/testing.md): `@benosjs/testing` renders components with the real DOM renderer and gives you queries modelled on Testing Library: find elements by role, label, and text, the way users and assistive technology find them.
+- [Editor support](https://github.com/benosjs/benos/blob/main/docs/editor.md): `@benosjs/typescript-plugin` adds Benos diagnostics to any editor that uses the TypeScript language service (VS Code, WebStorm, Neovim with `tsserver`, Zed, and others):
+- [React migration guide](https://github.com/benosjs/benos/blob/main/docs/react-migration.md): Benos keeps component functions run-once and moves reactive work into signal bindings. The migration is straightforward when each React render-time read is made an explicit signal read or accessor read.
+- [Benos UI guide](https://github.com/benosjs/benos/blob/main/docs/ui/README.md): Benos UI is an optional source registry. `benos add` copies editable TSX and CSS into your application; components do not add a runtime cost until you add them. This guide covers the install/update workflow and the full 
+
+## Reference
+
+- [v0.1 API reference](https://github.com/benosjs/benos/blob/main/docs/api-reference.md): Application code imports only the package roots listed here. The `@benosjs/dom/internal` and `@benosjs/core/internal` subpaths are compiler/runtime implementation seams and are rejected by the application import CI check
+- [Event ordering](https://github.com/benosjs/benos/blob/main/docs/event-ordering.md): The delegated event set is `click`, `input`, `change`, `keydown`, `keyup`, `pointerdown`, `pointerup`, `submit`, `focusin`, `focusout`, and `dblclick`. Delegated callbacks receive the matched element as `event.currentTar
+- [Diagnostics](https://github.com/benosjs/benos/blob/main/docs/diagnostics.md): The compiler reports these in development builds. `@benosjs/vite` shows each one as a Vite warning with a link to its section here; the TypeScript plugin (`docs/editor.md`) reports the props and signal-read problems as y
+
+## Architecture
+
+- [Architecture](https://github.com/benosjs/benos/blob/main/docs/architecture/README.md): Benos targets Node.js `^22.18.0 || ^24.11.0 || >=26.0.0` for development tooling. This is the intersection of the supported dependency engine ranges; Node 24.8 does not meet the 24.x floor. Its TypeScript output target i
+- [Server rendering and hydration](https://github.com/benosjs/benos/blob/main/docs/architecture/ssr.md): **Status:** 0.6.0 contract (S1 of the [SSR track](../ssr-plan.md)), extended with the 0.7.0 streaming contract (S1 of the [streaming track](../streaming-plan.md)) in the sections from _Streaming_ onwards. This document r
