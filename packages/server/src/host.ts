@@ -49,6 +49,7 @@ import {
   type SContainer,
   type SElement,
   type SNode,
+  type SRaw,
 } from './nodes.js'
 import {
   elementPath,
@@ -653,7 +654,7 @@ function compileProgram(
   const holeOf = new Map<number, number>()
   const tags: string[] = []
   ops.forEach((op, index) => {
-    let piece = ''
+    let piece: string
     if (op.kind === 1) {
       if (
         rawTextElements.has(op.tag) ||
@@ -728,19 +729,21 @@ interface ReadSoFar {
 function renderString(
   descriptor: DirectTemplateDescriptor,
   program: StringProgram,
+  request: InternalRequest | undefined,
 ): string | ReadSoFar {
   const { bindings } = descriptor.definition
-  const read: ReadSoFar = { index: 0, values: [], ordinals: [] }
-  const out: string[] = []
-  for (; read.index < bindings.length; read.index++) {
-    const binding = bindings[read.index] as (typeof bindings)[number]
-    const hole = program.slots[read.index] as number
+  const values: unknown[] = []
+  const ordinals: number[] = []
+  const out: unknown[] = []
+  for (let index = 0; index < bindings.length; index++) {
+    const binding = bindings[index] as (typeof bindings)[number]
+    const hole = program.slots[index] as number
     if (hole < 0) continue
     const child = binding.kind === 'child'
-    if (child) read.ordinals[read.index] = claimInternalOrdinal()
-    const value = untrack(() => binding.get(descriptor.values))
-    read.values[read.index] = value
-    if (needsEffect() || (child && !isPlain(value))) return read
+    if (child) ordinals[index] = claimInternalOrdinal()
+    const value = (values[index] = binding.get(descriptor.values))
+    if (request?.pendingCount || (child && !isPlain(value)))
+      return { index, values, ordinals }
     if (child) {
       out[hole] =
         typeof value === 'string' || typeof value === 'number'
@@ -748,12 +751,15 @@ function renderString(
           : '<!--b--><!----><!--/b-->'
       continue
     }
-    const target = ((out as unknown[])[hole] ??= scratchFor(program, hole))
-    applyOneProp(target as SElement, binding.name ?? '', value)
+    applyOneProp(
+      (out[hole] ??= scratchFor(program, hole)) as SElement,
+      binding.name ?? '',
+      value,
+    )
   }
   let html = program.statics[0] as string
   for (let hole = 0; hole < program.holes.length; hole++) {
-    const part = (out as unknown[])[hole] ?? scratchFor(program, hole)
+    const part = out[hole] ?? scratchFor(program, hole)
     html +=
       (typeof part === 'string' ? part : openTag(part as SElement)) +
       (program.statics[hole + 1] as string)
@@ -768,14 +774,16 @@ function mountDirectTemplate(
   owner: InternalOwner,
 ): Range {
   let read: ReadSoFar | null = null
-  if (!development && !needsEffect()) {
+  const request = development ? undefined : internalRequest()
+  if (!development && !request?.pendingCount) {
     const definition = descriptor.definition
     let program = programs.get(definition)
     if (program === undefined)
       programs.set(definition, (program = compileProgram(definition)))
     if (program) {
+      // Read untracked, as `bind` does, under the template's owner.
       const result = runWithOwner(owner, () =>
-        renderString(descriptor, program),
+        untrack(() => renderString(descriptor, program, request)),
       )
       if (typeof result === 'string') {
         const node = raw(result)
@@ -1146,8 +1154,9 @@ function mountShow(
 
 interface ForEntry {
   owner: InternalOwner
-  open: SComment
-  close: SComment
+  /** The row's single node when it was merged with its markers. */
+  open: SComment | SRaw
+  close: SComment | SRaw
   nodes: SNode[]
   item: unknown
   value?: ReturnType<typeof signal<unknown>>
@@ -1219,15 +1228,12 @@ function mountFor(
               slot.ordinal + 2 + position,
             ),
           )
-          const entry: ForEntry = {
+          const entry = {
             owner: itemOwner,
-            open: comment('i'),
-            close: comment('/i'),
             nodes: [],
             item,
-          }
-          insert(parent, entry.open, slot.marker)
-          insert(parent, entry.close, slot.marker)
+          } as unknown as ForEntry
+          const request = development ? undefined : internalRequest()
           let child!: Child
           runWithOwner(itemOwner, () => {
             child =
@@ -1244,16 +1250,32 @@ function mountFor(
                   )
                 : (props.children as Child)
           })
-          entry.nodes = mountValue(child, parent, entry.close, itemOwner).nodes
+          entry.nodes = mountValue(child, parent, slot.marker, itemOwner).nodes
+          const only = entry.nodes[0]
+          // A settled row written as a string takes its markers into the same
+          // node, in production with nothing pending.
+          if (
+            entry.nodes.length === 1 &&
+            only?.kind === 4 &&
+            request &&
+            !request.pendingCount
+          ) {
+            only.html = `<!--i-->${only.html}<!--/i-->`
+            entry.open = entry.close = only
+            entry.nodes = []
+          } else {
+            insert(parent, (entry.open = comment('i')), only ?? slot.marker)
+            insert(parent, (entry.close = comment('/i')), slot.marker)
+          }
           entries.push(entry)
         })
         slot.range.nodes = [
           ...(slot.open ? [slot.open] : []),
-          ...entries.flatMap((entry) => [
-            entry.open,
-            ...entry.nodes,
-            entry.close,
-          ]),
+          ...entries.flatMap((entry) =>
+            entry.open === entry.close
+              ? [entry.open]
+              : [entry.open, ...entry.nodes, entry.close],
+          ),
           slot.marker,
         ]
       },

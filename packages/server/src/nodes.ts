@@ -36,7 +36,7 @@ export interface SComment extends Linked {
 /** Markup already serialized: a settled template rendered as a string. */
 export interface SRaw extends Linked {
   readonly kind: 4
-  readonly html: string
+  html: string
 }
 
 export interface SFragment {
