@@ -17,7 +17,7 @@ declare global {
   interface Window {
     __devtools: {
       connect(): void
-      request(method: string, params?: unknown): unknown
+      request(method: string, params?: unknown): Promise<unknown>
       drain(): void
       events(): Array<{ name: string; data: unknown }>
     }
@@ -30,7 +30,7 @@ window.__devtools = {
   },
   request(method, params) {
     if (!connection) throw new Error('Not connected')
-    return connection.request(method, params)
+    return connection.requestAsync(method, params)
   },
   drain() {
     connection?.drain()

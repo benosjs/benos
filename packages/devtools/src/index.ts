@@ -18,3 +18,12 @@ export {
 export { OVERLAY_ATTRIBUTE, Overlay, rectsOf } from './overlay.js'
 export { follow, preview, previewPrimitive } from './preview.js'
 export * from './protocol.js'
+export { Recorder } from './recorder.js'
+export * from './recording.js'
+export {
+  mapOf,
+  originalPosition,
+  resolveFrame,
+  type RawMap,
+  type ResolvedFrame,
+} from './source-map.js'

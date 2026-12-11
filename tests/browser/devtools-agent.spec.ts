@@ -138,3 +138,58 @@ test('reports a watched signal after a click', async ({ page }) => {
     ?.data as Record<string, { value: unknown }>
   expect(values[count?.id ?? '']?.value).toEqual({ t: 'number', v: '1' })
 })
+
+test('records a click and follows the text update back to the write', async ({
+  page,
+  browserName,
+}) => {
+  // Bindings recorded from load, so every DOM update names its element.
+  await page.goto(`${url}?bindings=load`)
+  await expect(page.locator('button.increment')).toHaveText('Count: 0')
+  await page.evaluate(() => window.__devtools.connect())
+  await request(page, 'record.start', { stacks: true, highlight: true })
+  await page.locator('button.increment').click()
+  await expect(page.locator('button.increment')).toHaveText('Count: 1')
+  const { flushes } = await request<{
+    flushes: Array<{ id: number; trigger: { text: string }; updates: number }>
+  }>(page, 'record.flushes')
+  const flush = flushes.find((entry) => entry.trigger.text.startsWith('click'))
+  expect(flush?.trigger.text).toBe('click on <button>')
+  expect(flush?.updates).toBe(2)
+  const details = await request<{
+    updates: Array<{ seq: number; node: { binding?: { target: string } } }>
+    writes: Array<{ frame?: { url: string; fn?: string } }>
+  }>(page, 'record.flush', { flush: flush?.id })
+  // The write's first frame outside Benos is the fixture's handler. WebKit
+  // implements proper tail calls, so the handler's frame (a tail call to
+  // `set`) is not on its stack, and the write has no user frame there.
+  const frame = details.writes[0]?.frame
+  if (browserName !== 'webkit')
+    expect(frame?.url).toMatch(/devtools-fixture\.tsx/)
+  const update = details.updates.find(
+    (entry) => entry.node.binding?.target === '<button>',
+  )
+  const why = await request<{
+    causes: Array<{ kind: string; node: { name: string }; to: number }>
+  }>(page, 'record.chain', { flush: flush?.id, seq: update?.seq })
+  expect(why.causes[0]).toMatchObject({
+    kind: 'write',
+    node: { name: 'count' },
+    to: 1,
+  })
+  // Highlight updates flashed the updated elements in the overlay.
+  expect(
+    await page.evaluate(
+      () => document.querySelector('[data-benos-devtools-overlay]') !== null,
+    ),
+  ).toBe(true)
+  // The frame resolves to the original line through Vite's source map.
+  if (browserName === 'webkit') return
+  const resolved = await request<{ source: string; line: number } | null>(
+    page,
+    'source.resolve',
+    frame,
+  )
+  expect(resolved?.source).toMatch(/devtools-fixture\.tsx$/)
+  expect(resolved?.line).toBe(14)
+})

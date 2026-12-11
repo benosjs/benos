@@ -354,3 +354,43 @@ test('offers the reload for unmapped elements; the sidebar shows bindings', asyn
   await panel.close()
   await page.close()
 })
+
+test('records a click in the Recorder tab and explains the update', async () => {
+  const { page, tabId } = await open(app)
+  await expect(page.locator('button.increment')).toHaveText('Count: 0')
+  const panel = await panelFor(tabId)
+  await expect(treeItem(panel, 'App')).toBeVisible()
+  // Record bindings from load, so the update is named by its element.
+  const loaded = page.waitForEvent('load')
+  await panel
+    .getByRole('note')
+    .getByRole('button', { name: 'Reload and record bindings' })
+    .click()
+  await loaded
+  await expect(page.locator('button.increment')).toHaveText('Count: 0')
+  await expect(treeItem(panel, 'App')).toBeVisible()
+  await expect(panel.getByRole('note')).toHaveCount(0)
+  await panel.getByRole('tab', { name: 'Recorder' }).click()
+  await panel.getByRole('button', { name: 'Start recording' }).click()
+  await expect(
+    panel.getByRole('button', { name: 'Stop recording' }),
+  ).toBeVisible()
+  await page.locator('button.increment').click()
+  await expect(page.locator('button.increment')).toHaveText('Count: 1')
+  const row = panel.locator('.flush-row', { hasText: 'click on <button>' })
+  await expect(row).toBeVisible()
+  await row.click()
+  await expect(panel.locator('.flush-view h2')).toContainText('Flush #')
+  await panel
+    .locator('.update-row')
+    .filter({ hasText: '<button>' })
+    .getByRole('button')
+    .first()
+    .click()
+  const why = panel.getByRole('region', { name: 'Why did this update?' })
+  await expect(why).toContainText('written count, version 0 → 1')
+  await expect(why).toContainText('in click on <button>')
+  await panel.getByRole('button', { name: 'Stop recording' }).click()
+  await panel.close()
+  await page.close()
+})

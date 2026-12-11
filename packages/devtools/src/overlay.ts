@@ -16,6 +16,14 @@ const STYLE = `
   background: rgb(28 110 232 / 0.16);
   pointer-events: none;
 }
+.flash {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid var(--color);
+  pointer-events: none;
+  animation: fade 600ms ease-out forwards;
+}
+@keyframes fade { from { opacity: 1; } to { opacity: 0; } }
 .label {
   position: fixed;
   max-width: 60vw;
@@ -79,7 +87,8 @@ export class Overlay {
   show(rects: readonly DOMRect[], label?: string): void {
     const root = this.#ensure()
     for (const child of [...root.children])
-      if (child.localName !== 'style') child.remove()
+      if (child.localName !== 'style' && child.className !== 'flash')
+        child.remove()
     for (const rect of rects) {
       const box = this.#document.createElement('div')
       box.className = 'box'
@@ -100,10 +109,36 @@ export class Overlay {
     }
   }
 
+  /**
+   * Flashes an outline around each rectangle for a moment (the recorder's
+   * "highlight updates"), in the given color. Flashes do not replace a shown
+   * highlight.
+   */
+  flash(items: ReadonlyArray<{ rect: DOMRect; color: string }>): void {
+    if (items.length === 0) return
+    const root = this.#ensure()
+    const boxes: HTMLElement[] = []
+    for (const { rect, color } of items) {
+      const box = this.#document.createElement('div')
+      box.className = 'flash'
+      box.style.left = `${rect.left}px`
+      box.style.top = `${rect.top}px`
+      box.style.width = `${rect.width}px`
+      box.style.height = `${rect.height}px`
+      box.style.setProperty('--color', color)
+      root.append(box)
+      boxes.push(box)
+    }
+    setTimeout(() => {
+      for (const box of boxes) box.remove()
+    }, 650)
+  }
+
   clear(): void {
     if (!this.#root) return
     for (const child of [...this.#root.children])
-      if (child.localName !== 'style') child.remove()
+      if (child.localName !== 'style' && child.className !== 'flash')
+        child.remove()
   }
 
   dispose(): void {

@@ -1,11 +1,12 @@
 import { computed, effect, onCleanup, signal, untrack } from '@benosjs/core'
-import { ErrorBoundary, Match, Show, Switch } from '@benosjs/dom'
+import { ErrorBoundary, For, Match, Show, Switch } from '@benosjs/dom'
 import type { Hello } from '@benosjs/devtools'
 import type { PanelConnection } from '../connection.js'
 import type { PageStatus } from '../messages.js'
 import { DetailsPane } from './Details.js'
 import { cx, errorMessage } from './format.js'
 import { createInspector } from './inspector.js'
+import { RecorderView } from './Recorder.js'
 import { OwnerTree } from './Tree.js'
 import './styles.css'
 
@@ -134,6 +135,14 @@ function PickerIcon() {
   return <span class="pick-icon" aria-hidden="true" />
 }
 
+/** The panel's tabs (docs/architecture/devtools.md, section 6). */
+export const TABS = [
+  ['inspector', 'Inspector'],
+  ['recorder', 'Recorder'],
+] as const
+
+export type Tab = (typeof TABS)[number][0]
+
 function InspectorView(props: { connection: PanelConnection; hello: Hello }) {
   const ins = createInspector(props.connection)
   onCleanup(() => ins.dispose())
@@ -142,83 +151,124 @@ function InspectorView(props: { connection: PanelConnection; hello: Hello }) {
   effect(() => {
     if (props.hello !== first) ins.reconnected()
   })
+  const tab = signal<Tab>('inspector')
+  // The inspector stays mounted behind other tabs, so links from them (a
+  // node in a recorded chain) open in it.
+  const openNode = ins.openNode
+  const inspector = {
+    ...ins,
+    openNode(id: string) {
+      tab.set('inspector')
+      openNode(id)
+    },
+    openOwner(id: string) {
+      tab.set('inspector')
+      ins.openOwner(id)
+    },
+  }
   return (
     <div class="inspector">
-      <div class="toolbar" role="toolbar" aria-label="Inspector tools">
-        <button
-          type="button"
-          class={cx('tool', ins.picking() && 'on')}
-          aria-pressed={ins.picking()}
-          aria-label="Select an element in the page to inspect it"
-          title="Select an element in the page to inspect it"
-          onClick={() => void ins.togglePicker()}
-        >
-          <PickerIcon />
-        </button>
-        <span class="divider" aria-hidden="true" />
-        <input
-          type="search"
-          class="search"
-          aria-label="Filter components by name"
-          placeholder="Filter components"
-          spellcheck={false}
-          autocomplete="off"
-          value={ins.filter()}
-          onInput={(event) => ins.filter.set(event.currentTarget.value)}
-        />
+      <div class="tabs" role="tablist" aria-label="Benos devtools">
+        <For each={[...TABS]}>
+          {(entry) => (
+            <button
+              type="button"
+              role="tab"
+              class={cx('tab', tab() === entry()[0] && 'on')}
+              aria-selected={tab() === entry()[0]}
+              onClick={() => tab.set(entry()[0])}
+            >
+              {entry()[1]}
+            </button>
+          )}
+        </For>
         <span class="spacer" />
         <span class="version" title="The Benos runtime on this page">
           {versionText(props.hello)}
         </span>
       </div>
-      <Show when={props.hello.bindings.since !== 0}>
-        <div class="banner" role="note">
-          <span>
-            Elements created before the devtools connected are not linked to
-            their bindings.
-          </span>
+      <Show when={tab() === 'recorder'}>
+        <ErrorBoundary
+          fallback={(error, reset) => <PaneError error={error} reset={reset} />}
+        >
+          <RecorderView connection={props.connection} inspector={inspector} />
+        </ErrorBoundary>
+      </Show>
+      <div class={cx('tab-body', tab() !== 'inspector' && 'hidden')}>
+        <div class="toolbar" role="toolbar" aria-label="Inspector tools">
           <button
             type="button"
-            class="action"
-            onClick={() => props.connection.reload({ bindingsFromLoad: true })}
+            class={cx('tool', ins.picking() && 'on')}
+            aria-pressed={ins.picking()}
+            aria-label="Select an element in the page to inspect it"
+            title="Select an element in the page to inspect it"
+            onClick={() => void ins.togglePicker()}
           >
-            Reload and record bindings
+            <PickerIcon />
           </button>
+          <span class="divider" aria-hidden="true" />
+          <input
+            type="search"
+            class="search"
+            aria-label="Filter components by name"
+            placeholder="Filter components"
+            spellcheck={false}
+            autocomplete="off"
+            value={ins.filter()}
+            onInput={(event) => ins.filter.set(event.currentTarget.value)}
+          />
         </div>
-      </Show>
-      <Show when={ins.notice()}>
-        {(text) => (
-          <div class="notice" role="status">
-            <span>{text()}</span>
+        <Show when={props.hello.bindings.since !== 0}>
+          <div class="banner" role="note">
+            <span>
+              Elements created before the devtools connected are not linked to
+              their bindings.
+            </span>
             <button
               type="button"
-              class="close"
-              aria-label="Dismiss"
-              onClick={() => ins.notice.set(null)}
+              class="action"
+              onClick={() =>
+                props.connection.reload({ bindingsFromLoad: true })
+              }
             >
-              ×
+              Reload and record bindings
             </button>
           </div>
-        )}
-      </Show>
-      <div class="split">
-        <div class="pane tree-pane">
-          <ErrorBoundary
-            fallback={(error, reset) => (
-              <PaneError error={error} reset={reset} />
-            )}
-          >
-            <OwnerTree inspector={ins} />
-          </ErrorBoundary>
-        </div>
-        <div class="pane details-pane">
-          <ErrorBoundary
-            fallback={(error, reset) => (
-              <PaneError error={error} reset={reset} />
-            )}
-          >
-            <DetailsPane inspector={ins} />
-          </ErrorBoundary>
+        </Show>
+        <Show when={ins.notice()}>
+          {(text) => (
+            <div class="notice" role="status">
+              <span>{text()}</span>
+              <button
+                type="button"
+                class="close"
+                aria-label="Dismiss"
+                onClick={() => ins.notice.set(null)}
+              >
+                ×
+              </button>
+            </div>
+          )}
+        </Show>
+        <div class="split">
+          <div class="pane tree-pane">
+            <ErrorBoundary
+              fallback={(error, reset) => (
+                <PaneError error={error} reset={reset} />
+              )}
+            >
+              <OwnerTree inspector={ins} />
+            </ErrorBoundary>
+          </div>
+          <div class="pane details-pane">
+            <ErrorBoundary
+              fallback={(error, reset) => (
+                <PaneError error={error} reset={reset} />
+              )}
+            >
+              <DetailsPane inspector={ins} />
+            </ErrorBoundary>
+          </div>
         </div>
       </div>
     </div>

@@ -10,6 +10,11 @@
 //                   panel closed); bindings are recorded from the first connection
 //   installed-load  the same, recording bindings from page load
 //   connected       the hook and a connected agent (panel open, no panel requests)
+//   recording       connected, with the recorder running (DT-8d)
+//   recording-stacks  the same, capturing a stack for every write
+//
+// JFB_VARIANTS (comma-separated names, `base` always included) and JFB_CASES
+// (comma-separated case ids) run a subset.
 //
 //   BENOS_BASE_DIR=<built base checkout> node benchmarks/js-framework-benchmark/devtools-cost.mjs
 import {
@@ -39,13 +44,22 @@ const outputPath =
   process.env.JFB_OUTPUT ??
   `results/devtools-cost-${new Date().toISOString().slice(0, 10)}.json`
 
-const variants = [
+const allVariants = [
   { name: 'base', checkout: base, level: 'none' },
   { name: 'detached', checkout: repoRoot, level: 'none' },
   { name: 'installed', checkout: repoRoot, level: 'installed' },
   { name: 'installed-load', checkout: repoRoot, level: 'installed-load' },
   { name: 'connected', checkout: repoRoot, level: 'connected' },
+  { name: 'recording', checkout: repoRoot, level: 'recording' },
+  { name: 'recording-stacks', checkout: repoRoot, level: 'recording-stacks' },
 ]
+const selected = process.env.JFB_VARIANTS?.split(',')
+const variants = selected
+  ? allVariants.filter(
+      (variant) => variant.name === 'base' || selected.includes(variant.name),
+    )
+  : allVariants.slice(0, 5)
+const selectedCases = process.env.JFB_CASES?.split(',')
 const operations = [
   { id: '01_run1k', action: 'run', expected: 1000 },
   { id: '02_replace1k', setup: 'run', action: 'run', expected: 1000 },
@@ -64,7 +78,8 @@ async function hookScript(level) {
     stdin: {
       contents: `import { Agent, installHook } from './packages/devtools/src/index.ts'
 const hook = installHook(${level === 'installed-load' ? "{ bindings: 'load' }" : ''})
-${level === 'connected' ? 'new Agent({ hook, send() {} }).connect()' : ''}`,
+${level === 'connected' || level.startsWith('recording') ? 'const agent = new Agent({ hook, send() {} }); agent.connect()' : ''}
+${level.startsWith('recording') ? `agent.startRecording({ stacks: ${level === 'recording-stacks'} })` : ''}`,
       resolveDir: repoRoot,
       loader: 'ts',
     },
@@ -297,7 +312,7 @@ try {
     for (const [offset, app] of ['rows', 'table'].entries()) {
       const outDir = await buildVariant(variant, app)
       const serverPort = port + index * 2 + offset
-      // Five variants × two apps use ports port … port + 9.
+      // Up to seven variants × two apps use ports port … port + 13.
       servers.push(await startServer(outDir, serverPort))
       ports[`${variant.name}-${app}`] = serverPort
     }
@@ -309,7 +324,7 @@ try {
       id: `table_${table.columns}x${table.rows}`,
       table,
     })),
-  ]
+  ].filter((entry) => !selectedCases || selectedCases.includes(entry.id))
   for (const entry of cases) {
     const samples = Object.fromEntries(
       variants.map((variant) => [variant.name, []]),

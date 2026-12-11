@@ -204,6 +204,13 @@ export interface BenosDevtoolsHook {
   agent?: { object(id: string): object }
   /** Sets every reporter's sink, now and for runtimes that register later. */
   connect(sinks: Sinks): () => void
+  /**
+   * Calls `observer` for every root created from now on (the recorder's leak
+   * report), or stops with `null`.
+   */
+  observeRoots(
+    observer: ((owner: KernelOwner, kind: 'root' | 'synthetic') => void) | null,
+  ): void
 }
 
 export interface HookRecords {
@@ -237,6 +244,8 @@ export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
   const bindings = { mode, since: mode === 'load' ? 0 : null }
   let sinks: Sinks | null = null
   let pending: BindingRecord | null = null
+  let rootObserver:
+    ((owner: KernelOwner, kind: 'root' | 'synthetic') => void) | null = null
   let ownerlessAdded = 0
   const records: HookRecords = {
     rootKind: new WeakMap(),
@@ -268,6 +277,7 @@ export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
         root(owner, kind) {
           roots.add(new WeakRef(owner))
           records.rootKind.set(owner, kind)
+          rootObserver?.(owner, kind)
         },
         state(node, owner) {
           if (owner) {
@@ -372,6 +382,9 @@ export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
         typeof element === 'object' && element !== null
           ? new WeakRef(element)
           : null
+    },
+    observeRoots(observer) {
+      rootObserver = observer
     },
     connect(next) {
       sinks = next

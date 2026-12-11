@@ -11,6 +11,26 @@ import type {
 } from './hook.js'
 import { Overlay, rectsOf } from './overlay.js'
 import { follow, preview, type PreviewContext } from './preview.js'
+import { Recorder } from './recorder.js'
+import {
+  chain,
+  flushById,
+  flushDetails,
+  parseStack,
+  report,
+  summarize,
+  userFrame,
+  type ChainStep,
+  type FlushDetails,
+  type Leak,
+  type FlushSummary,
+  type RecordOptions,
+  type RecordedNode,
+  type Recording,
+  type RecordingReport,
+  type StackFrame,
+} from './recording.js'
+import { resolveFrame } from './source-map.js'
 import {
   PROTOCOL,
   type BindingSummary,
@@ -72,6 +92,14 @@ function stringParam(params: Params, name: string): string {
   return value
 }
 
+function numberParam(params: Params, name: string): number {
+  const value = params[name]
+  if (typeof value !== 'number') throw new Error(`Missing ${name}`)
+  return value
+}
+
+const HEAT_COLORS = ['rgb(28 110 232)', 'rgb(214 160 0)', 'rgb(220 50 47)']
+
 function nodeText(node: Node): string {
   if (node.nodeType === 1) {
     const element = node as Element
@@ -101,12 +129,21 @@ export class Agent {
   #creators: WeakMap<KernelNode, KernelOwner> | null = null
   #creatorsStale = true
   #next = 0
+  #sweepAt = SWEEP_EVERY
   #scheduled = false
   #stale = false
   #disconnect: (() => void) | null = null
   #overlay: Overlay | null = null
   #stopPicking: (() => void) | null = null
   #ownerless: WeakSet<KernelNode> | null = null
+  #recorder: Recorder | null = null
+  #recordQueue: FlushSummary[] = []
+  #recordDropped = 0
+  /** Update times per element in the last second, for highlight colors. */
+  #heat = new WeakMap<Node, number[]>()
+  /** Roots that existed when recording started, and roots made since. */
+  #rootsBefore: WeakSet<KernelOwner> | null = null
+  #rootsMade: Array<{ ref: WeakRef<KernelOwner>; stack?: StackFrame[] }> = []
 
   constructor(options: AgentOptions) {
     this.#hook = options.hook
@@ -129,6 +166,7 @@ export class Agent {
   }
 
   disconnect(): void {
+    this.stopRecording()
     this.#disconnect?.()
     this.#disconnect = null
     this.#watched.clear()
@@ -140,8 +178,7 @@ export class Agent {
   /** Handles one message from the panel. */
   receive(message: Envelope): void {
     if (message.kind !== 'request') return
-    try {
-      const result = this.handle(message)
+    const respond = (result: unknown): void =>
       this.#send({
         benos: 'devtools',
         protocol: PROTOCOL,
@@ -149,7 +186,7 @@ export class Agent {
         id: message.id,
         result,
       })
-    } catch (error) {
+    const fail = (error: unknown): void =>
       this.#send({
         benos: 'devtools',
         protocol: PROTOCOL,
@@ -159,6 +196,13 @@ export class Agent {
           message: error instanceof Error ? error.message : String(error),
         },
       })
+    try {
+      const result = this.handle(message)
+      // Only `source.resolve` answers later (it reads a source map).
+      if (result instanceof Promise) result.then(respond, fail)
+      else respond(result)
+    } catch (error) {
+      fail(error)
     }
   }
 
@@ -217,6 +261,32 @@ export class Agent {
           stringParam(params, 'handle'),
           Array.isArray(params.path) ? params.path.map(String) : [],
         )
+      case 'record.start':
+        return this.startRecording(params as Partial<RecordOptions>)
+      case 'record.stop':
+        return this.stopRecording()
+      case 'record.clear':
+        return this.clearRecording()
+      case 'record.status':
+        return this.recordStatus()
+      case 'record.flushes':
+        return this.recordedFlushes(
+          typeof params.offset === 'number' ? params.offset : 0,
+          typeof params.limit === 'number' ? params.limit : 500,
+        )
+      case 'record.flush':
+        return this.recordedFlush(numberParam(params, 'flush'))
+      case 'record.chain':
+        return this.recordedChain(
+          numberParam(params, 'flush'),
+          numberParam(params, 'seq'),
+        )
+      case 'record.report':
+        return this.recordReport()
+      case 'record.export':
+        return this.#recorder?.materialize() ?? null
+      case 'source.resolve':
+        return resolveFrame(params as unknown as StackFrame)
       default:
         throw new Error(`Unknown method ${request.method}`)
     }
@@ -230,9 +300,13 @@ export class Agent {
     id = `${prefix}${++this.#next}`
     this.#ids.set(object, id)
     this.#objects.set(id, new WeakRef(object))
-    if (this.#next % SWEEP_EVERY === 0)
+    // Sweep collected entries when the table has doubled since the last
+    // sweep, so handing out ids stays linear in a long recording.
+    if (this.#objects.size >= this.#sweepAt) {
       for (const [key, ref] of this.#objects)
         if (!ref.deref()) this.#objects.delete(key)
+      this.#sweepAt = Math.max(SWEEP_EVERY, this.#objects.size * 2)
+    }
     return id
   }
 
@@ -1014,11 +1088,15 @@ export class Agent {
   #coreSink(runtime: Runtime): CoreSink {
     const noop = (): void => undefined
     return {
-      write: () => this.#tick(),
-      run: noop,
-      ran: noop,
+      write: (node) => {
+        this.#recorder?.write(node)
+        this.#tick()
+      },
+      run: (node) => this.#recorder?.run(node),
+      ran: (node) => this.#recorder?.ran(node),
       mount: noop,
       flush: (start) => {
+        this.#recorder?.flush(start)
         if (!start) this.#tick()
       },
       dispose: () => this.#tick(),
@@ -1032,7 +1110,293 @@ export class Agent {
   }
 
   #domSink(): DomSink {
-    return { dispatch: () => undefined }
+    return {
+      dispatch: (event, element) => {
+        const recorder = this.#recorder
+        if (!recorder?.active) return
+        const binding = this.#hook.records.bindingsAt
+          .get(element)
+          ?.find((record) => record.kind === 'event')
+        recorder.dispatch(
+          event,
+          element,
+          binding ? this.#bindingLoc(binding) : undefined,
+        )
+      },
+    }
+  }
+
+  // the recorder -------------------------------------------------------------
+
+  /** A recorded node's description, the first time the recording sees it. */
+  #recordedNode(node: KernelNode, runtime: Runtime, id: string): RecordedNode {
+    const description = runtime.core.describe(node)
+    const result: RecordedNode = {
+      id,
+      kind: description.kind,
+      ...this.#nodeName(node, description, runtime),
+    }
+    if (description.tier) result.tier = description.tier
+    const binding = this.#hook.records.bindingOf.get(node)
+    if (binding) {
+      const target =
+        binding.element.nodeType === 1
+          ? binding.element
+          : (binding.element.parentNode ?? binding.element)
+      result.binding = {
+        target: this.#elementSummary(target),
+        element: this.id(target, 'e'),
+        kind: binding.kind,
+      }
+      if (binding.name !== undefined) result.binding.name = binding.name
+    }
+    return result
+  }
+
+  get recorder(): Recorder | null {
+    return this.#recorder
+  }
+
+  startRecording(options: Partial<RecordOptions> = {}): {
+    recording: true
+    started: number
+  } {
+    if (!this.connected) throw new Error('Not connected')
+    this.#recorder?.stop()
+    const picked: Partial<RecordOptions> = {}
+    if (typeof options.stacks === 'boolean') picked.stacks = options.stacks
+    if (typeof options.highlight === 'boolean')
+      picked.highlight = options.highlight
+    if (typeof options.measure === 'boolean') picked.measure = options.measure
+    if (typeof options.limit === 'number' && options.limit > 0)
+      picked.limit = Math.floor(options.limit)
+    const now = (): number =>
+      typeof performance === 'undefined' ? Date.now() : performance.now()
+    const recorder = new Recorder(
+      {
+        adapter: (node) => this.#adapter(node),
+        id: (node) => this.#nodeId(node, this.#runtime(node)),
+        describe: (id) => {
+          const node = this.#objects.get(id)?.deref()
+          return node
+            ? this.#recordedNode(node, this.#runtime(node), id)
+            : undefined
+        },
+        writesDom: (node) => this.#hook.records.bindingOf.has(node),
+        elementOf: (id) => {
+          const node = this.#objects.get(id)?.deref()
+          const binding = node && this.#hook.records.bindingOf.get(node)
+          if (!binding) return undefined
+          return binding.element.nodeType === 1
+            ? binding.element
+            : (binding.element.parentNode ?? undefined)
+        },
+        flushed: (summary, updated) => {
+          if (this.#recordQueue.length >= 1000) {
+            this.#recordQueue.shift()
+            this.#recordDropped++
+          }
+          this.#recordQueue.push(summary)
+          if (updated.length) this.#flashUpdates(updated)
+          this.#schedule_()
+        },
+        now,
+      },
+      picked,
+    )
+    this.#recorder = recorder
+    this.#recordQueue = []
+    // Roots alive now are not leaks of this recording; roots made from here
+    // on are watched (with the creating stack, when stacks are on).
+    const before = new WeakSet<KernelOwner>()
+    for (const runtime of this.#hook.runtimes)
+      for (const ref of runtime.roots) {
+        const owner = ref.deref()
+        if (owner) before.add(owner)
+      }
+    this.#rootsBefore = before
+    this.#rootsMade = []
+    const stacks = recorder.options.stacks
+    this.#hook.observeRoots((owner) => {
+      const entry: { ref: WeakRef<KernelOwner>; stack?: StackFrame[] } = {
+        ref: new WeakRef(owner),
+      }
+      if (stacks) entry.stack = parseStack(new Error().stack)
+      this.#rootsMade.push(entry)
+      if (this.#rootsMade.length % 1024 === 0)
+        this.#rootsMade = this.#rootsMade.filter((made) => made.ref.deref())
+    })
+    this.#event('record.state', this.recordStatus())
+    return { recording: true, started: recorder.recording.started }
+  }
+
+  stopRecording(): { recording: false; flushes: number } {
+    const recorder = this.#recorder
+    if (recorder?.active) {
+      recorder.stop()
+      this.#hook.observeRoots(null)
+      if (this.connected) this.#event('record.state', this.recordStatus())
+    }
+    return {
+      recording: false,
+      flushes: recorder?.recording.flushes.length ?? 0,
+    }
+  }
+
+  clearRecording(): { cleared: true } {
+    const active = this.#recorder?.active ?? false
+    const options = this.#recorder?.options
+    this.stopRecording()
+    this.#recorder = null
+    this.#recordQueue = []
+    this.#rootsMade = []
+    if (active) this.startRecording(options)
+    else if (this.connected) this.#event('record.state', this.recordStatus())
+    return { cleared: true }
+  }
+
+  recordStatus(): {
+    recording: boolean
+    flushes: number
+    dropped: number
+    options: RecordOptions | null
+  } {
+    const recorder = this.#recorder
+    return {
+      recording: recorder?.active ?? false,
+      flushes: recorder?.recording.flushes.length ?? 0,
+      dropped: recorder?.recording.dropped ?? 0,
+      options: recorder ? { ...recorder.options } : null,
+    }
+  }
+
+  recordedFlushes(
+    offset: number,
+    limit: number,
+  ): { total: number; flushes: FlushSummary[] } {
+    const recording = this.#recorder?.recording
+    if (!recording) return { total: 0, flushes: [] }
+    return {
+      total: recording.flushes.length,
+      flushes: recording.flushes
+        .slice(offset, offset + limit)
+        .map((flush) => summarize(recording, flush)),
+    }
+  }
+
+  recordedFlush(id: number): FlushDetails {
+    const recording = this.#requireRecording()
+    const flush = flushById(recording, id)
+    if (!flush) throw new Error(`gone: flush #${id}`)
+    return flushDetails(recording, id)
+  }
+
+  recordedChain(flush: number, seq: number): ChainStep {
+    const recording = this.#requireRecording()
+    const result = chain(recording, flush, seq)
+    if (!result) throw new Error(`gone: flush #${flush}`)
+    return result
+  }
+
+  recordReport(): RecordingReport & { leaks: Leak[] } {
+    const recording = this.#requireRecording()
+    return { ...report(recording), leaks: this.leaks() }
+  }
+
+  #requireRecording(): Recording {
+    const recording = this.#recorder?.materialize()
+    if (!recording) throw new Error('Nothing recorded')
+    return recording
+  }
+
+  /**
+   * Possible leaks: roots made during the recording that are still alive with
+   * subscribed effects, and render roots whose host left the document
+   * without being disposed.
+   */
+  leaks(): Leak[] {
+    const leaks: Leak[] = []
+    const records = this.#hook.records
+    for (const made of this.#rootsMade) {
+      const owner = made.ref.deref()
+      if (!owner || this.#rootsBefore?.has(owner)) continue
+      const runtime = this.#runtime(owner)
+      if (runtime.core.owner(owner).disposed) continue
+      const top = runtime.core.children(owner)[0]
+      if (top && records.hosts.has(top)) continue
+      const effects = this.#subscribedEffects(owner, runtime)
+      if (effects === 0) continue
+      const leak: Leak = {
+        kind: 'root',
+        owner: this.#ownerId(owner, runtime),
+        name:
+          records.rootKind.get(owner) === 'synthetic'
+            ? 'computation root'
+            : 'createRoot',
+        effects,
+      }
+      if (made.stack) {
+        leak.stack = made.stack
+        const frame = userFrame(made.stack)
+        if (frame) leak.frame = frame
+      }
+      leaks.push(leak)
+    }
+    for (const runtime of this.#hook.runtimes)
+      for (const ref of runtime.roots) {
+        const owner = ref.deref()
+        if (!owner || runtime.core.owner(owner).disposed) continue
+        const top = runtime.core.children(owner)[0]
+        const host = top ? records.hosts.get(top) : undefined
+        if (!host || host.host.isConnected) continue
+        leaks.push({
+          kind: 'host',
+          owner: this.#ownerId(owner, runtime),
+          name: `render → ${this.#elementSummary(host.host)}`,
+          effects: this.#subscribedEffects(owner, runtime),
+        })
+      }
+    return leaks
+  }
+
+  #subscribedEffects(owner: KernelOwner, runtime: Runtime): number {
+    let count = 0
+    const visit = (current: KernelOwner): void => {
+      for (const node of runtime.core.computations(current)) {
+        const description = runtime.core.describe(node)
+        if (
+          description.kind === 'effect' &&
+          description.status !== 'disposed' &&
+          (description.sources ?? 0) > 0
+        )
+          count++
+      }
+      for (const child of runtime.core.children(current)) visit(child)
+    }
+    visit(owner)
+    return count
+  }
+
+  #flashUpdates(elements: readonly Node[]): void {
+    const overlay = this.#overlayFor(elements[0] ?? null)
+    if (!overlay) return
+    const now =
+      typeof performance === 'undefined' ? Date.now() : performance.now()
+    const items: Array<{ rect: DOMRect; color: string }> = []
+    const seen = new Set<Node>()
+    for (const element of elements) {
+      if (seen.has(element)) continue
+      seen.add(element)
+      const times = (this.#heat.get(element) ?? []).filter(
+        (time) => now - time < 1000,
+      )
+      times.push(now)
+      this.#heat.set(element, times)
+      const color =
+        HEAT_COLORS[times.length >= 5 ? 2 : times.length >= 2 ? 1 : 0] ?? 'blue'
+      for (const rect of rectsOf([element])) items.push({ rect, color })
+    }
+    overlay.flash(items)
   }
 
   /** The owner that created a signal, if it was created under one. */
@@ -1071,6 +1435,10 @@ export class Agent {
   #tick(): void {
     this.#stale = true
     this.#creatorsStale = true
+    this.#schedule_()
+  }
+
+  #schedule_(): void {
     if (this.#scheduled) return
     this.#scheduled = true
     this.#schedule(() => this.#drain())
@@ -1092,6 +1460,13 @@ export class Agent {
     if (this.#stale) {
       this.#stale = false
       this.#event('tree.stale', {})
+    }
+    if (this.#recordQueue.length) {
+      const flushes = this.#recordQueue
+      this.#recordQueue = []
+      const dropped = this.#recordDropped
+      this.#recordDropped = 0
+      this.#event('record.flush', { flushes, dropped })
     }
     const values: Record<string, NodeSummary> = {}
     for (const [id, version] of this.#watched) {

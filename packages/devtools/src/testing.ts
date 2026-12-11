@@ -11,6 +11,8 @@ export interface TestConnection {
   readonly agent: Agent
   readonly events: Event[]
   request<T = unknown>(method: string, params?: unknown): T
+  /** For methods the agent answers later (`source.resolve`); any method works. */
+  requestAsync<T = unknown>(method: string, params?: unknown): Promise<T>
   drain(): void
   disconnect(): void
 }
@@ -22,11 +24,15 @@ export function connectInProcess(
   const queue: Array<() => void> = []
   const events: Event[] = []
   let response: Envelope | undefined
+  const waiting = new Map<number, (message: Envelope) => void>()
   const agent = new Agent({
     hook,
     send(message) {
       if (message.kind === 'event') events.push(message)
-      else response = message
+      else if (message.kind === 'response' && waiting.has(message.id)) {
+        waiting.get(message.id)?.(message)
+        waiting.delete(message.id)
+      } else response = message
     },
     schedule(fn) {
       queue.push(fn)
@@ -53,6 +59,24 @@ export function connectInProcess(
         throw new Error(`No response to ${method}`)
       if (answer.error) throw new Error(answer.error.message)
       return answer.result as T
+    },
+    requestAsync<T>(method: string, params?: unknown): Promise<T> {
+      const id = ++next
+      return new Promise<T>((resolve, reject) => {
+        waiting.set(id, (answer) => {
+          if (answer.kind !== 'response') return
+          if (answer.error) reject(new Error(answer.error.message))
+          else resolve(answer.result as T)
+        })
+        agent.receive({
+          benos: 'devtools',
+          protocol: PROTOCOL,
+          kind: 'request',
+          id,
+          method,
+          ...(params === undefined ? {} : { params }),
+        })
+      })
     },
     drain() {
       while (queue.length) queue.shift()?.()

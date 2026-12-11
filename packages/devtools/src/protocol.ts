@@ -195,8 +195,14 @@ export interface HighlightTarget {
  * actions `state.write {node, value}`, `node.evaluate {node}`, `value.invoke
  * {handle, path}`.
  *
+ * The recorder (8d): `record.start RecordOptions`, `record.stop`,
+ * `record.clear`, `record.status`, `record.flushes {offset, limit}`,
+ * `record.flush {flush}`, `record.chain {flush, seq}`, `record.report`,
+ * `record.export`, and `source.resolve StackFrame` (answered asynchronously).
+ *
  * Events: `runtimes`, `tree.stale`, `values {[node]: NodeSummary}`, `picked
- * ElementInspection`, `pick.stopped`, `overflow`.
+ * ElementInspection`, `pick.stopped`, `overflow`, `record.state`, and
+ * `record.flush {flushes: FlushSummary[], dropped}`.
  */
 export type Method =
   | 'hello'
@@ -214,3 +220,13 @@ export type Method =
   | 'state.write'
   | 'node.evaluate'
   | 'value.invoke'
+  | 'record.start'
+  | 'record.stop'
+  | 'record.clear'
+  | 'record.status'
+  | 'record.flushes'
+  | 'record.flush'
+  | 'record.chain'
+  | 'record.report'
+  | 'record.export'
+  | 'source.resolve'
