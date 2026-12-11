@@ -82,7 +82,7 @@ for (const [name, entry] of entries)
   )
 
 // 2. The bench:ssr page, plus a held variant for the retained snapshot.
-const benchSource = await readFile(join(repo, 'benchmarks/ssr.mjs'), 'utf8')
+const benchSource = await readFile(join(repo, 'benchmarks/ssr-sr10a.mjs'), 'utf8')
 const appStart =
   benchSource.indexOf('const benosSource = `') + 'const benosSource = `'.length
 const appSource = benchSource.slice(
