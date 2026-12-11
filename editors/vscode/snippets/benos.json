@@ -1,0 +1,52 @@
+{
+  "Benos component": {
+    "prefix": "bcomp",
+    "body": [
+      "export function ${1:Component}(props: { ${2:label}: ${3:string} }) {",
+      "  return <${4:div}>{props.${2:label}}</${4:div}>",
+      "}"
+    ],
+    "description": "A Benos component that reads props through the props object"
+  },
+  "Benos signal": {
+    "prefix": "bsig",
+    "body": ["const ${1:value} = signal(${2:initial})"],
+    "description": "A signal"
+  },
+  "Benos computed": {
+    "prefix": "bcomputed",
+    "body": ["const ${1:derived} = computed(() => ${2:value()})"],
+    "description": "A computed value"
+  },
+  "Benos For": {
+    "prefix": "bfor",
+    "body": [
+      "<For each={${1:items()}} by={(${2:item}) => ${2:item}.${3:id}}>",
+      "  {(${2:item}) => <${4:li}>{${2:item}().${5:name}}</${4:li}>}",
+      "</For>"
+    ],
+    "description": "A keyed list"
+  },
+  "Benos Show": {
+    "prefix": "bshow",
+    "body": [
+      "<Show when={${1:condition()}} fallback={${2:null}}>",
+      "  $0",
+      "</Show>"
+    ],
+    "description": "Conditional content"
+  },
+  "Benos resource": {
+    "prefix": "bresource",
+    "body": [
+      "const ${1:data} = resource(",
+      "  () => ${2:key()},",
+      "  async (${3:key}, { signal }) => {",
+      "    const response = await fetch(`${4:/api/}\\${${3:key}}`, { signal })",
+      "    return (await response.json()) as ${5:unknown}",
+      "  },",
+      ")"
+    ],
+    "description": "An async resource"
+  }
+}

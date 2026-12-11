@@ -6,6 +6,9 @@ const roots = ['examples', 'tests/fixtures']
 const extensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'])
 const forbidden =
   /from\s+['"]@benosjs\/(?:core|dom)\/internal['"]|import\s*\(\s*['"]@benosjs\/(?:core|dom)\/internal['"]/
+// The tutorial runs code compiled in the browser, which imports the compiler's
+// runtime helpers: it stands in for a bundler, not for application code.
+const allowed = new Set(['examples/tutorial/src/run.ts'])
 const violations = []
 
 async function visit(directory) {
@@ -20,7 +23,7 @@ async function visit(directory) {
     if (entry.isDirectory()) await visit(path)
     else if (extensions.has(path.slice(path.lastIndexOf('.')))) {
       const source = await readFile(path, 'utf8')
-      if (forbidden.test(source)) violations.push(path)
+      if (forbidden.test(source) && !allowed.has(path)) violations.push(path)
     }
   }
 }

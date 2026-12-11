@@ -1,0 +1,26 @@
+{
+  "name": "@benosjs/tutorial",
+  "version": "0.8.1",
+  "description": "The interactive Benos tutorial and playground: lessons with a live editor compiled by the real Benos compiler in the browser.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.ts",
+    "build": "vite build --config vite.config.ts",
+    "preview": "vite preview --config vite.config.ts"
+  },
+  "dependencies": {
+    "@benosjs/async": "workspace:*",
+    "@benosjs/compiler": "workspace:*",
+    "@benosjs/core": "workspace:*",
+    "@benosjs/dom": "workspace:*"
+  },
+  "devDependencies": {
+    "@benosjs/vite": "workspace:*",
+    "vite": "8.3.5"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  }
+}

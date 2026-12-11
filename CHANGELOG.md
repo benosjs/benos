@@ -34,6 +34,25 @@ All notable changes to Benos are documented here.
   Development also stops logging a false "late write" warning for every
   component child and mapped list in compiled pages.
 
+### Developer experience (Phase 15)
+
+- New package `@benosjs/testing`: `render` with the real DOM renderer,
+  accessible queries (`getByRole`, `getByLabelText`, `getByText`, and the rest,
+  in Testing Library's six variants), `fireEvent`, `user` interactions,
+  `waitFor`, `renderRoot` for reactive code, and `controlledLoader` and
+  `deferred` for data loading without timers. Guide: `docs/testing.md`.
+- New package `@benosjs/typescript-plugin`: editor diagnostics for destructured
+  props (with a quick fix), signal reads in a component body that never
+  update, and `<For>` over objects without `by`. A VS Code extension in
+  `editors/vscode` bundles it with snippets. Guide: `docs/editor.md`.
+- An interactive tutorial and playground (`examples/tutorial`): eight lessons
+  with a live editor, compiled in the browser by the real compiler; the
+  playground keeps your code in the address.
+- `@benosjs/vite` links each compiler warning to its section in the new
+  `docs/diagnostics.md`.
+- `llms.txt` and `llms-full.txt` at the repository root index the
+  documentation for AI tools (`pnpm check:llms` keeps them current).
+
 ### Changed
 
 - All fourteen packages move to 0.8.1 together, the first release to publish

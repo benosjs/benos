@@ -1,0 +1,3052 @@
+# Benos
+
+> Benos is a TypeScript-first fine-grained frontend framework. Components run once, signals update DOM bindings synchronously, and ownership makes effects, listeners, refs, and cleanup deterministic. First-party router, async resources, query, forms, server rendering with streaming, and a UI registry.
+
+Key rules: components run once, so read props through `props.name` (never destructure them) and read signals inside JSX, functions, `computed`, or `effect`. Lists use `<For each by>`; conditionals use `<Show when fallback>`. Start an app with `npm create benos@latest`.
+
+
+<!-- docs/getting-started.md -->
+
+# Getting started
+
+Benos v0.1 targets Node.js `^22.18.0 || ^24.11.0 || >=26.0.0`. It uses TypeScript/TSX, the Benos
+compiler, and Vite. Components run once; signal reads in bindings keep the DOM
+current without rerunning the component function.
+
+## Install
+
+For a ready-to-run example, scaffold an app with `npm create benos@latest`.
+The starter uses the system light or dark theme and demonstrates a counter
+whose component render count remains one, alongside a keyed `<For>` list. It is
+intentionally small so you can replace it with your own app.
+
+Install the public packages in an existing Vite project:
+
+```sh
+pnpm add @benosjs/core @benosjs/dom @benosjs/compiler @benosjs/vite
+```
+
+The same packages work with npm, Yarn, or Bun. The `@benosjs/vite` plugin must
+run before another JSX transform.
+
+## Configure TypeScript and Vite
+
+Use the automatic JSX import source and preserve JSX for the Benos plugin:
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@benosjs/dom",
+    "strict": true,
+    "moduleResolution": "Bundler"
+  }
+}
+```
+
+```ts
+import { defineConfig } from 'vite'
+import benos from '@benosjs/vite'
+
+export default defineConfig({
+  esbuild: { jsx: 'preserve' },
+  plugins: [benos()],
+})
+```
+
+Do not add React, Solid, or another JSX transform to the same source files.
+Benos reports an actionable error if it receives JSX that was already lowered.
+
+## First component
+
+```tsx
+import { signal } from '@benosjs/core'
+import { For, Show, render } from '@benosjs/dom'
+
+const count = signal(0)
+const items = signal(['one', 'two'])
+
+function App() {
+  return (
+    <main>
+      <button onClick={() => count.update((value) => value + 1)}>
+        Count: {count()}
+      </button>
+      <Show when={count() > 0} fallback={<p>Start counting</p>}>
+        <p>There is a count.</p>
+      </Show>
+      <For each={items()} by={(item) => item}>
+        {(item) => <span>{item()}</span>}
+      </For>
+    </main>
+  )
+}
+
+const host = document.querySelector('#app')
+if (!(host instanceof HTMLElement)) throw new Error('Missing #app')
+render(() => <App />, host)
+```
+
+`render` appends an owned range to the host and returns a disposer. A signal
+write flushes render work synchronously unless it is inside `batch`. Event
+handlers are batched automatically.
+
+## Read props in bindings
+
+Components are run once. Keep the props object intact when a later binding
+needs the current value; use `splitProps` for getter-preserving views instead
+of destructuring.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { render, splitProps } from '@benosjs/dom'
+
+function Greeting(props: { name: string }) {
+  const [label, rest] = splitProps(props, ['name'] as const)
+  return <p {...rest}>Hello {label.name}</p>
+}
+
+const name = signal('Ada')
+const host = document.querySelector('#app')
+if (!(host instanceof HTMLElement)) throw new Error('Missing #app')
+render(() => <Greeting name={name()} />, host)
+name.set('Grace')
+```
+
+The development compiler diagnostic and `@benosjs/eslint-plugin` rule flag
+visible props destructuring. `className` and `htmlFor` remain rejected: use
+the standard HTML names `class` and `for`.
+
+## Testing
+
+The recommended scripts are:
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm lint
+```
+
+Keep the compiler plugin in front of all other JSX transforms in test and
+production builds so the same owner and binding semantics are exercised.
+
+
+<!-- docs/router.md -->
+
+# Router guide
+
+`@benosjs/router` adds typed routes, nested layouts, route loaders, pending
+navigation, and accessible client navigation to a Benos app. Route params are
+inferred from the path string, so a misspelled param or a missing one is a
+type error.
+
+```sh
+npm install @benosjs/router @benosjs/async
+```
+
+The router builds on `@benosjs/async` for loaders, so install both. The
+[architecture document](architecture/router.md) holds the full semantics.
+
+## A list and detail app
+
+Routes are declared in two parts. A **route reference** made with `route()`
+holds the path, search codec, and loader. A **manifest** made with
+`mountRoute()` attaches views and nesting. Keep references in a module that
+imports no pages, so pages can import references without creating cycles.
+
+```tsx
+import { For, render } from '@benosjs/dom'
+import {
+  Link,
+  Outlet,
+  RouterOutlet,
+  browserHistory,
+  createRouter,
+  mountRoute,
+  navigation,
+  route,
+} from '@benosjs/router'
+
+interface Project {
+  id: string
+  name: string
+}
+
+async function fetchProjects(signal: AbortSignal): Promise<Project[]> {
+  const response = await fetch('/api/projects', { signal })
+  return (await response.json()) as Project[]
+}
+
+async function fetchProject(id: string, signal: AbortSignal): Promise<Project> {
+  const response = await fetch(`/api/projects/${encodeURIComponent(id)}`, {
+    signal,
+  })
+  if (!response.ok) throw new Error(`Project ${id} failed: ${response.status}`)
+  return (await response.json()) as Project
+}
+
+// routes/refs.ts: references only, no page imports.
+const rootRoute = route('/')
+const homeRoute = route('/')
+const projectsRoute = route('/projects')
+const projectListRoute = route('/projects', {
+  loader: ({ signal }) => fetchProjects(signal),
+})
+const projectRoute = route('/projects/:projectId', {
+  loader: ({ params, signal }) => fetchProject(params.projectId, signal),
+})
+
+// layouts and pages
+function AppLayout() {
+  const pending = navigation()
+  return (
+    <div class="app">
+      <nav>
+        <Link to={homeRoute} active="exact">
+          Home
+        </Link>
+        <Link to={projectsRoute}>Projects</Link>
+      </nav>
+      <p role="status">{pending().status === 'loading' ? 'Loading…' : ''}</p>
+      <main>
+        <Outlet />
+      </main>
+    </div>
+  )
+}
+
+function ProjectsLayout() {
+  return (
+    <section>
+      <h1 data-route-focus>Projects</h1>
+      <Outlet />
+    </section>
+  )
+}
+
+function ProjectList() {
+  const match = projectListRoute.match()
+  return (
+    <ul>
+      <For each={match.data()} by={(project) => project.id}>
+        {(project) => (
+          <li>
+            <Link to={projectRoute} params={{ projectId: project().id }}>
+              {project().name}
+            </Link>
+          </li>
+        )}
+      </For>
+    </ul>
+  )
+}
+
+function ProjectDetail() {
+  const match = projectRoute.match()
+  return (
+    <article>
+      <h2>{match.data().name}</h2>
+      <p>ID: {match.params().projectId}</p>
+    </article>
+  )
+}
+
+// routes/manifest.tsx
+const router = createRouter({
+  history: browserHistory(),
+  routes: [
+    mountRoute(rootRoute, {
+      component: AppLayout,
+      pending: () => <p role="status">Loading…</p>,
+      children: [
+        mountRoute(homeRoute, {
+          index: true,
+          component: () => <h1 data-route-focus>Home</h1>,
+        }),
+        mountRoute(projectsRoute, {
+          component: ProjectsLayout,
+          children: [
+            mountRoute(projectListRoute, {
+              index: true,
+              component: ProjectList,
+            }),
+            mountRoute(projectRoute, {
+              component: ProjectDetail,
+              error: (failure) => (
+                <div role="alert">
+                  <p>{String(failure.error)}</p>
+                  <button onClick={failure.retry}>Retry</button>
+                </div>
+              ),
+            }),
+          ],
+        }),
+      ],
+    }),
+  ],
+  notFound: () => <h1 data-route-focus>Page not found</h1>,
+})
+
+const host = document.querySelector('#app')
+if (!(host instanceof HTMLElement)) throw new Error('Missing #app')
+render(() => <RouterOutlet router={router} />, host)
+```
+
+A few things to notice:
+
+- `params={{ projectId: project.id }}` is checked against the path. Writing
+  `params={{ id: project.id }}` or omitting `params` fails to type-check.
+- `match.data()` has the loader's awaited return type. It is never
+  `undefined` inside a committed route, so no non-null assertion is needed.
+- Both projects routes render inside `ProjectsLayout` through its `<Outlet>`.
+  The layout stays mounted while you move between the list and a project.
+
+In a real app, replace `component` with `lazy: () => import('./pages/x.js')`
+so each page is a separate chunk. A lazy module must export the component as
+`default`.
+
+## Read route state in bindings
+
+Components run once. `route.match()` returns accessors, and those accessors
+only stay live when they are read inside JSX or an effect.
+
+```tsx
+import { effect } from '@benosjs/core'
+import { route } from '@benosjs/router'
+
+const projectRoute = route('/projects/:projectId')
+
+export function ProjectHeader() {
+  const match = projectRoute.match()
+
+  // Snapshot: this value never changes after setup.
+  const firstId = match.params().projectId
+  void firstId
+
+  // Live: this effect reruns when navigation changes the param.
+  effect(() => {
+    document.title = `Project ${match.params().projectId}`
+  })
+
+  // Live: this binding updates in place without remounting the component.
+  return <h1>Project {match.params().projectId}</h1>
+}
+```
+
+Navigating from `/projects/a` to `/projects/b` keeps the same component
+instance. Params, search, and loader data update together in one batch, so a
+binding never sees the new param with the old data.
+
+## Search params
+
+A route can declare a codec. Links and `navigate()` then require the parsed
+type, and `match.search()` returns it.
+
+```tsx
+import { Link, route } from '@benosjs/router'
+
+type Tab = 'details' | 'members'
+
+const projectRoute = route('/projects/:projectId', {
+  search: {
+    parse: (raw: URLSearchParams): { tab: Tab } => ({
+      tab: raw.get('tab') === 'members' ? 'members' : 'details',
+    }),
+    stringify: (value: { tab: Tab }) => new URLSearchParams({ tab: value.tab }),
+  },
+})
+
+export function MembersLink(props: { projectId: string }) {
+  return (
+    <Link
+      to={projectRoute}
+      params={{ projectId: props.projectId }}
+      search={{ tab: 'members' }}
+    >
+      Members
+    </Link>
+  )
+}
+```
+
+If `parse` throws, the navigation is rejected and the current page stays
+visible.
+
+## Navigate from code
+
+Capture the router during component setup, then use it in event handlers.
+`navigate()` resolves to `committed`, `redirected`, or `superseded`. A newer
+navigation supersedes an older one instead of throwing.
+
+```tsx
+import { getRouter, route } from '@benosjs/router'
+
+const projectRoute = route('/projects/:projectId')
+
+export function OpenProject(props: { projectId: string }) {
+  const router = getRouter()
+  async function open() {
+    const result = await router.navigate({
+      to: projectRoute,
+      params: { projectId: props.projectId },
+    })
+    if (result.status === 'committed') console.info('Opened', result.location)
+  }
+  return <button onClick={() => void open()}>Open</button>
+}
+```
+
+## Loading, errors, and boundaries
+
+The first load shows the nearest route `pending` view. Later navigations keep
+the current page visible and set `navigation().status` to `loading` until the
+destination's loaders and lazy imports finish. Screen readers hear a polite
+status message while loading.
+
+Errors go to one of two places:
+
+| Error source                       | Where it goes                                      |
+| ---------------------------------- | -------------------------------------------------- |
+| A loader rejects                   | The nearest matched route `error` view, with retry |
+| A lazy import fails                | The nearest matched route `error` view, with retry |
+| Search `parse` throws              | Navigation is rejected and the old page stays      |
+| A component throws while rendering | The nearest DOM `<ErrorBoundary>`                  |
+| A route has no `error` view        | The nearest DOM `<ErrorBoundary>` at the outlet    |
+
+`failure.retry()` starts a fresh attempt for the same destination.
+
+## Accessibility and scrolling
+
+After each committed navigation, focus moves to the element marked with
+`data-route-focus`, or to the outlet if none exists. The router announces the
+focused heading, or the document title, in a polite live region. Push
+navigation scrolls to the top or to the URL hash. Back and forward restore
+the saved scroll position for that history entry.
+
+`<Link>` renders a real `<a href>`. Modified clicks, middle clicks, `target`,
+and `download` keep native browser behavior. The current link gets
+`aria-current="page"`. Set `active="exact"` to match only the exact path.
+
+## Test routes without a browser
+
+`memoryHistory()` runs the router in Vitest without `window.location`.
+
+```tsx
+import { render } from '@benosjs/dom'
+import {
+  RouterOutlet,
+  createRouter,
+  memoryHistory,
+  mountRoute,
+  route,
+} from '@benosjs/router'
+
+const userRoute = route('/users/:userId')
+
+export async function renderUserPage(host: HTMLElement) {
+  const history = memoryHistory({ initialEntries: ['/users/1'] })
+  const router = createRouter({
+    history,
+    routes: [
+      mountRoute(userRoute, {
+        component: () => <p>User {userRoute.match().params().userId}</p>,
+      }),
+    ],
+  })
+  const dispose = render(() => <RouterOutlet router={router} />, host)
+  await router.navigate({ to: userRoute, params: { userId: '2' } })
+  return { dispose, text: host.textContent }
+}
+```
+
+## Limits in 0.4
+
+- Loader results are not cached or deduplicated across navigations. The
+  planned query package will add caching and invalidation.
+- Optional params and regex segments are not supported. A terminal named
+  splat such as `/files/*path` is.
+- Server rendering is not implemented. The router reads no browser globals at
+  import time, so it can be server rendered later.
+
+
+<!-- docs/async.md -->
+
+# Async guide
+
+`@benosjs/async` connects promises to Benos signals. It provides
+`resource()` for owned, cancellable data loading, `<Suspense>` for loading
+fallbacks, and `startTransition()` for keeping the current view while new
+content prepares.
+
+```sh
+npm install @benosjs/async
+```
+
+The [architecture document](architecture/async.md) holds the full semantics.
+
+## Load data with `resource()`
+
+A resource takes a tracked **source** and a **fetcher**. When the source
+changes, the resource aborts the previous request and starts a new one. Only
+the newest request can write its result, so a slow response for an old key
+never overwrites a newer one.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { Show } from '@benosjs/dom'
+import { resource } from '@benosjs/async'
+
+interface User {
+  id: string
+  name: string
+}
+
+export function UserCard() {
+  const userId = signal('1')
+  const user = resource(
+    () => userId(),
+    async (id, { signal }) => {
+      const response = await fetch(`/api/users/${id}`, { signal })
+      if (!response.ok) throw new Error(`User ${id}: ${response.status}`)
+      return (await response.json()) as User
+    },
+  )
+
+  return (
+    <section>
+      <button onClick={() => userId.set(String(Number(userId()) + 1))}>
+        Next user
+      </button>
+      <Show when={user.state().status === 'failed'}>
+        <p role="alert">Could not load the user.</p>
+      </Show>
+      <Show when={user.value()} fallback={<p>Loading…</p>}>
+        {(current) => <h2>{current().name}</h2>}
+      </Show>
+      <button onClick={() => void user.refresh()}>Reload</button>
+    </section>
+  )
+}
+```
+
+`state()` is one of four values:
+
+| `status`   | Meaning                                                   |
+| ---------- | --------------------------------------------------------- |
+| `disabled` | The source returned `false`, `null`, or `undefined`.      |
+| `pending`  | A request for the current key is in flight.               |
+| `ready`    | The latest request succeeded.                             |
+| `failed`   | The latest request failed. `state().error` has the cause. |
+
+`value()` keeps the last successful value through `pending`, `failed`, and
+`disabled`, so the UI can show stale data while it reloads.
+
+The resource belongs to the component that created it. When that component
+is removed, any in-flight request is aborted and its result is ignored. Pass
+the `signal` from the fetcher context to `fetch` so the network request
+actually stops.
+
+## Skip loading until a key exists
+
+Return `false`, `null`, or `undefined` from the source to pause the resource.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { resource } from '@benosjs/async'
+
+export function SearchResults() {
+  const query = signal('')
+  const results = resource(
+    () => (query().length >= 2 ? query() : null),
+    async (text, { signal }) => {
+      const response = await fetch(
+        `/api/search?q=${encodeURIComponent(text)}`,
+        {
+          signal,
+        },
+      )
+      return (await response.json()) as string[]
+    },
+    { initialValue: [] },
+  )
+  return (
+    <div>
+      <input
+        value={query()}
+        onInput={(event) => query.set(event.currentTarget.value)}
+      />
+      <p>{results.value().length} results</p>
+    </div>
+  )
+}
+```
+
+`initialValue` makes `value()` return `string[]` instead of
+`string[] | undefined`.
+
+## Show a fallback with `<Suspense>`
+
+`read()` is like `value()`, but it also tells the nearest `<Suspense>` that
+this part of the page is still loading. The boundary shows its fallback until
+every resource read inside it is ready, then reveals the content all at once.
+
+```tsx
+import { Suspense, resource } from '@benosjs/async'
+
+function Profile() {
+  const profile = resource(
+    () => 'me',
+    async (_key, { signal }) => {
+      const response = await fetch('/api/me', { signal })
+      return (await response.json()) as { name: string }
+    },
+  )
+  return <h1>{profile.read()?.name}</h1>
+}
+
+export function ProfilePage() {
+  return (
+    <Suspense fallback={<p>Loading profile…</p>}>
+      <Profile />
+    </Suspense>
+  )
+}
+```
+
+Effects and `onMount` callbacks inside a boundary wait until its content is
+revealed. If a resource read with `read()` fails, the error goes to the
+nearest `<ErrorBoundary>`.
+
+## Keep the current view with `startTransition()`
+
+Wrap a state change in `startTransition()` to keep the already visible
+content on screen while the new content loads behind it. Without a
+transition, the boundary would switch back to its fallback.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { Suspense, resource, startTransition } from '@benosjs/async'
+
+function Tab(props: { name: string }) {
+  const content = resource(
+    () => props.name,
+    async (name, { signal }) => {
+      const response = await fetch(`/api/tabs/${name}`, { signal })
+      return response.text()
+    },
+  )
+  return <article>{content.read()}</article>
+}
+
+export function Tabs() {
+  const tab = signal('overview')
+  return (
+    <div>
+      <button onClick={() => void startTransition(() => tab.set('activity'))}>
+        Activity
+      </button>
+      <Suspense fallback={<p>Loading…</p>}>
+        <Tab name={tab()} />
+      </Suspense>
+    </div>
+  )
+}
+```
+
+The promise from `startTransition()` resolves after the new content is
+revealed. A newer transition replaces an older one that has not finished.
+
+## Limits in 0.4
+
+- There is no shared cache, deduplication, or retry policy. Each resource
+  owns its own request. The planned query package adds those.
+- A resource has no write method. Change its source or call `refresh()`.
+- Server rendering and resource serialization are designed but not
+  implemented.
+
+
+<!-- docs/query.md -->
+
+# Query guide
+
+`@benosjs/query` is a typed cache for server data. A query definition names
+one cache entry per argument. Components and route loaders that ask for the
+same entry share one request and one value; mutations say which entries they
+change, and the cache refreshes them.
+
+```sh
+npm install @benosjs/query
+```
+
+The [architecture document](architecture/query.md) holds the full semantics.
+
+## Define a query
+
+`query()` takes a `fetch` function. Its first parameter is the argument that
+identifies an entry; its return type is the entry's data. Both are inferred.
+
+```tsx
+import { query } from '@benosjs/query'
+
+interface Project {
+  id: string
+  name: string
+}
+
+export const projectQuery = query({
+  fetch: async (id: string, { signal }) => {
+    const response = await fetch(`/api/projects/${id}`, { signal })
+    if (!response.ok)
+      throw Object.assign(new Error(response.statusText), {
+        status: response.status,
+      })
+    return (await response.json()) as Project
+  },
+})
+```
+
+The definition object is the cache namespace, so two queries can both take an
+`id` without colliding, and there are no string keys to keep in sync.
+Arguments are compared by value: object fields are sorted, and fields set to
+`undefined` are ignored. An argument that is not plain data, such as a
+`Date`, needs a `key` function that returns plain data.
+
+A query without arguments leaves its first parameter unannotated:
+`query({ fetch: (_, { signal }) => loadSettings(signal) })`. It is called
+with no argument.
+
+## Read a query in a component
+
+Call the definition with a tracked source, like `resource()`. Returning
+`false`, `null`, or `undefined` from the source disables the query.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { Show } from '@benosjs/dom'
+import { query } from '@benosjs/query'
+
+interface Project {
+  id: string
+  name: string
+}
+
+const projectQuery = query({
+  fetch: async (id: string, { signal }) => {
+    const response = await fetch(`/api/projects/${id}`, { signal })
+    return (await response.json()) as Project
+  },
+})
+
+export function ProjectCard() {
+  const projectId = signal('p-1')
+  const project = projectQuery(() => projectId())
+  return (
+    <section>
+      <Show when={project.state().status === 'failed'}>
+        <p role="alert">Could not load the project.</p>
+      </Show>
+      <Show when={project.value()} fallback={<p>Loading…</p>}>
+        {(current) => <h2>{current().name}</h2>}
+      </Show>
+      <p>{project.fetching() ? 'Refreshing…' : ''}</p>
+      <button onClick={() => void project.refresh()}>Reload</button>
+    </section>
+  )
+}
+```
+
+An observer is a `resource()` too: `read()` works with `<Suspense>`, and an
+argument change inside `startTransition()` keeps the current view until the
+next entry is ready.
+
+| Observer field   | Meaning                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `value()`        | The current argument's data, or `undefined`. Never another argument's data.                            |
+| `state()`        | `disabled`, `pending` (no data yet), `ready` (has data, even while refreshing), or `failed` (no data). |
+| `fetching()`     | True during any request, including background refreshes and retries.                                   |
+| `error()`        | The last request error, even while older data is still shown.                                          |
+| `failureCount()` | Failed attempts of the current request, for a "Retrying…" message.                                     |
+
+A failed background refresh keeps `state()` at `ready` and the old data on
+screen; it is reported through `error()`.
+
+## Freshness and garbage collection
+
+| Option      | Default      | Meaning                                                            |
+| ----------- | ------------ | ------------------------------------------------------------------ |
+| `staleTime` | `5_000` ms   | How long data is fresh. Fresh data is reused without a request.    |
+| `gcTime`    | `300_000` ms | How long an unused entry stays cached.                             |
+| `refetchOn` | none         | `{ focus: true, reconnect: true }` refreshes stale entries in use. |
+
+Stale data is shown at once and refreshed in the background when a component
+starts using it, when a route loads it, or when it is invalidated. The 5 s
+default avoids fetching twice when a route loader and a component read the
+same entry. Mutations invalidate what they affect immediately, so the window
+never shows data that a mutation made stale.
+
+## Retries
+
+Queries retry **transient** failures up to two times, after about 300 ms and
+900 ms with jitter. Mutations never retry. A fetcher reports an HTTP status
+by attaching a numeric `status` to the error it throws, as the examples
+above do; `retryAfter` (seconds, or the raw `Retry-After` header) is honored
+up to 30 s.
+
+| Failure                                                 | Retried |
+| ------------------------------------------------------- | ------- |
+| `TypeError` from `fetch` (offline, DNS, CORS)           | Yes     |
+| `TimeoutError`, HTTP 408, 429, and 500–599              | Yes     |
+| Other 4xx, `AbortError`, errors with `retryable: false` | No      |
+| Any other error                                         | No      |
+
+`retry: false`, `retry: 4`, or `retry: (failureCount, error) => boolean`
+changes the policy per query; `isTransientError(error)` exposes the default
+classification for your own predicate. An observer stays `pending` between
+attempts. Retries are new in 0.5 and apply to queries only; `resource()` still
+never retries.
+
+## Use queries in route loaders
+
+`load()` resolves to the cache entry once it has data. Return it from a
+route loader:
+
+```tsx
+import { route } from '@benosjs/router'
+import { query } from '@benosjs/query'
+
+interface Project {
+  id: string
+  name: string
+}
+
+const projectQuery = query({
+  fetch: async (id: string, { signal }) => {
+    const response = await fetch(`/api/projects/${id}`, { signal })
+    return (await response.json()) as Project
+  },
+})
+
+export const projectRoute = route('/projects/:projectId', {
+  loader: ({ params, signal }) => projectQuery.load(params.projectId, signal),
+})
+
+export function ProjectPage() {
+  const match = projectRoute.match()
+  return <h1>{match.data().value().name}</h1>
+}
+```
+
+`match.data()` is the entry and `value()` is its live data, typed as
+`Project`. Because route data comes from the cache:
+
+- A revisit with fresh data commits without a request; stale data commits at
+  once and refreshes in place.
+- An entry a mutation invalidated waits for fresh data, so the page never
+  shows the version from before a save.
+- A mutation that affects the current page updates `value()` in place,
+  without a navigation or a remount.
+- The router still commits params and data together, so one record's data is
+  never shown with another record's params.
+
+The route keeps its entry cached while it is shown. Loaders use the default
+cache; pass another as the third argument, `load(id, signal, cache)`.
+
+## Change data with mutations
+
+A mutation declares its effects on the cache instead of calling it:
+
+- `writes` stores values the server returned, typed by the query.
+- `affects` lists entries to refresh: a query (all its entries), a
+  `query.key(args)`, or `query.where(predicate)`. Raw strings and arrays are
+  type errors.
+- `optimistic` writes values immediately. They are rolled back if the run
+  fails, unless something newer has changed the entry, in which case the
+  entry is refreshed instead.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { mutation, query } from '@benosjs/query'
+
+interface Project {
+  id: string
+  name: string
+  starred: boolean
+}
+
+async function send(url: string, body: unknown, signal: AbortSignal) {
+  const response = await fetch(url, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+    signal,
+  })
+  if (!response.ok)
+    throw Object.assign(new Error(response.statusText), {
+      status: response.status,
+    })
+  return (await response.json()) as Project
+}
+
+const projectQuery = query({
+  fetch: async (id: string, { signal }) => {
+    const response = await fetch(`/api/projects/${id}`, { signal })
+    return (await response.json()) as Project
+  },
+})
+const projectsQuery = query({
+  fetch: async (_, { signal }) => {
+    const response = await fetch('/api/projects', { signal })
+    return (await response.json()) as Project[]
+  },
+})
+
+const renameProject = mutation({
+  run: (input: { id: string; name: string }, { signal }) =>
+    send(`/api/projects/${input.id}`, { name: input.name }, signal),
+  writes: (input, saved) => [projectQuery.key(input.id).set(saved)],
+  affects: () => [projectsQuery],
+})
+
+const starProject = mutation({
+  run: (input: { id: string; starred: boolean }, { signal }) =>
+    send(`/api/projects/${input.id}/star`, input, signal),
+  optimistic: (input) => [
+    projectQuery
+      .key(input.id)
+      .update((project) => ({ ...project, starred: input.starred })),
+  ],
+  affects: (input) => [projectQuery.key(input.id), projectsQuery],
+})
+
+export function RenameForm(props: { id: string; name: string }) {
+  const rename = renameProject()
+  const star = starProject()
+  const name = signal(props.name)
+  const status = () => {
+    const state = rename.state()
+    if (state.status === 'pending') return 'Saving…'
+    if (state.status === 'failed') return 'Could not save.'
+    return state.status === 'succeeded' ? 'Saved.' : ''
+  }
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        void rename.run({ id: props.id, name: name() })
+      }}
+    >
+      <input
+        value={name()}
+        onInput={(event) => name.set(event.currentTarget.value)}
+      />
+      <button type="submit" disabled={rename.pending()}>
+        Save
+      </button>
+      <button
+        type="button"
+        onClick={() => void star.run({ id: props.id, starred: true })}
+      >
+        Star
+      </button>
+      <p role="status">{status()}</p>
+    </form>
+  )
+}
+```
+
+`run()` never rejects. It resolves to `{ ok: true, value }` or
+`{ ok: false, error, cancelled }`, and the handle's `state()` and
+`pending()` signals describe the latest run, so event handlers need no
+`try/catch`. A failed run refreshes nothing. `cancel()` aborts a run; if the
+server's outcome is unknown, optimistic writes roll back and the affected
+entries refresh, with `affects` receiving `output` as `undefined`. Unmounting
+a component never aborts its runs: a save that finishes after navigation
+still updates the cache. Outside components, call `renameProject.run(input)`.
+
+## Caches
+
+The browser has one default cache. `createQueryCache()` makes an isolated
+one, for tests or for several apps on a page; provide it with
+`<QueryCacheProvider cache={cache}>`. `queryCache()` returns the cache in
+scope, whose `invalidate(...targets)` and `write(...writes)` handle events
+from outside the app, such as a websocket message. `dispose()` aborts its
+requests and timers.
+
+## Coming from TanStack Query
+
+| TanStack Query                                   | Benos                                                         |
+| ------------------------------------------------ | ------------------------------------------------------------- |
+| `useQuery({ queryKey, queryFn })`                | `projectQuery(() => id())` with a `query()` definition        |
+| `queryClient.ensureQueryData(options)` in loader | `projectQuery.load(id, signal)`; route data is the entry      |
+| `invalidateQueries({ queryKey })`                | `affects: () => [projectQuery.key(id)]` on the mutation       |
+| `setQueryData` in `onSuccess`                    | `writes: (input, saved) => [projectQuery.key(id).set(saved)]` |
+| `onMutate` / `onError` rollback                  | `optimistic` writes with automatic rollback                   |
+| `mutateAsync` with `try/catch`                   | `run()` resolves to `{ ok, … }`; read `state()`               |
+| `staleTime: 0`, 3 retries on any error           | `staleTime: 5_000`, 2 retries of transient failures           |
+
+## Limits in 0.5
+
+There are no infinite or paginated queries, `select` projections (use
+`computed`), structural sharing, persistence, polling intervals, or
+devtools. Server rendering is not implemented; the cache API reserves it with
+the same opt-in serialization rule as `resource()`.
+
+
+<!-- docs/forms.md -->
+
+# Forms guide
+
+`@benosjs/forms` turns server data into an editable form and the form's
+values into a mutation. A form follows the record it edits: fields you have
+not touched show the latest server data, fields you have edited keep your
+value, and moving to another record starts a clean form. Validation uses any
+[Standard Schema](https://standardschema.dev) library, such as Zod, Valibot,
+or ArkType.
+
+```sh
+npm install @benosjs/forms @benosjs/query @benosjs/router zod
+npx benos add field
+```
+
+`benos add field` copies the field layout styles into your project; the
+registry `Input`, `Textarea`, `Checkbox`, `Switch`, `RadioGroup`, and
+`Select` work with it. The [architecture document](architecture/forms.md)
+holds the full semantics.
+
+## Define a form model
+
+`formModel()` describes a form once, outside any component. A form bound to a
+route reads its record from the route's loader data, validates with
+`schema`, and saves through a [mutation](query.md#change-data-with-mutations).
+
+```tsx
+import { formModel } from '@benosjs/forms'
+import { mutation, query } from '@benosjs/query'
+import { route } from '@benosjs/router'
+import { z } from 'zod'
+
+interface Project {
+  id: string
+  name: string
+  ownerEmail: string
+}
+interface EditProject {
+  name: string
+  ownerEmail: string
+}
+declare function getProject(id: string, signal: AbortSignal): Promise<Project>
+declare function putProject(id: string, values: EditProject): Promise<Project>
+
+const projectQuery = query({
+  fetch: (id: string, { signal }) => getProject(id, signal),
+})
+const saveProject = mutation({
+  run: (input: { projectId: string; values: EditProject }) =>
+    putProject(input.projectId, input.values),
+  affects: (input) => [projectQuery.key(input.projectId)],
+})
+export const projectRoute = route('/projects/:projectId', {
+  loader: ({ params, signal }) => projectQuery.load(params.projectId, signal),
+})
+export const projectForm = formModel({
+  route: projectRoute,
+  schema: z.object({
+    name: z.string().trim().min(2, 'Names need at least two characters.'),
+    ownerEmail: z.email('Enter a valid email address.'),
+  }),
+  from: (project: Project): EditProject => ({
+    name: project.name,
+    ownerEmail: project.ownerEmail,
+  }),
+  save: saveProject,
+})
+```
+
+`from` projects the loaded record into the form's fields. It runs inside a
+`computed`, so it must be pure, and it should copy only the fields the form
+edits. The form's field names and value types come from the schema's input
+type; the values that reach the mutation are the schema's output.
+
+By default a route-bound form saves `{ ...params, values }`, which is exactly
+`saveProject`'s input here, so no `input` option is needed. When the shapes
+differ, TypeScript asks for one:
+
+```tsx
+import { formModel } from '@benosjs/forms'
+import { mutation, query } from '@benosjs/query'
+import { route } from '@benosjs/router'
+import { z } from 'zod'
+
+const projectQuery = query({
+  fetch: (id: string) => Promise.resolve({ id, name: 'Atlas' }),
+})
+const rename = mutation({
+  run: (input: { id: string; name: string }) => Promise.resolve(input),
+  affects: (input) => [projectQuery.key(input.id)],
+})
+const projectRoute = route('/projects/:projectId', {
+  loader: ({ params, signal }) => projectQuery.load(params.projectId, signal),
+})
+
+export const renameForm = formModel({
+  route: projectRoute,
+  schema: z.object({ name: z.string().min(2) }),
+  from: (project) => ({ name: project.name }),
+  save: rename,
+  input: (values, { params }) => ({ id: params.projectId, name: values.name }),
+})
+```
+
+## Render the fields
+
+Call the model during component setup. `<form.Field>` renders a label, the
+control, an optional description, and the field's error, with stable ids and
+`aria-describedby` linking them. Pass `form.submit` to `onSubmit`.
+
+```tsx
+import { formModel } from '@benosjs/forms'
+import { mutation } from '@benosjs/query'
+import { z } from 'zod'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+
+const createProject = mutation({
+  run: (values: { name: string; summary: string }) => Promise.resolve(values),
+})
+const newProjectForm = formModel({
+  initial: () => ({ name: '', summary: '' }),
+  schema: z.object({
+    name: z.string().trim().min(2, 'Names need at least two characters.'),
+    summary: z.string().max(280, 'Keep the summary under 280 characters.'),
+  }),
+  save: createProject,
+})
+
+export function NewProject() {
+  const form = newProjectForm()
+  return (
+    <form onSubmit={form.submit}>
+      <form.Field name="name" component={Input} label="Name" />
+      <form.Field
+        name="summary"
+        component={Textarea}
+        label="Summary"
+        description="Shown on the project list."
+        rows={3}
+      />
+      <p role="alert">{form.error()}</p>
+      <Button type="submit" disabled={form.submitting()}>
+        Create
+      </Button>
+    </form>
+  )
+}
+```
+
+The control receives `id`, `name`, the bound value and handlers, `invalid`,
+and a merged `aria-describedby`; any other prop, such as `rows`, is passed
+through. The `name` must be a field of the schema's input, and the default
+`text` adapter needs a string field.
+
+Other controls take an adapter through `bind`:
+
+| Adapter          | Field type       | Controls                |
+| ---------------- | ---------------- | ----------------------- |
+| `text` (default) | `string`         | `Input`, `Textarea`     |
+| `checked`        | `boolean`        | `Checkbox`, `Switch`    |
+| `choice`         | `string \| null` | `RadioGroup`            |
+| `select`         | `string \| null` | `Select` (single value) |
+
+```tsx
+import { checked, choice, formModel } from '@benosjs/forms'
+import { mutation } from '@benosjs/query'
+import { z } from 'zod'
+import { Checkbox } from '@/components/ui/checkbox'
+import { RadioGroup } from '@/components/ui/radio-group'
+
+const saveSettings = mutation({
+  run: (values: { notify: boolean; plan: string | null }) =>
+    Promise.resolve(values),
+})
+const settingsForm = formModel({
+  initial: () => ({ notify: true, plan: null as string | null }),
+  schema: z.object({
+    notify: z.boolean(),
+    plan: z
+      .string()
+      .nullable()
+      .refine((plan) => plan !== null, 'Choose a plan.'),
+  }),
+  save: saveSettings,
+})
+
+export function Settings() {
+  const form = settingsForm()
+  return (
+    <form onSubmit={form.submit}>
+      <form.Field
+        name="notify"
+        component={Checkbox}
+        bind={checked}
+        label="Email me a weekly summary"
+      />
+      <form.Field
+        name="plan"
+        component={RadioGroup}
+        bind={choice}
+        label="Plan"
+        items={[
+          { value: 'free', label: 'Free' },
+          { value: 'team', label: 'Team' },
+        ]}
+      />
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+For a layout `<form.Field>` does not fit, `form.field(name)` returns the
+field's handle: `value()`, `set()`, `blur()`, `error()`, `invalid()`,
+`dirty()`, `touched()`, `remote()`, `remoteChanged()`, and the `id`,
+`errorId`, and `describedBy()` to wire your own markup. Call it during setup,
+not inside a `computed`.
+
+After a failed submit, focus moves to the first invalid field in the order
+the fields were created, which is their JSX order.
+
+## Validation
+
+The schema validates the whole form; Standard Schema has no per-field
+validation. `validate` chooses when validation starts:
+
+- `'submit'` (default): on submit, then on every change after the first
+  submit attempt.
+- `'blur'`: also when a field loses focus.
+- `'change'`: on every change, showing a field's error as soon as it is
+  edited.
+
+A field's error shows once the field is touched or a submit was attempted.
+Each issue goes to the field at its path, or to the nearest ancestor field,
+or to the form: `form.error()` shows the first form-level issue, so none is
+dropped. A synchronous schema updates errors in the same call; an async
+schema is awaited, and a result made stale by a newer edit is dropped. A
+schema that throws becomes a form-level issue.
+
+An async check that calls the server, such as a uniqueness check, runs on
+every change after a failed submit. Keep it out of `validate: 'change'`
+forms, or let the server do it: a mutation error whose `issues` follow
+Standard Schema is mapped to fields like a validation result.
+
+```tsx
+declare function putProject(
+  id: string,
+  values: { name: string },
+): Promise<Response>
+
+export async function saveName(id: string, values: { name: string }) {
+  const response = await putProject(id, values)
+  if (response.status === 422)
+    // The form shows this under the name field.
+    throw Object.assign(new Error('Invalid project'), {
+      issues: [{ message: 'Another project uses this name.', path: ['name'] }],
+    })
+  return response.json() as Promise<{ id: string; name: string }>
+}
+```
+
+## Saving
+
+`form.submit()` validates, saves the schema's output through the mutation,
+and never rejects. It resolves `{ ok: true, value }` with the mutation's
+result, or `{ ok: false, reason }` with `'invalid'`, `'busy'` (a save is
+already running), `'no-source'` (no record yet), or `'failed'` with the
+error. While the save runs, `form.submitting()` is true; a failed save keeps
+the edits and shows `form.error()`, which the `message` option can word. The
+next submit clears it.
+
+After a successful save, each field whose value was saved becomes pristine
+and shows the refreshed server value. A field you kept editing while the save
+ran stays dirty. A save that finishes after you navigated away writes no form
+state, but its `affects` still refresh the record it saved.
+
+## Server changes while you edit
+
+A refetch of the same record, a mutation's `writes`, or an optimistic update
+changes the fields you have not edited; edited fields keep your value. When
+the server changes a field you are editing, `field.remoteChanged()` and
+`form.remoteChanged()` turn true. `form.acceptRemote(name)` drops your edit
+for one field, and `form.acceptRemote()` for all of them. `form.reset()`
+drops every edit, touched flag, and error.
+
+```tsx
+import { Show } from '@benosjs/dom'
+import type { Form } from '@benosjs/forms'
+
+export function ServerChanged(props: {
+  form: Form<{ name: string }, { name: string }, unknown>
+}) {
+  return (
+    <Show when={props.form.remoteChanged()}>
+      <p role="status">
+        Someone else changed this record.{' '}
+        <button type="button" onClick={() => props.form.acceptRemote()}>
+          Use their version
+        </button>
+      </p>
+    </Show>
+  )
+}
+```
+
+Navigating to another record resets the form when the router commits the
+new record, never before; the same component stays mounted, so no `key` is
+needed.
+
+## Leaving with unsaved changes
+
+A route-bound form asks before you navigate away while it has unsaved
+changes. The `leave` option sets the policy:
+
+- `'confirm'` (default): ask with `window.confirm`, whose message is
+  "Discard unsaved changes?". Links, `navigate()`, the browser's Back and
+  Forward buttons, and closing or reloading the page all ask.
+- `'discard'`: never ask; the edits are dropped when the next record commits.
+- A function: ask with your own dialog. It receives `{ location }` and
+  resolves `true` to leave.
+
+```tsx
+import { formModel } from '@benosjs/forms'
+import { mutation, query } from '@benosjs/query'
+import { route } from '@benosjs/router'
+import { z } from 'zod'
+
+declare function askToDiscard(): Promise<boolean>
+
+const noteQuery = query({
+  fetch: (id: string) => Promise.resolve({ id, text: '' }),
+})
+const saveNote = mutation({
+  run: (input: { noteId: string; values: { text: string } }) =>
+    Promise.resolve(input),
+})
+const noteRoute = route('/notes/:noteId', {
+  loader: ({ params, signal }) => noteQuery.load(params.noteId, signal),
+})
+
+export const noteForm = formModel({
+  route: noteRoute,
+  schema: z.object({ text: z.string() }),
+  from: (note) => ({ text: note.text }),
+  save: saveNote,
+  leave: () => askToDiscard(),
+})
+```
+
+A form that is saving does not ask, and a saved form is pristine, so leaving
+after a save does not ask either. Any navigation away is held, including a
+hash or search change on the same record. Where `window.confirm` does not
+exist, as in happy-dom, a missing or throwing confirm counts as staying; use
+`leave: 'discard'` or stub `confirm` in tests.
+
+The policy uses the router's `blockNavigation({ when, confirm })`, which you
+can also call from any component under a `RouterOutlet`.
+
+## Forms without a route
+
+A `source` form follows any tracked value; a new object is a new record,
+and a query entry is the same record across refetches. Its values are
+`undefined` until the source has a record, and `submit()` resolves
+`'no-source'` until then. An `initial` form, as in the examples above, is a
+create form whose identity never changes; after a successful save it returns
+to its initial values. Neither kind blocks navigation.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { formModel } from '@benosjs/forms'
+import { mutation } from '@benosjs/query'
+import { z } from 'zod'
+
+interface Profile {
+  name: string
+}
+const profile = signal<Profile | undefined>(undefined)
+const saveProfile = mutation({
+  run: (values: Profile) => Promise.resolve(values),
+})
+
+export const profileForm = formModel({
+  source: profile,
+  schema: z.object({ name: z.string().min(1) }),
+  from: (current) => ({ name: current.name }),
+  save: saveProfile,
+})
+```
+
+## Coming from TanStack Form or React Hook Form
+
+| React                                             | Benos                                                    |
+| ------------------------------------------------- | -------------------------------------------------------- |
+| `useForm({ defaultValues })` in a keyed component | `formModel({ route, from })`; no `key`                   |
+| `defaultValues` changing while untouched          | Pristine fields always follow the server, field by field |
+| `resetOptions: { keepDirtyValues: true }`         | The default; `remoteChanged()` reports conflicts         |
+| `validators: { onChange: schema }` / resolvers    | `schema` with `validate: 'submit' \| 'blur' \| 'change'` |
+| `<form.Field>{(field) => …}</form.Field>`         | `<form.Field name component label />` or `form.field()`  |
+| `setError` from a server response                 | Throw an error with Standard Schema `issues`             |
+| `mutateAsync` in `onSubmit`, then `reset`         | `save: mutation`; saved fields become pristine           |
+| `useBlocker({ shouldBlockFn: () => isDirty })`    | `leave: 'confirm'` by default                            |
+
+## Limits in 0.5
+
+- No field arrays with insert, remove, and move; array paths can be read,
+  set, and validated.
+- No per-field validators or debounced async validation; the schema is the
+  only validator.
+- Field ids are not stable across server rendering.
+- The leave policy cannot tell a same-record navigation from leaving.
+
+
+<!-- docs/ssr.md -->
+
+# Server rendering guide
+
+`@benosjs/server` renders a Benos app to HTML on any runtime with Web APIs
+(Node 20+, Bun, Deno, edge workers), in one piece or as a stream, and
+`@benosjs/dom/hydrate` makes that HTML interactive in the browser by claiming
+the server's nodes instead of creating new ones. The same components run on
+both sides; data crosses to the browser only when you opt it in.
+
+```sh
+npm install @benosjs/server
+```
+
+The [architecture document](architecture/ssr.md) holds the full contract;
+[docs/ssr-findings.md](ssr-findings.md) has the measurements.
+
+## Render on the server
+
+`renderToString` takes an **app factory**, not an element: it runs once per
+request inside a request root, so a router, a query cache, or any other state
+created inside it is private to that request.
+
+```tsx
+import { renderToString } from '@benosjs/server'
+import {
+  createRouter,
+  memoryHistory,
+  mountRoute,
+  route,
+  RouterOutlet,
+} from '@benosjs/router'
+import type { RouterHistory } from '@benosjs/router'
+
+const home = route('/')
+const Home = () => <h1>Hello from the server</h1>
+const createAppRouter = (history: RouterHistory) =>
+  createRouter({ history, routes: [mountRoute(home, { component: Home })] })
+
+export async function handle(request: Request, template: string) {
+  const url = new URL(request.url)
+  const { html, status, headers } = await renderToString(
+    () => (
+      <RouterOutlet
+        router={createAppRouter(
+          memoryHistory({ initialEntries: [url.pathname + url.search] }),
+        )}
+      />
+    ),
+    { signal: request.signal },
+  )
+  headers.set('content-type', 'text/html; charset=utf-8')
+  return new Response(
+    template.replace('<div id="app"></div>', `<div id="app">${html}</div>`),
+    { status, headers },
+  )
+}
+```
+
+`html` is the app's markup between two root markers, followed by a
+`<script type="application/json" data-benos="…">` with the serialized data.
+Put it inside the element you will hydrate. `status` is `200`, or what the
+router set: `404` when the not-found view rendered, `302` with a `Location`
+header for a route `redirect`. Aborting `signal` disposes the request and
+rejects the promise. An error thrown during setup rejects too; answer with
+your own error page.
+
+The example in [`examples/dashboard`](../examples/dashboard) wires this
+handler to `node:http` in sixty lines (`scripts/serve.mjs`); Bun runs the
+same file.
+
+## Hydrate in the browser
+
+```tsx
+import { hydrate } from '@benosjs/dom/hydrate'
+import { render } from '@benosjs/dom'
+import {
+  browserHistory,
+  createRouter,
+  mountRoute,
+  route,
+  RouterOutlet,
+} from '@benosjs/router'
+
+const home = route('/')
+const Home = () => <h1>Hello from the server</h1>
+const host = document.querySelector<HTMLElement>('#app') ?? document.body
+const app = () => (
+  <RouterOutlet
+    router={createRouter({
+      history: browserHistory(),
+      routes: [mountRoute(home, { component: Home })],
+    })}
+  />
+)
+
+// A server-rendered page starts with the root marker.
+const serverRendered =
+  host.firstChild?.nodeType === Node.COMMENT_NODE &&
+  (host.firstChild as Comment).data.startsWith('benos:')
+const dispose = serverRendered ? hydrate(app, host) : render(app, host)
+```
+
+`hydrate` claims the server's nodes positionally while it runs the same
+setup the server ran, attaches event handlers exactly once, and keeps what
+the user typed into a field before the page became interactive. User
+effects and `onMount` run after the claim. When the app starts a router,
+hydration keeps claiming until the router's loaders settle, so routed content
+reuses the server's nodes too. Events dispatched before hydration are not
+replayed; the browser's defaults apply. It returns the same disposer as
+`render`.
+
+If something does not match (the server rendered different markup, or the
+page was edited), the nearest dynamic range is client rendered and
+`onMismatch` receives `{ path, expected, actual, recovered }`; development
+also logs it. Without root markers the whole app is client rendered.
+
+## Opt data in
+
+A resource or query is serialized only when its definition says how. The
+server waits for it, records the projection, and the browser seeds the
+value before the first render, so it never fetches again.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { resource } from '@benosjs/async'
+import { query } from '@benosjs/query'
+
+interface Project {
+  id: string
+  name: string
+  secret: string
+}
+interface User {
+  name: string
+}
+declare function getProject(id: string, signal: AbortSignal): Promise<Project>
+declare function fetchUser(id: string): Promise<User>
+
+const projectQuery = query({
+  fetch: (id: string, { signal }) => getProject(id, signal),
+  ssr: {
+    id: 'project',
+    serialize: (project) => ({ id: project.id, name: project.name }),
+    deserialize: (raw) => raw as Project,
+  },
+})
+
+const userId = signal('1')
+const user = resource(() => userId(), fetchUser, {
+  ssr: {
+    id: 'user',
+    key: (id) => id,
+    serialize: (user) => ({ name: user.name }),
+    deserialize: (raw) => raw as User,
+  },
+})
+```
+
+`id` names the definition across the whole app; a resource's `key` turns its
+source into a string the browser checks before it trusts a snapshot.
+`serialize` returns the JSON-compatible data you want on the page and nothing
+else: a fetched object's private fields never leave the server unless you
+copy them. Anything without `ssr` renders its Suspense fallback on the server
+and loads in the browser. A fetch that fails on the server also renders the
+fallback; the browser retries, and `onError` receives the error.
+
+Route loaders run on the server and, through `projectQuery.load`, fill the
+same entries, so a loader-backed page hydrates with its data. A query the
+server fetched for a loader without `ssr` is simply loaded again in the
+browser.
+
+## Stream
+
+`renderToStream` sends the page in pieces: the **shell**, with every
+`Suspense` boundary that is still waiting for opted-in data rendered as its
+fallback, as soon as the router's loaders have settled; then one **patch** per
+boundary as its data arrives; then an end notice. The browser shows the shell
+at once and swaps each boundary's content in as it lands.
+
+```tsx
+import { renderToStream } from '@benosjs/server'
+import {
+  createRouter,
+  memoryHistory,
+  mountRoute,
+  route,
+  RouterOutlet,
+} from '@benosjs/router'
+import type { RouterHistory } from '@benosjs/router'
+
+const home = route('/')
+const Home = () => <h1>Hello from the stream</h1>
+const createAppRouter = (history: RouterHistory) =>
+  createRouter({ history, routes: [mountRoute(home, { component: Home })] })
+const encoder = new TextEncoder()
+
+/** The template's two halves around the host, with the app between them. */
+function wrap(
+  head: string,
+  app: ReadableStream<Uint8Array>,
+  tail: string,
+): ReadableStream<Uint8Array> {
+  const reader = app.getReader()
+  let started = false
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (!started) {
+        started = true
+        controller.enqueue(encoder.encode(head))
+      }
+      const { value, done } = await reader.read()
+      if (done) {
+        controller.enqueue(encoder.encode(tail))
+        controller.close()
+      } else controller.enqueue(value)
+    },
+    cancel: (reason) => reader.cancel(reason),
+  })
+}
+
+export async function handle(request: Request, template: string) {
+  const url = new URL(request.url)
+  const { stream, status, headers } = await renderToStream(
+    () => (
+      <RouterOutlet
+        router={createAppRouter(
+          memoryHistory({ initialEntries: [url.pathname + url.search] }),
+        )}
+      />
+    ),
+    { signal: request.signal },
+  )
+  headers.set('content-type', 'text/html; charset=utf-8')
+  const host = '<div id="app"></div>'
+  const at = template.indexOf(host)
+  return new Response(
+    wrap(
+      `${template.slice(0, at)}<div id="app">`,
+      stream,
+      `</div>${template.slice(at + host.length)}`,
+    ),
+    { status, headers },
+  )
+}
+```
+
+The promise resolves when the shell is ready, so `status` and `headers` are
+final before the first byte: a `404` or a `302` keeps its HTTP meaning. The
+options are those of `renderToString` plus `nonce`, stamped on every inline
+script the stream emits for a Content Security Policy. `done` on the result
+settles when the stream closes. Errors after the shell has gone out cannot
+reject the response anymore: they end the stream, hand the unfinished
+boundaries to the client, and reach `onError` with `phase: 'stream'`.
+
+A page without a waiting boundary streams as the shell alone, byte for byte
+what `renderToString` returns. A boundary whose resource has no `ssr` codec is
+never patched; the end notice hands it to the client, which fetches as in a
+plain render. After the last patch the document is exactly what
+`renderToString` would have produced, so a page that finishes streaming before
+your script runs hydrates through the same code.
+
+To hydrate while the page is still arriving, load the client entry with
+`async`; `hydrate` waits for the shell when called before it exists, takes
+the patches that land after it started, and never fetches data that is still
+on its way. A deferred module runs after parsing, which also works.
+
+```html
+<script type="module" async src="/assets/main.js"></script>
+```
+
+The example in [`examples/dashboard`](../examples/dashboard) streams a page
+whose activity feed is three times slower than the rest; its shell arrives in
+about 100 ms where the whole page took about 700 ms.
+
+## Build
+
+Build the client as usual and the server entry with Vite's SSR mode:
+
+```sh
+vite build
+vite build --ssr src/entry-server.tsx --outDir dist/server
+```
+
+`@benosjs/vite` compiles both environments the same way. Keep it that way:
+the server renders what the client's components would render, and the two
+builds must agree on where every dynamic position is.
+
+## Rules worth knowing
+
+- Create per-request state inside the app factory. Development warns when a
+  signal created outside a request is written during one.
+- Text inside `<title>` and `<textarea>` may be dynamic; `<script>`,
+  `<style>`, and `<noscript>` may not. Structures the HTML parser repairs,
+  such as a `<tr>` outside a table section or a block inside `<p>`, are
+  rejected in development.
+- `<Portal>` content is rendered in the browser, not on the server.
+- Ids from `createUniqueId()` and form field ids are the same on both sides.
+- `renderToString` waits for all opted-in data and renders in one piece;
+  `renderToStream` waits for the router only and patches the rest in. Both
+  serialize the same payload.
+
+
+<!-- docs/testing.md -->
+
+# Testing Benos components
+
+`@benosjs/testing` renders components with the real DOM renderer and gives you
+queries modelled on Testing Library: find elements by role, label, and text,
+the way users and assistive technology find them.
+
+```sh
+npm install -D @benosjs/testing vitest happy-dom
+```
+
+```tsx
+// counter.test.tsx
+// @vitest-environment happy-dom
+import { afterEach, expect, it } from 'vitest'
+import { signal } from '@benosjs/core'
+import { cleanup, render, screen, user } from '@benosjs/testing'
+
+afterEach(cleanup)
+
+function Counter() {
+  const count = signal(0)
+  return (
+    <button onClick={() => count.set(count() + 1)}>
+      Clicked {count()} times
+    </button>
+  )
+}
+
+it('counts clicks', async () => {
+  render(() => <Counter />)
+  await user.click(screen.getByRole('button', { name: /clicked 0/i }))
+  expect(screen.getByRole('button').textContent).toBe('Clicked 1 times')
+})
+```
+
+## Render
+
+`render(app, { container?, wrapper? })` mounts `app` into a new `<div>` on
+`document.body` and returns the queries bound to it, plus `container`,
+`unmount()`, and `html()`. `wrapper` wraps the app, for providers or a router.
+`cleanup()` unmounts everything; call it after each test (it is registered
+automatically when the runner exposes a global `afterEach`).
+
+`renderRoot(fn)` runs reactive code in its own root without a DOM and returns
+`{ result, dispose }`, for testing signals, computeds, and effects.
+
+## Queries
+
+Each kind comes in six variants: `getBy…` (one match or throw), `getAllBy…`,
+`queryBy…` (one match or `null`), `queryAllBy…`, and the async `findBy…` and
+`findAllBy…`, which retry until a timeout (default 1000 ms).
+
+| Kind              | Matches                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| `Role`            | Explicit or implicit ARIA role, with `name`, `level`, and `checked` |
+| `LabelText`       | Form fields by their `<label>`, `aria-label`, or `aria-labelledby`  |
+| `Text`            | Elements whose own text matches                                     |
+| `PlaceholderText` | The `placeholder` attribute                                         |
+| `DisplayValue`    | The current value of an input, select, or textarea                  |
+| `TestId`          | `data-testid`                                                       |
+
+Matchers are strings (whole text, whitespace normalized), regular expressions,
+or functions. `{ exact: false }` matches a case-insensitive substring. Hidden
+elements (`hidden`, `aria-hidden="true"`, `display: none`) are skipped unless
+you pass `{ hidden: true }`. `screen` queries `document.body`; `within(node)`
+scopes queries to a node. A failed query throws with the DOM it searched.
+
+## Events and user interaction
+
+`fireEvent.click(element)`, `fireEvent.input(...)`, `fireEvent.keyDown(element,
+{ key: 'Enter' })`, and the other helpers dispatch events of the right type
+that bubble, so Benos's delegated handlers receive them.
+
+`user` performs the whole sequence a person causes and waits for the
+resulting updates: `user.click`, `user.type(field, 'text')`, `user.clear`,
+`user.selectOptions`, `user.check`, and `user.keyboard(element, 'Escape')`.
+
+## Data loading
+
+`controlledLoader()` gives you a fetcher whose requests wait until the test
+settles them: no timers, any order.
+
+```tsx
+const loader = controlledLoader<number, { name: string }>()
+function User(props: { id: number }) {
+  const user = resource(() => props.id, loader.load)
+  return <p>{user.read()?.name}</p>
+}
+
+render(() => (
+  <Suspense fallback={<p>Loading</p>}>
+    <User id={1} />
+  </Suspense>
+))
+expect(screen.getByText('Loading')).toBeTruthy()
+await loader.resolve(1, { name: 'Ada' })
+expect(await screen.findByText('Ada')).toBeTruthy()
+```
+
+`loader.calls` lists every key requested, and `loader.pending()` the ones not
+settled. `resolve` and `reject` settle every pending request for a key. Use
+`deferred()` for a single promise you settle by hand, `waitFor(fn)` to retry an
+assertion, and `flush()` to let promise reactions run.
+
+
+<!-- docs/editor.md -->
+
+# Editor support
+
+## TypeScript plugin
+
+`@benosjs/typescript-plugin` adds Benos diagnostics to any editor that uses
+the TypeScript language service (VS Code, WebStorm, Neovim with `tsserver`,
+Zed, and others):
+
+| Code          | Diagnostic                                                       | Quick fix                 |
+| ------------- | ---------------------------------------------------------------- | ------------------------- |
+| `benos(1001)` | Destructured component props, read once                          | Read them through `props` |
+| `benos(1002)` | A signal or computed read in a component's body, which runs once | —                         |
+| `benos(1003)` | A `<For>` over objects without `by` (a suggestion)               | —                         |
+
+```sh
+npm install -D @benosjs/typescript-plugin
+```
+
+```json
+// tsconfig.json
+{
+  "compilerOptions": {
+    "plugins": [{ "name": "@benosjs/typescript-plugin" }]
+  }
+}
+```
+
+Language service plugins run in the editor, not in `tsc`. The compiler and
+`@benosjs/eslint-plugin` report the destructuring rule at build and lint time.
+
+## VS Code
+
+The extension in `editors/vscode` bundles the plugin and adds snippets
+(`bcomp`, `bsig`, `bcomputed`, `bfor`, `bshow`, `bresource`). Without the
+extension, select "TypeScript: Select TypeScript Version → Use Workspace
+Version" so VS Code loads the plugin from your project.
+
+
+<!-- docs/react-migration.md -->
+
+# React migration guide
+
+Benos keeps component functions run-once and moves reactive work into signal
+bindings. The migration is straightforward when each React render-time read is
+made an explicit signal read or accessor read.
+
+## Run-once components
+
+React components rerun when state changes. Benos components run once when their
+descriptor is materialized. A JSX expression in a text, attribute, child, or
+event binding remains live; a value read into a local in the component body is
+a snapshot.
+
+```tsx
+import { signal } from '@benosjs/core'
+import { render } from '@benosjs/dom'
+
+const name = signal('Ada')
+function Greeting() {
+  return <p>Hello {name()}</p>
+}
+
+const host = document.querySelector('#app')
+if (!(host instanceof HTMLElement)) throw new Error('Missing #app')
+render(() => <Greeting />, host)
+```
+
+Use `effect` for an external side effect and `onCleanup` for its teardown. Do
+not expect a component body to observe later writes.
+
+## Props and destructuring
+
+JSX prop expressions are getter-backed when they are dynamic. Reading
+`props.value` inside a binding observes the current value; destructuring it in
+setup snapshots it. Development diagnostics and the ESLint rule flag visible
+destructuring. Use `splitProps` when a helper needs a subset of props.
+
+`className` and `htmlFor` stay rejected with a diagnostic. Write the platform
+names `class` and `for`.
+
+## `<For>` accessors
+
+`<For>` children receive `item()` and `index()` accessors. Keep the accessor in
+the binding so keyed updates preserve the item owner and update the DOM:
+
+```tsx
+import { For, render } from '@benosjs/dom'
+
+function Rows(props: { rows: readonly { id: number; label: string }[] }) {
+  return (
+    <For each={props.rows} by={(row) => row.id}>
+      {(row, index) => (
+        <p>
+          {index()}: {row().label}
+        </p>
+      )}
+    </For>
+  )
+}
+
+const host = document.querySelector('#app')
+if (!(host instanceof HTMLElement)) throw new Error('Missing #app')
+render(() => <Rows rows={[{ id: 1, label: 'one' }]} />, host)
+```
+
+## Route state
+
+React routers re-render a component with new params. Benos keeps the route
+component mounted and updates `route.match()` accessors in place. Read
+`match.params()` and `match.data()` inside JSX or an effect; a read in setup
+is a snapshot. Loader and lazy-import failures go to the route `error` view,
+while render errors go to `<ErrorBoundary>`. The [router guide](./router.md)
+shows both.
+
+## Callback refs
+
+React callback refs often receive an element and then `null` on unmount. Benos
+refs receive only the concrete, non-null element. Put teardown in `onCleanup`
+while the ref is executing under its owner:
+
+```tsx
+import { onCleanup } from '@benosjs/core'
+import { render } from '@benosjs/dom'
+
+function FocusTarget() {
+  return (
+    <input
+      ref={(element) => {
+        const listener = () => element.focus()
+        element.addEventListener('dblclick', listener)
+        onCleanup(() => element.removeEventListener('dblclick', listener))
+      }}
+    />
+  )
+}
+
+const host = document.querySelector('#app')
+if (!(host instanceof HTMLElement)) throw new Error('Missing #app')
+render(() => <FocusTarget />, host)
+```
+
+## Event ordering
+
+Benos batches every event handler automatically. Common bubbling events are
+delegated at the document or shadow root; capture, custom, and non-bubbling
+events use native listeners. The exact order is summarized in the event table
+in [event-ordering.md](./event-ordering.md).
+
+
+<!-- docs/ui/README.md -->
+
+# Benos UI guide
+
+Benos UI is an optional source registry. `benos add` copies editable TSX and
+CSS into your application; components do not add a runtime cost until you add
+them. This guide covers the install/update workflow and the full 19-component
+catalog.
+
+## Installation
+
+Add the CLI as a development dependency with your package manager:
+
+```sh
+npm install --save-dev benos
+```
+
+Then initialize the token stylesheet and configuration, and add the components
+you need:
+
+```sh
+npx benos init
+npx benos add button input dialog
+```
+
+The CLI asks before writing. In CI or scripts, pass `--yes` after reviewing the
+plan. The official starter configures the `@/` alias in Vite and TypeScript.
+`benos init` records the alias in `benos.json`, writes the tokens to
+`src/styles/benos.css`, and adds `.benos/` to `.gitignore`. It verifies an
+existing Vite config and never edits it; if an alias is missing, it prints the
+exact lines to add and stops. Commit `benos.lock.json`; it pins each
+component's immutable source version and is
+required for reliable diffs and updates.
+
+New Benos projects can request the same setup during scaffolding:
+
+```sh
+npm create benos@latest my-app -- --ui
+```
+
+Interactive scaffolding asks for a project name when one is omitted (default
+`benos-app`), then asks “Add Benos UI components?” (default no). It next asks
+“Install with <detected package manager> and start now?” (default yes). If
+accepted, it installs dependencies, runs `benos init` and adds Button and
+Input when UI was selected, then starts Vite and prints its local URL. If
+declined, it prints the exact commands to run later. Failed installs leave the
+generated files in place and print the failed command plus recovery steps.
+If UI was selected but installation was declined, the printed commands also
+run `benos init` and add Button and Input after dependencies are installed.
+
+Use `--ui` or `--no-ui`, `--install` or `--no-install`, and `--start` or
+`--no-start` to control those prompts in scripts. `--yes` accepts prompt
+defaults and confirms a non-empty destination; `--git` opts into `git init`.
+Supplying either install/start flag skips that combined prompt; an omitted
+`--start` then means leave the server stopped, while `--start` installs first
+unless paired with `--no-install` (which is an error).
+Without a terminal, the CLI never prompts or starts a server automatically;
+pass `--start` to request startup explicitly. ESLint remains the starter's
+linter. A custom registry can be selected with `--registry <url>`.
+
+## Theme and customization
+
+Import the token stylesheet once from your application entry point:
+
+```tsx
+import '../styles/benos.css'
+```
+
+Tokens provide light/dark surfaces and text, spacing, radii, typography,
+shadows, focus rings, and motion. The default palette follows the Benos navy
+mark. The stylesheet follows `prefers-color-scheme`; an app can set
+`data-theme="light"` or `data-theme="dark"` on a parent to override it.
+
+Color tokens use the `--benos-color-*` prefix; spacing and radius use
+`--benos-space-*` and `--benos-radius-*`. Typography uses `--benos-font-*`,
+`--benos-text-*`, and `--benos-line-height-*`; elevation and motion use
+`--benos-shadow-*`, `--benos-motion-*`, and `--benos-ease-*`. Overlay stacking
+uses `--benos-z-*`. The complete palette and mode precedence are in
+[the theming design](../architecture/ui-theming.md).
+
+Override tokens in your own stylesheet after importing the shared token file.
+Keep color, direction, and alignment overrides logical so they work in RTL:
+
+```css
+[data-theme='dark'] {
+  --benos-color-surface: #17243a;
+  --benos-color-text: #f2f6fc;
+}
+
+.profile-card {
+  padding-inline: 1.25rem;
+  text-align: start;
+}
+```
+
+Each copied component has a local class prefix such as `.benos-button` and a
+small companion stylesheet. Edit those copied files directly to change markup
+or behavior; edit CSS variables first for app-wide visual changes. Avoid
+editing files under `.benos/cache/`.
+
+## Inspecting and updating copied components
+
+`benos diff` is read-only and reports every installed file as unchanged, local
+edits only, upstream changes only, both changed, missing locally, or new
+upstream files. Use it before updating:
+
+```sh
+npx benos diff
+npx benos update button
+```
+
+The update uses the exact base pinned by `benos.lock.json`, merges disjoint
+line edits, preserves the file's existing line endings, and updates each
+component and its lock entry as one recoverable transaction. Review and commit
+the lock file with the source changes.
+
+If edits overlap, Benos leaves that component and lock entry untouched and
+writes `.base`, `.local`, and `.incoming` copies under `.benos/conflicts/` with
+resolution instructions. For a file that exists in the incoming version, save
+the desired local resolution, temporarily make the conflicted source match the
+incoming copy exactly, then rerun `benos update <component>` so the lock can
+advance. Reapply your saved local changes on the now-current source and review
+the result. The `.local` artifact preserves the pre-update edit. Never place
+conflict markers in application source.
+
+If the pinned base cannot be downloaded and no valid cache copy exists, update
+refuses to merge and leaves source and lock data alone. A deleted local file or
+a file removed upstream is treated as a conflict. The current CLI has no guided
+acceptance command for upstream file removal; keep the component as-is and
+resolve that registry change manually rather than editing the lock casually.
+
+Registry items declare minimum installed versions of `@benosjs/*` packages. If
+your installed version is too old, `benos add` or `benos update` stops before
+writing and prints the exact package-manager command to upgrade. Run that
+command, then retry. A package version declared in `package.json` is not enough;
+the required version must be installed in `node_modules`.
+
+## Component catalog
+
+Every page documents the current public props, variants, and accessibility
+behavior. Examples use the conventional `@/components/ui/` path; the guide
+checker compiles each JSX example and runs TypeScript strict checking in CI.
+
+### Foundations
+
+- [Button](components/button.md)
+- [Input](components/input.md)
+- [Textarea](components/textarea.md)
+- [Label](components/label.md)
+- [Card](components/card.md)
+- [Badge](components/badge.md)
+- [Separator](components/separator.md)
+
+### Inputs and navigation
+
+- [Checkbox](components/checkbox.md)
+- [Switch](components/switch.md)
+- [RadioGroup](components/radio-group.md)
+- [Select](components/select.md)
+- [Tabs](components/tabs.md)
+- [Accordion](components/accordion.md)
+
+### Overlays and data
+
+- [Dialog](components/dialog.md)
+- [Popover](components/popover.md)
+- [Tooltip](components/tooltip.md)
+- [DropdownMenu](components/dropdown-menu.md)
+- [Toast](components/toast.md)
+- [SortableTable](components/sortable-table.md)
+
+### Pixel set
+
+A second look with hard borders and offset shadows, added with
+`benos add pixel-button` and friends. See the [pixel set guide](pixel.md).
+
+
+<!-- docs/api-reference.md -->
+
+# v0.1 API reference
+
+Application code imports only the package roots listed here. The
+`@benosjs/dom/internal` and `@benosjs/core/internal` subpaths are compiler/runtime
+implementation seams and are rejected by the application import CI check.
+
+## `@benosjs/core`
+
+### Signals and derivations
+
+- `signal<T>(initial, options?)` returns a callable `Signal<T>` with `set`,
+  `update`, and `readonly` methods. `SignalOptions` accepts an `equals`
+  comparator and an optional debug `name`.
+- `computed<T>(read)` returns a lazy, cached `ReadonlySignal<T>`.
+- `effect(read)` registers a user-tier effect and returns its disposer. Effects
+  that read no sources after their first run are detached.
+- `batch(fn)` groups writes into one scheduler flush and returns `fn`'s value.
+- `untrack(fn)` runs a read without adding dependencies.
+
+```tsx
+import { batch, computed, effect, signal } from '@benosjs/core'
+
+const first = signal('Ada')
+const last = signal('Lovelace')
+const full = computed(() => `${first()} ${last()}`)
+const dispose = effect(() => console.log(full()))
+batch(() => {
+  first.set('Grace')
+  last.set('Hopper')
+})
+dispose()
+```
+
+### Ownership and lifecycle
+
+- `createRoot(fn)` creates an owner and passes `fn` a disposer. Child effects,
+  computeds, contexts, listeners, refs, and cleanups belong to that owner.
+- `createUniqueId()` returns a stable-format unique string and requires an
+  active owner. The client implementation uses a module-wide monotonic counter,
+  shared by all roots in that core instance. The no-argument signature is
+  reserved for deterministic server IDs derived from a request/root namespace,
+  owner-tree path, and per-owner call ordinal during future SSR.
+- `onCleanup(fn)` registers teardown for the current owner. It is called in
+  reverse registration order.
+- `onMount(fn)` runs after the associated component range is in the live
+  document. A detached host makes this asynchronous; disposing first cancels
+  it.
+- `createContext<T>(defaultValue)` returns a typed context with a `Provider`
+  component. `getContext(context)` reads the nearest owner value and throws
+  outside an owner. Provider reads its value once and warns if that value later
+  changes.
+
+## `@benosjs/dom`
+
+### Root rendering and descriptors
+
+- `render(app, host)` mounts one owned range and returns a disposer.
+- `Child`, `Component<P>`, `JSX.Element`, `Fragment`, `jsx`, `jsxs`, and
+  `jsxDEV` describe elements and components. The compiler emits these helpers;
+  application code normally writes TSX.
+- `template`, `instantiate`, `component`, and `dynamicChild` are the public
+  descriptor helpers used by compiler integrations.
+- `splitProps(props, keys...)` returns live getter-backed views and a rest view;
+  literal key arrays retain their literal types.
+- `mergeProps(...sources)` uses rightmost-source precedence and preserves
+  getter reads.
+- `children(source)` memoizes a child accessor and reports development-time
+  double mounting of the same child value.
+
+### Control flow
+
+- `<Show when fallback?>` selects a child; a function child receives a typed
+  accessor for the narrowed value. While `when` stays present, the branch is
+  kept and the accessor tracks the latest value.
+- `<For each by? fallback?>` reconciles keyed items. Its child receives
+  `item()` and `index()` accessors; index access is lazy.
+- `<Switch fallback?>` selects the first truthy `<Match when>` child.
+- `<Dynamic component>` renders an intrinsic tag or component selected by a
+  binding.
+- `<Portal mount>` places children in another `Node` while retaining owner
+  lifetime at the declaration site.
+- `<ErrorBoundary fallback resetKeys?>` routes descendant errors to a value or
+  `(error, reset)` callback. Reset remounts the child scope.
+
+```tsx
+import { ErrorBoundary, For, Show, render } from '@benosjs/dom'
+
+function List(props: { ready: boolean; rows: readonly string[] }) {
+  return (
+    <ErrorBoundary
+      fallback={(error, reset) => (
+        <button onClick={reset}>{String(error)}</button>
+      )}
+    >
+      <Show when={props.ready} fallback={<p>Loading</p>}>
+        <For each={props.rows} by={(row) => row} fallback={<p>Empty</p>}>
+          {(row, index) => (
+            <p>
+              {index()}: {row()}
+            </p>
+          )}
+        </For>
+      </Show>
+    </ErrorBoundary>
+  )
+}
+
+const host = document.querySelector('#app')
+if (!(host instanceof HTMLElement)) throw new Error('Missing #app')
+render(() => <List ready rows={['a', 'b']} />, host)
+```
+
+### Styled registry components
+
+`Dialog`, `Popover`, and `DropdownMenu` render a native trigger button styled
+with the same Button classes by default (`secondary`, medium). Set
+`triggerVariant`, `triggerSize`, and `triggerClass` to choose another default
+style. Their `trigger` prop can also be a render callback when you need to use a
+custom Button component. Spread the supplied button props onto the custom
+button so the primitive's ARIA attributes, handlers, and ref stay connected:
+
+```tsx
+import { Button } from '@/components/button'
+import { Dialog } from '@/components/dialog'
+
+;<Dialog
+  title="Edit profile"
+  trigger={(triggerProps) => (
+    <Button {...triggerProps} variant="outline">
+      Edit profile
+    </Button>
+  )}
+>
+  <p>Update your profile details.</p>
+</Dialog>
+```
+
+The registry installer adds the Button stylesheet dependency for these
+triggers. Tooltip triggers are keyboard-focusable buttons with a visible info
+icon. Table captions, headers, empty messages, and cells use automatic text
+direction so mixed Arabic and English text keeps its natural reading direction.
+
+### JSX attributes and refs
+
+Intrinsic types are generated from standard HTML, SVG, MathML, and ARIA
+registries. Use `class`, `for`, `aria-*`, and `data-*`; `className` and
+`htmlFor` are diagnostics. `value`, `checked`, and `selected` update DOM
+properties. URL-bearing attributes reject dangerous schemes. A callback `ref`
+receives one concrete, non-null element and registers teardown with
+`onCleanup`; it is never called with `null`.
+
+## `@benosjs/router`
+
+- `route(path, options?)` creates a typed route reference. Optional search
+  codecs infer the accepted link/search shape. A loader receives typed params,
+  parsed search, an `AbortSignal`, and the router context; its awaited return
+  type is exposed by `route.match().data()` inside that route's rendered owner.
+- `mountRoute(ref, { component, lazy, children, pending, error })` attaches
+  presentation and nested route definitions. Route components render only
+  after their matched loaders and lazy imports are ready. A same-route params
+  update keeps the route owner and updates params, search, and data together.
+- `createRouter({ routes, history, context?, notFound? })` creates an
+  instance. `context` is frozen before it is passed to loaders. `memoryHistory`
+  is available for tests and non-browser use; `browserHistory` supplies links,
+  back/forward, and per-entry scroll restoration.
+- `<RouterOutlet router>` provides route context and renders the active route.
+  `<Outlet>` renders a child route. `route.match()` reads only from the owner
+  belonging to that route reference.
+- `<Link to params? search? hash? replace?>` renders a real anchor with `href`
+  and `aria-current`. Modified clicks, non-primary clicks, downloads, and
+  non-self targets keep native browser behavior. After client navigation the
+  router announces the route heading, focuses `[data-route-focus]` (or the
+  main landmark), and scrolls to the top or hash; browser back/forward restores
+  the saved scroll position.
+- A route `pending` view appears during the first load. Later navigation keeps
+  the current view visible and exposes `navigation().status === 'loading'`.
+  Loader and lazy-import failures render the nearest route `error` view with a
+  `retry()` callback. Without one, errors reach the DOM `ErrorBoundary`.
+  Search parse failures reject navigation and preserve the last committed
+  route.
+- Loader data is exposed read-only, but function members stay callable, so a
+  loader may return a query entry whose `value()` is live. A loader runs under
+  a per-match owner: `onCleanup` registered while it runs fires when the
+  navigation is superseded, the match is replaced, or the router is disposed.
+- `blockNavigation({ when, confirm })` (0.5), called during component setup
+  under a `RouterOutlet`, holds link, programmatic, and Back/Forward
+  navigations while `when({ location, reason })` is true and continues only if
+  `confirm({ location })` resolves true. While held, `navigation()` is
+  `{ status: 'blocked', destination }`; a refused navigation resolves
+  `{ status: 'blocked' }`, and a refused Back or Forward is undone. While
+  `when({ reason: 'unload' })` is true, the page also warns before unloading.
+  The blocker is released with its owner.
+
+```tsx
+import {
+  browserHistory,
+  createRouter,
+  Link,
+  mountRoute,
+  route,
+  RouterOutlet,
+} from '@benosjs/router'
+
+const projectRoute = route('/projects/:projectId', {
+  loader: async ({ params, signal }) => {
+    const response = await fetch(`/api/projects/${params.projectId}`, {
+      signal,
+    })
+    if (!response.ok) throw new Error('Project could not be loaded')
+    return (await response.json()) as { name: string }
+  },
+})
+
+const router = createRouter({
+  history: browserHistory(),
+  routes: [
+    mountRoute(projectRoute, {
+      component: ProjectPage,
+      pending: () => <p>Loading project…</p>,
+      error: ({ error, retry }) => (
+        <button onClick={retry}>{String(error)} — retry</button>
+      ),
+    }),
+  ],
+})
+
+function ProjectPage() {
+  const project = projectRoute.match()
+  return (
+    <main>
+      <h1 data-route-focus>{project.data().name}</h1>
+      <Link to={projectRoute} params={{ projectId: 'next' }}>
+        Next project
+      </Link>
+    </main>
+  )
+}
+
+;<RouterOutlet router={router} />
+```
+
+## `@benosjs/query`
+
+- `query({ fetch, key?, staleTime?, gcTime?, retry?, retryDelay?, refetchOn?, ssr? })`
+  defines a cached query. `fetch(args, { signal, attempt })` infers the
+  argument and data types; leave its first parameter unannotated for a query
+  without arguments. Defaults: `staleTime` 5,000 ms, `gcTime` 300,000 ms, and
+  two retries of transient failures (network `TypeError`, `TimeoutError`, and
+  errors whose numeric `status` is 408, 429, or 5xx).
+- Calling a definition with a tracked source, `projectQuery(() => id())`,
+  returns an owner-bound observer that extends `Resource<T>` with
+  `fetching()`, `error()`, and `failureCount()`. It never shows another
+  argument's data.
+- `projectQuery.load(args, signal?, cache?)` resolves to a `QueryEntry<T>`
+  (`value()`, `fetching()`, `error()`, `refresh()`) for route loaders.
+  `prefetch(args)` warms an entry; `peek(args)` reads it without fetching.
+- `projectQuery.key(args)` is a typed `QueryKey<T>`. It is a cache target and
+  makes typed writes with `set(value)` and `update(fn)`. A definition and
+  `projectQuery.where(predicate)` are also targets.
+- `mutation({ run, writes?, affects?, optimistic?, awaitRefetch? })` defines a
+  mutation. Calling it in a component returns a handle with `run(input)`,
+  `state()`, `pending()`, `cancel()`, and `reset()`; outside components use
+  `definition.run(input, cache?)`. `run` resolves to `{ ok, … }` and never
+  rejects.
+- `createQueryCache()`, `<QueryCacheProvider cache>`, and `queryCache()`
+  create, provide, and resolve caches. A cache has `invalidate(...targets)`,
+  `write(...writes)`, and `dispose()`. `isTransientError(error)` is the
+  default retry classification.
+- `ssr: { id, serialize, deserialize }` opts a query into server
+  serialization; `resource(source, fetcher, { ssr: { id, key, serialize, deserialize } })`
+  does the same for a resource. See the [server rendering guide](./ssr.md).
+
+See the [query guide](./query.md) for examples.
+
+## `@benosjs/forms`
+
+- `formModel({ route | source | initial, schema, from?, save, input?, validate?, leave?, message? })`
+  defines a form. `route` binds it to a route reference's loader data,
+  `source` to a tracked value, and `initial` to fixed starting values;
+  `from(record)` (pure) projects a record into fields. `schema` is any
+  Standard Schema v1 validator, whose input type types the fields and whose
+  output reaches `save`, a query mutation. A route-bound form saves
+  `{ ...params, values }` unless `input(values, { params })` is given.
+  `validate` is `'submit'` (default), `'blur'`, or `'change'`. `leave` is
+  `'confirm'` (default, route-bound forms only), `'discard'`, or a function
+  that resolves true to leave.
+- Calling the model during component setup returns an owner-bound form:
+  `Field`, `field(name)`, `submit(event?)`, `values()`, `dirty()`,
+  `remoteChanged()`, `submitting()`, `validating()`, `issues()`, `error()`,
+  `acceptRemote(name?)`, and `reset()`. `submit` never rejects; it resolves
+  `{ ok: true, value }` or `{ ok: false, reason }` with `'invalid'`, `'busy'`,
+  `'no-source'`, or `'failed'`.
+- A field handle has `name`, `id`, `errorId`, `describedBy()`, `value()`,
+  `set(value)`, `blur()`, `dirty()`, `touched()`, `remote()`,
+  `remoteChanged()`, `error()`, and `invalid()`. Pristine fields follow the
+  server; edited fields keep their value until saved, reset, or accepted.
+- `<form.Field name component label description? bind?>` renders a label, the
+  control, a description, and the error, wired with ids and
+  `aria-describedby`. The adapters `text` (default), `checked`, `choice`, and
+  `select` bind `Input`/`Textarea`, `Checkbox`/`Switch`, `RadioGroup`, and a
+  single-value `Select`. The registry `field` item styles the markup.
+- `StandardSchemaV1`, `InferInput`, `InferOutput`, `FieldPath`, and
+  `PathValue` are exported types.
+
+See the [forms guide](./forms.md) for examples.
+
+## `@benosjs/server`
+
+- `renderToString(app, { rootId?, signal?, onError?, maxPayloadBytes? })`
+  renders the app factory once inside a request root and resolves to
+  `{ html, payload, status, headers }`. `html` holds the markup between root
+  markers and the payload script; `status` is `200`, `404` for the not-found
+  view, or `302` with a `Location` header for a route `redirect`. Aborting
+  `signal` disposes the request and rejects. `rootId` (`[A-Za-z0-9_-]{1,32}`,
+  default `"0"`) distinguishes roots on one page. `onError(error, { phase })`
+  receives setup and data errors. `maxPayloadBytes` (default 1 MiB) bounds the
+  payload; exceeding it rejects with a `RangeError`.
+- `renderToStream(app, { ...RenderOptions, nonce? })` resolves, once the
+  router's navigation and loaders have settled, to
+  `{ status, headers, stream, done }`: `stream` is a
+  `ReadableStream<Uint8Array>` carrying the shell (every waiting `Suspense`
+  boundary as its fallback), then one patch per boundary as its opted-in data
+  settles, then an end notice; `done` settles when the stream closes and never
+  rejects. `status` and `headers` are final when the promise resolves. `nonce`
+  is stamped on every inline script. Before the shell, abort and setup errors
+  reject as for `renderToString`; after it, errors end the stream and reach
+  `onError` with `phase: 'stream'`. After the last patch the document equals
+  `renderToString`'s. A page without a waiting boundary streams as the shell
+  alone.
+- Only a `resource` or `query` with an `ssr` codec is awaited and serialized,
+  as `[id, key, serialize(value)]`; the rest render their fallback. Uses only
+  Web APIs. See the [server rendering guide](./ssr.md).
+
+## `@benosjs/dom/hydrate`
+
+- `hydrate(app, host, { rootId?, payload?, onMismatch? })` claims the server
+  markup inside `host` for the same app and returns an idempotent disposer. It
+  attaches handlers once, keeps input typed before hydration, runs effects and
+  `onMount` after the claim, and keeps claiming until tracked work (a router's
+  loaders) settles. `onMismatch` receives
+  `{ rootId, path, expected, actual, recovered }` when a range or the root is
+  client rendered instead. `payload` overrides the `<script data-benos>`
+  lookup. On a streamed page it waits for the shell when called before it
+  exists (load the entry with `async`), claims each patch as it lands, and
+  holds data that is still on its way instead of fetching it until the stream
+  ends.
+
+## `@benosjs/compiler`
+
+- `transformJsx(source, { filename, development?, optimization?, typescript? })`
+  returns compiled code, a source map, and diagnostics. `optimization` is
+  `'none'` or `'safe'`; both modes share behavior fixtures. `typescript` is
+  `'strip'` (the default, plain JavaScript out) or `'preserve'`, which keeps
+  type syntax for a later TypeScript transform. `@benosjs/vite` uses
+  `'preserve'` and lets Vite's Oxc transform remove the types, unless the
+  project sets `oxc: false`.
+- `formatDiagnostics(diagnostics)` formats source locations.
+- `Optimization`, `TransformOptions`, `SourceLocation`, `Diagnostic`,
+  `RawSourceMap`, and `TransformResult` are exported types.
+
+Development plans are readable objects. Production plans use compact tuples.
+The transform preserves source positions and rejects already-lowered JSX and
+`await`/`yield` in synchronous bindings.
+
+## `@benosjs/vite`
+
+`benos(options?)` returns a Vite plugin with `include`, `exclude`, and
+`optimization` options. It runs with `enforce: 'pre'`, composes source maps,
+and forwards development diagnostics. Put it before any other JSX transform.
+
+## `@benosjs/eslint-plugin`
+
+The default export contains `no-props-destructuring`. Enable it in an ESLint
+flat configuration:
+
+```ts
+import benos from '@benosjs/eslint-plugin'
+
+export default [
+  {
+    plugins: { benos },
+    rules: { 'benos/no-props-destructuring': 'error' },
+  },
+]
+```
+
+## `@benosjs/primitives` (U2, optional package)
+
+Each machine adapter is a separate public subpath so apps import only the
+behavior they use. The package root exports the shared `PrimitiveController`
+type only; runtime imports use a machine subpath. Every options type accepts
+`id?: string`; a supplied value
+overrides the ID generated by `createUniqueId()`.
+
+| Subpath                           | Factory                      |
+| --------------------------------- | ---------------------------- |
+| `@benosjs/primitives/accordion`   | `createAccordion(getProps)`  |
+| `@benosjs/primitives/checkbox`    | `createCheckbox(getProps)`   |
+| `@benosjs/primitives/dialog`      | `createDialog(getProps)`     |
+| `@benosjs/primitives/menu`        | `createMenu(getProps)`       |
+| `@benosjs/primitives/popover`     | `createPopover(getProps)`    |
+| `@benosjs/primitives/radio-group` | `createRadioGroup(getProps)` |
+| `@benosjs/primitives/select`      | `createSelect(getProps)`     |
+| `@benosjs/primitives/switch`      | `createSwitch(getProps)`     |
+| `@benosjs/primitives/tabs`        | `createTabs(getProps)`       |
+| `@benosjs/primitives/toast`       | `createToast(getProps)`      |
+| `@benosjs/primitives/tooltip`     | `createTooltip(getProps)`    |
+
+Factories return an owner-bound controller with readonly `state` and `api`
+signals plus `send(event)` and idempotent `stop()`. Create them inside a
+component/root owner. They start their Zag service from `onMount`, subscribe to
+service changes, track getter-backed controlled props, and stop/unsubscribe on
+owner cleanup. `createToast` additionally requires the public Zag toast-group
+`parent` service in its options. Zag's public connected API and option types
+are preserved; factories do not expose Benos-internal imports.
+
+## CLI packages
+
+### `benos`
+
+The `benos` executable supports `--version`/`-v` and `--help`/`-h` at the
+top level. Each command also accepts `--help`/`-h` (for example,
+`benos add --help`). `benos info` reports the CLI version, Node version,
+package manager, and operating system. Inside a Benos project it also lists
+the installed `@benosjs/*` package versions and warns when those versions do
+not match. Outside a project it prints the CLI and environment details only.
+
+```sh
+npx benos --version
+npx benos add --help
+npx benos info
+```
+
+### `create-benos`
+
+The `create-benos` executable supports `--version`/`-v` and `--help`/`-h`.
+The version is the installed scaffolder package version.
+
+```sh
+npm create benos@latest -- --help
+npm create benos@latest -- --version
+```
+
+
+<!-- docs/event-ordering.md -->
+
+# Event ordering
+
+| Situation                                                        | Order and result                                                                                                                                  |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Native target/ancestor listeners and a delegated handler         | Native listeners run in the browser's normal target-to-root dispatch order; the delegated hub runs at the root afterward.                         |
+| Native `stopPropagation()`                                       | Stops propagation before the root, so the delegated handler does not run.                                                                         |
+| Delegated handlers on nested elements                            | The hub visits the event path from target outward. A delegated `stopPropagation()` stops later logical ancestors.                                 |
+| Capture handler                                                  | Uses a native capture listener and follows browser capture ordering.                                                                              |
+| `focus`, `blur`, `scroll`, `load`, and other non-bubbling events | Uses native element listeners.                                                                                                                    |
+| `on:<name>` custom event                                         | Uses a native listener with the lower-case custom name.                                                                                           |
+| Handler writes                                                   | The handler runs inside an automatic `batch`; all synchronous writes flush once after the handler.                                                |
+| Handler throws                                                   | The batch completes, then the error is reported through `reportError`; it is not thrown to the signal writer and does not enter an ErrorBoundary. |
+| Handler returns a rejected promise                               | The rejection is reported when it settles. Writes after `await` form a later transaction.                                                         |
+
+The delegated event set is `click`, `input`, `change`, `keydown`, `keyup`,
+`pointerdown`, `pointerup`, `submit`, `focusin`, `focusout`, and `dblclick`.
+Delegated callbacks receive the matched element as `event.currentTarget`.
+
+
+<!-- docs/diagnostics.md -->
+
+# Diagnostics
+
+The compiler reports these in development builds. `@benosjs/vite` shows each
+one as a Vite warning with a link to its section here; the TypeScript plugin
+(`docs/editor.md`) reports the props and signal-read problems as you type.
+
+## props-destructuring
+
+Destructuring a component's props, in its parameter or from `props` in its
+body, reads every prop once, when the component runs. Props passed from JSX
+are getters, so the destructured names stop updating when the parent's values
+change.
+
+```tsx
+// Reads once:
+function Badge({ count }: { count: number }) {
+  return <b>{count}</b>
+}
+// Updates:
+function Badge(props: { count: number }) {
+  return <b>{props.count}</b>
+}
+```
+
+To pass some props through and use others, use `splitProps` from
+`@benosjs/dom`.
+
+## async-binding
+
+`await` and `yield` inside a JSX expression would make a binding wait, which
+bindings can't do: they run synchronously when a signal they read changes.
+Load the data with `resource()` from `@benosjs/async` and read it in the JSX.
+
+## unsupported-prop-name
+
+Benos uses the HTML attribute names: `class`, not `className`; `for`, not
+`htmlFor`.
+
+## raw-html-attribute
+
+`innerHTML`, `outerHTML`, `dangerouslySetInnerHTML`, and `html` are not
+props. Set markup through a `ref` and an explicit DOM API after deciding it is
+safe.
+
+
+<!-- docs/architecture/README.md -->
+
+# Architecture
+
+Benos targets Node.js `^22.18.0 || ^24.11.0 || >=26.0.0` for development
+tooling. This is the intersection of the supported dependency engine ranges;
+Node 24.8 does not meet the 24.x floor. Its TypeScript output target is ES2022.
+
+Phase 1 kernel designs (required for v0.1):
+
+- [Reactivity](./reactivity.md): signals, computed values, tracking, and graph lifetime.
+- [Scheduling](./scheduling.md): write, batch, render-effect, and user-effect order.
+- [Ownership](./ownership.md): roots, disposal, context, and error routing.
+
+Phase 2 designs (designed now, built later):
+
+- [Async](./async.md): resources, Suspense, transitions, cancellation, and race handling. Implemented in 0.4.0.
+- [Router](./router.md): typed routes, loaders, navigation, focus, and scrolling. Implemented in 0.4.0.
+- [Query](./query.md): typed query cache, mutations, invalidation, retries, optimistic updates, and route loader integration. Implemented for 0.5.0.
+- [Forms](./forms.md): form models, identity-aware editable copies, Standard Schema validation, mutation binding, and accessible fields. Implemented for 0.5.0.
+- [SSR](./ssr.md): server rendering, serialization, hydration, and streaming. String rendering and hydration shipped in 0.6.0; `renderToStream`, progressive hydration, and the server fast path are the 0.7.0 contract.
+- [Risks](./risks.md): the ten principal technical and adoption risks with mitigation gates.
+
+The Phase 3 kernel and Phase 4 renderer/compiler are implemented and guarded by production-build comparisons in CI. Phase 4 design is documented in [components.md](./components.md), [renderer.md](./renderer.md), and [compiler.md](./compiler.md). Phase 5a development diagnostics and the `@benosjs/eslint-plugin` props rule are implemented; the Phase 2 features remain outside v0.1.
+
+## Optional UI system (designed for v0.2.0)
+
+The UI-system scope and phase status are maintained in [docs/ui-plan.md](../ui-plan.md). U0 and U1 are complete. U2 is stopped at the public Zag ID contract gate; no primitive implementation has been started.
+
+- [Primitive adapter](./ui-primitives.md): Zag machines, Benos ownership, prop normalization, and optional imports.
+- [Theming](./ui-theming.md): logo-derived palette, proposed semantic tokens, CSS, color modes, and RTL.
+- [Registry](./ui-registry.md): item format, immutable versioned payloads, dependency resolution, and benos.json.
+- [CLI](./ui-cli.md): command behavior, safe conflicts/updates, and cross-platform manager detection.
+
+
+<!-- docs/architecture/ssr.md -->
+
+# Server rendering and hydration
+
+**Status:** 0.6.0 contract (S1 of the [SSR track](../ssr-plan.md)), extended with the 0.7.0 streaming contract (S1 of the [streaming track](../streaming-plan.md)) in the sections from _Streaming_ onwards. This document replaces the Phase 2 design: `renderToString` in `@benosjs/server` and `hydrate` in `@benosjs/dom/hydrate` shipped in 0.6.0; `renderToStream`, out-of-order Suspense patches, progressive hydration, and the server fast path are the 0.7.0 additions. Everything marked **frozen** is a protocol or user-visible decision that is hard to reverse and is fixed with paired server/client fixtures before the release that introduces it.
+
+## Goals and non-goals
+
+The same component functions produce server HTML and then hydrate into the client owner tree, reusing the server's DOM nodes, without rerunning components on later signal writes. Signals, computed values, context lookup, error routing, and disposal follow [reactivity.md](./reactivity.md) and [ownership.md](./ownership.md). Server output escapes untrusted content, serializes only intentionally exposed data, and leaves no live graph behind when a request ends. Hydration claims matching nodes, attaches events exactly once, and recovers from a mismatch inside the smallest boundary that contains it.
+
+Not in 0.6.0: streaming (`renderToStream`, out-of-order Suspense patches, strict and CSP-nonce delivery modes), replay of events dispatched before hydration, server components and server actions, `<head>` management (the application's HTML template owns the head), a raw-HTML escape hatch, a `create-benos --ssr` template, and isolation of module-level mutable state across requests (development warns; it is not silently claimed).
+
+## Public surface
+
+```ts
+// @benosjs/server
+export interface RenderOptions {
+  rootId?: string // [A-Za-z0-9_-]{1,32}; default "0"
+  signal?: AbortSignal
+  onError?: (error: unknown, info: { phase: 'setup' | 'data' }) => void
+  maxPayloadBytes?: number // default 1_048_576
+}
+export interface RenderResult {
+  html: string // the root's markup, markers, and its payload script
+  payload: string // the payload JSON alone, for custom placement
+  status: number // 200, or what the router set
+  headers: Headers // Location for a router redirect; otherwise empty
+}
+export function renderToString(
+  app: () => JSX.Element,
+  options?: RenderOptions,
+): Promise<RenderResult>
+
+// @benosjs/dom/hydrate
+export interface HydrateOptions {
+  rootId?: string // default "0"
+  payload?: string // overrides the payload script lookup
+  onMismatch?: (info: HydrationMismatch) => void
+}
+export interface HydrationMismatch {
+  rootId: string
+  path: string // element path from the root to the failing node, e.g. "main > ul > li:2"
+  expected: string // "element <li>", "text", "slot", "root", ...
+  actual: string
+  recovered: 'boundary' | 'root'
+}
+export function hydrate(
+  app: () => JSX.Element,
+  host: Element | DocumentFragment | ShadowRoot,
+  options?: HydrateOptions,
+): () => void
+```
+
+`app` is a factory, not an element: it runs once per request inside the request root, so a router, query cache, or other per-request state created inside it is request local. `renderToString` resolves after every tracked promise (opted-in resources, opted-in queries, the router's initial navigation) settles or the signal aborts; abort rejects with the abort reason after disposing the root. `hydrate` returns the same idempotent disposer as `render`; after disposal the root's nodes are removed, as with `render`. These signatures are **frozen**.
+
+The server runs on any runtime with `Promise`, `AbortSignal`, `Headers`, `TextEncoder`, and `URL`: Node 20+, Bun, Deno, and edge workers. `@benosjs/server` imports `@benosjs/core` and `@benosjs/dom` (whose import touches no browser global) and nothing from `node:`.
+
+## Request root and server mode
+
+1. `renderToString` creates one kernel root per request with `createRoot`, gives it a **request record** (the root-owner field described under _Core seams_), and sets the root's gate to 1 with the existing internal gate. Gate 1 is the existing mechanism that holds user effects and `onMount` jobs; render-tier effects still run. Nothing new is needed in the scheduler for suppression. The request record carries the root ID, the abort signal, the outgoing snapshots, the response status and headers, a `track(promise)` function, and the ID factory.
+2. Component setup and computed reads run synchronously under their owners, exactly as on the client. Render-tier bindings subscribe and re-run during the request: this is required, because a boundary's content is staged while its resources are pending and must show the settled values before serialization. User `effect` callbacks and `onMount` are registered and never run; `onCleanup` runs when a branch or the request root disposes. The Phase 2 statement that bindings are evaluated once without subscribing is withdrawn.
+3. The renderer settles in rounds: mount the app, `await` every promise tracked so far, flush, and repeat until no promise is tracked or the signal aborts. Between rounds no current owner is held across `await`; continuations reenter their owner with `runWithOwner` for synchronous work only.
+4. The root is disposed in `finally`, on success, error, and abort. Gated user effects of a disposed owner are removed from the scheduler's gated set at disposal (a core fix, see _Core seams_), so a request leaves nothing in module-global state.
+5. A `createRoot` called during a request inherits the request record, so a route loader's root shares the request's caches and ids; its creator still owns its disposal, which the router does for its candidate roots. Nothing else about such a root is tracked.
+6. Module-level signals are outside the request root. In development, a write to a signal that was created outside any request while a request is active warns with the signal's creation stack; production has no check. Documentation requires per-request state creation inside `app`.
+7. A thrown setup error with no boundary disposes the root and rejects `renderToString`; the caller answers with its own 500 page. An error inside an `<ErrorBoundary>` renders the boundary's fallback on the server. Error objects never reach the HTML; `onError` receives them.
+
+## Server host
+
+`@benosjs/server` is a second renderer over the same descriptors the DOM renderer consumes: text, numbers, arrays, element descriptors from `jsx`, component descriptors, and the compiler's host-neutral `TemplatePlan`. It does not reuse `@benosjs/dom`'s mount code, which is bound to DOM types, and it does not parse HTML. It builds a small request-local node tree (element, text, comment) because Suspense reveals and slot updates mutate the tree before it is serialized, then serializes the finished tree once. The streaming track can serialize eagerly on top of the same host.
+
+- Control flow (`Show`, `For`, `Switch`/`Match`, `Dynamic`, `ErrorBoundary`) is reimplemented for the server tree with the same owner kinds (`component`, `branch`) and the same creation order as the DOM renderer, so owner paths match. `Portal` renders only its placeholder: its target is outside the root, and the client mounts its content after hydration.
+- `Suspense` and `RouterOutlet` are registered internal controls whose mount functions only need markers, insertion, removal, and staging. The internal control signature gains a `host` argument providing `comment()`, `insert()`, `remove()`, and `stage()`; the DOM renderer passes its implementation and the server passes its own, so one mount function serves both hosts. Neither `@benosjs/async` nor `@benosjs/router` gains a second implementation.
+- The server renders both compiler outputs: the host-neutral plan and the `safe` optimization's direct templates, whose skeleton it builds from the compiler's four-token grammar (`<tag>`, `</tag>`, escaped text, `<!---->` anchors; attributes arrive typed, by path). **The server and client builds must use the same optimization**: the two outputs put dynamic positions in different places (the plan nests a component-bearing element as its own template behind a slot; the direct skeleton inlines it), so a plan-only server and a `safe` client disagree on markers, owners, and therefore ids. `@benosjs/vite` compiles the SSR environment exactly like the client, and the S5 dashboard found this the hard way.
+- `ref` callbacks never run on the server. Event props are not serialized. `innerHTML` stays unsupported.
+- Attribute serialization mirrors `setAttributeValue` in the DOM renderer: boolean attributes present-or-absent, `null`/`undefined` omitted, `aria-*`/`data-*` booleans as `"true"`/`"false"`, a `style` object as `name: value;` declarations, the same dangerous-scheme and `data:` URL guard with the same attribute list, and `xlink:href` by name. The property bindings `value`, `checked`, and `selected` become the matching attributes (`value` becomes the text content of a `<textarea>`); `selectedIndex` is ignored with a development warning.
+- Escaping is by context: text escapes `&`, `<`, and `>`; attribute values escape `&`, `<`, and `"`. Inside `<title>` and `<textarea>` (RCDATA) the same text escaping applies and no markers are emitted. Inside `<script>`, `<style>`, and `<noscript>` dynamic text and dynamic children are rejected by the server with an error, because the parser does not decode entities or comments there; static text in those elements must not contain the element's end tag, which the server checks. Void elements get no end tag and reject children.
+- Structures that the HTML parser repairs cannot round-trip. In development the server rejects `<tr>` outside `<thead>`/`<tbody>`/`<tfoot>`, `<td>`/`<th>` outside `<tr>`, `<col>` outside `<colgroup>`, nested `<a>`, `<form>`, or `<p>`, and a block element inside `<p>`, naming the element path. Production emits them as written and relies on mismatch recovery.
+
+## Marker grammar v1 (**frozen**)
+
+Hydration is positional: the client runs the same setup in the same order and claims nodes as it walks, so static nodes need no markers. Markers delimit the places where the parser would merge or hide structure: every dynamic position, and the root.
+
+| Position                                                                    | Server output                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Root                                                                        | `<!--benos:ROOTID:1-->` … `<!--/benos:ROOTID-->` then the payload `<script>`                                                                                                                                                                                             |
+| Dynamic text (a plan text slot)                                             | `<!--b-->` text `<!--/b-->`; adjacent static text stays a separate text node                                                                                                                                                                                             |
+| Dynamic child (a plan anchor slot, `Show`, `Switch`, `Dynamic`, boundaries) | `<!--b-->` nodes `<!--/b-->`                                                                                                                                                                                                                                             |
+| Each `For` item                                                             | `<!--i-->` item nodes `<!--/i-->`, inside the `For` slot's own pair; the client treats these wrappers as transparent and removes them                                                                                                                                    |
+| Empty value (`null`, `false`, empty array)                                  | `<!--b--><!----><!--/b-->`: the empty comment is the value's node, as on the client                                                                                                                                                                                      |
+| Portal                                                                      | `<!--b--><!--/b-->`; the content is client rendered                                                                                                                                                                                                                      |
+| Suspense, RouterOutlet                                                      | The committed stage wrapped as `<!--b:N-->` … `<!--/b-->` (N is the stage's ordinal under the control: 0 for a Suspense fallback, 1 for its content), then the control's own empty comment `<!---->`; the client claims the pair only with the stage of the same ordinal |
+| Dynamic text inside RCDATA (`<title>`, `<textarea>`)                        | The text alone; the single text node is claimed                                                                                                                                                                                                                          |
+
+The `1` in the root marker is the protocol version. `ROOTID` matches `[A-Za-z0-9_-]{1,32}`; two roots on one page use different IDs. Markers carry no application data. Nesting is by structure, not by IDs: the client knows which pair it is entering because it is mounting that slot. After a claim, the client removes the opening `<!--b-->` and turns the closing `<!--/b-->` into the slot's ordinary trailing marker, then applies the DOM renderer's single-element rule (a range that is exactly one element drops its marker). Hydrated DOM therefore equals client-rendered DOM for the same state, which keeps every later update path identical.
+
+Markers are comments, which the parser accepts inside `<table>`, `<select>`, and foreign content without foster parenting. Whitespace is never emitted between nodes. A plan's dynamic text is a text instruction with a slot; its pair keeps it separate from adjacent static text after parsing.
+
+## Payload format v1 (**frozen**)
+
+```html
+<script type="application/json" data-benos="ROOTID">
+  {"v":1,"r":[["id","key",value]],"q":[["id","hash",value]]}
+</script>
+```
+
+- `v` is the payload version. `r` holds resource snapshots as `[ssr.id, ssr.key(source), ssr.serialize(value)]`. `q` holds query entries as `[ssr.id, keyHash, ssr.serialize(data)]`. Only resources and queries that declare `ssr` appear; nothing else is serialized, and a failed request is not serialized at all (see _Data_).
+- The JSON escapes `<` as `<`, and ` `/` `, so it is inert inside `<script>`. It is limited to `maxPayloadBytes` (UTF-8); exceeding it rejects the render with a `RangeError`, in development and production.
+- The client reads the script by `data-benos` under `document` unless `options.payload` is given, validates `v`, the array shapes, and that `id` and `key` are strings, and ignores any entry that fails. A missing or invalid payload is not an error: every boundary then renders its fallback and fetches on the client, which is the same recovery as a non-serializable resource.
+- Snapshot values are passed to `deserialize` untouched; the codec owns validation of its own shape. `serialize` must return JSON-compatible data: functions, symbols, `undefined`, non-finite numbers, and cycles reject the render with a `TypeError` naming the resource ID.
+
+## Data: resources, queries, router, forms
+
+The request record is reached through the core internal registry, so these packages need no server import.
+
+**Resources** (`@benosjs/async`). Under a server root, a `resource` without `ssr` never launches its fetcher: it enters `pending` with a token that never settles, so its Suspense boundary serializes as fallback and the client fetches after hydration. Reading it outside a Suspense boundary during server rendering throws. A resource with `ssr` launches, registers its promise with `track`, and on success records `[id, key(source), serialize(value)]`. On failure under a server root the resource stays `pending` with a permanent token: the boundary serializes as fallback, nothing is recorded, `onError` is called with `{ phase: 'data' }`, and the client fetches again. Server-side fetch failures therefore never render error UI from the server; this is deliberate.
+
+Under a hydrating root, `resource` with `ssr` looks up `[id, key(source)]` in the incoming snapshots before its first launch. A hit seeds `value` with `deserialize(value)` and `state` with `ready`, marks the source observed, and does not fetch; the snapshot is consumed so a later identical resource does not reuse it. A miss behaves as today. `refresh()` and source changes work normally after seeding.
+
+**Queries** (`@benosjs/query`). The page-global default cache is not used under a server root: `resolveCache()` creates one request-local cache per request (kept in a `WeakMap` by request record and disposed through the record's `cleanup` hook) when no `QueryCacheProvider` is in scope. Every fetch that cache starts is tracked by the request, and an entry whose definition declares `ssr` is recorded after a successful fetch as `[id, keyHash, serialize(data)]`. An observer of a query without `ssr` never fetches on the server (its boundary serializes as fallback), while `query.load` in a route loader always fetches, because the navigation needs the data; without `ssr` that data is not serialized and the client loads it again. Mutations do not run on the server. Under a hydrating root the page default cache is used, and an entry is seeded from the incoming snapshot when it is first looked up, fresh for `staleTime` from that moment. The observer's inner resource uses a codec that serializes to `undefined`, which records nothing: the entry serializes itself.
+
+**Router** (`@benosjs/router`). The application creates `memoryHistory({ initialEntries: [url] })` and `createRouter` inside `app`, so router state is request local. The router registers its initial navigation with `track` and writes the outcome to the request record's response: `404` when the committed branch is empty and a not-found view exists, `302` with `Location` for a route `redirect`, otherwise `200`. Under a server or hydrating request a loader is awaited directly in its own root (aborted with the root) instead of through a resource watched by a user effect, because user effects are gated for the request's whole life. The browser focus, scroll, and announcement adapters already do nothing without `document`. On the client, `hydrate` keeps claiming until the tracked navigation settles, so routed content that commits after its loaders claims the server's stage pair; a loader whose data came from an opted-in query reuses the seeded entry, and anything else loads again.
+
+**Forms** (`@benosjs/forms`). Field IDs are built on `createUniqueId()` instead of the module counter, so they are deterministic under server and hydrating roots and unchanged in meaning elsewhere.
+
+## Deterministic IDs
+
+`createUniqueId()` keeps its signature. Outside a request root it uses the current per-instance counter. Under a server or hydrating root it returns `b` + the root ID + the owner path + the call ordinal, for example `b0-2-0-k7-1`. The owner path is the chain of **creation ordinals** from the root: every owner and computation receives the next ordinal of its parent when it is created (`parent.childOrdinal++`), and an effect's run owner inherits the effect's ordinal, so a slot that re-evaluates after a resource settles produces the same path as a client that rendered the settled value first. A keyed `For` item's branch owner uses its key as the segment instead (`k` + the sanitized key; a key that is not `[A-Za-z0-9_-]` after stringification is replaced by a short hash). The ordinal is the number of `createUniqueId` calls so far under that owner. An owner caches its path the first time it is needed. The derivation runs in `@benosjs/server` and `@benosjs/dom/hydrate`, not in core: core exposes the ordinals and calls the root's ID factory when one is set.
+
+The path is deterministic because component setup is synchronous and identical on both sides, and because the client's seeded snapshots make it take the same branches the server took after settling. A branch that differs anyway is a mismatch and recovers as below.
+
+## Hydration
+
+1. `hydrate` finds the root markers under `host` and checks the protocol version and root ID; a mismatch there client-renders the whole root (removing the server nodes) and reports `recovered: 'root'`. It parses the payload, creates a hydrating root with a request record carrying the snapshots and the ID factory, sets gate 1, and mounts `app` with a **claim cursor** active.
+2. While the cursor is active, the DOM renderer's creation sites consult it: a template claims its top-level nodes and slot nodes from the cursor instead of cloning; an element or text claims the node at the cursor; a dynamic slot claims the `<!--b-->` … `<!--/b-->` pair and mounts its value inside it; a `For` claims one pair per item in order. A claim checks node kind and, for elements, tag and namespace; attributes and text are not compared (the server wrote them from the same state). Property and attribute bindings run to subscribe but skip their first write while claiming, which keeps `value` and `checked` typed by the user before hydration; their next change applies normally. A mount into a parent that is not the cursor's parent (a `Portal` target, a boundary fallback created on the client) creates nodes as usual.
+3. Event descriptors attach exactly as in `render`: delegated listeners on the root's document or shadow root and native listeners on their elements, once, with automatic `batch`. Refs receive their claimed element once. Events dispatched before hydration are not replayed; browser default behavior applies. User docs must say so.
+4. When the walk completes, the root's gate opens and `notifyMount` runs: user effects and `onMount` jobs start after hydration, in the usual order. Later writes follow client timing exactly; hydration adds no microtask delay.
+5. A mismatch (missing node, wrong kind, wrong tag, unbalanced pair) throws a hydration error caught at the nearest dynamic slot. Recovery disposes that slot's tentative branch, removes the server nodes between the slot's markers, and client-renders the value; if the failure is outside any slot, the root recovers as in step 1. Development reports the path, expected and actual node, and the recovery scope to the console and to `onMismatch`; production calls only `onMismatch`. Recovery never leaves a half-claimed range: a slot is either fully claimed or fully client-rendered.
+6. A failed hydration leaks nothing: tentative owners are disposed, listeners installed before the failure belong to disposed owners and are removed, and snapshots consumed by the disposed branch are not restored (the client-rendered replacement fetches).
+
+Details fixed while building S3: the first-write skip applies only to elements the server rendered (a node created fresh during hydration, such as portal content or a recovered range, gets its attributes at once); a Suspense content stage claimed in place is taken back out of the document by `hold()` when its first reveal finds pending tokens, so a missing or mismatched payload shows the fallback alone until the client fetch settles, and the pending content's own reads report a boundary mismatch; keyed-item wrappers `<!--i-->` are transparent to every claim and removed as they are passed; a stage pair carries its ordinal (`<!--b:N-->`) so a fallback stage never claims content; and a key whose remainder was client rendered answers later claims silently, so one mismatch is reported once.
+
+Hydration and `render` share one DOM renderer. The claim cursor is the only addition to `@benosjs/dom`'s main entry; the walker, payload parsing, recovery, and the ID factory live in `@benosjs/dom/hydrate`.
+
+## Core and DOM seams
+
+Every change to an existing package, with its reason and estimate (minified and gzipped):
+
+| Package | Change                                                                                                                                             | Reason                                                     | Estimate  |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------- |
+| core    | Creation ordinals: `ordinal` and `childOrdinal` on owners, ordinals on computations, run owners inherit their effect's ordinal                     | Deterministic ID paths                                     | 60–90 B   |
+| core    | Root-owner `request` field, `getInternalRequest()` (walks to the root), `setInternalRequest(owner, record)`                                        | Server mode, snapshots, response, `track` without new APIs | 50–70 B   |
+| core    | `createUniqueId` calls the request's ID factory when one is set                                                                                    | Deterministic IDs behind the existing signature            | 40–60 B   |
+| core    | `setInternalOwnerKey(owner, key)`; disposal removes an effect from `gatedEffects` and a job from `gatedMounts`                                     | `For` key segments; no per-request leak in the gated sets  | 40–60 B   |
+| core    | Development warnings: ownerless-signal write during a request, `createRoot` during a request                                                       | Rule 6 and rule 5 above                                    | 0 B       |
+| dom     | Claim cursor: template, element, text, comment, slot pair, direct template, and first-write skip sites; `__benosDomHydrate` registry for the entry | Hydration without a second renderer                        | 190–260 B |
+| dom     | Internal control `host` argument; `For` sets the item owner key                                                                                    | Shared Suspense/Outlet mounts; keyed ID segments           | 20–40 B   |
+| async   | Server-root behavior in `resource` (permanent token, `track`, record), snapshot seeding under a hydrating root, Suspense uses `host`               | Opt-in serialization                                       | 220–300 B |
+| query   | Request-local default cache, entry recording, snapshot seeding                                                                                     | Rule 5 of query.md made real                               | 180–240 B |
+| router  | `track` the initial navigation, response status and `Location`, outlet uses `host`                                                                 | Status codes without a server import                       | 120–180 B |
+| forms   | Prefix from `createUniqueId()`                                                                                                                     | Hydration-stable field IDs                                 | −10 B     |
+| vite    | `optimization: 'none'` for the SSR environment                                                                                                     | Plan-only server output                                    | n/a       |
+
+Against the budgets: core 4,303 of 4,608 (305 B headroom; estimate 190–280 B), core + DOM 11,006 of 11,264 (258 B headroom; estimate 210–300 B including the core share that lands in the pair), async 1,644 of 4,096, query 3,498 of 3,584 (86 B headroom; estimate 180–240 B), router 6,739 of 7,168, forms 2,878 of 3,072. Two budgets need a decision:
+
+- **Query:** the client-side seeding alone exceeds 86 B. Proposal: raise the query cap to 3,840 B (+256).
+- **Core + DOM:** the estimate straddles the headroom. Proposal: no change now; S3 measures the seams, and if they exceed the headroom after looking for savings in `@benosjs/dom`, S3 asks for a cap of at most 11,392 B (+128) with the measured number.
+
+New budgets: `@benosjs/server` 6,144 B (core and DOM external) and `@benosjs/dom/hydrate` 2,048 B (core and DOM external), both measured by `pnpm size`.
+
+## Trade-offs and prior art
+
+- [Solid](https://docs.solidjs.com/reference/rendering/hydrate) marks elements with `data-hk` IDs and text with `<!--#-->`/`<!--/-->`, and compiles a separate string-concatenating server output. Benos keeps one compiler output and claims positionally, so markers are only at dynamic positions; the cost is a tree build before serialization, which the streaming track can remove.
+- [React](https://react.dev/reference/react-dom/client/hydrateRoot) separates adjacent text with `<!-- -->`, and on a mismatch re-renders from the nearest Suspense boundary in production (the whole root in development). Benos recovers at the nearest dynamic slot in both modes and reports in development.
+- [Svelte 5](https://svelte.dev/docs/svelte/svelte-server) delimits with `<!--[-->`/`<!--]-->` and serializes head and body separately. Benos delimits the same way with `<!--b-->`/`<!--/b-->` and leaves the head to the template.
+- [Qwik](https://qwik.dev/docs/concepts/resumable/) serializes the whole application state and listeners to avoid hydration. Benos hydrates: components run once on the client, which keeps its runtime small and its data policy explicit (only codec-declared data leaves the server).
+
+Opt-in serialization and fallback-on-failure are the strictest choices here. They cost a client fetch for data the application did not declare, and they never leak a fetched object or a server error by accident.
+
+## Test plan before S2 is complete
+
+1. Server and client produce the same component output and owner/context behavior for the same app and state; no user effect, DOM effect, or `onMount` runs on the server; cleanups run on completion, error, and abort; nothing stays in the gated sets after disposal.
+2. Escaping of text, attributes, URLs, style objects, RCDATA, and the payload; rejected dynamic content in `<script>`/`<style>`/`<noscript>`; no field outside a codec in HTML; payload limit and `TypeError` on non-JSON values.
+3. Deterministic markers and IDs across requests, across concurrent requests, under keyed `For`, after a slot re-evaluates, and across two roots on one page; parser round trips for `<table>`, `<select>`, SVG, MathML, and RCDATA; the development structure checks.
+4. Hydration in Chromium, Firefox, and WebKit: node identity preserved; delegated and native events once with batched writes; refs once; effects and mounts after claim; typed input preserved; direct-template claims equal plan claims; missing, invalid, and key-mismatched payloads; text, attribute-free, tag, and structural mismatches recovering within one slot; root recovery; no leaked owners or listeners after recovery.
+5. Resources and queries seeded from snapshots do not refetch; a failed server fetch leaves fallback and fetches on the client; the router sets 404 and 302 with `Location`; an aborted request cancels loaders and fetches; two concurrent requests never share cache entries, IDs, or snapshots.
+6. The same suite on Node and Bun for the server; the packed `@benosjs/server` imports no `node:` module.
+
+## Hard-to-reverse decisions
+
+Marker grammar v1, payload format v1, the public signatures above, opt-in serialization with fallback on failure, positional claiming with slot-scoped recovery, the first-write skip for typed input, server-side gate-1 suppression, creation-ordinal ID paths, `Portal` content as client-only, and one compiler optimization for both builds. Each has a paired server/client fixture.
+
+## Streaming (0.7.0 contract)
+
+Streaming sends the page in pieces: the **shell** (everything the router needs settled, with every data-bound Suspense boundary as its fallback), then one **patch** per boundary as its opted-in data settles, in settle order, then an **end notice**. The browser shows the shell at once, swaps each boundary's content in as it arrives, and hydrates progressively: `hydrate` may run before the first patch and claims streamed content when it lands. Nothing in marker grammar v1 or payload format v1 changes; the sections below add to them.
+
+### The invariant
+
+**After the last patch has applied, the document between the root markers is byte for byte what `renderToString` produces for the same settled state, and the union of the payload scripts holds the same entries.** Every other rule here serves this one: it is what lets a page that finishes streaming before hydration hydrate through the unchanged 0.6.0 code, and it is the fixture that S3 pins (apply the patches in a DOM, serialize, compare).
+
+### Public surface
+
+```ts
+// @benosjs/server
+export interface StreamOptions extends RenderOptions {
+  /** Stamped on every inline script the stream emits, for CSP. */
+  nonce?: string
+  onError?: (
+    error: unknown,
+    info: { phase: 'setup' | 'data' | 'stream' },
+  ) => void
+}
+export interface StreamResult {
+  status: number // 200, or what the router set; final once this resolves
+  headers: Headers // Location for a router redirect; otherwise empty
+  stream: ReadableStream<Uint8Array> // shell, patches, end notice; UTF-8
+  done: Promise<void> // settles when the stream closes
+}
+export function renderToStream(
+  app: () => JSX.Element,
+  options?: StreamOptions,
+): Promise<StreamResult>
+```
+
+`renderToStream` resolves once the shell is ready: the app has mounted and every promise tracked **for the shell** (the router's initial navigation and its loaders, see _Data_) has settled or the signal has aborted. It rejects, like `renderToString`, on a setup error with no boundary or on abort before the shell; after it resolves, errors no longer reject anything, because the status line has gone out: they close the stream with the end notice and reach `onError` with `phase: 'stream'`. `stream` begins with the shell, already serialized when the promise resolves, so the caller can send headers and the first bytes together. `done` never rejects. The caller owns the HTML template and pipes `stream` between its two halves; `examples/dashboard` shows the pattern on `node:http` and Bun. `renderToString` is unchanged and remains the right call when the page has no streamed boundary or the caller needs the whole document before answering. These signatures are **frozen** with 0.7.0.
+
+```ts
+// @benosjs/dom/hydrate (unchanged signature)
+export function hydrate(
+  app: () => JSX.Element,
+  host: Element | DocumentFragment | ShadowRoot,
+  options?: HydrateOptions,
+): () => void
+```
+
+`hydrate` gains two behaviors and no option: called before the shell has been parsed (the root's closing marker is not yet in `host`), it waits for it and then claims, so a client entry loaded with `async` hydrates as soon as the shell exists; and it takes patches that arrive after it started. Both are described under _Progressive hydration_.
+
+### Shell
+
+The renderer settles in two stages instead of one. The request record's `track(promise, shell?)` gains a second argument: the router passes `true` for its initial navigation (which awaits its loaders), and `renderToStream` awaits only those before serializing the shell; `renderToString` awaits everything, as before. At shell time every Suspense boundary whose content is still staged (its fallback, stage ordinal 0, committed; its content, ordinal 1, held) is a **streamed boundary**. The host gives it an **ID** (a decimal counter per root, in the order boundaries are found) and rewrites the committed fallback stage's opening marker from `<!--b:0-->` to `<!--b:0:ID-->`. Nothing else in the shell differs from `renderToString`'s output for the same state, and the shell's payload script holds the snapshots recorded so far. As built in S3, the host finds streamed boundaries from the stage records it keeps per request (`stagesOf`), so it cannot tell a boundary waiting on opted-in data from one whose resource has no codec and will never settle on the server: both carry an ID, and the second is resolved by the end notice, which hands it to the client exactly as 0.6.0's plain fallback was. A pair whose held stage has been disposed is skipped (S5): `RouterOutlet` stages and disposes candidates while it navigates, and a disposed candidate is not a boundary waiting for data. The hydrate reader accepts the suffix on both, so a never-patched boundary hydrates through the unchanged claim code.
+
+The marker extension: `b:N:ID` where `ID` matches `[0-9]+`. The 0.6.0 reader (`isOpen`, `closeOf`, `leftover`, and the ordinal in `claimComment`) accepts `b`, `b:N`; it learns to accept `b:N:ID` and to read the ordinal as the digits between the colons. This is a reader change, not a page change: no 0.6.0 page contains the suffix, and a page that never streams never emits it, so the protocol version stays **1**. The suffix appears only on fallback stages (`N` = 0) of streamed boundaries, and only in the shell and in patched content; it never survives into the applied document, because the patch removes the fallback range.
+
+### Patches
+
+After the shell, the renderer keeps settling in rounds. After each round the host walks its streamed boundaries; one whose content stage has committed (the boundary's `reveal` ran) is serialized as a patch and removed from the pending set. A patch is three or four nodes, written after the shell in the same `stream`:
+
+```html
+<template id="b:ROOTID:ID"><!--b:1-->…content…<!--/b--></template>
+<script type="application/json" data-benos="ROOTID">
+  {"v":1,"r":[…],"q":[…]}
+</script>
+<script nonce="…">
+  __benos_s.p('ROOTID', 'ID')
+</script>
+```
+
+- The template holds exactly the content stage's range as `renderToString` would have serialized it in place: the `<!--b:1-->` … `<!--/b-->` pair and what it contains. Content that itself contains a streamed boundary (nested data) is serialized with that inner boundary as its fallback, marked `<!--b:0:ID2-->`, and the inner boundary joins the pending set; its own patch follows later. Order is settle order, never depth order.
+- The payload script holds only the snapshots recorded since the previous flush (the shell or the last patch). It has the same `data-benos` attribute and format as the root's payload; the client merges every script with that attribute. It is omitted when nothing was recorded.
+- The call script applies the patch through the runtime (below) and removes itself. The first patch is preceded by the runtime's definition, one inline script of about 520 bytes; a page whose shell has no streamed boundary never sends it, and its stream is then the shell alone, byte for byte `renderToString`'s `html`. Every inline script carries `options.nonce` when given. The payload script needs no nonce: `type="application/json"` is not executed.
+- The cumulative payload (shell plus patches) is checked against `maxPayloadBytes` at every flush. Exceeding it after the shell cannot reject the response, so the stream ends with the end notice and `onError` receives the `RangeError` with `phase: 'stream'`; the client fetches the rest. Before the shell it rejects as `renderToString` does.
+- A boundary whose data fails on the server never settles (the resource stays pending with a permanent token, as in 0.6.0), so it gets no patch; the end notice hands it to the client. An `ErrorBoundary` inside streamed content behaves as on the client: its fallback is what the patch carries.
+
+The **end notice** is one call, `__benos_s.e("ROOTID")`, sent whenever the stream had at least one streamed boundary: when every boundary has been patched, when the renderer's tracked set drains with boundaries still pending (failed or never-settling data), when the signal aborts or the consumer cancels the stream after the shell, or when the payload limit is exceeded after the shell. The runtime's definition precedes it if no patch has sent it yet. Then the stream closes and the root is disposed, as today. The runtime marks the root finished so the client stops waiting.
+
+### The runtime
+
+`__benos_s` is one global object per page (the name is **frozen** with 0.7.0; two roots share it). It is defined by the server's inline script, in plain ES2020 that every supported browser runs, and never evaluates application data: it reads node references and the two string arguments only.
+
+- `p(rootId, id)`: locates `<template id="b:ROOTID:ID">` by id, so placement is free. If a hydration has registered a handler under `__benos_s.h[rootId]`, the runtime hands it the id and the template and returns; otherwise it finds the comment `<!--b:0:ID-->` with a comment walker from `document`, removes it and every node through its matching `<!--/b-->` (counting nested pairs: a comment matching `^b(:|$)` opens, `/b` closes), moves the template's children before the node that followed the pair (the control's own `<!---->`), and removes the template. The call script removes itself; the payload script stays for `hydrate` to read. After this the fallback is gone and the DOM equals the non-streamed page at that boundary, which is the invariant at work.
+- `e(rootId)`: sets `__benos_s.d[rootId]` and calls the registered handler's `e()`, which turns every boundary still waiting into a client render.
+- The object's shape, `{ h: { [rootId]: { p(id, template), e() } }, d: { [rootId]: 1 }, p, e }`, is shared by the server string and `@benosjs/dom/hydrate`, which ship together. A patch that arrives before a handler is registered is applied by the runtime; one that arrives after is applied by hydration (S4).
+
+Patches that arrive after the stream has been fully parsed are impossible; patches that arrive for an already recovered or already disposed boundary are ignored. The runtime adds nothing to the client bundle: it is a string in `@benosjs/server`.
+
+### Progressive hydration
+
+1. **Waiting for the shell.** `hydrate` looks for the root markers under `host`. When the opening marker is present but the closing one is not, the shell is still arriving: it observes `host` for child additions until the closing marker appears, then proceeds exactly as today. When neither marker is present the root is client rendered, as in 0.6.0. The disposer returned meanwhile cancels the wait. A client entry that wants this calls `hydrate` from a script loaded with `async`; a deferred module runs after parsing, which is after the stream, and still works, by the invariant.
+2. **Reading payloads.** `readPayload` reads every `script[type="application/json"][data-benos="ROOTID"]` under the host or document, merges their entries, and drops the scripts. Later patch payloads are merged the same way when a patch is handed to the hydration.
+3. **Streamed boundaries defer, and held data waits.** While claiming, `Suspense` creates its marker through `host.comment`; the hydration's claim of that marker notes the stage pair before it. When that pair is a fallback with an ID (`<!--b:0:ID-->`) and the root is not yet finished, the hydration records `ID` for the marker, and `Suspense` learns it through the request record (`request.pendingOf(marker)`). A streamed boundary then commits its claimed fallback **and does not stage its content**: no owner or binding is created for it yet, and when its continuation runs (`request.whenPatched(ID, continue)`, under the boundary's owner) the content is staged onto the patched nodes. Deferral alone is not enough, because a resource is usually created in the page's setup, outside the boundary that reads it, and launches at creation: so under a hydrating root whose stream is unfinished, a resource with a codec and no snapshot **holds** instead of fetching (`request.whenSnapshot(key, next)`), pending with a token; when a payload carrying its key is merged it seeds and settles, and at the end of the stream it fetches. A query observer's inner resource holds the same way, because its codec key is the entry's hash (built in S4; S1 planned to wait only through deferral). A stream is in progress only while the document is parsing (`readyState === 'loading'`) and the root has not sent its end notice; a page that is already parsed, or one rendered by `renderToString`, never holds anything.
+4. **Applying a patch during hydration.** When the handler receives the template for `ID`: it merges the patch's payload entries into the request's snapshot maps, inserts the template's children (the `<!--b:1-->` pair) before the boundary's marker, after the fallback's range; records the inserted pair as a claimable stage of ordinal 1 for that position; **re-activates the claim cursor** at the pair; and calls the continuation. `Suspense` stages its content as it would have at first: the DOM host's `stage` claims the pair, components run, resources find their snapshots and are born ready, and `reveal` commits the claimed content in place and disposes the fallback. The claim is deactivated when the continuation returns (synchronously; staged content under a request mounts synchronously). The stage owner's gate opens at commit, so the content's user effects and `onMount` run then, as a client-rendered boundary's would. The root's own gate is not involved: it opened when the shell's claim finished, and streamed boundaries are not tracked by the root, so hydration of the shell never waits for them.
+5. **End of stream.** The handler's `e()`, or `DOMContentLoaded` arriving without one (the connection dropped), marks the root finished, releases every holding resource (which fetches), and runs every registered continuation with no patch: each boundary stages its content as a plain client render (today's missing-payload path). A boundary or resource registered after the root is finished continues immediately the same way.
+6. **Mismatch and recovery.** A claim failure inside a patched range recovers at the nearest slot or, failing that, at the boundary's pair, exactly as today, and a later patch for a recovered boundary is ignored. A patch for an unknown `ID` (a boundary whose claim failed earlier and whose range was client rendered) is dropped. Nothing is leaked: a boundary that never stages before `hydrate`'s disposer runs has created nothing; one that staged is disposed with its owner.
+
+### Server fast path
+
+The 0.6.0 host wrapped every dynamic binding (an element attribute getter, a direct template's attribute binding, a child slot, a component's dynamic children, the control-flow sources of `Show`, `For`, `Switch`, and `Dynamic`) in a render effect so that content staged under a pending boundary shows settled values before serialization. Those effects, and the owners, cleanups, and tree moves around them, were the reactive overhead the 35–45× measurement pointed at.
+
+The rule, as built in S2: **a binding is evaluated once, with no computation or subscription, unless a tracked resource is still pending in this request.** Only a settle can change what a binding shows later, so only bindings created while something is pending need an effect. `@benosjs/async` keeps `request.pendingCount`: incremented when a resource with an `ssr` codec launches under a server root (the only launches a server root ever makes), decremented when it settles or fails. The host evaluates the getter under `untrack`, applies the value, and creates today's render effect only when the count is above zero. A request without opted-in data never pays for reactivity; a request with data pays for it during the window in which the data is pending, and branches mounted after the last settle (a `Show` revealing a list once its resource is ready) are evaluated once. S1 proposed a per-binding "did this read pending data" signal; implementation showed it cannot be made sound without core help, because a plain `value()` read of a pending resource, or a computed caching one, carries no token, so the request-wide count replaced it.
+
+The semantic gap: a binding that read a signal which a component mounted later writes during its setup shows the final value under an effect and the first value under the fast path. Development evaluates the binding once exactly as production does, then also creates the effect; because core runs a new render effect at the next flush rather than at creation, that first run is the first chance to see such a write. When a binding created while nothing was pending sees a different value there or later, the host **does not apply it**, reports the binding's element path with the message that production evaluates once and the write must move before the read or into an effect. Development and production emit the same HTML, and development says why. This costs nothing in core: the count is a field on the request record.
+
+Three structural costs went with it, found by profiling the production path, all internal to `@benosjs/server`: the direct-template skeleton is parsed once per template definition and replayed, and built in place instead of into a holder fragment that is then moved; the per-element and per-range cleanup closures that duplicated the disposing slot's range removal are gone, and node removal is skipped while the request root is torn down after serialization, since the tree has already been written; and a primitive slot value (text) gets a text node but no branch owner, which it never needed because no component runs and no id is claimed under it.
+
+Eager serialization (writing settled subtrees to the stream without keeping their nodes) is **not** part of S2. S2 measured the steps above against Solid in `bench:ssr`; the checkpoint reports the number and where the remaining time goes.
+
+### Data under streaming
+
+- **Resources** (`@benosjs/async`). On the server, a resource with a codec counts itself in `request.pendingCount` from launch to settle. A resource inside a streamed boundary is created on the client only when the boundary's continuation runs, which is after its snapshot has arrived, so it seeds as in 0.6.0; a resource inside a boundary that the end notice handed to the client fetches as in 0.6.0.
+- **Suspense** (`@benosjs/async`). Under a hydrating root, asks `request.pendingOf?.(marker)`; when it returns an ID, defers content as described and registers with `request.whenPatched`. On the server, unchanged: the host reads the stage state.
+- **Queries** (`@benosjs/query`). Unchanged: an observer's inner resource is what counts as pending. Loader-driven queries settle before the shell with the navigation; observer-driven queries inside a boundary stream like resources.
+- **Router** (`@benosjs/router`). Tracks its initial navigation with the shell flag. Status and `Location` are final when `renderToStream` resolves, because the navigation, loaders included, has settled. A redirect streams whatever the app rendered after the redirect committed (usually nothing); callers that want an empty body may ignore `stream` and must still await `done` or cancel the stream so the root is disposed.
+- **Forms**: unchanged.
+
+### Request record additions
+
+```ts
+interface InternalRequest {
+  // 0.6.0 fields unchanged, plus:
+  track?: (promise: Promise<unknown>, shell?: boolean) => void
+  pendingCount?: number // server: tracked resources still pending (async maintains it)
+  pendingOf?: (marker: object) => string | undefined // hydrate: streamed boundary ID
+  whenPatched?: (id: string, next: () => void) => void // hydrate: continuation
+  whenSnapshot?: (key: string, next: () => void) => void // hydrate: a held resource or query entry
+}
+```
+
+Every field is optional and set only by the host that needs it, so core's runtime does not change: the registry already passes the record through. Type-only changes cost no bytes.
+
+### Seams and budgets
+
+| Package     | Change                                                                                                                                                                                                                                      | Reason                                  | Estimate                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------- |
+| core        | `InternalRequest` type fields above                                                                                                                                                                                                         | Hooks for the hosts                     | 0 B                                                      |
+| dom (main)  | None                                                                                                                                                                                                                                        | Stage IDs are read in the hydrate entry | 0 B                                                      |
+| dom/hydrate | Wait for the closing root marker; merge every payload script; `b:N:ID` in the reader; `pendingOf`, `whenPatched`, `whenSnapshot`; the runtime handler; template insertion, stage record, claim re-activation; end notice and end of parsing | Progressive hydration                   | 400–600 B; built: +804 (S3 +39, S4 +765), 3,962          |
+| async       | `pendingCount` kept from launch to settle under a server root; streamed-boundary deferral in `Suspense`; a resource holds for its snapshot while the page streams                                                                           | Fast path; deferral; hold               | 140–200 B; built: +187, 2,084                            |
+| query       | The inner resource's codec key is the entry's hash, so it holds like a resource; the fetcher seeds from a snapshot that arrived                                                                                                             | Hold                                    | 0 B; built: +5, 3,744                                    |
+| router      | `track(promise, true)` for the initial navigation                                                                                                                                                                                           | Shell timing                            | 5–10 B                                                   |
+| server      | Binding frames and the development revert; stage records, streamed-boundary detection, IDs, patch and payload-delta serialization; `renderToStream`, stream plumbing, abort, end notice; the runtime string                                 | Fast path; streaming                    | 1,750–2,400 B; built: +1,747 (S2 +518, S3 +1,229), 7,645 |
+
+Against the budgets: core 4,490 of 4,608 and core + DOM 11,515 of 11,520 do not move. async 1,897 → about 2,100 of 4,096. query 3,739 → about 3,760 of 3,840. router 6,897 → about 6,905 of 7,168. Two caps must rise:
+
+- **`@benosjs/dom/hydrate`:** 3,158 + 400–600 → up to about 3,760 of 3,328. Proposal: **4,096** (+768).
+- **`@benosjs/server`:** 5,898 + 1,750–2,400 → up to about 8,300 of 6,144. Proposal: **8,448** (+2,304). The runtime string is about a fifth of the growth and is sent to the browser only on pages that stream.
+
+S2 and S3 report the measured numbers; if either lands over its new cap after a savings pass, the step stops and asks.
+
+### Trade-offs and prior art (streaming)
+
+- [SolidStart](https://docs.solidjs.com/solid-start/reference/server/render-to-stream) streams boundaries as `<template>` plus a script that calls `$R`, and hydrates per boundary with `data-hk` IDs. Benos uses the same template-and-script delivery; its boundaries are addressed by a marker suffix because its hydration is positional and needs no per-element IDs.
+- [React](https://react.dev/reference/react-dom/server/renderToReadableStream) marks pending boundaries with `<!--$?-->`, streams hidden `<div>`s and a `$RC` function that moves them, and offers `onShellReady` and `onAllReady`. Benos's promise resolves at shell ready and `done` at all ready; it never renders content into a hidden element, so the applied DOM needs no cleanup.
+- [Qwik](https://qwik.dev/docs/concepts/resumable/) avoids hydration altogether by serializing state and listeners. Benos hydrates and streams, which keeps its runtime small and its data policy opt-in; the cost is that a boundary's interactivity waits for its patch.
+- [Astro](https://docs.astro.build/en/guides/server-islands/) streams server islands as independent requests. Benos streams boundaries inside one response and one request root, so they share the request's caches and IDs.
+
+What Benos does not do in 0.7.0: event replay before hydration, `<head>` streaming, out-of-order delivery of anything but Suspense boundaries, and script-less delivery. The marker suffix, `__benos_s`, the patch shape, and the end notice are frozen with 0.7.0; a shorter dynamic-text marker would be protocol version 2 and is not planned here.
+
+### Test plan before S3 and S4 are complete
+
+1. **Invariant:** for every server fixture that has a streamed boundary, applying the patches in a DOM (happy-dom, with the runtime function executed) and serializing yields the `renderToString` output for the same settled state; the payload union matches. Nested streamed boundaries, two roots, a boundary that fails and is handed to the client, abort mid-stream.
+2. **Shell:** `renderToStream` resolves after the navigation and loaders and before any boundary's data; status 200, 404, and 302 with `Location`; a shell with no streamed boundary emits no runtime and no scripts beyond the payload.
+3. **Patches:** one per boundary in settle order; payload deltas carry only new entries; the cumulative payload cap; nonce on every inline script; `done` settles on close, including after abort; the root is disposed and leaves nothing gated.
+4. **Hydrate-at-end (S3):** a streamed page loaded in Chromium, Firefox, and WebKit with a deferred entry hydrates with zero mismatches through the 0.6.0 claim code.
+5. **Progressive (S4):** `hydrate` before any patch, between patches, and after all patches gives the same DOM, zero mismatches, and no client fetch for a streamed boundary; the end notice triggers exactly one fetch per unresolved boundary; typed input in the shell survives; a patch for a recovered boundary is ignored; no leaked owners or listeners; the `async` entry waits for the shell.
+6. **Fast path (S2):** every existing server fixture produces identical HTML; a binding inside pending content re-renders on settle, including one over a cached computed of a plain `value()` read; a late write warns in development and the HTML equals production's; no computation is created for a page without pending data, and few after its data settles (counted by wrapping the registry's render-effect factory); `bench:ssr` reports the ratio against Solid.
+7. Node and Bun for the server suites; the packed `@benosjs/server` imports no `node:` module and the runtime string parses as ES2020.
