@@ -6,6 +6,7 @@ import type {
   DomSink,
   KernelNode,
   KernelOwner,
+  ModuleNode,
   NodeDescription,
   Runtime,
 } from './hook.js'
@@ -38,6 +39,8 @@ import {
   type Envelope,
   type HighlightTarget,
   type Graph,
+  type ModuleNodeView,
+  type ModuleSnapshot,
   type NodeDetails,
   type NodeSummary,
   type OwnerDetails,
@@ -98,6 +101,9 @@ function numberParam(params: Params, name: string): number {
   return value
 }
 
+/** Children of one module node sent per snapshot. */
+const MODULE_CHILDREN = 500
+
 const HEAT_COLORS = ['rgb(28 110 232)', 'rgb(214 160 0)', 'rgb(220 50 47)']
 
 function nodeText(node: Node): string {
@@ -144,6 +150,8 @@ export class Agent {
   /** Roots that existed when recording started, and roots made since. */
   #rootsBefore: WeakSet<KernelOwner> | null = null
   #rootsMade: Array<{ ref: WeakRef<KernelOwner>; stack?: StackFrame[] }> = []
+  #watchedModules = new Set<string>()
+  #changedModules = new Set<string>()
 
   constructor(options: AgentOptions) {
     this.#hook = options.hook
@@ -162,10 +170,133 @@ export class Agent {
       core: (runtime) => this.#coreSink(runtime),
       dom: this.#domSink(),
     })
+    this.#hook.onModuleChange = this.#moduleChanged
     this.#event('runtimes', this.runtimes())
   }
 
+  readonly #moduleChanged = (name: string): void => {
+    if (!this.#watchedModules.has(name)) return
+    this.#changedModules.add(name)
+    this.#schedule_()
+  }
+
+  // module panels (8e) ------------------------------------------------------
+
+  #moduleInstances(name: string): object[] {
+    const record = this.#hook.modules.get(name)
+    if (!record) return []
+    const live: object[] = []
+    for (const ref of record.instances) {
+      const instance = ref.deref()
+      if (instance) live.push(instance)
+      else record.instances.delete(ref)
+    }
+    return live
+  }
+
+  moduleList(): Array<{ name: string; instances: number }> {
+    return [...this.#hook.modules.keys()].map((name) => ({
+      name,
+      instances: this.#moduleInstances(name).length,
+    }))
+  }
+
+  #moduleView(node: ModuleNode, depth: number): ModuleNodeView {
+    const view: ModuleNodeView = {
+      title: String(node.title),
+      fields: (node.fields ?? []).map(([label, value]) =>
+        this.#moduleField(String(label), value),
+      ),
+      children: [],
+    }
+    if (node.badge !== undefined) view.badge = String(node.badge)
+    if (node.key !== undefined) view.key = String(node.key)
+    if (node.actions?.length)
+      view.actions = node.actions.map((action) => ({
+        id: String(action.id),
+        label: String(action.label),
+      }))
+    const children = node.children ?? []
+    if (depth < 8) {
+      view.children = children
+        .slice(0, MODULE_CHILDREN)
+        .map((child) => this.#moduleView(child, depth + 1))
+      if (children.length > MODULE_CHILDREN)
+        view.more = children.length - MODULE_CHILDREN
+    } else if (children.length) view.more = children.length
+    return view
+  }
+
+  #moduleField(
+    label: string,
+    value: unknown,
+  ): ModuleNodeView['fields'][number] {
+    if (typeof value === 'function')
+      for (const runtime of this.#hook.runtimes) {
+        const node = runtime.core.nodeOf(value)
+        if (!node) continue
+        const cached = runtime.core.value(node)
+        return {
+          label,
+          node: this.#nodeId(node, runtime),
+          value:
+            cached.kind === 'value'
+              ? this.#preview(cached.value, runtime)
+              : cached.kind === 'error'
+                ? { t: 'unreadable', reason: 'error' }
+                : { t: 'unreadable', reason: 'not evaluated' },
+        }
+      }
+    return { label, value: this.#preview(value) }
+  }
+
+  moduleSnapshot(name: string): ModuleSnapshot {
+    const record = this.#hook.modules.get(name)
+    const instances = this.#moduleInstances(name)
+    return {
+      name,
+      instances: instances.map((instance) => {
+        let node: ModuleNode
+        try {
+          node = record?.adapter.describe(instance) ?? { title: name }
+        } catch (error) {
+          node = {
+            title: name,
+            badge: 'unreadable',
+            fields: [['error', error]],
+          }
+        }
+        return { id: this.id(instance, 'm'), node: this.#moduleView(node, 0) }
+      }),
+    }
+  }
+
+  watchModules(names: readonly string[]): { watching: string[] } {
+    this.#watchedModules = new Set(names)
+    this.#changedModules.clear()
+    return { watching: [...this.#watchedModules] }
+  }
+
+  /** Explicit action: a module command such as refetching a query. */
+  moduleAction(
+    name: string,
+    instanceId: string,
+    key: string,
+    action: string,
+  ): { done: true } {
+    const record = this.#hook.modules.get(name)
+    if (!record?.adapter.act) throw new Error(`${name} has no actions`)
+    const result = record.adapter.act(this.object(instanceId), key, action)
+    // A returned promise (a refetch) settles in the page; its errors are the
+    // module's to report.
+    if (result instanceof Promise) result.catch(() => undefined)
+    return { done: true }
+  }
+
   disconnect(): void {
+    if (this.#hook.onModuleChange === this.#moduleChanged)
+      this.#hook.onModuleChange = null
+    this.#watchedModules.clear()
     this.stopRecording()
     this.#disconnect?.()
     this.#disconnect = null
@@ -285,6 +416,21 @@ export class Agent {
         return this.recordReport()
       case 'record.export':
         return this.#recorder?.materialize() ?? null
+      case 'module.list':
+        return this.moduleList()
+      case 'module.snapshot':
+        return this.moduleSnapshot(stringParam(params, 'name'))
+      case 'module.watch':
+        return this.watchModules(
+          Array.isArray(params.names) ? params.names.map(String) : [],
+        )
+      case 'module.action':
+        return this.moduleAction(
+          stringParam(params, 'name'),
+          stringParam(params, 'instance'),
+          stringParam(params, 'key'),
+          stringParam(params, 'action'),
+        )
       case 'source.resolve':
         return resolveFrame(params as unknown as StackFrame)
       default:
@@ -1435,6 +1581,7 @@ export class Agent {
   #tick(): void {
     this.#stale = true
     this.#creatorsStale = true
+    for (const name of this.#watchedModules) this.#changedModules.add(name)
     this.#schedule_()
   }
 
@@ -1460,6 +1607,11 @@ export class Agent {
     if (this.#stale) {
       this.#stale = false
       this.#event('tree.stale', {})
+    }
+    if (this.#changedModules.size) {
+      const names = [...this.#changedModules]
+      this.#changedModules.clear()
+      this.#event('module.changed', { names })
     }
     if (this.#recordQueue.length) {
       const flushes = this.#recordQueue

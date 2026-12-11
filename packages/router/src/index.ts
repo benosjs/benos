@@ -97,6 +97,28 @@ type MatchContextValue = {
 } | null
 const matchContext = /* @__PURE__ */ createContext<MatchContextValue>(null)
 const routeLoaders = new WeakMap<RouteBase, RuntimeLoader>()
+
+// Development-only devtools reporting (docs/architecture/devtools.md, 6.4:
+// the Router panel). Each use is a standalone `if (devtoolsBuild && devtools)`
+// statement; the production build folds `devtoolsBuild` to false and drops
+// all of it, including `routerDevtoolsAdapter` below.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+interface RouterDevtoolsReporter {
+  instance(object: object): void
+  changed(): void
+}
+const devtoolsRouters = devtoolsBuild
+  ? new WeakMap<Router, RouterDevtoolsState>()
+  : undefined
+const devtools: RouterDevtoolsReporter | undefined = devtoolsBuild
+  ? (
+      globalThis as typeof globalThis & {
+        __BENOS_DEVTOOLS_HOOK__?: {
+          module?: (adapter: object) => RouterDevtoolsReporter | undefined
+        }
+      }
+    ).__BENOS_DEVTOOLS_HOOK__?.module?.(routerDevtoolsAdapter())
+  : undefined
 type ChildPath<Parent extends RouteBase, C extends string> = C &
   ValidRelative<C> &
   (ValidPath<JoinPath<Parent['path'], C>> extends never ? never : C)
@@ -848,6 +870,8 @@ export function createRouter(options: {
           )
           pendingRoute.set({ destination: url, branch: selected.branch })
           const loaded: LoadedRoute[] = []
+          if (devtoolsBuild && devtools)
+            devtoolsPending(router, selected.branch, loaded)
           const jobs: Array<{
             index: number
             record: Registered
@@ -1055,6 +1079,15 @@ export function createRouter(options: {
       releaseRuntime()
     },
   }
+  if (devtoolsBuild && devtools)
+    devtoolsRouters?.set(router, {
+      blockers,
+      history,
+      pending: null,
+      committedIndex: () => committedIndex,
+      mounted: () => mounted,
+    })
+  if (devtoolsBuild && devtools) devtools.instance(router)
   return router
 }
 
@@ -1308,4 +1341,159 @@ export function Link<R extends RouteBase>(props: LinkProps<R>): JSX.Element {
     },
     children,
   })
+}
+
+// Development-only devtools description (see `devtoolsBuild` above). Nothing
+// below is referenced outside `devtoolsBuild &&` branches.
+interface RouterDevtoolsState {
+  readonly blockers: ReadonlySet<NavigationBlocker>
+  readonly history: RouterHistory
+  /** The branch being loaded and its settled results, by branch index. */
+  pending: {
+    branch: readonly Registered[]
+    loaded: readonly (LoadedRoute | undefined)[]
+  } | null
+  committedIndex(): number | undefined
+  mounted(): number
+}
+interface RouterDevtoolsNode {
+  title: string
+  badge?: string
+  fields?: Array<[string, unknown]>
+  children?: RouterDevtoolsNode[]
+}
+
+function devtoolsPending(
+  router: Router,
+  branch: readonly Registered[],
+  loaded: readonly LoadedRoute[],
+): void {
+  const state = devtoolsRouters?.get(router)
+  if (state) state.pending = { branch, loaded }
+}
+
+function devtoolsRouteTitle(record: Registered): string {
+  return (
+    record.pattern.path +
+    (record.node.index ? ' (index)' : '') +
+    (record.node.ref ? '' : ' (layout)')
+  )
+}
+
+/**
+ * The Router panel's adapter. `describe` reads only the router's own plain
+ * signals, untracked, and passes them as accessors where the value is
+ * reactive; it never calls loaders, blockers, history methods, or getters.
+ */
+function routerDevtoolsAdapter(): {
+  protocol: number
+  name: string
+  describe(instance: object): RouterDevtoolsNode
+} {
+  return {
+    protocol: 1,
+    name: 'router',
+    describe: (instance) =>
+      untrack(() => {
+        const router = instance as RouterInternal
+        const state = devtoolsRouters?.get(router)
+        const navigation = router.navigation()
+        const url = new URL(router.location(), 'http://benos.local')
+        const routeFailure = router.failure()
+        const fields: Array<[string, unknown]> = [
+          ['location', router.location],
+          ['path', url.pathname],
+          ['search', url.search],
+          ['navigation', router.navigation],
+        ]
+        if (navigation.status !== 'idle')
+          fields.push(['destination', navigation.destination])
+        if (navigation.status === 'loading')
+          fields.push(['reason', navigation.reason])
+        fields.push(['matches', router.matches], ['ready', router.ready])
+        if (state) fields.push(['mounted', state.mounted()])
+        if (routeFailure) fields.push(['failure', routeFailure.error])
+        const children = router.active().map((match, index) => {
+          const record = match.registered
+          const boundary = routeFailure?.boundaryIndex === index
+          const node: RouterDevtoolsNode = {
+            title: devtoolsRouteTitle(record),
+            fields: [['params', match.setParams]],
+          }
+          if (record.node.ref?.codec)
+            node.fields?.push(['search', match.setSearch])
+          node.fields?.push([
+            'loader',
+            !record.loader
+              ? 'none'
+              : boundary
+                ? 'failed here or below'
+                : 'ready',
+          ])
+          if (match.setData) node.fields?.push(['data', match.setData])
+          if (record.node.lazy)
+            node.fields?.push([
+              'component',
+              record.component ? 'loaded' : 'lazy',
+            ])
+          if (boundary) {
+            node.badge = 'error'
+            node.fields?.push(['error', routeFailure.error])
+          }
+          return node
+        })
+        const pending = router.pendingRoute()
+        if (pending) {
+          const loaded =
+            state?.pending?.branch === pending.branch
+              ? state.pending.loaded
+              : []
+          children.push({
+            title: 'Pending',
+            badge: 'loading',
+            fields: [['destination', pending.destination]],
+            children: pending.branch.map((record, index) => {
+              const settled = loaded[index] !== undefined
+              const node: RouterDevtoolsNode = {
+                title: devtoolsRouteTitle(record),
+                fields: [
+                  [
+                    'loader',
+                    !record.loader ? 'none' : settled ? 'ready' : 'loading',
+                  ],
+                ],
+              }
+              if (record.node.lazy)
+                node.fields?.push([
+                  'component',
+                  record.component ? 'loaded' : 'loading',
+                ])
+              return node
+            }),
+          })
+        }
+        if (state) {
+          const blockers = [...state.blockers]
+          children.push(
+            {
+              title: 'Blockers',
+              badge: String(blockers.length),
+              fields: [['count', blockers.length]],
+              children: blockers.map((blocker, index) => ({
+                title: `Blocker ${index + 1}`,
+                fields: [['blocker', blocker]],
+              })),
+            },
+            {
+              title: 'History',
+              fields: [
+                ['history', state.history],
+                ['position', state.committedIndex()],
+              ],
+            },
+          )
+        }
+        return { title: 'Router', badge: navigation.status, fields, children }
+      }),
+  }
 }

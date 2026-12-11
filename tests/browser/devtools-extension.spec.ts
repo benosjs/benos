@@ -394,3 +394,60 @@ test('records a click in the Recorder tab and explains the update', async () => 
   await panel.close()
   await page.close()
 })
+
+const dashboard = 'http://127.0.0.1:4174'
+
+test('shows the router, query, forms, and async panels on the dashboard', async () => {
+  const { page, tabId } = await open(`${dashboard}/projects/signals`)
+  await expect(
+    page.getByText('Project ID: signals', { exact: true }),
+  ).toBeVisible()
+  const panel = await panelFor(tabId)
+  await expect(treeItem(panel, 'render')).toBeVisible()
+
+  await panel.getByRole('tab', { name: 'Router' }).click()
+  const router = panel.locator('[data-module="router"]')
+  await expect(router.locator('.badge').first()).toHaveText('idle')
+  await expect(router).toContainText('/projects/signals')
+
+  await panel.getByRole('tab', { name: 'Query' }).click()
+  const query = panel.locator('[data-module="query"]')
+  await expect(query).toContainText('query cache')
+  await expect(query).toContainText('"signals"')
+
+  await panel.getByRole('tab', { name: 'Forms' }).click()
+  const forms = panel.locator('[data-module="forms"]')
+  await expect(forms.locator('.module-node.depth-0').first()).toContainText(
+    'Form',
+  )
+  await expect(forms).toContainText('owner')
+
+  await panel.getByRole('tab', { name: 'Async' }).click()
+  await expect(panel.locator('[data-module="async"]')).toContainText(
+    'Suspense boundaries',
+  )
+
+  // A navigation in the app updates the open Router panel.
+  await panel.getByRole('tab', { name: 'Router' }).click()
+  await page.getByRole('link', { name: 'All projects', exact: true }).click()
+  await expect(page).toHaveURL(`${dashboard}/projects`)
+  await expect(router).not.toContainText('/projects/signals')
+  await panel.close()
+  await page.close()
+})
+
+test('shows a hydrated page in the Server panel', async () => {
+  const { page, tabId } = await open(
+    `${origin}/tests/browser/hydrate-fixture.html`,
+  )
+  await page.waitForFunction(() => Boolean(window.__benosHydrate))
+  await page.evaluate(() => window.__benosHydrate.serve('basic'))
+  await page.evaluate(() => window.__benosHydrate.run('basic'))
+  const panel = await panelFor(tabId)
+  await panel.getByRole('tab', { name: 'Server' }).click()
+  const server = panel.locator('[data-module="hydration"]')
+  await expect(server).toContainText('Hydration of <main#server>')
+  await expect(server.locator('.badge').first()).toHaveText('hydrated')
+  await panel.close()
+  await page.close()
+})

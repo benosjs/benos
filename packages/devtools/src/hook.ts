@@ -150,6 +150,46 @@ export interface HostRecord {
   readonly range: DomRangeLike
 }
 
+/**
+ * What a module adapter describes (docs/architecture/devtools.md, 6.4): a
+ * tree of titled nodes with raw field values. The agent turns values into
+ * previews, so a signal accessor shows as a link into the inspector and a
+ * getter is never invoked.
+ */
+export interface ModuleNode {
+  title: string
+  /** A short status, such as `fetching` or `stale`. */
+  badge?: string
+  /** Stable within its instance; names the target of an action. */
+  key?: string
+  fields?: Array<[string, unknown]>
+  children?: ModuleNode[]
+  /** Explicit actions the panel may offer on this node. */
+  actions?: Array<{ id: string; label: string }>
+}
+
+/** What a development build of a module package registers (protocol 1). */
+export interface ModuleAdapter {
+  readonly protocol: number
+  readonly name: string
+  /** Describes a reported instance. Must not run user code, track, or write. */
+  describe(instance: object): ModuleNode
+  /** An explicit action from the panel, on the node with `key`. */
+  act?(instance: object, key: string, action: string): unknown
+}
+
+export interface ModuleReporter {
+  /** Reports an instance (a router, a cache, a form, a resource, …). */
+  instance(object: object): void
+  /** Something the panel shows changed outside a signal write. */
+  changed(): void
+}
+
+export interface ModuleRecord {
+  readonly adapter: ModuleAdapter
+  readonly instances: Set<WeakRef<object>>
+}
+
 export interface Label {
   readonly name: string
   readonly loc: string
@@ -202,6 +242,12 @@ export interface BenosDevtoolsHook {
    * function in the Sources panel.
    */
   agent?: { object(id: string): object }
+  /** A module package's development build registers its adapter (8e). */
+  readonly module: (adapter: ModuleAdapter) => ModuleReporter
+  /** Registered module adapters and their live instances, by name. */
+  readonly modules: Map<string, ModuleRecord>
+  /** Called when a module reports `changed()` (the agent's module panels). */
+  onModuleChange: ((name: string) => void) | null
   /** Sets every reporter's sink, now and for runtimes that register later. */
   connect(sinks: Sinks): () => void
   /**
@@ -244,6 +290,7 @@ export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
   const bindings = { mode, since: mode === 'load' ? 0 : null }
   let sinks: Sinks | null = null
   let pending: BindingRecord | null = null
+  const modules = new Map<string, ModuleRecord>()
   let rootObserver:
     ((owner: KernelOwner, kind: 'root' | 'synthetic') => void) | null = null
   let ownerlessAdded = 0
@@ -382,6 +429,28 @@ export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
         typeof element === 'object' && element !== null
           ? new WeakRef(element)
           : null
+    },
+    modules,
+    onModuleChange: null,
+    module(adapter) {
+      let record = modules.get(adapter.name)
+      if (!record) {
+        record = { adapter, instances: new Set() }
+        modules.set(adapter.name, record)
+      }
+      const current = record
+      let added = 0
+      return {
+        instance(object) {
+          current.instances.add(new WeakRef(object))
+          if (++added % SWEEP_EVERY === 0)
+            for (const ref of current.instances)
+              if (!ref.deref()) current.instances.delete(ref)
+        },
+        changed() {
+          hook.onModuleChange?.(adapter.name)
+        },
+      }
     },
     observeRoots(observer) {
       rootObserver = observer

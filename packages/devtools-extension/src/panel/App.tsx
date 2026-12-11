@@ -6,6 +6,7 @@ import type { PageStatus } from '../messages.js'
 import { DetailsPane } from './Details.js'
 import { cx, errorMessage } from './format.js'
 import { createInspector } from './inspector.js'
+import { MODULES, ModuleView, type ModuleTab } from './Modules.js'
 import { RecorderView } from './Recorder.js'
 import { OwnerTree } from './Tree.js'
 import './styles.css'
@@ -139,6 +140,11 @@ function PickerIcon() {
 export const TABS = [
   ['inspector', 'Inspector'],
   ['recorder', 'Recorder'],
+  ['router', 'Router'],
+  ['query', 'Query'],
+  ['forms', 'Forms'],
+  ['async', 'Async'],
+  ['server', 'Server'],
 ] as const
 
 export type Tab = (typeof TABS)[number][0]
@@ -194,6 +200,22 @@ function InspectorView(props: { connection: PanelConnection; hello: Hello }) {
           <RecorderView connection={props.connection} inspector={inspector} />
         </ErrorBoundary>
       </Show>
+      {/* One item keyed by the tab, so each module tab mounts its own view. */}
+      <For each={tab() in MODULES ? [tab() as ModuleTab] : []}>
+        {(current) => (
+          <ErrorBoundary
+            fallback={(error, reset) => (
+              <PaneError error={error} reset={reset} />
+            )}
+          >
+            <ModuleView
+              tab={current()}
+              connection={props.connection}
+              inspector={inspector}
+            />
+          </ErrorBoundary>
+        )}
+      </For>
       <div class={cx('tab-body', tab() !== 'inspector' && 'hidden')}>
         <div class="toolbar" role="toolbar" aria-label="Inspector tools">
           <button

@@ -155,6 +155,27 @@ export interface Graph {
   edges: Array<[source: string, consumer: string]>
 }
 
+/** A module adapter's description with its values as previews (8e). */
+export interface ModuleNodeView {
+  title: string
+  badge?: string
+  key?: string
+  /**
+   * A field holding a Benos accessor shows the node's cached value (never
+   * evaluated) and links to the node.
+   */
+  fields: Array<{ label: string; value: Preview; node?: string }>
+  children: ModuleNodeView[]
+  /** Children not sent (over the per-node limit). */
+  more?: number
+  actions?: Array<{ id: string; label: string }>
+}
+
+export interface ModuleSnapshot {
+  name: string
+  instances: Array<{ id: string; node: ModuleNodeView }>
+}
+
 /** The answer to `hello`. */
 export interface Hello {
   protocol: number
@@ -200,9 +221,13 @@ export interface HighlightTarget {
  * `record.flush {flush}`, `record.chain {flush, seq}`, `record.report`,
  * `record.export`, and `source.resolve StackFrame` (answered asynchronously).
  *
+ * Module panels (8e): `module.list`, `module.snapshot {name}`, `module.watch
+ * {names}`, and the explicit `module.action {name, instance, key, action}`.
+ *
  * Events: `runtimes`, `tree.stale`, `values {[node]: NodeSummary}`, `picked
  * ElementInspection`, `pick.stopped`, `overflow`, `record.state`, and
- * `record.flush {flushes: FlushSummary[], dropped}`.
+ * `record.flush {flushes: FlushSummary[], dropped}`, and `module.changed
+ * {names}`.
  */
 export type Method =
   | 'hello'
@@ -230,3 +255,7 @@ export type Method =
   | 'record.report'
   | 'record.export'
   | 'source.resolve'
+  | 'module.list'
+  | 'module.snapshot'
+  | 'module.watch'
+  | 'module.action'
