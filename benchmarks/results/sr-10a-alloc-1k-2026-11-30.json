@@ -1,0 +1,501 @@
+{
+  "mode": "alloc",
+  "rows": 1000,
+  "note": "Sampled at 256 B, objects collected by GC included. The Solid figure is the table body only.",
+  "benos": {
+    "bytesPerRender": 11715390,
+    "bytesPerRow": 11715.4,
+    "categoriesBytesPerRender": [
+      {
+        "key": "server:templates",
+        "bytes": 3578077.6,
+        "share": 30.5
+      },
+      {
+        "key": "server:serialize",
+        "bytes": 2579028.4,
+        "share": 22
+      },
+      {
+        "key": "server:slots",
+        "bytes": 2076486.8,
+        "share": 17.7
+      },
+      {
+        "key": "server:skeleton",
+        "bytes": 1410613.6,
+        "share": 12
+      },
+      {
+        "key": "server:for",
+        "bytes": 1073056.8,
+        "share": 9.2
+      },
+      {
+        "key": "core",
+        "bytes": 273678.4,
+        "share": 2.3
+      },
+      {
+        "key": "app",
+        "bytes": 203955.6,
+        "share": 1.7
+      },
+      {
+        "key": "builtin:next",
+        "bytes": 192184.4,
+        "share": 1.6
+      },
+      {
+        "key": "builtin:flatMap",
+        "bytes": 103147.6,
+        "share": 0.9
+      },
+      {
+        "key": "builtin:map",
+        "bytes": 65600.4,
+        "share": 0.6
+      },
+      {
+        "key": "builtin:add",
+        "bytes": 41072,
+        "share": 0.4
+      },
+      {
+        "key": "builtin:filter",
+        "bytes": 28713.6,
+        "share": 0.2
+      },
+      {
+        "key": "builtin:values",
+        "bytes": 20651.2,
+        "share": 0.2
+      },
+      {
+        "key": "builtin:push",
+        "bytes": 16683.2,
+        "share": 0.1
+      },
+      {
+        "key": "builtin:toLowerCase",
+        "bytes": 13435.6,
+        "share": 0.1
+      },
+      {
+        "key": "server:bindings",
+        "bytes": 10598,
+        "share": 0.1
+      },
+      {
+        "key": "builtin:sort",
+        "bytes": 8635.2,
+        "share": 0.1
+      },
+      {
+        "key": "builtin:slice",
+        "bytes": 8070.4,
+        "share": 0.1
+      },
+      {
+        "key": "dom",
+        "bytes": 4012.8,
+        "share": 0
+      },
+      {
+        "key": "server:request",
+        "bytes": 3548,
+        "share": 0
+      },
+      {
+        "key": "program",
+        "bytes": 920,
+        "share": 0
+      },
+      {
+        "key": "other:render",
+        "bytes": 575.6,
+        "share": 0
+      },
+      {
+        "key": "builtin:Set",
+        "bytes": 514.8,
+        "share": 0
+      },
+      {
+        "key": "builtin:Map",
+        "bytes": 508.4,
+        "share": 0
+      },
+      {
+        "key": "builtin:set",
+        "bytes": 460,
+        "share": 0
+      },
+      {
+        "key": "other:",
+        "bytes": 399.6,
+        "share": 0
+      },
+      {
+        "key": "builtin:create",
+        "bytes": 198.8,
+        "share": 0
+      },
+      {
+        "key": "builtin:Promise",
+        "bytes": 188,
+        "share": 0
+      },
+      {
+        "key": "builtin:entries",
+        "bytes": 138,
+        "share": 0
+      },
+      {
+        "key": "builtin:delete",
+        "bytes": 96,
+        "share": 0
+      },
+      {
+        "key": "builtin:then",
+        "bytes": 84,
+        "share": 0
+      },
+      {
+        "key": "builtin:resolve",
+        "bytes": 43.2,
+        "share": 0
+      },
+      {
+        "key": "other:sample",
+        "bytes": 14.4,
+        "share": 0
+      }
+    ],
+    "topFunctionsBytesPerRender": [
+      {
+        "key": "(anonymous) server-index.js:527",
+        "bytes": 2768307.2,
+        "share": 23.6
+      },
+      {
+        "key": "serialize server-index.js:137",
+        "bytes": 2579028.4,
+        "share": 22
+      },
+      {
+        "key": "updateSlot server-index.js:365",
+        "bytes": 1828271.6,
+        "share": 15.6
+      },
+      {
+        "key": "buildSkeleton server-index.js:486",
+        "bytes": 1246612,
+        "share": 10.6
+      },
+      {
+        "key": "(anonymous) server-index.js:755",
+        "bytes": 435660,
+        "share": 3.7
+      },
+      {
+        "key": "(anonymous) server-index.js:560",
+        "bytes": 389171.2,
+        "share": 3.3
+      },
+      {
+        "key": "(anonymous) server-index.js:778",
+        "bytes": 309688,
+        "share": 2.6
+      },
+      {
+        "key": "mountDirectTemplate server-index.js:515",
+        "bytes": 280412,
+        "share": 2.4
+      },
+      {
+        "key": "children app.mjs:17",
+        "bytes": 202130,
+        "share": 1.7
+      },
+      {
+        "key": "next :0",
+        "bytes": 192184.4,
+        "share": 1.6
+      },
+      {
+        "key": "comment server-index.js:35",
+        "bytes": 163436.8,
+        "share": 1.4
+      },
+      {
+        "key": "clear server-index.js:731",
+        "bytes": 158529.6,
+        "share": 1.4
+      },
+      {
+        "key": "setSlotRange server-index.js:325",
+        "bytes": 144877.2,
+        "share": 1.2
+      },
+      {
+        "key": "(anonymous) server-index.js:553",
+        "bytes": 132889.6,
+        "share": 1.1
+      },
+      {
+        "key": "flatMap :0",
+        "bytes": 103147.6,
+        "share": 0.9
+      },
+      {
+        "key": "createOwner core-index.js:37",
+        "bytes": 101900.4,
+        "share": 0.9
+      },
+      {
+        "key": "mountValue server-index.js:408",
+        "bytes": 101843.2,
+        "share": 0.9
+      },
+      {
+        "key": "(anonymous) server-index.js:742",
+        "bytes": 70442.8,
+        "share": 0.6
+      },
+      {
+        "key": "collectDisposal core-index.js:169",
+        "bytes": 68735.2,
+        "share": 0.6
+      },
+      {
+        "key": "createInternalOwner core-index.js:808",
+        "bytes": 68250,
+        "share": 0.6
+      },
+      {
+        "key": "map :0",
+        "bytes": 65600.4,
+        "share": 0.6
+      },
+      {
+        "key": "(anonymous) server-index.js:770",
+        "bytes": 64985.2,
+        "share": 0.6
+      },
+      {
+        "key": "add :0",
+        "bytes": 41072,
+        "share": 0.4
+      },
+      {
+        "key": "(anonymous) server-index.js:759",
+        "bytes": 33275.2,
+        "share": 0.3
+      },
+      {
+        "key": "onCleanup core-index.js:262",
+        "bytes": 31772,
+        "share": 0.3
+      }
+    ]
+  },
+  "solidTableBody": {
+    "bytesPerRender": 570569,
+    "bytesPerRow": 570.6,
+    "categoriesBytesPerRender": [
+      {
+        "key": "solid",
+        "bytes": 511221.6,
+        "share": 89.6
+      },
+      {
+        "key": "other:children",
+        "bytes": 57102.88,
+        "share": 10
+      },
+      {
+        "key": "builtin:add",
+        "bytes": 546.4,
+        "share": 0.1
+      },
+      {
+        "key": "other:",
+        "bytes": 488.08,
+        "share": 0.1
+      },
+      {
+        "key": "program",
+        "bytes": 319.76,
+        "share": 0.1
+      },
+      {
+        "key": "builtin:Set",
+        "bytes": 302.24,
+        "share": 0.1
+      },
+      {
+        "key": "builtin:Map",
+        "bytes": 198,
+        "share": 0
+      },
+      {
+        "key": "other:A",
+        "bytes": 171.12,
+        "share": 0
+      },
+      {
+        "key": "builtin:String",
+        "bytes": 61.68,
+        "share": 0
+      },
+      {
+        "key": "other:sample",
+        "bytes": 58.12,
+        "share": 0
+      },
+      {
+        "key": "other:solid",
+        "bytes": 57.12,
+        "share": 0
+      },
+      {
+        "key": "other:pr",
+        "bytes": 40.8,
+        "share": 0
+      },
+      {
+        "key": "builtin:Promise",
+        "bytes": 1.6,
+        "share": 0
+      }
+    ],
+    "topFunctionsBytesPerRender": [
+      {
+        "key": "simpleMap server.js:449",
+        "bytes": 415761.44,
+        "share": 72.9
+      },
+      {
+        "key": "ssr server.js:447",
+        "bytes": 85922.84,
+        "share": 15.1
+      },
+      {
+        "key": "children ssr-profile.mjs:311",
+        "bytes": 57102.88,
+        "share": 10
+      },
+      {
+        "key": "ssrAttribute server.js:537",
+        "bytes": 7369.52,
+        "share": 1.3
+      },
+      {
+        "key": "renderToString server.js:168",
+        "bytes": 840.48,
+        "share": 0.1
+      },
+      {
+        "key": "resolveSSRNode server.js:595",
+        "bytes": 741.36,
+        "share": 0.1
+      },
+      {
+        "key": "add :0",
+        "bytes": 546.4,
+        "share": 0.1
+      },
+      {
+        "key": "(anonymous) ssr-profile.mjs:304",
+        "bytes": 488.08,
+        "share": 0.1
+      },
+      {
+        "key": "Set :0",
+        "bytes": 302.24,
+        "share": 0.1
+      },
+      {
+        "key": "createSerializer server.js:141",
+        "bytes": 297.08,
+        "share": 0.1
+      },
+      {
+        "key": "Map :0",
+        "bytes": 198,
+        "share": 0
+      },
+      {
+        "key": "createRoot server.js:42",
+        "bytes": 196.16,
+        "share": 0
+      },
+      {
+        "key": "A index.mjs:3",
+        "bytes": 171.12,
+        "share": 0
+      },
+      {
+        "key": "setTimeout node:timers:123",
+        "bytes": 142,
+        "share": 0
+      },
+      {
+        "key": "wrappedFn errors:542",
+        "bytes": 73.6,
+        "share": 0
+      },
+      {
+        "key": "String :0",
+        "bytes": 61.68,
+        "share": 0
+      },
+      {
+        "key": "sample ssr-profile.mjs:323",
+        "bytes": 58.12,
+        "share": 0
+      },
+      {
+        "key": "solid ssr-profile.mjs:303",
+        "bytes": 57.12,
+        "share": 0
+      },
+      {
+        "key": "For server.js:460",
+        "bytes": 52.64,
+        "share": 0
+      },
+      {
+        "key": "pr index.mjs:3",
+        "bytes": 40.8,
+        "share": 0
+      },
+      {
+        "key": "newAsyncId async_hooks:427",
+        "bytes": 34.32,
+        "share": 0
+      },
+      {
+        "key": "getDefaultTriggerAsyncId async_hooks:443",
+        "bytes": 31.68,
+        "share": 0
+      },
+      {
+        "key": "injectAssets server.js:658",
+        "bytes": 30.4,
+        "share": 0
+      },
+      {
+        "key": "initAsyncResource timers:203",
+        "bytes": 26.4,
+        "share": 0
+      },
+      {
+        "key": "escape server.js:544",
+        "bytes": 9.68,
+        "share": 0
+      }
+    ]
+  }
+}

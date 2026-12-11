@@ -9,7 +9,7 @@ test('serves rendered pages with status codes and a data payload', async ({
   const detail = await request.get(`${base}/projects/signals`)
   expect(detail.status()).toBe(200)
   const html = await detail.text()
-  expect(html).toContain('<!--benos:0:1-->')
+  expect(html).toContain('<!--benos:0:2-->')
   expect(html).toContain('Signal runtime')
   expect(html).toContain('data-benos="0"')
   // The detail page streams: the activity boundary's fallback is marked in
