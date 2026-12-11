@@ -1,4 +1,4 @@
-/* global process, URL, gc */
+/* global process, URL, gc, console */
 // Server render time of the bench:ssr page for two builds of @benosjs/server,
 // interleaved: the current build and a saved one. Run after `pnpm build`:
 //
