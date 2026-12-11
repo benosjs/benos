@@ -29,6 +29,7 @@ const runtimePackages = [
   'router',
   'server',
   'primitives',
+  'pixel',
 ]
 
 const args = process.argv.slice(2)

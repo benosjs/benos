@@ -1,6 +1,7 @@
 import {
   transformFromAstSync,
   type NodePath,
+  type PluginItem,
   type PluginObject,
 } from '@babel/core'
 import generate from '@babel/generator'
@@ -1759,7 +1760,9 @@ export function transformJsx(
           plugins: [
             ...(options.typescript === 'preserve'
               ? []
-              : [[transformTypeScript, { isTSX: true, allExtensions: true }]]),
+              : ([
+                  [transformTypeScript, { isTSX: true, allExtensions: true }],
+                ] as PluginItem[])),
             ...(development ? [() => labelsPlugin(options.filename)] : []),
           ],
         })
