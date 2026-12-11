@@ -64,4 +64,26 @@ describe('@benosjs/vite', () => {
     expect(client.code).toContain('__benos_direct')
     expect(server.code).toBe(client.code)
   })
+
+  it('leaves TypeScript to Vite unless its Oxc transform is off', async () => {
+    const source =
+      'export const App = (props: { n: number }) => <p>{props.n as number}</p>'
+    const run = async (oxc?: false) => {
+      const plugin = benos()
+      const resolved = plugin.configResolved as (config: object) => void
+      resolved({ command: 'build', ...(oxc === false ? { oxc } : {}) })
+      const hook = plugin.transform as TransformHook
+      return (
+        (await hook.call(
+          { warn: () => undefined },
+          source,
+          '/src/App.tsx',
+        )) as {
+          code: string
+        }
+      ).code
+    }
+    expect(await run()).toContain('as number')
+    expect(await run(false)).not.toContain('as number')
+  })
 })

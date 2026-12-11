@@ -11,12 +11,22 @@ All notable changes to Benos are documented here.
   intern, built with the character builder so they match the designer and
   the manager. Each has walk and idle animations in `SPRITE_ANIMATIONS`. The
   set grows from 62 to 68 sprites.
+- A `typescript: 'strip' | 'preserve'` option for `transformJsx`.
+
+### Improved
+
+- The JSX compiler is about 2.4× faster in production builds and 2.6–3× faster
+  in development. It no longer copies each file's syntax tree before its
+  TypeScript pass, and in Vite it skips that pass: `@benosjs/vite` asks for
+  `typescript: 'preserve'` and Vite's own Oxc transform removes the types. A
+  1,500-component app built in 1.51 s instead of 2.95 s. Calling
+  `transformJsx` directly still returns plain JavaScript.
 
 ### Changed
 
 - All fourteen packages move to 0.8.1 together, the first release to publish
-  `@benosjs/pixel` through the release workflow. No other package code
-  changed. The registry stays at release 0.8.0.
+  `@benosjs/pixel` through the release workflow. The registry stays at
+  release 0.8.0.
 
 ## [0.8.0] — 2026-12-05
 

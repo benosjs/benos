@@ -54,6 +54,9 @@ export default function benos(options: BenosViteOptions = {}): Plugin {
         result = transformJsx(code, {
           filename: clean,
           development: config?.command === 'serve',
+          // Vite's own Oxc transform strips TypeScript after this plugin,
+          // unless the project turned it off.
+          typescript: config?.oxc === false ? 'strip' : 'preserve',
           optimization:
             options.optimization ??
             (config?.command === 'build' ? 'safe' : 'none'),

@@ -347,9 +347,13 @@ See the [forms guide](./forms.md) for examples.
 
 ## `@benosjs/compiler`
 
-- `transformJsx(source, { filename, development?, optimization? })` returns
-  compiled code, a source map, and diagnostics. `optimization` is `'none'` or
-  `'safe'`; both modes share behavior fixtures.
+- `transformJsx(source, { filename, development?, optimization?, typescript? })`
+  returns compiled code, a source map, and diagnostics. `optimization` is
+  `'none'` or `'safe'`; both modes share behavior fixtures. `typescript` is
+  `'strip'` (the default, plain JavaScript out) or `'preserve'`, which keeps
+  type syntax for a later TypeScript transform. `@benosjs/vite` uses
+  `'preserve'` and lets Vite's Oxc transform remove the types, unless the
+  project sets `oxc: false`.
 - `formatDiagnostics(diagnostics)` formats source locations.
 - `Optimization`, `TransformOptions`, `SourceLocation`, `Diagnostic`,
   `RawSourceMap`, and `TransformResult` are exported types.

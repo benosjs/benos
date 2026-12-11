@@ -10,6 +10,12 @@ export interface TransformOptions {
   filename: string
   development?: boolean
   optimization?: Optimization
+  /**
+   * `strip` (default) removes TypeScript syntax, so the output is plain
+   * JavaScript. `preserve` leaves types in place for a later TypeScript
+   * transform (such as Vite's) and skips the second Babel pass.
+   */
+  typescript?: 'strip' | 'preserve'
 }
 
 export interface SourceLocation {
@@ -1524,14 +1530,28 @@ export function transformJsx(
   ) as t.Program
   rewritten.body.unshift(...plans)
   addRuntimeImport(rewritten, helpers)
-  const generated = transformFromAstSync(rewritten, source, {
-    filename: options.filename,
-    sourceFileName: options.filename,
-    sourceMaps: true,
-    configFile: false,
-    babelrc: false,
-    plugins: [[transformTypeScript, { isTSX: true, allExtensions: true }]],
-  })
+  const generated =
+    options.typescript === 'preserve'
+      ? generate(
+          { ...(ast as unknown as t.File), program: rewritten },
+          {
+            sourceMaps: true,
+            sourceFileName: options.filename,
+          },
+          source,
+        )
+      : transformFromAstSync(rewritten, source, {
+          filename: options.filename,
+          sourceFileName: options.filename,
+          sourceMaps: true,
+          configFile: false,
+          babelrc: false,
+          // The AST is built for this call and never read again.
+          cloneInputAst: false,
+          plugins: [
+            [transformTypeScript, { isTSX: true, allExtensions: true }],
+          ],
+        })
   if (!generated?.code || !generated.map)
     throw new Error(`Benos compiler could not generate ${options.filename}`)
   const map = generated.map as unknown as RawSourceMap
