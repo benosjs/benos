@@ -1228,3 +1228,24 @@ export function App() {
     )
   })
 })
+
+describe('typescript option', () => {
+  const source = [
+    'type Row = { id: number }',
+    'export const Item = (props: { row: Row }) => <li>{props.row.id as number}</li>',
+  ].join('\n')
+
+  it('strips types by default and keeps them with preserve', () => {
+    const stripped = transformJsx(source, { filename: 'item.tsx' })
+    const kept = transformJsx(source, {
+      filename: 'item.tsx',
+      typescript: 'preserve',
+    })
+    expect(stripped.code).not.toMatch(/type Row|as number|: \{/)
+    expect(kept.code).toContain('type Row')
+    expect(kept.code).toContain('as number')
+    expect(kept.code).not.toContain('<li')
+    expect(kept.map.sources).toEqual(['item.tsx'])
+    expect(kept.code.split('\n')[0]).toBe(stripped.code.split('\n')[0])
+  })
+})
