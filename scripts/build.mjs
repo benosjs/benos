@@ -14,6 +14,7 @@ const packages = [
   'eslint-plugin',
   'primitives',
   'pixel',
+  'react',
 ]
 
 for (const name of packages) {
@@ -64,6 +65,10 @@ for (const name of packages) {
               id.startsWith('@benosjs/') ||
               id.startsWith('@zag-js/') ||
               id.startsWith('@babel/') ||
+              id === 'react' ||
+              id.startsWith('react/') ||
+              id === 'react-dom' ||
+              id.startsWith('react-dom/') ||
               id.startsWith('node:'),
           },
         },

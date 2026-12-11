@@ -200,8 +200,9 @@ the same document:
   which is outside React's root container. A delegated click on a Benos
   element inside React therefore reaches React ancestors' `onClick` first
   and Benos handlers afterwards, and a Benos `stopPropagation()` cannot stop
-  React ancestors. Native `on:` listeners and capture listeners in Benos run
-  at the element and are unaffected. The bridge documents this order rather
+  React ancestors. Capture handlers (`onClickCapture`) and events Benos does
+  not delegate (`focus`, `scroll`, custom `on:` names) use native listeners
+  at the element and run before React ancestors. The bridge documents this order rather
   than re-dispatching events; changing it needs the delegation-root hook
   listed below.
 - **Callbacks** are plain props in both directions and need no bridging. A

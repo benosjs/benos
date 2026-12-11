@@ -13,6 +13,9 @@
       "@benosjs/dom": ["../packages/dom/src/index.ts"],
       "@benosjs/dom/jsx-runtime": ["../packages/dom/src/jsx-runtime.ts"],
       "@benosjs/router": ["../packages/router/src/index.ts"],
+      "react": ["../packages/react/node_modules/@types/react"],
+      "react-dom": ["../packages/react/node_modules/@types/react-dom"],
+      "react-dom/*": ["../packages/react/node_modules/@types/react-dom/*"],
       "@zag-js/toast": ["../packages/primitives/node_modules/@zag-js/toast"],
       "@zag-js/vanilla": ["../packages/primitives/node_modules/@zag-js/vanilla"]
     },
@@ -24,6 +27,7 @@
     "../packages/query/tests/types.test.ts",
     "../packages/forms/tests/types.test.ts",
     "../packages/router/tests/types.test.ts",
+    "../packages/react/tests/types.test.ts",
     "../tests/fixtures/router-circular/**/*.ts",
     "../tests/fixtures/router-circular/**/*.tsx",
     "../packages/primitives/tests/types.compile.ts",
