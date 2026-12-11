@@ -111,8 +111,11 @@ function bind<T>(
   where: () => string,
 ): void {
   const initial = untrack(get)
-  apply(initial)
+  // Decide from what the getter read, before applying its value: applying it
+  // may mount a boundary that starts a resource, and that resource cannot be
+  // something this getter read.
   const settled = !needsEffect()
+  apply(initial)
   if (settled && !development) return
   // Render effects run at the next flush, not at creation, so the effect's
   // first run is the first chance to see a write made after the binding read.
@@ -121,7 +124,7 @@ function bind<T>(
     const value = get()
     if (first) {
       first = false
-      if (Object.is(value, initial)) return
+      if (same(value, initial)) return
     }
     if (settled) {
       console.warn(
@@ -131,6 +134,32 @@ function bind<T>(
     }
     apply(value)
   })
+}
+
+/**
+ * Inline JSX returns a new descriptor on every call. At a binding's first
+ * effect run, a descriptor of the same shape is the value already mounted:
+ * its dynamic parts are getters with bindings of their own.
+ */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (Array.isArray(a))
+    return (
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((item, index) => same(item, b[index]))
+    )
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
+  const x = a as Props,
+    y = b as Props
+  return (
+    typeof x.kind === 'string' &&
+    x.kind === y.kind &&
+    x.tag === y.tag &&
+    x.component === y.component &&
+    x.plan === y.plan &&
+    x.definition === y.definition
+  )
 }
 
 /** Set while the request root is disposed: the tree is already serialized. */
