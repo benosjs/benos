@@ -15,6 +15,7 @@ const packages = [
   'primitives',
   'pixel',
   'react',
+  'elements',
 ]
 
 for (const name of packages) {

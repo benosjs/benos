@@ -13,6 +13,7 @@
     { "path": "./packages/eslint-plugin" },
     { "path": "./packages/primitives" },
     { "path": "./packages/pixel" },
-    { "path": "./packages/react" }
+    { "path": "./packages/react" },
+    { "path": "./packages/elements" }
   ]
 }

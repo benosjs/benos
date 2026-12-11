@@ -28,6 +28,7 @@
     "../packages/forms/tests/types.test.ts",
     "../packages/router/tests/types.test.ts",
     "../packages/react/tests/types.test.ts",
+    "../packages/elements/tests/types.test.ts",
     "../tests/fixtures/router-circular/**/*.ts",
     "../tests/fixtures/router-circular/**/*.tsx",
     "../packages/primitives/tests/types.compile.ts",

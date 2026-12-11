@@ -28,6 +28,7 @@ export default defineConfig({
       '@benosjs/query',
       '@benosjs/forms',
       '@benosjs/router',
+      '@benosjs/elements',
     ],
   },
   plugins: [benos({ optimization: 'safe' })],
@@ -79,6 +80,12 @@ export default defineConfig({
         find: '@benosjs/router',
         replacement: alias(
           '../../packages/router/dist/js/index.development.js',
+        ),
+      },
+      {
+        find: '@benosjs/elements',
+        replacement: alias(
+          '../../packages/elements/dist/js/index.development.js',
         ),
       },
       {

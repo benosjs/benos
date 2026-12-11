@@ -83,6 +83,11 @@ const checks = [
     2_048,
   ],
   [
+    '@benosjs/elements (core and DOM external)',
+    await bundledSize(['elements'], ['@benosjs/core', '@benosjs/dom']),
+    1_536,
+  ],
+  [
     '@benosjs/server (core and DOM external)',
     await bundledSize(['server'], ['@benosjs/core', '@benosjs/dom']),
     8_448,
