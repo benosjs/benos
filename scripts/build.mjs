@@ -16,6 +16,7 @@ const packages = [
   'pixel',
   'react',
   'elements',
+  'codemod',
 ]
 
 for (const name of packages) {
@@ -41,7 +42,9 @@ for (const name of packages) {
             ]
           : name === 'pixel'
             ? ['index', 'png']
-            : ['index']
+            : name === 'codemod'
+              ? ['index', 'cli']
+              : ['index']
 
   for (const mode of ['development', 'production']) {
     for (const entry of entries) {
