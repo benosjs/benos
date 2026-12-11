@@ -1,0 +1,26 @@
+.benos-kbd {
+  background: var(--benos-color-surface, #fff);
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-block-end-width: 2px;
+  border-radius: var(--benos-radius-sm, 0.25rem);
+  color: var(--benos-color-text, #172033);
+  display: inline-block;
+  font-family: var(--benos-font-mono, ui-monospace, monospace);
+  font-size: 0.85em;
+  line-height: 1.4;
+  min-inline-size: 1.6em;
+  padding: 0 0.35em;
+  text-align: center;
+}
+
+.benos-kbd-group {
+  align-items: center;
+  display: inline-flex;
+  font: inherit;
+  gap: 0.25em;
+}
+
+.benos-kbd-group__separator {
+  color: var(--benos-color-text-muted, #566176);
+  font-size: 0.85em;
+}

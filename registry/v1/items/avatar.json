@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "avatar",
+  "type": "registry:component",
+  "title": "Avatar",
+  "description": "A person or entity image with an initials fallback when the image is missing or fails.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "avatar.tsx",
+      "target": "components/avatar.tsx",
+      "contentType": "text/tsx",
+      "content": "import { signal } from '@benosjs/core'\nimport { mergeProps, Show, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type AvatarSize = 'sm' | 'md' | 'lg'\nexport type AvatarShape = 'circle' | 'square'\n\nexport type AvatarProps = Omit<\n  JSX.IntrinsicElements['span'],\n  'class' | 'ref' | 'role' | 'children'\n> & {\n  id?: string\n  class?: string\n  /** The person's or entity's name. It is the image's text alternative. */\n  name: string\n  src?: string\n  /** Short text shown without an image. Defaults to initials from `name`. */\n  fallback?: string\n  size?: AvatarSize\n  shape?: AvatarShape\n  /** Hide the avatar from assistive technology when a visible name is next to it. */\n  decorative?: boolean\n  ref?: (element: HTMLSpanElement) => void\n}\n\nexport function initials(name: string): string {\n  const words = name.trim().split(/\\s+/u).filter(Boolean)\n  const firstLetter = (word: string | undefined) => (word ? (Array.from(word)[0] ?? '') : '')\n  const first = firstLetter(words[0])\n  const last = words.length > 1 ? firstLetter(words[words.length - 1]) : ''\n  return (first + last).toLocaleUpperCase()\n}\n\nexport function Avatar(props: AvatarProps): JSX.Element {\n  const merged = mergeProps(\n    { size: 'md' as const, shape: 'circle' as const, decorative: false },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'name',\n    'src',\n    'fallback',\n    'size',\n    'shape',\n    'decorative',\n    'class',\n    'ref',\n  ] as const)\n  const failedSource = signal<string | undefined>(undefined)\n  const showImage = () => local.src !== undefined && local.src !== failedSource()\n  const ref = (element: HTMLSpanElement) => local.ref?.(element)\n\n  return (\n    <span\n      {...native}\n      class={[\n        'benos-avatar',\n        'benos-avatar--' + local.size,\n        'benos-avatar--' + local.shape,\n        local.class,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      aria-hidden={local.decorative ? 'true' : undefined}\n      ref={ref}\n    >\n      <Show\n        when={showImage()}\n        fallback={\n          <span\n            class=\"benos-avatar__fallback\"\n            role={local.decorative ? undefined : 'img'}\n            aria-label={local.decorative ? undefined : local.name}\n          >\n            <span aria-hidden=\"true\">{local.fallback ?? initials(local.name)}</span>\n          </span>\n        }\n      >\n        <img\n          class=\"benos-avatar__image\"\n          src={local.src}\n          alt={local.decorative ? '' : local.name}\n          onError={() => failedSource.set(local.src)}\n        />\n      </Show>\n    </span>\n  )\n}\n",
+      "checksum": "sha256:8ae58b7c094e390013436d0fc84038680eb2a0f972e439015940531becb1923a"
+    },
+    {
+      "path": "avatar.css",
+      "target": "css/avatar.css",
+      "contentType": "text/css",
+      "content": ".benos-avatar {\n  align-items: center;\n  background: var(--benos-color-brand-soft, #e8eef9);\n  block-size: var(--benos-avatar-size, 2.5rem);\n  border-radius: var(--benos-radius-pill, 999px);\n  color: var(--benos-color-brand, #12306b);\n  display: inline-flex;\n  flex: none;\n  font-weight: 650;\n  inline-size: var(--benos-avatar-size, 2.5rem);\n  justify-content: center;\n  overflow: hidden;\n  vertical-align: middle;\n}\n\n.benos-avatar--sm {\n  --benos-avatar-size: 2rem;\n  font-size: var(--benos-text-xs, 0.75rem);\n}\n\n.benos-avatar--md {\n  --benos-avatar-size: 2.5rem;\n  font-size: var(--benos-text-sm, 0.875rem);\n}\n\n.benos-avatar--lg {\n  --benos-avatar-size: 3.5rem;\n  font-size: var(--benos-text-md, 1rem);\n}\n\n.benos-avatar--square {\n  border-radius: var(--benos-radius-md, 0.5rem);\n}\n\n.benos-avatar__image {\n  block-size: 100%;\n  display: block;\n  inline-size: 100%;\n  object-fit: cover;\n}\n\n.benos-avatar__fallback {\n  align-items: center;\n  block-size: 100%;\n  display: flex;\n  inline-size: 100%;\n  justify-content: center;\n  line-height: 1;\n}\n",
+      "checksum": "sha256:9f8ef3df93e7903df64f1dc7fd4ac3ca9156667b82a4504a7896f72c87d21d43"
+    }
+  ]
+}

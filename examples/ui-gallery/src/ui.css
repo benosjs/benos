@@ -17,6 +17,7 @@
 @import '../../../registry/source/css/dropdown-menu.css';
 @import '../../../registry/source/css/toast.css';
 @import '../../../registry/source/css/sortable-table.css';
+@import './catalog/catalog.css';
 
 body {
   background: var(--benos-color-canvas);

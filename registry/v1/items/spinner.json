@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "spinner",
+  "type": "registry:component",
+  "title": "Spinner",
+  "description": "A compact loading indicator with an announced status label.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "spinner.tsx",
+      "target": "components/spinner.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type SpinnerSize = 'sm' | 'md' | 'lg'\n\nexport type SpinnerProps = Omit<\n  JSX.IntrinsicElements['span'],\n  'class' | 'ref' | 'children' | 'role'\n> & {\n  id?: string\n  class?: string\n  size?: SpinnerSize\n  /** Announced loading text. Pass `null` when a visible label sits beside it. */\n  label?: string | null\n  ref?: (element: HTMLSpanElement) => void\n}\n\nexport function Spinner(props: SpinnerProps): JSX.Element {\n  const merged = mergeProps({ size: 'md' as const, label: 'Loading' as string | null }, props)\n  const [local, native] = splitProps(merged, ['size', 'label', 'class', 'ref'] as const)\n  const ref = (element: HTMLSpanElement) => local.ref?.(element)\n\n  return (\n    <span\n      {...native}\n      role={local.label === null ? undefined : 'status'}\n      aria-label={local.label ?? undefined}\n      aria-hidden={local.label === null ? 'true' : undefined}\n      class={['benos-spinner', 'benos-spinner--' + local.size, local.class]\n        .filter(Boolean)\n        .join(' ')}\n      ref={ref}\n    >\n      <svg class=\"benos-spinner__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">\n        <circle class=\"benos-spinner__track\" cx=\"12\" cy=\"12\" r=\"9\" />\n        <circle class=\"benos-spinner__arc\" cx=\"12\" cy=\"12\" r=\"9\" />\n      </svg>\n      {local.label !== null && <span class=\"benos-spinner__label\">{local.label}</span>}\n    </span>\n  )\n}\n",
+      "checksum": "sha256:9b6414b0832ee0f15be01e84f907d3cfe4b417684ae6eb6741b5e9f71e81442a"
+    },
+    {
+      "path": "spinner.css",
+      "target": "css/spinner.css",
+      "contentType": "text/css",
+      "content": ".benos-spinner {\n  align-items: center;\n  color: var(--benos-color-brand, #12306b);\n  display: inline-flex;\n  vertical-align: middle;\n}\n\n.benos-spinner__icon {\n  animation: benos-spinner-rotate 0.8s linear infinite;\n  block-size: var(--benos-spinner-size, 1.25rem);\n  inline-size: var(--benos-spinner-size, 1.25rem);\n}\n\n.benos-spinner--sm {\n  --benos-spinner-size: 1rem;\n}\n\n.benos-spinner--md {\n  --benos-spinner-size: 1.25rem;\n}\n\n.benos-spinner--lg {\n  --benos-spinner-size: 2rem;\n}\n\n.benos-spinner__track,\n.benos-spinner__arc {\n  fill: none;\n  stroke-width: 3;\n}\n\n.benos-spinner__track {\n  opacity: 0.2;\n  stroke: currentColor;\n}\n\n.benos-spinner__arc {\n  stroke: currentColor;\n  stroke-dasharray: 40 60;\n  stroke-linecap: round;\n}\n\n.benos-spinner__label {\n  block-size: 1px;\n  clip-path: inset(50%);\n  inline-size: 1px;\n  overflow: hidden;\n  position: absolute;\n  white-space: nowrap;\n}\n\n@keyframes benos-spinner-rotate {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-spinner__icon {\n    animation-duration: 2.4s;\n  }\n}\n",
+      "checksum": "sha256:98a801c813d34e0aba6fd784d149767f77d6229dbe80b8c649fc566f2f26670e"
+    }
+  ]
+}

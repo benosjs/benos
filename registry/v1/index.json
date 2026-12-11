@@ -22,6 +22,55 @@
       "checksum": "sha256:4562f7b36007353cb987ace50f7374e801d7024467332ea9597672bba37eeea4"
     },
     {
+      "name": "alert",
+      "type": "registry:component",
+      "title": "Alert",
+      "description": "A callout for information, success, warning, and error messages, optionally announced.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/alert.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:bf4329d3d378b7c81b2802bb6a6f796e7c4588d8e55bca6bef4b2752c3481b84"
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:component",
+      "title": "Aspect ratio",
+      "description": "A box that keeps media at a fixed width-to-height ratio.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/aspect-ratio.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:b5b19cf47c3d8da6dd1cf063bf5ae05b9cb9c9e431d1fd4a51cc970e268d5e18"
+    },
+    {
+      "name": "avatar",
+      "type": "registry:component",
+      "title": "Avatar",
+      "description": "A person or entity image with an initials fallback when the image is missing or fails.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/avatar.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:e97465e932fba797ad59d6ad97e23ea5ad2758483de7e8a3771c8646b165467e"
+    },
+    {
       "name": "badge",
       "type": "registry:component",
       "title": "Badge",
@@ -30,6 +79,21 @@
       "dependencies": [],
       "registryDependencies": [],
       "checksum": "sha256:2a73cfa377ae06fbf3beaf99b59c9b6584c0ca8b76c5b90a1d2f4da9ae11a256"
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:component",
+      "title": "Breadcrumb",
+      "description": "A navigation landmark listing the path to the current page.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/breadcrumb.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:99680b855f0a4aa18b9193234e0c77c905109d3c1d93bcc635eca56f0f2d0b06"
     },
     {
       "name": "button",
@@ -154,6 +218,21 @@
       "dependencies": [],
       "registryDependencies": [],
       "checksum": "sha256:294182ab166906a192a926aa0243fc01e0c9c7b328516f25685609e6c3cce7e0"
+    },
+    {
+      "name": "kbd",
+      "type": "registry:component",
+      "title": "Kbd",
+      "description": "Keyboard key and key-combination markup.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/kbd.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:27a7acc311398c9951ec89d60b5c82bdeb96b3d699c85277647811343373886e"
     },
     {
       "name": "label",
@@ -1857,6 +1936,25 @@
       "checksum": "sha256:895fe6d6a60091810eb849990947a7526e83583b1735daf0e275609ca1ad192c"
     },
     {
+      "name": "progress",
+      "type": "registry:component",
+      "title": "Progress",
+      "description": "A labelled determinate or indeterminate progress bar.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/progress.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:71b90b0cbc38efb4bcee1788f1452e3e0769cbd760ca1235bdb4c2160ce60eb4"
+    },
+    {
       "name": "radio-group",
       "type": "registry:component",
       "title": "Radio Group",
@@ -1905,6 +2003,21 @@
       "checksum": "sha256:507468ce0fdcff336fdfe158883d8398b22c996921ad16face5eee3df4f354ef"
     },
     {
+      "name": "skeleton",
+      "type": "registry:component",
+      "title": "Skeleton",
+      "description": "A decorative loading placeholder in text, rectangle, and circle shapes.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/skeleton.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:2aaff14e9deb07da92e9a3baa53fb21fab3f06f9519beb8a87c34809efdc650c"
+    },
+    {
       "name": "sortable-table",
       "type": "registry:component",
       "title": "Sortable table",
@@ -1922,6 +2035,21 @@
       ],
       "registryDependencies": [],
       "checksum": "sha256:0a3111acb5cd8e9dce4e253a7501fd51134c6bc08f4bcbb0974bc798ade41a30"
+    },
+    {
+      "name": "spinner",
+      "type": "registry:component",
+      "title": "Spinner",
+      "description": "A compact loading indicator with an announced status label.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/spinner.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:e3ba07f4aa228f3eea8494022ba6f76b6c06b23c03395b0bb390904f19ed2600"
     },
     {
       "name": "switch",

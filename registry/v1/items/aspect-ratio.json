@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "aspect-ratio",
+  "type": "registry:component",
+  "title": "Aspect ratio",
+  "description": "A box that keeps media at a fixed width-to-height ratio.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "aspect-ratio.tsx",
+      "target": "components/aspect-ratio.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type AspectRatioProps = Omit<JSX.IntrinsicElements['div'], 'class' | 'ref' | 'style'> & {\n  id?: string\n  class?: string\n  /** Width divided by height, for example `16 / 9` or `1`. */\n  ratio?: number\n  ref?: (element: HTMLDivElement) => void\n}\n\nexport function AspectRatio(props: AspectRatioProps): JSX.Element {\n  const merged = mergeProps({ ratio: 16 / 9 }, props)\n  const [local, native] = splitProps(merged, ['ratio', 'class', 'ref', 'children'] as const)\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n  const ratio = () => (Number.isFinite(local.ratio) && local.ratio > 0 ? local.ratio : 16 / 9)\n\n  return (\n    <div\n      {...native}\n      class={['benos-aspect-ratio', local.class].filter(Boolean).join(' ')}\n      style={{ 'aspect-ratio': String(ratio()) }}\n      ref={ref}\n    >\n      {local.children}\n    </div>\n  )\n}\n",
+      "checksum": "sha256:d2b0400870aa4371ddce331c9ba3ad2638c8bbf4d901bd9d49bc7b90aa2e8507"
+    },
+    {
+      "path": "aspect-ratio.css",
+      "target": "css/aspect-ratio.css",
+      "contentType": "text/css",
+      "content": ".benos-aspect-ratio {\n  inline-size: 100%;\n  overflow: hidden;\n  position: relative;\n}\n\n.benos-aspect-ratio > img,\n.benos-aspect-ratio > video,\n.benos-aspect-ratio > iframe {\n  block-size: 100%;\n  display: block;\n  inline-size: 100%;\n  object-fit: cover;\n}\n",
+      "checksum": "sha256:251a587f8d754b5020e8e56a8b70fd4158d10c7e459d957d432319db784bf5be"
+    }
+  ]
+}
