@@ -1,9 +1,6 @@
 {
   "mode": "retained",
-  "rows": [
-    1000,
-    5000
-  ],
+  "rows": [1000, 5000],
   "note": "Heap objects held per row by a request whose tree is mounted and not yet serialized.",
   "perRowTotal": {
     "count": 99,
