@@ -208,6 +208,20 @@ Router (current route, params, loaders), query (cache entries, staleness, in-fli
 
 Use the devtools on the dashboard and record what they found in `docs/devtools-findings.md`, documentation, CHANGELOG, a pull request, and the extension packages ready for store submission. Stop before merging.
 
+## Phase 10 — Server rendering at Solid's speed — planned
+
+Server rendering is Benos's largest gap: `renderToString` is 17–23× slower than Solid's on a 1,000-row page, and its HTML is twice the size ([ssr-findings.md](./ssr-findings.md), 2026-10-31). The cause is that Benos builds a node tree on the server and then serializes it, while Solid's compiler emits string templates. This phase gives the compiler a server output, built from the same analysis as the client output, and shortens the hydration markers that make up the extra HTML. It runs alongside Phase 8 because it touches `@benosjs/server`, the compiler, and the hydrate entry, not core or the DOM renderer. The brief is [server-speed-plan.md](./server-speed-plan.md), with checkpoints `docs/checkpoints/sr-<step>.md`. SR-0, the brief, is waiting for approval.
+
+**Goal.** `renderToString` at 1,000 and 5,000 rows at or below the fastest of Solid, Svelte, Vue, and React at their current versions; HTML within 1.10× of the smallest; no regression in streaming first byte or the hydration claim.
+
+**Steps.**
+
+- **SR-10a:** baseline and attribution.
+- **SR-10b:** design of a compiler server output mode, in which Suspense boundaries and resources are the only reactive owners.
+- **SR-10c:** shorter markers (protocol v2).
+- **SR-10d:** eager serialization while streaming.
+- **SR-10e:** verification and a pull request.
+
 ## Current release and next scope
 
 Versions 0.2.0 through 0.8.0 are published. The optional UI system is complete and shipped: primitives, the source-owned component registry, `benos init/add/list/diff/update`, and theming are part of the released product. 0.4.0 shipped async resources and the router ([router-async-plan.md](./router-async-plan.md)); 0.5.0 shipped query, forms, and the flagship integration as executable code ([query-plan.md](./query-plan.md), [forms-plan.md](./forms-plan.md)); 0.5.1 made the `benos` CLI read its registry index from its own release tag ([registry-pin-plan.md](./registry-pin-plan.md)); 0.6.0 shipped server rendering and hydration ([ssr-plan.md](./ssr-plan.md)); 0.7.0 shipped streaming, progressive hydration, and the server fast path ([streaming-plan.md](./streaming-plan.md)).

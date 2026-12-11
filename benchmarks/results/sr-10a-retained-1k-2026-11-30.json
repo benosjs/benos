@@ -1,0 +1,49 @@
+{
+  "mode": "retained",
+  "rows": [
+    200,
+    1000
+  ],
+  "note": "Heap objects held per row by a request whose tree is mounted and not yet serialized.",
+  "perRowTotal": {
+    "count": 122.6,
+    "bytes": 7156
+  },
+  "perRow": [
+    {
+      "key": "object:Object",
+      "count": 62.62,
+      "bytes": 3665.3
+    },
+    {
+      "key": "array:(object elements)",
+      "count": 12,
+      "bytes": 1222
+    },
+    {
+      "key": "string:(string)",
+      "count": 16.43,
+      "bytes": 704
+    },
+    {
+      "key": "object:system / Context",
+      "count": 12,
+      "bytes": 656
+    },
+    {
+      "key": "closure:",
+      "count": 7,
+      "bytes": 392
+    },
+    {
+      "key": "object:Array",
+      "count": 12,
+      "bytes": 384
+    },
+    {
+      "key": "code:(code)",
+      "count": 0.5,
+      "bytes": 133.1
+    }
+  ]
+}
