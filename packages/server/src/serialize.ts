@@ -64,13 +64,19 @@ const blockInParagraph = new Set([
   'ul',
 ])
 
+// Most text and attribute values need no escaping: test before replacing.
+const textSpecial = /[&<>]/
+const attributeSpecial = /[&<"]/
+
 export function escapeText(value: string): string {
+  if (!textSpecial.test(value)) return value
   return value.replace(/[&<>]/g, (c) =>
     c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;',
   )
 }
 
 function escapeAttribute(value: string): string {
+  if (!attributeSpecial.test(value)) return value
   return value.replace(/[&<"]/g, (c) =>
     c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&quot;',
   )

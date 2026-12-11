@@ -634,8 +634,10 @@ function mountDirectTemplate(
         onCleanup(() => {
           disposeMounted(slot.current)
           slot.current = null
-          remove(open)
-          remove(close)
+          if (!tearingDown) {
+            remove(open)
+            remove(close)
+          }
           slot.range.nodes = []
         })
         bind(
@@ -802,7 +804,7 @@ function prepareStage(
     )
     runWithOwner(owner, () =>
       onCleanup(() => {
-        for (const node of range.nodes) remove(node)
+        if (!tearingDown) for (const node of range.nodes) remove(node)
       }),
     )
   } catch (error) {
@@ -950,6 +952,7 @@ function mountFor(
   const clear = (): void => {
     for (const entry of entries) {
       disposeInternalOwner(entry.owner)
+      if (tearingDown) continue
       remove(entry.open)
       remove(entry.close)
       for (const node of entry.nodes) remove(node)
@@ -1273,8 +1276,10 @@ function mountTemplate(
         onCleanup(() => {
           disposeMounted(target.current)
           target.current = null
-          if (target.open) remove(target.open)
-          remove(target.marker)
+          if (!tearingDown) {
+            if (target.open) remove(target.open)
+            remove(target.marker)
+          }
           target.range.nodes = []
         })
         bind(
