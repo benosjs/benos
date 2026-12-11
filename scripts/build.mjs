@@ -14,6 +14,7 @@ const packages = [
   'eslint-plugin',
   'primitives',
   'pixel',
+  'testing',
 ]
 
 for (const name of packages) {

@@ -34,6 +34,14 @@ All notable changes to Benos are documented here.
   Development also stops logging a false "late write" warning for every
   component child and mapped list in compiled pages.
 
+### Testing
+
+- New package `@benosjs/testing`: `render` with the real DOM renderer,
+  accessible queries (`getByRole`, `getByLabelText`, `getByText`, and the rest,
+  in Testing Library's six variants), `fireEvent`, `user` interactions,
+  `waitFor`, `renderRoot` for reactive code, and `controlledLoader` and
+  `deferred` for data loading without timers. Guide: `docs/testing.md`.
+
 ### Changed
 
 - All fourteen packages move to 0.8.1 together, the first release to publish
