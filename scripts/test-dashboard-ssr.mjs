@@ -45,7 +45,7 @@ for (const [path, status, text] of checks) {
     throw new Error(`${path}: status ${result.status}, expected ${status}`)
   if (!result.text.includes(text))
     throw new Error(`${path}: rendered HTML lacks "${text}"`)
-  if (!result.html.includes('<!--benos:0:1-->'))
+  if (!result.html.includes('<!--benos:0:2-->'))
     throw new Error(`${path}: rendered HTML lacks the root marker`)
   if (result.html.includes('<div id="app"></div>'))
     throw new Error(`${path}: the app host is empty`)
@@ -60,7 +60,7 @@ if (!detail.html.includes('"project"'))
 // Streaming: the shell carries the activity fallback marked with its ID and
 // goes out before the slow query settles; the patch and the end notice follow.
 const shell = detail.chunks.findIndex((chunk) =>
-  chunk.includes('<!--benos:0:1-->'),
+  chunk.includes('<!--benos:0:2-->'),
 )
 if (shell === -1) throw new Error('/projects/signals: no shell chunk')
 const body = detail.chunks.slice(shell)
