@@ -23,6 +23,7 @@ const publishable = [
   'primitives',
   'pixel',
   'testing',
+  'typescript-plugin',
   'benos',
   'create-benos',
 ]

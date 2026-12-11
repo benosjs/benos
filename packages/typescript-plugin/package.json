@@ -1,0 +1,39 @@
+{
+  "name": "@benosjs/typescript-plugin",
+  "version": "0.8.1",
+  "description": "TypeScript language service plugin for Benos: flags destructured props, signal reads that never update, and lists without keys as you type, with quick fixes.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benosjs/benos.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "benos",
+    "typescript",
+    "language-service",
+    "plugin"
+  ],
+  "homepage": "https://github.com/benosjs/benos#readme",
+  "type": "commonjs",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "files": [
+    "dist/js",
+    "dist/types"
+  ],
+  "main": "./dist/js/index.cjs",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/js/index.cjs"
+    }
+  },
+  "peerDependencies": {
+    "typescript": ">=5.9"
+  },
+  "bugs": {
+    "url": "https://github.com/benosjs/benos/issues"
+  }
+}

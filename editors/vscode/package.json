@@ -1,0 +1,48 @@
+{
+  "name": "benos-vscode",
+  "displayName": "Benos",
+  "description": "Benos diagnostics and quick fixes in TypeScript and TSX: destructured props, signal reads that never update, and lists without keys. Plus component snippets.",
+  "version": "0.8.1",
+  "publisher": "benosjs",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benosjs/benos.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets"
+  ],
+  "keywords": [
+    "benos",
+    "signals",
+    "tsx"
+  ],
+  "activationEvents": [
+    "onLanguage:typescriptreact",
+    "onLanguage:javascriptreact"
+  ],
+  "contributes": {
+    "typescriptServerPlugins": [
+      {
+        "name": "@benosjs/typescript-plugin",
+        "enableForWorkspaceTypeScriptVersions": true
+      }
+    ],
+    "snippets": [
+      {
+        "language": "typescriptreact",
+        "path": "./snippets/benos.json"
+      }
+    ]
+  },
+  "dependencies": {
+    "@benosjs/typescript-plugin": "0.8.1"
+  }
+}

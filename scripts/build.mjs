@@ -15,6 +15,7 @@ const packages = [
   'primitives',
   'pixel',
   'testing',
+  'typescript-plugin',
 ]
 
 for (const name of packages) {
@@ -57,15 +58,22 @@ for (const name of packages) {
           sourcemap: mode === 'development',
           lib: {
             entry: resolve(root, `src/${entry}.ts`),
-            formats: ['es'],
-            fileName: () => `${entry}.${mode}.js`,
+            // tsserver loads plugins with require().
+            formats: name === 'typescript-plugin' ? ['cjs'] : ['es'],
+            fileName: () =>
+              name === 'typescript-plugin'
+                ? `${entry}.cjs`
+                : `${entry}.${mode}.js`,
           },
           rollupOptions: {
+            output:
+              name === 'typescript-plugin' ? { exports: 'default' } : undefined,
             external: (id) =>
               id.startsWith('@benosjs/') ||
               id.startsWith('@zag-js/') ||
               id.startsWith('@babel/') ||
-              id.startsWith('node:'),
+              id.startsWith('node:') ||
+              id === 'typescript',
           },
         },
       })

@@ -34,13 +34,17 @@ All notable changes to Benos are documented here.
   Development also stops logging a false "late write" warning for every
   component child and mapped list in compiled pages.
 
-### Testing
+### Developer experience (Phase 15)
 
 - New package `@benosjs/testing`: `render` with the real DOM renderer,
   accessible queries (`getByRole`, `getByLabelText`, `getByText`, and the rest,
   in Testing Library's six variants), `fireEvent`, `user` interactions,
   `waitFor`, `renderRoot` for reactive code, and `controlledLoader` and
   `deferred` for data loading without timers. Guide: `docs/testing.md`.
+- New package `@benosjs/typescript-plugin`: editor diagnostics for destructured
+  props (with a quick fix), signal reads in a component body that never
+  update, and `<For>` over objects without `by`. A VS Code extension in
+  `editors/vscode` bundles it with snippets. Guide: `docs/editor.md`.
 
 ### Changed
 

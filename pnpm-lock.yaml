@@ -456,6 +456,12 @@ importers:
         specifier: workspace:*
         version: link:../async
 
+  packages/typescript-plugin:
+    dependencies:
+      typescript:
+        specifier: '>=5.9'
+        version: 5.9.3
+
   packages/vite:
     dependencies:
       '@benosjs/compiler':
