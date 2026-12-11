@@ -1,0 +1,154 @@
+{
+  "protocol": "server render of the bench:ssr page (renderToString, or Svelte's render; React also through renderToPipeableStream), 5000 rows, 2 warmups, 7 interleaved rounds with rotated order",
+  "node": "v26.10.0",
+  "platform": "darwin arm64",
+  "versions": {
+    "benos": "0.8.1",
+    "solid-js (Solid 2)": "2.0.4",
+    "@solidjs/web": "2.0.4",
+    "solid-js (Solid 1)": "1.9.20",
+    "svelte": "5.59.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "vue": "3.5.46",
+    "@vitejs/plugin-vue": "6.0.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.0"
+  },
+  "nodeEnv": "production",
+  "variants": {
+    "benos": "Benos renderToString (compiled, hydration markers)",
+    "solid2": "Solid 2 renderToString (compiled by @solidjs/vite-plugin, hydration keys)",
+    "solid1": "Solid 1 renderToString (hand-lowered babel-preset-solid ssr output, no hydration keys)",
+    "svelte": "Svelte 5 render from svelte/server (compiled by @sveltejs/vite-plugin-svelte for the server, hydration comments)",
+    "vue": "Vue 3 renderToString of createSSRApp (SFC compiled by @vitejs/plugin-vue in SSR mode, fragment comments)",
+    "react": "React 19 renderToString (JSX automatic runtime, text separator comments)",
+    "react-stream": "React 19 renderToPipeableStream, piped after onAllReady and collected to a string"
+  },
+  "loadAverage": {
+    "start": [
+      3.42,
+      5.99,
+      7.04
+    ],
+    "end": [
+      3.42,
+      5.99,
+      7.04
+    ]
+  },
+  "summary": {
+    "benos": {
+      "medianMs": 4.932792000000063,
+      "minMs": 3.8460829999999078,
+      "maxMs": 7.08075000000008,
+      "samplesMs": [
+        6.5276660000004085,
+        4.033957999999984,
+        4.932792000000063,
+        3.8460829999999078,
+        5.340333000000101,
+        4.316583000000264,
+        7.08075000000008
+      ],
+      "htmlBytes": 411411,
+      "htmlComments": 10
+    },
+    "solid2": {
+      "medianMs": 2.3176659999999174,
+      "minMs": 2.0139580000000024,
+      "maxMs": 3.67908400000033,
+      "samplesMs": [
+        3.310124999999971,
+        2.2619999999997162,
+        2.3176659999999174,
+        3.67908400000033,
+        2.0139580000000024,
+        2.0696250000000873,
+        3.0139170000002196
+      ],
+      "htmlBytes": 464995,
+      "htmlComments": 4
+    },
+    "solid1": {
+      "medianMs": 0.8380419999998594,
+      "minMs": 0.8164999999999054,
+      "maxMs": 1.102292000000034,
+      "samplesMs": [
+        1.102292000000034,
+        0.8164999999999054,
+        0.8277079999998023,
+        0.9047500000001492,
+        0.8252919999999904,
+        0.8380419999998594,
+        0.8724580000002788
+      ],
+      "htmlBytes": 411318,
+      "htmlComments": 0
+    },
+    "svelte": {
+      "medianMs": 0.8817909999997937,
+      "minMs": 0.8662499999995816,
+      "maxMs": 1.0795419999999467,
+      "samplesMs": [
+        1.0795419999999467,
+        1.0167080000001079,
+        0.8817080000003443,
+        0.8817909999997937,
+        0.8662499999995816,
+        0.8685839999998279,
+        0.9067079999999805
+      ],
+      "htmlBytes": 411373,
+      "htmlComments": 6
+    },
+    "vue": {
+      "medianMs": 1.0436249999997926,
+      "minMs": 0.9031249999998181,
+      "maxMs": 3.524832999999944,
+      "samplesMs": [
+        1.0145000000002256,
+        1.3273749999998472,
+        3.524832999999944,
+        1.0436249999997926,
+        1.0222920000001068,
+        2.919832999999926,
+        0.9031249999998181
+      ],
+      "htmlBytes": 411334,
+      "htmlComments": 2
+    },
+    "react": {
+      "medianMs": 4.7520000000004075,
+      "minMs": 4.432582999999795,
+      "maxMs": 7.776792000000114,
+      "samplesMs": [
+        7.122916999999688,
+        4.7520000000004075,
+        4.432582999999795,
+        7.776792000000114,
+        6.771500000000287,
+        4.615582999999788,
+        4.45541699999967
+      ],
+      "htmlBytes": 411335,
+      "htmlComments": 2
+    },
+    "react-stream": {
+      "medianMs": 8.708040999999866,
+      "minMs": 8.14975000000004,
+      "maxMs": 9.481708000000253,
+      "samplesMs": [
+        9.058582999999999,
+        9.481708000000253,
+        8.833750000000236,
+        8.14975000000004,
+        8.371082999999999,
+        8.708040999999866,
+        8.416499999999814
+      ],
+      "htmlBytes": 411335,
+      "htmlComments": 2
+    }
+  }
+}

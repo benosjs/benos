@@ -34,6 +34,27 @@ All notable changes to Benos are documented here.
   Development also stops logging a false "late write" warning for every
   component child and mapped list in compiled pages.
 
+### Server rendering (Phase 10)
+
+- `renderToString` and `renderToStream` are 4–6× faster on compiled pages. In
+  production, with nothing pending, a compiled template whose dynamic children
+  are text is read once and written as one string, with no node tree, slots,
+  or binding closures; a template that needs the tree (a component or list
+  child, or data still pending) hands over what it read so far, so nothing is
+  read twice. Text and attributes are escaped only when they contain a special
+  character, and a finished render no longer unlinks its tree node by node.
+  The `bench:ssr` page renders in 0.99 ms at 1,000 rows (3.96 ms in 0.7.3) and
+  4.93 ms at 5,000 (24.9 ms).
+- **Hydration protocol 2.** Server HTML is half the size: an element's only
+  dynamic child in a compiled template is sent without its `<!--b-->` pair, and
+  a `For` item that is one element without its `<!--i-->` pair. The root
+  marker reads `<!--benos:ID:2-->`. `hydrate` reads both version 1 and 2
+  pages; pages from this server need `@benosjs/dom` from the same release. The
+  `bench:ssr` page is 81,830 B at 1,000 rows (166,847 B before), level with
+  Svelte (81,792 B) and Solid 1 (81,737 B).
+- The `@benosjs/server` size cap rises from 8,448 to 9,216 B for the string
+  path (now 8,906 B).
+
 ### Changed
 
 - All fourteen packages move to 0.8.1 together, the first release to publish
