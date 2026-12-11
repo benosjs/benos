@@ -34,6 +34,14 @@ Vite, Vitest, ESLint, Prettier, signals, components, `<Show>`, and `<For>`.
 - [Roadmap](docs/roadmap.md)
 - [v0.1 readiness](docs/checkpoints/v0.1-readiness.md)
 - [Release checklist](docs/release-checklist.md)
+- [Stability policy](docs/stability.md)
+- [Ecosystem and adoption](docs/ecosystem.md)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md), the
+[RFC process](docs/rfcs/README.md), and [SECURITY.md](SECURITY.md) for
+reporting vulnerabilities.
 
 ## Development
 
