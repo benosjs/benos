@@ -12,6 +12,18 @@ All notable changes to Benos are documented here.
   the manager. Each has walk and idle animations in `SPRITE_ANIMATIONS`. The
   set grows from 62 to 68 sprites.
 
+### Fixed
+
+- Stream a `<Suspense>` written inline in compiled JSX. The server mounted a
+  binding a second time when its value was a new element and any data was
+  pending, so an inline boundary mounted twice, loaded its data twice, and
+  went out without its patch; the browser then loaded the data again. Lists
+  and components bound while data was pending were also set up twice. A
+  binding now becomes reactive only when its own read finds data pending, and
+  a new element of the same shape no longer replaces the one already mounted.
+  Development also stops logging a false "late write" warning for every
+  component child and mapped list in compiled pages.
+
 ### Changed
 
 - All fourteen packages move to 0.8.1 together, the first release to publish
