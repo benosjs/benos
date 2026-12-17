@@ -34,6 +34,42 @@ All notable changes to Benos are documented here.
   Development also stops logging a false "late write" warning for every
   component child and mapped list in compiled pages.
 
+### Benos Start (Phase 13)
+
+- **New package `@benosjs/start`**, Benos's meta-framework: a Vite plugin
+  (`@benosjs/start/vite`) that turns `src/routes/` into typed routes, a Web
+  `Request → Response` handler (`@benosjs/start/server`) that streams pages
+  with `@benosjs/server`, and a client entry that hydrates them. Not yet on
+  npm: its first publish is manual.
+  - File routes with layouts, error views, a not-found page, params, and
+    catch-alls; `routes` from `@benosjs/start/routes` is typed from the files,
+    so `tsc` catches broken links, wrong params, and wrong loader data.
+  - Server loaders: data is embedded for hydration and fetched in one request
+    per client navigation, through a codec that keeps `Date`, `Map`, `Set`,
+    `BigInt`, and `undefined`.
+  - Route `head` exports and `<Head>`, deduplicated and rendered before the
+    body streams, kept in step on navigation.
+  - Route `actions` with `<Form>`, which works without JavaScript (303 or a
+    re-render with the `fail()` status) and with it (`fetch`, redirects
+    through the router, revalidation, `actionData()`); `callAction()` for
+    `@benosjs/forms` models.
+  - Server functions: exports of `*.server.ts` modules become typed fetch
+    stubs in the browser.
+  - Middleware, cookies with secure defaults, signed sessions, CSRF
+    protection on by default, and `BENOS_PUBLIC_*` environment variables.
+  - Event replay: clicks, input, and form submits made before hydration are
+    replayed after it.
+  - Islands: `island()` components and `islands = true` routes that ship only
+    the islands' JavaScript.
+  - `prerender` and `entries`, `revalidate` caching, `<Image>`, and
+    `preloadFont()`.
+  - Adapters for Node, Bun, Deno, Cloudflare Workers, Vercel, Netlify, and a
+    static export.
+- **`create-benos --ssr`** scaffolds a Benos Start app with tests, lint, and
+  the Node adapter.
+- `docs/start.md`, `examples/start-demo` with a browser suite, and
+  `pnpm bench:start` against SvelteKit and SolidStart.
+
 ### Server rendering (Phase 10)
 
 - `renderToString` and `renderToStream` are 4–6× faster on compiled pages. In

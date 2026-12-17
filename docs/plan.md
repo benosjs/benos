@@ -224,6 +224,20 @@ Server rendering is Benos's largest gap: `renderToString` is 17–23× slower th
 - **SR-10d:** eager serialization while streaming.
 - **SR-10e:** verification and a pull request.
 
+## Phase 13 — Benos Start — complete, awaiting merge
+
+**Outcome (2026-12-17, [ST-13g](./checkpoints/st-13g.md)):** `@benosjs/start`
+ships file routes with end-to-end types, server loaders, streamed head
+management, progressively enhanced actions, server functions, middleware,
+sessions, CSRF, event replay, islands, prerendering, revalidation, and seven
+adapters, plus `create-benos --ssr`, [the guide](./start.md), and
+`examples/start-demo`. Against SvelteKit and SolidStart on one list page it
+ships the least JavaScript and matches first byte, but serves 0.56×
+SvelteKit's requests per second, which is the server renderer's gap (S7). The
+brief is [start-plan.md](./start-plan.md), the design
+[architecture/start.md](./architecture/start.md), with checkpoints
+`docs/checkpoints/st-13<step>.md`.
+
 ## Current release and next scope
 
 Versions 0.2.0 through 0.8.0 are published. The optional UI system is complete and shipped: primitives, the source-owned component registry, `benos init/add/list/diff/update`, and theming are part of the released product. 0.4.0 shipped async resources and the router ([router-async-plan.md](./router-async-plan.md)); 0.5.0 shipped query, forms, and the flagship integration as executable code ([query-plan.md](./query-plan.md), [forms-plan.md](./forms-plan.md)); 0.5.1 made the `benos` CLI read its registry index from its own release tag ([registry-pin-plan.md](./registry-pin-plan.md)); 0.6.0 shipped server rendering and hydration ([ssr-plan.md](./ssr-plan.md)); 0.7.0 shipped streaming, progressive hydration, and the server fast path ([streaming-plan.md](./streaming-plan.md)).

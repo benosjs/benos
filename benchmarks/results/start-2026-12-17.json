@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-17",
+  "page": "/items: 1,000 rows from a server loader and a counter",
+  "rounds": 7,
+  "warmups": 2,
+  "machine": {
+    "cpus": 8,
+    "model": "Apple M2",
+    "node": "v26.10.0",
+    "loadAverage": 3.12158203125
+  },
+  "rows": [
+    {
+      "framework": "Benos Start",
+      "version": "0.8.1",
+      "ttfbMs": {
+        "median": 1.491895499999373,
+        "min": 1.429395500003011,
+        "max": 2.167042000000947
+      },
+      "requestsPerSecond": {
+        "median": 535.3333333333334,
+        "min": 464,
+        "max": 558.3333333333334
+      },
+      "html": 100895,
+      "htmlGzip": 14991,
+      "js": 25213,
+      "files": 3
+    },
+    {
+      "framework": "SvelteKit",
+      "version": "3.5.3",
+      "ttfbMs": {
+        "median": 1.4184789999999339,
+        "min": 1.2926875000048312,
+        "max": 2.2338124999987485
+      },
+      "requestsPerSecond": {
+        "median": 949.6666666666666,
+        "min": 782.6666666666666,
+        "max": 976.6666666666666
+      },
+      "html": 60813,
+      "htmlGzip": 13858,
+      "js": 36081,
+      "files": 9
+    },
+    {
+      "framework": "SolidStart",
+      "version": "2.2.5",
+      "ttfbMs": {
+        "median": 1.6452494999975897,
+        "min": 1.2711874999949941,
+        "max": 1.723312000001897
+      },
+      "requestsPerSecond": {
+        "median": 783,
+        "min": 739.6666666666666,
+        "max": 806.6666666666666
+      },
+      "html": 135410,
+      "htmlGzip": 20969,
+      "js": 35546,
+      "files": 3
+    }
+  ]
+}

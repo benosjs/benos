@@ -18,6 +18,9 @@ const ignoredDirectories = new Set([
   'dist',
   'node_modules',
 ])
+// Standalone benchmark apps install competitors with their own Node ranges
+// (SolidStart needs Node 24); they are not part of what Benos ships.
+const ignoredPaths = new Set([join(root, 'benchmarks', 'start')])
 const manifests = new Map()
 const workspaceManifestPaths = new Set([rootManifestPath])
 
@@ -31,6 +34,7 @@ async function findWorkspaceManifests(directory) {
   for (const entry of entries) {
     if (!entry.isDirectory() || ignoredDirectories.has(entry.name)) continue
     const child = join(directory, entry.name)
+    if (ignoredPaths.has(child)) continue
     const packageManifest = join(child, 'package.json')
     try {
       const metadata = JSON.parse(await readFile(packageManifest, 'utf8'))
@@ -54,6 +58,7 @@ async function findPnpmStores(directory, stores = []) {
   for (const entry of entries) {
     if (!entry.isDirectory()) continue
     const child = join(directory, entry.name)
+    if (ignoredPaths.has(child)) continue
     if (entry.name === 'node_modules') {
       const store = join(child, '.pnpm')
       try {
