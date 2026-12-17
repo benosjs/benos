@@ -8,6 +8,12 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/coverage/**',
       'packages/create-benos/template/**',
+      'packages/create-benos/template-ssr/**',
+      '**/.benos/**',
+      'examples/start-demo/.adapters/**',
+      'benchmarks/start/sveltekit/build/**',
+      'benchmarks/start/sveltekit/.svelte-kit/**',
+      'benchmarks/start/solidstart/.output/**',
     ],
   },
   {

@@ -79,6 +79,35 @@ const checks = [
     await bundledSize(['server'], ['@benosjs/core', '@benosjs/dom']),
     9_216,
   ],
+  [
+    '@benosjs/start (core, DOM, and router external)',
+    await bundledSize(
+      ['start'],
+      ['@benosjs/core', '@benosjs/dom', '@benosjs/router'],
+    ),
+    3_584,
+  ],
+  [
+    '@benosjs/start/client (core, DOM, hydrate, and router external)',
+    await bundledSize(
+      ['start:client'],
+      [
+        '@benosjs/core',
+        '@benosjs/dom',
+        '@benosjs/dom/hydrate',
+        '@benosjs/router',
+      ],
+    ),
+    3_584,
+  ],
+  [
+    '@benosjs/start/islands (core, DOM, and hydrate external)',
+    await bundledSize(
+      ['start:islands'],
+      ['@benosjs/core', '@benosjs/dom', '@benosjs/dom/hydrate'],
+    ),
+    1_024,
+  ],
 ]
 
 let failed = false

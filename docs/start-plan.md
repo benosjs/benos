@@ -42,15 +42,15 @@ The feature checklist is the one in
 
 ## Steps
 
-| Step | Delivers                                                                                                                                             | Checkpoint     |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| 13a  | Design in `docs/architecture/start.md`                                                                                                               | `st-13a.md`    |
-| 13b  | Package skeleton, Vite plugin, file routes → typed routes, `.benos/routes.d.ts`, server handler, client entry, `<Head>` and route `head`             | `st-13b.md`    |
-| 13c  | Server loaders over a data endpoint, `*.server.ts` server functions, route `actions` and `<Form>`, middleware, cookies, sessions, CSRF, environment  | `st-13c.md`    |
-| 13d  | Event replay before hydration, `island()` and islands routes                                                                                         | `st-13d.md`    |
-| 13e  | Adapters (Node, Bun, Deno, Cloudflare, Vercel, Netlify, static), `prerender`, `revalidate`, `<Image>` and font preload                               | `st-13e.md`    |
-| 13f  | `create-benos --ssr` starter, `docs/start.md`, `examples/start-demo` with browser tests                                                              | `st-13f.md`    |
-| 13g  | Benchmark against SvelteKit and SolidStart (Next and Nuxt if feasible) on one list page, final checks, pull request                                  | `st-13g.md`    |
+| Step | Delivers                                                                                                                                            | Checkpoint  |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 13a  | Design in `docs/architecture/start.md`                                                                                                              | `st-13a.md` |
+| 13b  | Package skeleton, Vite plugin, file routes → typed routes, `.benos/routes.d.ts`, server handler, client entry, `<Head>` and route `head`            | `st-13b.md` |
+| 13c  | Server loaders over a data endpoint, `*.server.ts` server functions, route `actions` and `<Form>`, middleware, cookies, sessions, CSRF, environment | `st-13c.md` |
+| 13d  | Event replay before hydration, `island()` and islands routes                                                                                        | `st-13d.md` |
+| 13e  | Adapters (Node, Bun, Deno, Cloudflare, Vercel, Netlify, static), `prerender`, `revalidate`, `<Image>` and font preload                              | `st-13e.md` |
+| 13f  | `create-benos --ssr` starter, `docs/start.md`, `examples/start-demo` with browser tests                                                             | `st-13f.md` |
+| 13g  | Benchmark against SvelteKit and SolidStart (Next and Nuxt if feasible) on one list page, final checks, pull request                                 | `st-13g.md` |
 
 Each step is one commit with its checkpoint. Tests land with the code they
 cover.

@@ -14,6 +14,7 @@ const packages = [
   'eslint-plugin',
   'primitives',
   'pixel',
+  'start',
 ]
 
 for (const name of packages) {
@@ -39,7 +40,24 @@ for (const name of packages) {
             ]
           : name === 'pixel'
             ? ['index', 'png']
-            : ['index']
+            : name === 'start'
+              ? [
+                  'index',
+                  'vite',
+                  'server',
+                  'client',
+                  'islands',
+                  'routes',
+                  'node',
+                  'adapters/node',
+                  'adapters/bun',
+                  'adapters/deno',
+                  'adapters/cloudflare',
+                  'adapters/vercel',
+                  'adapters/netlify',
+                  'adapters/static',
+                ]
+              : ['index']
 
   for (const mode of ['development', 'production']) {
     for (const entry of entries) {
@@ -64,7 +82,8 @@ for (const name of packages) {
               id.startsWith('@benosjs/') ||
               id.startsWith('@zag-js/') ||
               id.startsWith('@babel/') ||
-              id.startsWith('node:'),
+              id.startsWith('node:') ||
+              id === 'vite',
           },
         },
       })

@@ -13,14 +13,16 @@ protocol 2 after Phase 10) is what the browser claims.
 
 ## 1. Package and entries
 
-| Entry                               | Runs in         | Contents                                                                                                        |
-| ----------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------- |
-| `@benosjs/start`                    | browser, server | `<Head>`, `<Form>`, `island()`, `<Image>`, `preloadFont()`, `redirect()`, `fail()`, `notFound()`, `actionData` |
-| `@benosjs/start/vite`               | Node (build)    | `start(options)`: the Vite plugin, which includes `@benosjs/vite`                                               |
-| `@benosjs/start/server`             | server          | `createHandler(app)`, `getRequestEvent()`, cookies, `session()`, `defineMiddleware()`, `env`                    |
-| `@benosjs/start/client`             | browser         | `startClient(app)`: hydrate or render, head updates, event replay, `startIslands()`                             |
-| `@benosjs/start/routes`             | both            | `routes`: the generated route references (resolved by the plugin; typed by `.benos/routes.d.ts`)                |
-| `@benosjs/start/adapters/<name>`    | build + runtime | `node`, `bun`, `deno`, `cloudflare`, `vercel`, `netlify`, `static`                                              |
+| Entry                            | Runs in         | Contents                                                                                                       |
+| -------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------- |
+| `@benosjs/start`                 | browser, server | `<Head>`, `<Form>`, `island()`, `<Image>`, `preloadFont()`, `redirect()`, `fail()`, `notFound()`, `actionData` |
+| `@benosjs/start/vite`            | Node (build)    | `start(options)`: the Vite plugin, which includes `@benosjs/vite`                                              |
+| `@benosjs/start/server`          | server          | `createHandler(app)`, `getRequestEvent()`, cookies, `session()`, `defineMiddleware()`, `env`                   |
+| `@benosjs/start/client`          | browser         | `startClient(app)`: hydrate or render, head updates, event replay                                              |
+| `@benosjs/start/islands`         | browser         | `startIslands(modules)`: the islands route entry, with no router (13d)                                         |
+| `@benosjs/start/routes`          | both            | `routes`: the generated route references (resolved by the plugin; typed by `.benos/routes.d.ts`)               |
+| `@benosjs/start/node`            | Node, Bun       | `serve()`, `nodeListener()`, `toRequest()`, `sendResponse()`: `node:http` around the handler (13e)             |
+| `@benosjs/start/adapters/<name>` | build           | `node`, `bun`, `deno`, `cloudflare`, `vercel`, `netlify`, `static`                                             |
 
 The server entry is the only one that imports `node:async_hooks` (for
 `getRequestEvent()`). Importing `@benosjs/start/server` from browser code is a
@@ -30,15 +32,15 @@ build error, not a silent bundle.
 
 `src/routes/` maps to paths:
 
-| File                       | Path / role                                         |
-| -------------------------- | --------------------------------------------------- |
-| `index.tsx`                | `/` (the directory's own path)                      |
-| `about.tsx`                | `/about`                                            |
-| `projects/[id].tsx`        | `/projects/:id`                                     |
-| `[...rest].tsx`            | `/*rest` (catch-all, lowest rank)                   |
-| `_layout.tsx`              | layout for its directory and below, via `<Outlet>`  |
-| `_error.tsx`               | error view for the routes of its directory subtree  |
-| `_404.tsx` (top level)     | the router's `notFound` view, answered with 404     |
+| File                   | Path / role                                        |
+| ---------------------- | -------------------------------------------------- |
+| `index.tsx`            | `/` (the directory's own path)                     |
+| `about.tsx`            | `/about`                                           |
+| `projects/[id].tsx`    | `/projects/:id`                                    |
+| `[...rest].tsx`        | `/*rest` (catch-all, lowest rank)                  |
+| `_layout.tsx`          | layout for its directory and below, via `<Outlet>` |
+| `_error.tsx`           | error view for the routes of its directory subtree |
+| `_404.tsx` (top level) | the router's `notFound` view, answered with 404    |
 
 A route module may export:
 
@@ -141,7 +143,8 @@ Head entries come from the matched routes' `head` exports (outer first) and
 from `<Head>` components rendered during setup. They are deduplicated by key:
 `title`; `meta` by `name`, `property`, `http-equiv`, or `charset`; `link` by
 `rel` + `href` (or an explicit `key`); `script` by `src` or `key`. The deeper
-or later entry wins. Server tags carry `data-bh`; on every committed client
+or later entry wins and takes the earlier one's place, so `charset` stays
+first (13b). Server tags carry `data-bh`; on every committed client
 navigation the client recomputes the list and replaces the managed tags.
 
 `<Head>` takes props (`title`, `meta`, `link`, `script`), not children: JSX
@@ -237,15 +240,38 @@ Props must be encodable; functions and children are not passed to islands.
 An adapter supplies a server entry (bundled with the app, so the output has
 no `node_modules` dependency) and an `adapt()` step that lays out files:
 
-| Adapter      | Output                                                                                                      |
-| ------------ | ----------------------------------------------------------------------------------------------------------- |
-| `node`       | `dist/server/index.js` (`node:http`, static files from `dist/client`)                                       |
-| `bun`        | `dist/server/index.js` (`Bun.serve`)                                                                         |
-| `deno`       | `dist/server/index.js` (`Deno.serve`)                                                                        |
-| `cloudflare` | `dist/server/index.js` (a fetch module) and `dist/wrangler.json` with static assets and `nodejs_compat`      |
-| `vercel`     | `.vercel/output` (Build Output API v3: `config.json`, `static/`, `functions/index.func`)                     |
+| Adapter      | Output                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `node`       | `dist/server/index.js` (`node:http`, static files from `dist/client`)                                                         |
+| `bun`        | `dist/server/index.js` (`Bun.serve`)                                                                                          |
+| `deno`       | `dist/server/index.js` (`Deno.serve`)                                                                                         |
+| `cloudflare` | `dist/server/index.js` (a fetch module) and `dist/wrangler.json` with static assets and `nodejs_compat`                       |
+| `vercel`     | `.vercel/output` (Build Output API v3: `config.json`, `static/`, `functions/index.func`)                                      |
 | `netlify`    | `.netlify/v1` (Frameworks API: `functions/benos-start` with `config.path = '/*'` and `preferStatic`), `dist/client` published |
-| `static`     | every route prerendered into `dist/client`, plus `404.html`; actions and server functions are rejected        |
+| `static`     | every route prerendered into `dist/client`, plus `404.html`; actions and server functions are rejected                        |
+
+## 10a. Refinements made while building (13b–13e)
+
+- **The router's loader context is frozen** when it is a plain object, so the
+  server passes the request event inside a small class instance.
+- **The router is created inside the render function**, so its signals belong
+  to the server request.
+- **URL navigation.** The router navigates only to route references. The
+  client wraps the browser history with `visit(url)`, which moves the history
+  and notifies the router's listener as a back/forward would; redirects with
+  query strings and revalidation go through it without a page load.
+- **CSRF tokens on cacheable pages.** Prerendered and revalidated pages are
+  rendered without a per-visitor token (one cached page is served to
+  everyone); their forms rely on the `Origin` check. The token travels in the
+  page's data script, so the cookie stays `HttpOnly`.
+- **Islands entry.** `startIslands()` lives in `@benosjs/start/islands`, not
+  the client entry, so an islands page never loads the router.
+- **Server bundle layout.** The SSR build has two inputs: `handler.js` (the app
+  and its handler, used by the prerenderer) and `index.js` (the adapter's
+  entry). In a production build every dependency is bundled
+  (`resolve.noExternal`).
+- **Generated entries.** `.benos/entry-client.js` and `.benos/entry-islands.js`
+  are real files, so the client manifest has stable keys for them.
 
 ## 11. Deviations from the step brief
 
