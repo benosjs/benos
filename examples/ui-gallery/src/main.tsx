@@ -26,6 +26,7 @@ import { Batch6Samples } from './catalog/batch6.js'
 import { Batch7Samples } from './catalog/batch7.js'
 import { Batch8Samples } from './catalog/batch8.js'
 import { Batch9Samples } from './catalog/batch9.js'
+import { DataGridSamples } from './catalog/data-grid.js'
 import './ui.css'
 import './gallery.css'
 
@@ -512,6 +513,7 @@ function ComponentSamples(props: { mode: ThemeMode }): JSX.Element {
       <Batch7Samples mode={props.mode} />
       <Batch8Samples mode={props.mode} />
       <Batch9Samples mode={props.mode} />
+      <DataGridSamples mode={props.mode} />
     </section>
   )
 }

@@ -36,6 +36,7 @@
     "./ui-batch7.types.ts",
     "./ui-batch8.types.ts",
     "./ui-batch9.types.ts",
+    "./ui-data-grid.types.ts",
     "./ui-pixel.types.tsx",
     "../registry/source/components/*.tsx"
   ]

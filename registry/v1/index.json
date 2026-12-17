@@ -334,6 +334,25 @@
       "checksum": "sha256:ec330f05329f629fe5e6710b22f644190af68c869a955a47ccd048f21b8d798f"
     },
     {
+      "name": "data-grid",
+      "type": "registry:component",
+      "title": "Data grid",
+      "description": "A virtualized grid with a sticky header, sorting, row selection and windowed rows for large data sets.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/data-grid.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:d2fe615c2d595d7f5243ef45c2adf52592e2ba53ca44ee08ed9a561f5fde6af2"
+    },
+    {
       "name": "date-picker",
       "type": "registry:component",
       "title": "Date Picker",
