@@ -193,7 +193,7 @@ describe('renderToStream', () => {
     // use a page without data instead.
     const plain = await collect(() => jsx('p', { children: 'static' }))
     expect(plain.chunks).toHaveLength(1)
-    expect(plain.chunks[0]).toBe('<!--benos:0:1--><p>static</p><!--/benos:0-->')
+    expect(plain.chunks[0]).toBe('<!--benos:0:2--><p>static</p><!--/benos:0-->')
     expect(chunks.length).toBeGreaterThan(0)
   })
 
@@ -410,7 +410,7 @@ describe('renderToStream', () => {
     a.resolve({ name: 'Ada', secret: '' })
     b.resolve({ name: 'Bob', secret: '' })
     const [ra, rb] = await Promise.all([first, second])
-    expect(ra.chunks[0]).toContain('<!--benos:a:1-->')
+    expect(ra.chunks[0]).toContain('<!--benos:a:2-->')
     expect(ra.chunks[1]).toContain('<template id="b:a:0">')
     expect(ra.chunks[1]).toContain('data-benos="a"')
     expect(rb.chunks[1]).toContain('<template id="b:b:0">')
