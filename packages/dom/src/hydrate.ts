@@ -175,6 +175,8 @@ function createClaimer(
   rootId: string,
   host: Node,
   onMismatch: ((info: HydrationMismatch) => void) | undefined,
+  /** Protocol 2 sends an element's only dynamic child without a pair. */
+  bare: boolean,
 ): {
   claim: Claim
   cursor: WeakMap<Node, Node | null>
@@ -537,7 +539,22 @@ function createClaimer(
         node = element
       } else if (proto.nodeType === TEXT)
         node = claimText(into, at, (proto as Text).data)
-      else node = claimMarker(into, at)
+      else if (
+        bare &&
+        into !== parent &&
+        !proto.previousSibling &&
+        !proto.nextSibling
+      ) {
+        // An element's only dynamic child: protocol 2 sends its content with
+        // no slot pair, so the element bounds it and the marker is made here.
+        const next = peek(into, null)
+        if (next === undefined) throw new Mismatch()
+        const marker = (into.ownerDocument as Document).createComment('')
+        into.appendChild(marker)
+        cursor.set(marker, next ?? marker)
+        take(into, marker)
+        node = marker
+      } else node = claimMarker(into, at)
       if (!node) throw new Mismatch()
       map.set(proto, node)
     }
@@ -690,7 +707,8 @@ function begin(
 ): () => void {
   const rootId = options.rootId ?? '0'
   const { open, close } = findRootMarkers(host, rootId)
-  const versioned = open?.data === `benos:${rootId}:1`
+  const version = open?.data.slice(`benos:${rootId}:`.length)
+  const versioned = version === '1' || version === '2'
   if (open && close && !versioned) {
     // A different protocol: discard the server markup and client render.
     for (let node: Node | null = open; node;) {
@@ -705,7 +723,7 @@ function begin(
     const info: HydrationMismatch = {
       rootId,
       path: 'root',
-      expected: `root markers for ${rootId} (version 1)`,
+      expected: `root markers for ${rootId} (version 1 or 2)`,
       actual: open ? `comment <!--${open.data}-->` : 'no root markers',
       recovered: 'root',
     }
@@ -777,7 +795,12 @@ function begin(
       } else continuations.set(id, next)
     },
   }
-  const claimer = createClaimer(rootId, host, options.onMismatch)
+  const claimer = createClaimer(
+    rootId,
+    host,
+    options.onMismatch,
+    version === '2',
+  )
   /** Inserts a patch's content pair before its boundary's marker and claims it. */
   const applyPatch = (
     id: string,

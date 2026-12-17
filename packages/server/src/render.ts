@@ -249,7 +249,7 @@ export async function renderToString(
     }
     const { rootId } = session
     return {
-      html: `<!--benos:${rootId}:1-->${html}<!--/benos:${rootId}-->${payloadScript(rootId, payload)}`,
+      html: `<!--benos:${rootId}:2-->${html}<!--/benos:${rootId}-->${payloadScript(rootId, payload)}`,
       payload,
       status: session.response.status,
       headers: session.response.headers,

@@ -618,6 +618,69 @@ describe('hydrate', () => {
     expect(shape(host)).toBe(clientShape(app))
   })
 
+  it('claims only-child dynamic content without slot pairs (protocol v2) and still reads v1 pairs', async () => {
+    const value = signal<string | null>('')
+    const cell = (get: (values: readonly unknown[]) => unknown) =>
+      directTemplate(
+        {
+          id: `only-${String(get)}`,
+          html: '<td><!----></td>',
+          attributes: [],
+          bindings: [{ kind: 'child', path: [0], namespace: 'html', get }],
+        },
+        [],
+      )
+    const app = () =>
+      jsx('table', {
+        children: jsx('tbody', {
+          children: jsx('tr', {
+            children: [
+              cell(() => value()),
+              cell(() => 'a & b'),
+              cell(() => 7),
+              cell(() => null),
+              cell(() => jsx('em', { children: 'x' })),
+              cell(() =>
+                jsx(For, {
+                  each: ['p', 'q'],
+                  children: (item: () => string) =>
+                    jsx('i', { children: item() }),
+                }),
+              ),
+            ],
+          }),
+        }),
+      })
+    const { html } = await renderToString(app)
+    expect(html).toContain(
+      '<td></td><td>a &amp; b</td><td>7</td><td><!----></td>',
+    )
+    expect(html).toContain('<td><em>x</em></td>')
+    for (const page of [
+      html,
+      // The same page as a 0.8 server wrote it: version 1, every slot in a
+      // pair.
+      html
+        .replace('<!--benos:0:2-->', '<!--benos:0:1-->')
+        .replace(/<td>([\s\S]*?)<\/td>/g, '<td><!--b-->$1<!--/b--></td>'),
+    ]) {
+      const host = document.createElement('div')
+      document.body.append(host)
+      host.innerHTML = page
+      const em = host.querySelector('em')
+      const seen: HydrationMismatch[] = []
+      roots.push(hydrate(app, host, { onMismatch: (info) => seen.push(info) }))
+      expect(seen).toEqual([])
+      expect(host.querySelector('em')).toBe(em)
+      expect(shape(host)).toBe(clientShape(app))
+      value.set('later')
+      expect(host.querySelector('td')?.textContent).toBe('later')
+      value.set('')
+      roots.pop()?.()
+      host.remove()
+    }
+  })
+
   it('hydrates two roots on one page and client renders portal content', async () => {
     const target = document.createElement('div')
     document.body.append(target)

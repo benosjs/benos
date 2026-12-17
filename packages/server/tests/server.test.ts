@@ -137,7 +137,7 @@ describe('renderToString parity with the DOM renderer', () => {
       ),
     )
     expect(html).toBe(
-      '<!--benos:0:1--><p class="static" title="n3">Count: <!--b-->3<!--/b--><!--b--><em>x</em><!--/b--></p><!--/benos:0-->',
+      '<!--benos:0:2--><p class="static" title="n3">Count: <!--b-->3<!--/b--><!--b--><em>x</em><!--/b--></p><!--/benos:0-->',
     )
   })
 
@@ -230,7 +230,7 @@ describe('server mode', () => {
       return jsx('p', { children: 'hi' })
     }
     const { html } = await renderToString(() => jsx(App, {}))
-    expect(html).toBe('<!--benos:0:1--><p>hi</p><!--/benos:0-->')
+    expect(html).toBe('<!--benos:0:2--><p>hi</p><!--/benos:0-->')
     expect(seen).toEqual(['cleanup'])
   })
 
@@ -413,8 +413,9 @@ describe('markers and ids', () => {
       }),
     )
     expect(html).toBe(
-      '<!--benos:0:1--><div>' +
-        '<!--b--><!--i--><i>a</i><!--/i--><!--i--><i>b</i><!--/i--><!--/b-->' +
+      '<!--benos:0:2--><div>' +
+        // One-element items carry no item pair (protocol v2).
+        '<!--b--><i>a</i><i>b</i><!--/b-->' +
         '<!--b--><!----><!--/b-->' +
         '<!--b--><!--/b-->' +
         '</div><!--/benos:0-->',
