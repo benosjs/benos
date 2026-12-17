@@ -34,6 +34,9 @@ export default function benos(options: BenosViteOptions = {}): Plugin {
     config() {
       return {
         optimizeDeps: {
+          // The hot-update runtime is not listed: it must share the app's copy
+          // of core and DOM, which Vite optimizes together with it when they
+          // come from node_modules and serves from source when they are linked.
           include: ['@benosjs/dom/internal'],
         },
       }
@@ -54,6 +57,9 @@ export default function benos(options: BenosViteOptions = {}): Plugin {
         result = transformJsx(code, {
           filename: clean,
           development: config?.command === 'serve',
+          // Hot updates swap components in place; only Vite's dev client
+          // provides import.meta.hot.
+          hmr: config?.command === 'serve' && config.server.hmr !== false,
           // Vite's own Oxc transform strips TypeScript after this plugin,
           // unless the project turned it off.
           typescript: config?.oxc === false ? 'strip' : 'preserve',

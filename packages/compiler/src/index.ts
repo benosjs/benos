@@ -16,6 +16,12 @@ export interface TransformOptions {
    * transform (such as Vite's) and skips the second Babel pass.
    */
   typescript?: 'strip' | 'preserve'
+  /**
+   * Development only: wrap exported components so a hot update swaps their
+   * implementation in place, and keep module-level signals across updates.
+   * The output imports `@benosjs/vite/hmr`.
+   */
+  hmr?: boolean
 }
 
 export interface SourceLocation {
@@ -631,8 +637,170 @@ function buildDynamicTemplate(node: t.JSXElement): DynamicTemplate | null {
   }
 }
 
+/** The source being compiled, for development template ids. */
+let compiling: { source: string; development: boolean } | null = null
+
+/** FNV-1a, base 36: a short stable hash of a template's source. */
+function hash(text: string): string {
+  let value = 0x811c9dc5
+  for (let index = 0; index < text.length; index++) {
+    value ^= text.charCodeAt(index)
+    value = Math.imul(value, 0x01000193)
+  }
+  return (value >>> 0).toString(36)
+}
+
 function templateId(filename: string, node: t.Node): string {
-  return `${filename.replace(/[^a-zA-Z0-9_]+/g, '_')}:${node.start ?? 0}`
+  const id = `${filename.replace(/[^a-zA-Z0-9_]+/g, '_')}:${node.start ?? 0}`
+  // The DOM caches prototypes by id: in development an edited template must
+  // not reuse the prototype of the one it replaces (hot updates).
+  return compiling?.development
+    ? `${id}:${hash(compiling.source.slice(node.start ?? 0, node.end ?? 0))}`
+    : id
+}
+
+const isComponentName = (name: string | undefined): name is string =>
+  Boolean(name && /^[A-Z]/.test(name))
+
+/**
+ * Hot updates: each exported component becomes a stable proxy whose
+ * implementation the next version of the module replaces, and each
+ * module-level `signal(...)` from `@benosjs/core` keeps its value. A module
+ * whose exports are all components accepts its own updates.
+ */
+function applyHmr(program: t.Program): void {
+  let signalName: string | null = null
+  for (const statement of program.body)
+    if (
+      t.isImportDeclaration(statement) &&
+      statement.source.value === '@benosjs/core'
+    )
+      for (const specifier of statement.specifiers)
+        if (
+          t.isImportSpecifier(specifier) &&
+          t.isIdentifier(specifier.imported) &&
+          specifier.imported.name === 'signal'
+        )
+          signalName = specifier.local.name
+  const hot = () =>
+    t.memberExpression(
+      t.metaProperty(t.identifier('import'), t.identifier('meta')),
+      t.identifier('hot'),
+    )
+  const components: string[] = []
+  let otherExports = false
+  let usesState = false
+  const body: t.Statement[] = []
+  const stateful = (declaration: t.VariableDeclaration): void => {
+    if (!signalName) return
+    for (const declarator of declaration.declarations)
+      if (
+        t.isIdentifier(declarator.id) &&
+        t.isCallExpression(declarator.init) &&
+        t.isIdentifier(declarator.init.callee) &&
+        declarator.init.callee.name === signalName
+      ) {
+        usesState = true
+        declarator.init = t.callExpression(t.identifier('__benos_hmr_state'), [
+          hot(),
+          t.stringLiteral(declarator.id.name),
+          t.arrowFunctionExpression([], declarator.init),
+        ])
+      }
+  }
+  const componentDeclarator = (declaration: t.VariableDeclaration) =>
+    declaration.declarations.length === 1 &&
+    t.isIdentifier(declaration.declarations[0]?.id) &&
+    isComponentName(declaration.declarations[0].id.name) &&
+    (t.isArrowFunctionExpression(declaration.declarations[0].init) ||
+      t.isFunctionExpression(declaration.declarations[0].init))
+      ? declaration.declarations[0].id.name
+      : null
+  for (const statement of program.body) {
+    if (t.isVariableDeclaration(statement)) stateful(statement)
+    if (t.isExportNamedDeclaration(statement) && statement.declaration) {
+      const declaration = statement.declaration
+      if (
+        t.isFunctionDeclaration(declaration) &&
+        isComponentName(declaration.id?.name)
+      ) {
+        components.push(declaration.id.name)
+        body.push(declaration)
+        continue
+      }
+      if (t.isVariableDeclaration(declaration)) {
+        stateful(declaration)
+        const name = componentDeclarator(declaration)
+        if (name) {
+          components.push(name)
+          body.push(declaration)
+          continue
+        }
+      }
+      otherExports = true
+    } else if (
+      t.isExportNamedDeclaration(statement) ||
+      t.isExportAllDeclaration(statement) ||
+      t.isExportDefaultDeclaration(statement)
+    )
+      otherExports = true
+    body.push(statement)
+  }
+  if (!components.length && !usesState) return
+  program.body = body
+  for (const name of components) {
+    const local = `__benos_hmr_${name}`
+    program.body.push(
+      t.variableDeclaration('const', [
+        t.variableDeclarator(
+          t.identifier(local),
+          t.callExpression(t.identifier('__benos_hmr'), [
+            hot(),
+            t.stringLiteral(name),
+            t.identifier(name),
+          ]),
+        ),
+      ]),
+      t.exportNamedDeclaration(null, [
+        t.exportSpecifier(t.identifier(local), t.identifier(name)),
+      ]),
+    )
+  }
+  if (components.length && !otherExports)
+    program.body.push(
+      t.ifStatement(
+        hot(),
+        t.expressionStatement(
+          t.callExpression(
+            t.memberExpression(hot(), t.identifier('accept')),
+            [],
+          ),
+        ),
+      ),
+    )
+  program.body.unshift(
+    t.importDeclaration(
+      [
+        ...(components.length
+          ? [
+              t.importSpecifier(
+                t.identifier('__benos_hmr'),
+                t.identifier('hmrComponent'),
+              ),
+            ]
+          : []),
+        ...(usesState
+          ? [
+              t.importSpecifier(
+                t.identifier('__benos_hmr_state'),
+                t.identifier('hmrState'),
+              ),
+            ]
+          : []),
+      ],
+      t.stringLiteral('@benosjs/vite/hmr'),
+    ),
+  )
 }
 
 interface DirectStaticAttribute {
@@ -1507,6 +1675,7 @@ export function transformJsx(
   options: TransformOptions,
 ): TransformResult {
   const development = options.development ?? false
+  compiling = { source, development }
   const ast = parse(source, {
     sourceType: 'module',
     sourceFilename: options.filename,
@@ -1530,6 +1699,8 @@ export function transformJsx(
   ) as t.Program
   rewritten.body.unshift(...plans)
   addRuntimeImport(rewritten, helpers)
+  if (options.hmr && development) applyHmr(rewritten)
+  compiling = null
   const generated =
     options.typescript === 'preserve'
       ? generate(

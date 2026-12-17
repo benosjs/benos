@@ -448,6 +448,13 @@ importers:
       '@benosjs/compiler':
         specifier: workspace:*
         version: link:../compiler
+    devDependencies:
+      '@benosjs/core':
+        specifier: workspace:*
+        version: link:../core
+      '@benosjs/dom':
+        specifier: workspace:*
+        version: link:../dom
 
 packages:
 
