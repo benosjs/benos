@@ -33,3 +33,20 @@ Then open a page served by a Benos development build on `localhost`, `127.0.0.1`
 | `src/panel/`, `src/sidebar/` | DevTools panel and Elements sidebar                          | The UI, a Benos application                                                                             |
 
 The extension runs on local development hosts without asking (`src/hosts.json`); other origins are granted one at a time. It sends nothing off the machine.
+
+## Store submission
+
+`node packages/devtools-extension/scripts/build.mjs` writes the two store packages, `dist/benos-devtools-chrome-<version>.zip` and `dist/benos-devtools-firefox-<version>.zip`. Submitting them needs the project's Chrome Web Store and Firefox Add-ons developer accounts, so it is a maintainer's step. Before submitting:
+
+1. Run `pnpm build`, the build above, and `npx web-ext lint --source-dir packages/devtools-extension/dist/firefox` (0 errors and 0 notices at DT-8c; see the warning below).
+2. Load both unpacked builds and go through the manual check: the badge on a development and a production page, the Inspector on the dashboard (`pnpm --filter @benosjs/dashboard dev`), the picker, an edit, a recording with **why?**, and each module tab.
+3. Confirm the Firefox add-on id (`devtools@benosjs.dev` in `scripts/build.mjs`); it cannot change after the first submission.
+
+What the listings need:
+
+- **Single purpose**: inspect pages that run development builds of the Benos framework, inside the browser's developer tools.
+- **Permissions**: `scripting`, to inject the inspector into the inspected tab when its Benos panel opens, and to register the two content scripts for an origin the user enables. Host access is limited to local development hosts (`localhost`, `127.0.0.1`, `[::1]`, `*.localhost`); any other origin is requested at run time, one origin at a time, from the panel.
+- **Data use**: none collected or transmitted. The extension makes no network request of its own; it reads a page module's source map from that page's origin only when the user asks to resolve a stack frame, and saves recordings only to a file the user picks. Firefox's manifest declares `data_collection_permissions: none`.
+- **Remote code**: none. Everything runs from the package.
+- **Source code** (Firefox asks for it when code is bundled): the packages are bundled but not minified. Point reviewers at this repository at the release tag and these build steps: `pnpm install --frozen-lockfile`, `pnpm build`, `node packages/devtools-extension/scripts/build.mjs`.
+- **The `innerHTML` warning** from `web-ext lint`: the Benos DOM runtime, which the panel itself is built with, clones compiler-generated static template HTML through a `<template>` element's `innerHTML`. Those strings are fixed at build time; page data never reaches them (the panel renders every page-supplied string as a text node).

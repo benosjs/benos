@@ -150,6 +150,29 @@ describe('router module panel', () => {
     expect(field(history, 'position')).toEqual({ t: 'number', v: '1' })
   })
 
+  it('names the router’s own signals in recorded triggers', async () => {
+    const { router, user } = setup()
+    await settle()
+    const live = connect()
+    live.request('record.start')
+    await router.navigate({ to: user, params: { id: '9' } })
+    await settle()
+    const { flushes } = live.request<{
+      flushes: Array<{ id: number; trigger: { text: string } }>
+    }>('record.flushes')
+    const triggers = flushes.map((flush) => flush.trigger.text)
+    expect(triggers.some((text) => text.startsWith('router.'))).toBe(true)
+    expect(triggers[0]).toBe('router.navigationState written')
+    // The layout's match is kept, so committing rewrites its params and
+    // search signals; they are named by their route's path.
+    const { writes } = live.request<{
+      writes: Array<{ node: { name: string } }>
+    }>('record.flush', { flush: must(flushes.at(-1)).id })
+    const written = writes.map((write) => write.node.name)
+    expect(written).toContain('router.params /')
+    expect(written).toContain('router.location')
+  })
+
   it('shows a loading navigation while a loader is pending, then idle', async () => {
     const { router, user, hold } = setup()
     await settle()

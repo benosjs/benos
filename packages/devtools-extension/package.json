@@ -1,6 +1,6 @@
 {
   "name": "@benosjs/devtools-extension",
-  "version": "0.7.2",
+  "version": "0.8.1",
   "private": true,
   "description": "The Benos devtools browser extension for Chrome and Firefox. Not published to npm; built into store packages.",
   "repository": {

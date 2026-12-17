@@ -695,6 +695,12 @@ export function createRouter(options: {
         search: setSearch as ReadonlySignal<unknown>,
         ...(setData ? { data: setData.readonly() } : {}),
       }
+      if (devtoolsBuild && devtools)
+        devtoolsLabel({
+          [`params ${record.pattern.path}`]: setParams,
+          [`search ${record.pattern.path}`]: setSearch,
+          ...(setData ? { [`data ${record.pattern.path}`]: setData } : {}),
+        })
       if (prior?.disposeLoader) disposePrevious.add(prior.disposeLoader)
       return {
         route: record.node.ref,
@@ -1088,6 +1094,17 @@ export function createRouter(options: {
       mounted: () => mounted,
     })
   if (devtoolsBuild && devtools) devtools.instance(router)
+  if (devtoolsBuild && devtools)
+    devtoolsLabel({
+      location,
+      navigationState,
+      active,
+      matches,
+      ready,
+      pendingRoute,
+      failure,
+      announcement,
+    })
   return router
 }
 
@@ -1496,4 +1513,21 @@ function routerDevtoolsAdapter(): {
         return { title: 'Router', badge: navigation.status, fields, children }
       }),
   }
+}
+
+/**
+ * Development only: names the router's own signals in the devtools (a flush
+ * triggered by navigation reads `router.location written`, not `signal#12`),
+ * including each match's `router.params /path`, `search`, and `data`.
+ */
+function devtoolsLabel(signals: Record<string, unknown>): void {
+  const hook = (
+    globalThis as typeof globalThis & {
+      __BENOS_DEVTOOLS_HOOK__?: {
+        label?: (value: unknown, name: string, loc: string) => void
+      }
+    }
+  ).__BENOS_DEVTOOLS_HOOK__
+  for (const [name, value] of Object.entries(signals))
+    hook?.label?.(value, `router.${name}`, '@benosjs/router')
 }

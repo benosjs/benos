@@ -256,7 +256,9 @@ describe('the recorder', () => {
         text: 'value written 3 times in one flush',
       }),
     )
-    // A binding whose getter writes state: a write from a render effect.
+    // A binding whose getter writes state something reads: a write from a
+    // render effect.
+    trackedEffect(() => void echo())
     const host = document.createElement('div')
     document.body.append(host)
     cleanups.push(
@@ -287,7 +289,36 @@ describe('the recorder', () => {
     const summary = must(connection?.request<RecordingReport>('record.report'))
     expect(summary.repeatedWrites.length).toBeGreaterThan(0)
     expect(summary.renderWrites[0]?.node.name).toBe('echo')
+    expect(
+      summary.renderWrites.every((write) => write.node.name === 'echo'),
+    ).toBe(true)
     expect(summary.manyRuns[0]?.count).toBeGreaterThan(10)
+  })
+
+  it('does not warn when a render effect writes a signal nothing reads', () => {
+    connect()
+    const value = signal(0, { name: 'value' })
+    const host = document.createElement('div')
+    document.body.append(host)
+    cleanups.push(
+      render(
+        () =>
+          jsx('p', {
+            get title() {
+              // State the run creates and sets before anything reads it, as
+              // a query does when a component first observes an entry.
+              const fresh = signal(0, { name: 'fresh' })
+              fresh.set(value())
+              return String(value())
+            },
+          }),
+        host,
+      ),
+    )
+    value.set(1)
+    const details = lastFlush()
+    expect(details.writes.map((write) => write.node.name)).toContain('fresh')
+    expect(details.warnings).toEqual([])
   })
 
   it('counts runs and time per computation', () => {

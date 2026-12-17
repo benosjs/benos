@@ -1,6 +1,6 @@
 {
   "name": "@benosjs/devtools",
-  "version": "0.7.2",
+  "version": "0.8.1",
   "private": true,
   "description": "The development hook and in-page agent behind the Benos devtools extension. Not published.",
   "repository": {

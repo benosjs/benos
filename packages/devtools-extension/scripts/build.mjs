@@ -28,7 +28,7 @@ function manifest(browser) {
     name: 'Benos Devtools',
     version,
     description:
-      'Inspect Benos apps in development: the owner tree, signals, bindings, and live values.',
+      'Inspect Benos apps in development: owner tree, live signals and bindings, why the DOM updated, and router, query, and form state.',
     icons,
     action: {
       default_title: 'Benos Devtools',

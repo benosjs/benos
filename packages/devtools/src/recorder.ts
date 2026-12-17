@@ -60,6 +60,11 @@ interface Bucket {
   runs: RunRecord[]
 }
 
+/** Flushes with at most this many runs have every node described at once. */
+const EAGER_RUNS = 500
+/** In larger flushes, runs at least this long are described at once. */
+const EAGER_MS = 0.5
+
 const MICROTASK =
   typeof queueMicrotask === 'function'
     ? queueMicrotask
@@ -178,7 +183,10 @@ export class Recorder {
     }
     if (top) {
       record.by = top.id
-      if (top.render) record.byRender = true
+      // A render effect's write matters when something already reads the
+      // signal; a signal nothing reads yet (one the run just created, such
+      // as a query entry's state) cannot make finished work stale.
+      if (top.render && adapter.sinks(node).length > 0) record.byRender = true
     }
     if (this.recording.options.stacks) {
       const frames = parseStack(new Error().stack)
@@ -304,6 +312,13 @@ export class Recorder {
     flush.duration = Math.max(0, now - flush.start - overhead)
     if (flush.trigger.kind === 'unknown') flush.trigger = this.#triggerOf(flush)
     flush.warnings = warningsOf(flush, this.recording.nodes)
+    // Describe what this flush's questions will be about while the nodes are
+    // alive (a disposed row's effects may be collected before the report):
+    // its writes and its slower runs, and every run of a small flush.
+    for (const write of flush.writes) this.#describe(write.node)
+    const small = flush.runs.length <= EAGER_RUNS
+    for (const run of flush.runs)
+      if (small || run.duration >= EAGER_MS) this.#describe(run.node)
     // Warnings name their nodes; describe those now, while they are alive.
     for (const warning of flush.warnings) {
       if ('node' in warning) this.#describe(warning.node)
