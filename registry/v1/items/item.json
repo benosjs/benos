@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "item",
+  "type": "registry:component",
+  "title": "Item",
+  "description": "A flexible row with media, title, description, and actions, groupable into a list.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "item.tsx",
+      "target": "components/item.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createContext, getContext } from '@benosjs/core'\nimport { mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\n\nexport type ItemVariant = 'default' | 'outline' | 'muted'\nexport type ItemSize = 'sm' | 'md'\nexport type ItemMediaVariant = 'icon' | 'avatar' | 'image'\n\nconst InList = createContext(false)\nconst InListProvider = InList.Provider as unknown as (props: {\n  value: boolean\n  children?: Child\n}) => JSX.Element\n\nexport type ItemProps = Omit<\n  JSX.IntrinsicElements['div'],\n  'class' | 'ref' | 'children' | 'title' | 'role' | 'media' | 'description' | 'href' | 'size'\n> & {\n  id?: string\n  class?: string\n  variant?: ItemVariant\n  size?: ItemSize\n  /** Leading icon, avatar, or image. Decorative icons should be `aria-hidden`. */\n  media?: Child\n  mediaVariant?: ItemMediaVariant\n  title: Child\n  description?: Child\n  /** Trailing controls; they stay outside the link when `href` is set. */\n  actions?: Child\n  /** Turns the title into a link whose hit area covers the whole item. */\n  href?: string\n  /** Other content below the description. */\n  children?: Child\n  ref?: (element: HTMLDivElement) => void\n}\n\nexport function Item(props: ItemProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      variant: 'default' as ItemVariant,\n      size: 'md' as ItemSize,\n      mediaVariant: 'icon' as ItemMediaVariant,\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'variant',\n    'size',\n    'media',\n    'mediaVariant',\n    'title',\n    'description',\n    'actions',\n    'href',\n    'class',\n    'ref',\n    'children',\n  ] as const)\n  const inList = getContext(InList)\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n\n  return (\n    <div\n      {...native}\n      role={inList ? 'listitem' : undefined}\n      class={[\n        'benos-item',\n        'benos-item--' + local.variant,\n        'benos-item--' + local.size,\n        local.href === undefined ? undefined : 'benos-item--link',\n        local.class,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      ref={ref}\n    >\n      {local.media !== undefined && (\n        <div class={'benos-item__media benos-item__media--' + local.mediaVariant}>\n          {local.media}\n        </div>\n      )}\n      <div class=\"benos-item__content\">\n        <div class=\"benos-item__title\" dir=\"auto\">\n          {local.href === undefined ? (\n            local.title\n          ) : (\n            <a class=\"benos-item__link\" href={local.href}>\n              {local.title}\n            </a>\n          )}\n        </div>\n        {local.description !== undefined && (\n          <p class=\"benos-item__description\" dir=\"auto\">\n            {local.description}\n          </p>\n        )}\n        {local.children}\n      </div>\n      {local.actions !== undefined && <div class=\"benos-item__actions\">{local.actions}</div>}\n    </div>\n  )\n}\n\nexport type ItemGroupProps = Omit<JSX.IntrinsicElements['div'], 'class' | 'ref' | 'role'> & {\n  id?: string\n  class?: string\n  /** Draw separators between items. */\n  separated?: boolean\n  ref?: (element: HTMLDivElement) => void\n}\n\n/** A list of `Item`s: the wrapper is `role=\"list\"` and each item becomes a `listitem`. */\nexport function ItemGroup(props: ItemGroupProps): JSX.Element {\n  const merged = mergeProps({ separated: false }, props)\n  const [local, native] = splitProps(merged, ['separated', 'class', 'ref', 'children'] as const)\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n\n  return (\n    <div\n      {...native}\n      role=\"list\"\n      class={[\n        'benos-item-group',\n        local.separated ? 'benos-item-group--separated' : undefined,\n        local.class,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      ref={ref}\n    >\n      <InListProvider value={true}>{local.children}</InListProvider>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:51dd9096ae15ae755d31b7f696c4f3e54fe6f619a009c0d0e65a9d5cec125776"
+    },
+    {
+      "path": "item.css",
+      "target": "css/item.css",
+      "contentType": "text/css",
+      "content": ".benos-item {\n  align-items: center;\n  border: 1px solid transparent;\n  border-radius: var(--benos-radius-md, 0.5rem);\n  box-sizing: border-box;\n  color: var(--benos-color-text, #172033);\n  display: flex;\n  gap: var(--benos-space-3, 0.75rem);\n  line-height: var(--benos-line-height-body, 1.5);\n  padding: var(--benos-space-3, 0.75rem) var(--benos-space-4, 1rem);\n  position: relative;\n}\n\n.benos-item--sm {\n  gap: var(--benos-space-2, 0.5rem);\n  padding: var(--benos-space-2, 0.5rem) var(--benos-space-3, 0.75rem);\n}\n\n.benos-item--outline {\n  border-color: var(--benos-color-border, #d8deea);\n}\n\n.benos-item--muted {\n  background: color-mix(\n    in srgb,\n    var(--benos-color-text-muted, #566176) 8%,\n    var(--benos-color-surface, #fff)\n  );\n}\n\n.benos-item__media {\n  align-items: center;\n  display: inline-flex;\n  flex: none;\n  justify-content: center;\n}\n\n.benos-item__media--icon {\n  background: var(--benos-color-brand-soft, #e8eef9);\n  block-size: 2.25rem;\n  border-radius: var(--benos-radius-sm, 0.25rem);\n  color: var(--benos-color-brand, #12306b);\n  inline-size: 2.25rem;\n}\n\n.benos-item--sm .benos-item__media--icon {\n  block-size: 1.75rem;\n  inline-size: 1.75rem;\n}\n\n.benos-item__media--image {\n  block-size: 3rem;\n  border-radius: var(--benos-radius-sm, 0.25rem);\n  inline-size: 3rem;\n  overflow: hidden;\n}\n\n.benos-item__media--image img {\n  block-size: 100%;\n  inline-size: 100%;\n  object-fit: cover;\n}\n\n.benos-item__content {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 2px;\n  min-inline-size: 0;\n}\n\n.benos-item__title {\n  font-size: var(--benos-text-sm, 0.875rem);\n  font-weight: 600;\n}\n\n.benos-item__description {\n  color: var(--benos-color-text-muted, #566176);\n  font-size: var(--benos-text-sm, 0.875rem);\n  margin: 0;\n}\n\n.benos-item--sm .benos-item__description {\n  font-size: var(--benos-text-xs, 0.75rem);\n}\n\n.benos-item__actions {\n  align-items: center;\n  display: flex;\n  flex: none;\n  gap: var(--benos-space-2, 0.5rem);\n  position: relative;\n  z-index: 1;\n}\n\n.benos-item__link {\n  color: inherit;\n  text-decoration: none;\n}\n\n/* The link's hit area covers the whole item; actions sit above it. */\n.benos-item__link::after {\n  border-radius: inherit;\n  content: '';\n  inset: 0;\n  position: absolute;\n}\n\n.benos-item--link:hover {\n  background: color-mix(in srgb, var(--benos-color-brand, #12306b) 6%, transparent);\n}\n\n.benos-item--link:hover .benos-item__link {\n  text-decoration: underline;\n  text-underline-offset: 0.2em;\n}\n\n.benos-item--link:has(.benos-item__link:focus-visible) {\n  outline: 3px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-item__link:focus-visible {\n  outline: none;\n}\n\n.benos-item-group {\n  display: flex;\n  flex-direction: column;\n  gap: var(--benos-space-2, 0.5rem);\n}\n\n.benos-item-group--separated {\n  gap: 0;\n}\n\n.benos-item-group--separated > .benos-item + .benos-item {\n  border-block-start-color: var(--benos-color-border, #d8deea);\n  border-start-end-radius: 0;\n  border-start-start-radius: 0;\n}\n",
+      "checksum": "sha256:5e2d7e29631fb6252f334b9660a174ac91ddaf451cb5babec8c858ea9a65a46f"
+    }
+  ]
+}

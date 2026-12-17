@@ -1,0 +1,33 @@
+{
+  "name": "typography",
+  "title": "Typography",
+  "description": "Prose, Heading, and Text components that give long-form content a consistent type scale.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "typography.tsx",
+      "target": "components/typography.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/typography.tsx"
+    },
+    {
+      "path": "typography.css",
+      "target": "css/typography.css",
+      "contentType": "text/css",
+      "sourceFile": "css/typography.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

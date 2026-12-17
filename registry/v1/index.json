@@ -178,6 +178,44 @@
       "checksum": "sha256:518d5542df1084f14beca618dec0da76ef3c5acb0b1113fd7f415d91359094e5"
     },
     {
+      "name": "carousel",
+      "type": "registry:component",
+      "title": "Carousel",
+      "description": "A scroll-snapping slide viewer with previous and next buttons and a slide picker.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/carousel.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:ebfd44368c8f8925b57df3503519d532f5ca9244e12187bf9914633c725493c9"
+    },
+    {
+      "name": "chart",
+      "type": "registry:component",
+      "title": "Chart",
+      "description": "A dependency-free SVG bar, line, or area chart backed by an accessible data table.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/chart.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:a5969825e0a9205b8f60b49802f211cd1f34a5a19451e6fb24521a2e5317b121"
+    },
+    {
       "name": "checkbox",
       "type": "registry:component",
       "title": "Checkbox",
@@ -523,6 +561,25 @@
       "checksum": "sha256:294182ab166906a192a926aa0243fc01e0c9c7b328516f25685609e6c3cce7e0"
     },
     {
+      "name": "item",
+      "type": "registry:component",
+      "title": "Item",
+      "description": "A flexible row with media, title, description, and actions, groupable into a list.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/item.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:5237be0e8ddd7f13a482e1be2489d142f32a0e482bd634b3d447cd470b9605f1"
+    },
+    {
       "name": "kbd",
       "type": "registry:component",
       "title": "Kbd",
@@ -548,6 +605,25 @@
       "checksum": "sha256:4d33c7624c0a59eb103b9a393c56a61d7d2e0a468979eb206e3c32f58e563344"
     },
     {
+      "name": "menubar",
+      "type": "registry:component",
+      "title": "Menubar",
+      "description": "An application-style menu bar of drop-down command menus with full arrow-key navigation.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/menubar.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:db54b2d58b02cd05de6082a2b99e677e5eebddb20ca2630c4a4e699a444f5cba"
+    },
+    {
       "name": "native-select",
       "type": "registry:component",
       "title": "Native select",
@@ -565,6 +641,25 @@
       ],
       "registryDependencies": [],
       "checksum": "sha256:d31fb2889cad329b16dd9247ee24fd2b8666ea2bf620ef69a6fa894db9ac2a92"
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:component",
+      "title": "Navigation Menu",
+      "description": "Site navigation whose top-level buttons reveal panels of described links.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/navigation-menu.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:695eebd1e044691664fb2227dc8eeb269b34d8c4cfdf203601e37e0fb5d0625d"
     },
     {
       "name": "overlay-host",
@@ -2315,6 +2410,25 @@
       "checksum": "sha256:6cdda3a2924797b9a3c81ab4c64e7913cf34077a4a2ed6f33bbe4f7762cfeb57"
     },
     {
+      "name": "resizable",
+      "type": "registry:component",
+      "title": "Resizable",
+      "description": "Side-by-side or stacked panels split by keyboard- and pointer-draggable separators.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/resizable.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:f7cf55a147f8b4c55e5269f1f45075a6d863e939542c2fb37ef515e567bf84d6"
+    },
+    {
       "name": "scroll-area",
       "type": "registry:component",
       "title": "Scroll Area",
@@ -2383,6 +2497,25 @@
         "overlay-host"
       ],
       "checksum": "sha256:345a6e0e9ac8cdddfbc7601da48690b1c8d84746e2ff261905963962d5adae4d"
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:component",
+      "title": "Sidebar",
+      "description": "A collapsible side navigation landmark with grouped links that folds into an icon rail.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/sidebar.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:9570000207138fbdfcb78e5239d6206f3d77178d2be231f8ea75698e5c314742"
     },
     {
       "name": "skeleton",
@@ -2621,6 +2754,21 @@
         "button"
       ],
       "checksum": "sha256:1a5ac030c388b3d2041ca5c0dac59d859fc8337b59da227d78f180996c480a56"
+    },
+    {
+      "name": "typography",
+      "type": "registry:component",
+      "title": "Typography",
+      "description": "Prose, Heading, and Text components that give long-form content a consistent type scale.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/typography.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:864b23287f5a3148910f36abd5c9625a67e06e5d5f9b4dd7e591f89cc388f0ed"
     }
   ]
 }

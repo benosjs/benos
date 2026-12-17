@@ -1,0 +1,41 @@
+{
+  "name": "sidebar",
+  "title": "Sidebar",
+  "description": "A collapsible side navigation landmark with grouped links that folds into an icon rail.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "sidebar.tsx",
+      "target": "components/sidebar.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/sidebar.tsx"
+    },
+    {
+      "path": "sidebar.css",
+      "target": "css/sidebar.css",
+      "contentType": "text/css",
+      "sourceFile": "css/sidebar.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}
