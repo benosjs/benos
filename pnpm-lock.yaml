@@ -29,9 +29,15 @@ importers:
       '@benosjs/dom':
         specifier: workspace:*
         version: link:packages/dom
+      '@benosjs/forms':
+        specifier: workspace:*
+        version: link:packages/forms
       '@benosjs/primitives':
         specifier: workspace:*
         version: link:packages/primitives
+      '@benosjs/query':
+        specifier: workspace:*
+        version: link:packages/query
       '@benosjs/router':
         specifier: workspace:*
         version: link:packages/router

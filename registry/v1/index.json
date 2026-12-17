@@ -78,6 +78,40 @@
       "checksum": "sha256:b5b19cf47c3d8da6dd1cf063bf5ae05b9cb9c9e431d1fd4a51cc970e268d5e18"
     },
     {
+      "name": "auth-block",
+      "type": "registry:component",
+      "title": "Auth Block",
+      "description": "Sign-in and sign-up forms with @benosjs/forms validation, a focused error summary, and a forgot-password link.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/auth-block.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/forms",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/query",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "alert",
+        "button",
+        "card",
+        "checkbox",
+        "field",
+        "input"
+      ],
+      "checksum": "sha256:7e4bd3ba9294ee6cba33946d249c04e88f9e7f54fdc33404f1667acc15c6e32a"
+    },
+    {
       "name": "avatar",
       "type": "registry:component",
       "title": "Avatar",
@@ -235,6 +269,41 @@
       "checksum": "sha256:c975dec3519076b7d7272e1f3f54028551c92413014d6f806928df964ed29f32"
     },
     {
+      "name": "checkout-block",
+      "type": "registry:component",
+      "title": "Checkout Block",
+      "description": "An order summary with contact, shipping, and payment fields validated by @benosjs/forms; layout only, no payment integration.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/checkout-block.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/forms",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/query",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "alert",
+        "button",
+        "card",
+        "field",
+        "input",
+        "native-select",
+        "separator"
+      ],
+      "checksum": "sha256:2e52c2754a55f2ced5c328ed50b234b6b80653033757c33f1f87b2af853443bd"
+    },
+    {
       "name": "collapsible",
       "type": "registry:component",
       "title": "Collapsible",
@@ -334,6 +403,33 @@
       "checksum": "sha256:ec330f05329f629fe5e6710b22f644190af68c869a955a47ccd048f21b8d798f"
     },
     {
+      "name": "dashboard-block",
+      "type": "registry:component",
+      "title": "Dashboard Block",
+      "description": "An app shell with a sidebar, stat cards, a chart with its data table, and a recent-activity table.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/dashboard-block.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "chart",
+        "sidebar",
+        "table"
+      ],
+      "checksum": "sha256:f896260450f50384396e94a0611310dff24de54e1b32ad8929f874870882e1a1"
+    },
+    {
       "name": "data-grid",
       "type": "registry:component",
       "title": "Data grid",
@@ -351,6 +447,31 @@
       ],
       "registryDependencies": [],
       "checksum": "sha256:d2fe615c2d595d7f5243ef45c2adf52592e2ba53ca44ee08ed9a561f5fde6af2"
+    },
+    {
+      "name": "data-table-block",
+      "type": "registry:component",
+      "title": "Data Table Block",
+      "description": "A table with a filter, sortable columns, row selection, and pagination.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/data-table-block.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "checkbox",
+        "input",
+        "label",
+        "pagination",
+        "table"
+      ],
+      "checksum": "sha256:9bc17793950294e6d33ab3583a7369e23aa735e1df98431391ae5764ae1c0843"
     },
     {
       "name": "date-picker",
@@ -622,6 +743,31 @@
       "dependencies": [],
       "registryDependencies": [],
       "checksum": "sha256:4d33c7624c0a59eb103b9a393c56a61d7d2e0a468979eb206e3c32f58e563344"
+    },
+    {
+      "name": "marketing-block",
+      "type": "registry:component",
+      "title": "Marketing Block",
+      "description": "A landing page with a hero, feature grid, pricing cards, FAQ accordion, and footer.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/marketing-block.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "accordion",
+        "badge",
+        "button",
+        "card",
+        "separator"
+      ],
+      "checksum": "sha256:05c7459965f1348b3d27689d5a39f2959dc9c86f71aa332a537ee1179008edde"
     },
     {
       "name": "menubar",
@@ -2490,6 +2636,44 @@
       "dependencies": [],
       "registryDependencies": [],
       "checksum": "sha256:507468ce0fdcff336fdfe158883d8398b22c996921ad16face5eee3df4f354ef"
+    },
+    {
+      "name": "settings-block",
+      "type": "registry:component",
+      "title": "Settings Block",
+      "description": "A tabbed settings page: profile form, notification switches, and a danger zone confirmed in an alert dialog.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/settings-block.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/forms",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/query",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "alert",
+        "alert-dialog",
+        "button",
+        "card",
+        "field",
+        "input",
+        "separator",
+        "switch",
+        "tabs",
+        "textarea"
+      ],
+      "checksum": "sha256:316903645d2d866db5a9fc25963e814868ee69bf6bcbcc94034a87ba819c6581"
     },
     {
       "name": "sheet",
