@@ -1,0 +1,43 @@
+{
+  "name": "@benosjs/start-demo",
+  "version": "0.1.2",
+  "description": "A Benos Start app: file routes, loaders, actions, server functions, islands, and prerendering.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benosjs/benos.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "benos",
+    "benos-start",
+    "example"
+  ],
+  "homepage": "https://github.com/benosjs/benos#readme",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node dist/server/index.js",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@benosjs/core": "workspace:*",
+    "@benosjs/dom": "workspace:*",
+    "@benosjs/router": "workspace:*",
+    "@benosjs/start": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.19.0",
+    "typescript": "^5.9.3",
+    "vite": "8.3.5"
+  },
+  "bugs": {
+    "url": "https://github.com/benosjs/benos/issues"
+  }
+}

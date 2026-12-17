@@ -1,0 +1,30 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1d2330;
+  background: #f7f8fa;
+}
+body {
+  margin: 0;
+}
+header {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: #1d2330;
+}
+header a {
+  color: #fff;
+}
+header a[aria-current='page'] {
+  text-decoration: underline;
+}
+main {
+  padding: 1rem 2rem;
+  max-width: 48rem;
+}
+.error {
+  color: #b42318;
+}
+benos-island {
+  display: contents;
+}

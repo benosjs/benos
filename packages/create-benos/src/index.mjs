@@ -9,6 +9,7 @@ import * as prompts from '@clack/prompts'
 
 const packageRoot = dirname(fileURLToPath(import.meta.url))
 const templateRoot = resolve(packageRoot, '../template')
+const ssrTemplateRoot = resolve(packageRoot, '../template-ssr')
 const packageVersion = JSON.parse(
   readFileSync(resolve(packageRoot, '../package.json'), 'utf8'),
 ).version
@@ -79,6 +80,7 @@ function usage() {
 
 Options:
   --yes                  accept prompt defaults without prompting
+  --ssr                  create a Benos Start app (file routes, server rendering)
   --ui                   initialize Benos UI and add Button and Input
   --no-ui                skip Benos UI setup (default)
   --install              install dependencies
@@ -113,6 +115,7 @@ function parseArgs(args) {
   let start
   let registry
   let verbose = false
+  let ssr = false
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]
     if (arg === '--version' || arg === '-v') {
@@ -129,6 +132,10 @@ function parseArgs(args) {
     }
     if (arg === '--git') {
       git = true
+      continue
+    }
+    if (arg === '--ssr') {
+      ssr = true
       continue
     }
     if (arg === '--verbose') {
@@ -180,7 +187,11 @@ function parseArgs(args) {
     if (directory) throw new Error(`Unexpected argument: ${arg}`)
     directory = arg
   }
-  return { directory, yes, git, ui, install, start, registry, verbose }
+  if (ssr && ui)
+    throw new Error(
+      'Use --ssr without --ui for now; add Benos UI to a Benos Start app with `npx benos init` afterwards.',
+    )
+  return { directory, yes, git, ui, install, start, registry, verbose, ssr }
 }
 
 function hasTerminal() {
@@ -380,20 +391,22 @@ async function main() {
   const projectName = await chooseProjectName(options.directory, shouldPrompt)
   const packageName = await choosePackageName(projectName, shouldPrompt)
   const manager = packageManager()
-  const withUi = await chooseUi(options.ui, shouldPrompt)
+  const withUi = options.ssr ? false : await chooseUi(options.ui, shouldPrompt)
   const actions = await chooseInstallAndStart(options, manager, interactive)
   const directory = resolve(process.cwd(), projectName)
   await confirmOverwrite(directory, options.yes, shouldPrompt)
   console.log(`Scaffolding project in ${directory}...`)
   await mkdir(directory, { recursive: true })
-  await cp(templateRoot, directory, {
+  await cp(options.ssr ? ssrTemplateRoot : templateRoot, directory, {
     recursive: true,
     force: true,
     errorOnExist: false,
   })
   await replacePlaceholders(directory, manager, packageName)
   if (withUi) await writeUiStarter(directory)
-  console.log(`Created a Benos app in ${directory}`)
+  console.log(
+    `Created a ${options.ssr ? 'Benos Start' : 'Benos'} app in ${directory}`,
+  )
   console.log(`Detected package manager: ${manager}`)
   try {
     if (actions.install) {
