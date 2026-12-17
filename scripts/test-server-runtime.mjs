@@ -62,9 +62,9 @@ function app() {
 }
 
 const expected =
-  '<!--benos:0:1--><main>' +
+  '<!--benos:0:2--><main>' +
   '<label for="b0-0-1-0"><input id="b0-0-1-0"></label>' +
-  '<!--b--><!--i--><i>a</i><!--/i--><!--i--><i>b</i><!--/i--><!--/b-->' +
+  '<!--b--><i>a</i><i>b</i><!--/b-->' +
   '<!--b--><!----><!--/b-->' +
   '<!--b:1--><b><!--b-->Ada<!--/b--></b><!--/b--><!---->' +
   '</main><!--/benos:0-->' +
@@ -131,7 +131,7 @@ if (html !== expected || status !== 200) {
   if (chunks.length !== 3) problems.push(`${chunks.length} chunks`)
   if (
     chunks[0] !==
-    '<!--benos:0:1--><main><h1>Shell</h1><!--b:0:0-->loading<!--/b--><!----></main><!--/benos:0-->'
+    '<!--benos:0:2--><main><h1>Shell</h1><!--b:0:0-->loading<!--/b--><!----></main><!--/benos:0-->'
   )
     problems.push(`shell: ${chunks[0]}`)
   if (

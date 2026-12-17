@@ -56,6 +56,17 @@ The shell arrives when the loaders settle; the slow boundary costs nothing until
 
 **How the client waits.** Two mechanisms, both invisible to application code. A Suspense boundary whose fallback carries an ID stages nothing until its patch lands, so its content is claimed from the patched nodes. A resource with a codec and no snapshot, created while the document is still parsing and the root has not sent its end notice, holds instead of fetching, then seeds from the payload that arrives with the patch. The end notice, or the end of parsing without one (a dropped connection), releases both to the ordinary client path, which fetches once.
 
+## Server rendering speed (Phase 10, 2026-12-11)
+
+Phase 10 ([server-speed-plan.md](./server-speed-plan.md), checkpoints `sr-10a` and `sr-10e`) replaced the node tree with strings wherever the page is settled, and dropped the markers hydration does not need (protocol 2). `bench:ssr`, interleaved with every competitor, loaded machine (load 3.4–7):
+
+| Rows  | Benos 0.7.3 | Benos now | Fastest competitor  | Ratio now | HTML now (smallest) |
+| ----- | ----------- | --------- | ------------------- | --------- | ------------------- |
+| 1,000 | 3.96 ms     | 0.99 ms   | Svelte 5.59 0.23 ms | 4.3×      | 81,830 B (81,737)   |
+| 5,000 | 24.9 ms     | 4.93 ms   | Solid 1.9 0.84 ms   | 5.9×      | 411,411 B (411,318) |
+
+Benos is now ahead of React 19 (`renderToString` 1.23 / 4.75 ms) and behind Solid 2, Vue, Svelte, and hand-lowered Solid 1. The remaining time is per-row bookkeeping the runtime cannot drop on its own: the row's template descriptor and its array of getter closures, built by the app on every row; the `For` item owner; and the ordinals the hydration ids need. A compiler server output that emits string templates and direct reads removes all three; it shares its analysis with Phase 11's compiled components and is scheduled there.
+
 ## What is not there
 
 - Replay of events before hydration; the browser's defaults apply until the page is interactive.
