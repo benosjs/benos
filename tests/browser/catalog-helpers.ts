@@ -47,7 +47,28 @@ export async function renderFixture(
   )
 }
 
+/**
+ * Waits for finite running animations and transitions, such as button colours
+ * easing after a theme change, so axe measures the final colours. Endless
+ * animations (spinners, skeleton pulses) are skipped, and a cancelled
+ * animation counts as settled.
+ */
+export async function settleAnimations(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().endTime !== Infinity,
+        )
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  )
+}
+
 export async function expectNoAxeViolations(page: Page): Promise<void> {
+  await settleAnimations(page)
   const loaded = await page.evaluate(() => 'axe' in window)
   if (!loaded) await page.addScriptTag({ path: axePath })
   const violations = await page.evaluate(async () => {

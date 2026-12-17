@@ -22,6 +22,32 @@
       "checksum": "sha256:4562f7b36007353cb987ace50f7374e801d7024467332ea9597672bba37eeea4"
     },
     {
+      "name": "alert-dialog",
+      "type": "registry:component",
+      "title": "Alert Dialog",
+      "description": "A modal confirmation with Cancel and Action buttons that interrupts the user.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/alert-dialog.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/primitives",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@zag-js/dialog",
+          "version": "1.44.0"
+        }
+      ],
+      "registryDependencies": [
+        "button",
+        "overlay-host"
+      ],
+      "checksum": "sha256:27b32c614387cf355f39501900548484b18ecde204a164b2666898c6012738fe"
+    },
+    {
       "name": "alert",
       "type": "registry:component",
       "title": "Alert",
@@ -135,6 +161,56 @@
       "checksum": "sha256:c975dec3519076b7d7272e1f3f54028551c92413014d6f806928df964ed29f32"
     },
     {
+      "name": "collapsible",
+      "type": "registry:component",
+      "title": "Collapsible",
+      "description": "A disclosure button that shows and hides a content region.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/collapsible.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "checksum": "sha256:bf06b4fec449b6bd1e07adf02dc69304710291af04aaabc82a339efaf1b9af03"
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:component",
+      "title": "Context Menu",
+      "description": "A menu opened by right-click, long-press, Shift+F10 or the Menu key on an area.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/context-menu.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/primitives",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@zag-js/menu",
+          "version": "1.44.0"
+        }
+      ],
+      "registryDependencies": [
+        "overlay-host"
+      ],
+      "checksum": "sha256:ec330f05329f629fe5e6710b22f644190af68c869a955a47ccd048f21b8d798f"
+    },
+    {
       "name": "dialog",
       "type": "registry:component",
       "title": "Dialog",
@@ -163,6 +239,36 @@
         "button"
       ],
       "checksum": "sha256:f35e11347a363c09c44fdd28b26bd299431a1f3c2446ea25aa430403d7aae8ef"
+    },
+    {
+      "name": "drawer",
+      "type": "registry:component",
+      "title": "Drawer",
+      "description": "A modal bottom panel with a drag handle and a scrollable body.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/drawer.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/primitives",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@zag-js/dialog",
+          "version": "1.44.0"
+        }
+      ],
+      "registryDependencies": [
+        "button",
+        "overlay-host"
+      ],
+      "checksum": "sha256:a24408e45b9a36ec5a6008e5e186df699676b8ec751bb0976c0dcc16aea204ce"
     },
     {
       "name": "dropdown-menu",
@@ -208,6 +314,35 @@
       ],
       "registryDependencies": [],
       "checksum": "sha256:608d3832e16d09bdfd17a94410298960320432e6af35301bc2b04f1594cb90a8"
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:component",
+      "title": "Hover Card",
+      "description": "A preview card that opens on link hover or focus for sighted users.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/hover-card.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/primitives",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@zag-js/popover",
+          "version": "1.44.0"
+        }
+      ],
+      "registryDependencies": [
+        "overlay-host"
+      ],
+      "checksum": "sha256:6b8b6b60d393bad64670b3de8df5c70fcdb1ee14291438698d4ecfdfe4ace992"
     },
     {
       "name": "input",
@@ -2001,6 +2136,32 @@
       "dependencies": [],
       "registryDependencies": [],
       "checksum": "sha256:507468ce0fdcff336fdfe158883d8398b22c996921ad16face5eee3df4f354ef"
+    },
+    {
+      "name": "sheet",
+      "type": "registry:component",
+      "title": "Sheet",
+      "description": "A modal panel that slides in from a logical edge of the viewport.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/sheet.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/primitives",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@zag-js/dialog",
+          "version": "1.44.0"
+        }
+      ],
+      "registryDependencies": [
+        "button",
+        "overlay-host"
+      ],
+      "checksum": "sha256:345a6e0e9ac8cdddfbc7601da48690b1c8d84746e2ff261905963962d5adae4d"
     },
     {
       "name": "skeleton",

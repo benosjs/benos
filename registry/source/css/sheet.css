@@ -1,0 +1,187 @@
+@import './button.css';
+
+.benos-sheet__positioner {
+  inset: 0;
+  position: fixed;
+  z-index: var(--benos-z-dialog, 30);
+}
+
+.benos-sheet__positioner[hidden],
+.benos-sheet__positioner[data-state='closed'] {
+  display: none;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.benos-sheet__backdrop {
+  animation: benos-sheet-fade var(--benos-motion-normal, 180ms) var(--benos-ease-standard, ease-out);
+  background: rgb(8 16 32 / 58%);
+  inset: 0;
+  position: fixed;
+}
+
+.benos-sheet__content {
+  background: var(--benos-color-surface-raised, #fff);
+  border-color: var(--benos-color-border, #d8deea);
+  border-style: solid;
+  border-width: 0;
+  box-shadow: var(--benos-shadow-overlay, 0 18px 48px rgb(8 16 32 / 24%));
+  box-sizing: border-box;
+  color: var(--benos-color-text, #172033);
+  display: flex;
+  flex-direction: column;
+  gap: var(--benos-space-4, 1rem);
+  overflow: auto;
+  padding: var(--benos-space-5, 1.5rem);
+  position: fixed;
+}
+
+.benos-sheet__content--start,
+.benos-sheet__content--end {
+  block-size: 100dvh;
+  inline-size: min(24rem, calc(100vw - 3rem));
+  inset-block: 0;
+}
+
+.benos-sheet__content--start {
+  animation: benos-sheet-from-left var(--benos-motion-normal, 180ms)
+    var(--benos-ease-standard, ease-out);
+  border-inline-end-width: 1px;
+  inset-inline-start: 0;
+}
+
+.benos-sheet__content--end {
+  animation: benos-sheet-from-right var(--benos-motion-normal, 180ms)
+    var(--benos-ease-standard, ease-out);
+  border-inline-start-width: 1px;
+  inset-inline-end: 0;
+}
+
+.benos-sheet__content--start:dir(rtl) {
+  animation-name: benos-sheet-from-right;
+}
+
+.benos-sheet__content--end:dir(rtl) {
+  animation-name: benos-sheet-from-left;
+}
+
+.benos-sheet__content--top,
+.benos-sheet__content--bottom {
+  inline-size: 100vw;
+  inset-inline: 0;
+  max-block-size: 85dvh;
+}
+
+.benos-sheet__content--top {
+  animation: benos-sheet-from-top var(--benos-motion-normal, 180ms)
+    var(--benos-ease-standard, ease-out);
+  border-block-end-width: 1px;
+  inset-block-start: 0;
+}
+
+.benos-sheet__content--bottom {
+  animation: benos-sheet-from-bottom var(--benos-motion-normal, 180ms)
+    var(--benos-ease-standard, ease-out);
+  border-block-start-width: 1px;
+  inset-block-end: 0;
+}
+
+.benos-sheet__header {
+  padding-inline-end: var(--benos-space-6, 2rem);
+}
+
+.benos-sheet__title {
+  font-size: var(--benos-text-lg, 1.125rem);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.benos-sheet__description {
+  color: var(--benos-color-text-muted, #566176);
+  font-size: var(--benos-text-sm, 0.875rem);
+  margin: var(--benos-space-2, 0.5rem) 0 0;
+}
+
+.benos-sheet__body {
+  flex: 1 1 auto;
+  font-size: var(--benos-text-sm, 0.875rem);
+  line-height: var(--benos-line-height-body, 1.5);
+}
+
+.benos-sheet__close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--benos-radius-sm, 0.25rem);
+  color: var(--benos-color-text-muted, #566176);
+  cursor: pointer;
+  display: inline-flex;
+  inline-size: 2rem;
+  block-size: 2rem;
+  inset-block-start: var(--benos-space-3, 0.75rem);
+  inset-inline-end: var(--benos-space-3, 0.75rem);
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+}
+
+.benos-sheet__close:hover {
+  background: color-mix(in srgb, var(--benos-color-text, #172033) 8%, transparent);
+  color: var(--benos-color-text, #172033);
+}
+
+.benos-sheet__close:focus-visible {
+  outline: 3px solid var(--benos-color-focus, #2459b2);
+  outline-offset: 2px;
+}
+
+.benos-sheet__close-icon {
+  block-size: 1rem;
+  fill: none;
+  inline-size: 1rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+@keyframes benos-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes benos-sheet-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes benos-sheet-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes benos-sheet-from-top {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes benos-sheet-from-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-sheet__backdrop,
+  .benos-sheet__content {
+    animation: none;
+  }
+
+  .benos-sheet__content--start:dir(rtl),
+  .benos-sheet__content--end:dir(rtl) {
+    animation: none;
+  }
+}

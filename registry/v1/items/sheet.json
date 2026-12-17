@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "sheet",
+  "type": "registry:component",
+  "title": "Sheet",
+  "description": "A modal panel that slides in from a logical edge of the viewport.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@zag-js/dialog",
+      "version": "1.44.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "button",
+    "overlay-host"
+  ],
+  "files": [
+    {
+      "path": "sheet.tsx",
+      "target": "components/sheet.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createDialog } from '@benosjs/primitives/dialog'\nimport { mergeProps, Portal, Show, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\nimport type { DialogOptions } from '@benosjs/primitives/dialog'\nimport { createOverlayHost } from './overlay-host.js'\nimport type { ButtonProps, ButtonVariant } from './button.js'\n\n/** Logical side: `start` is the left edge in LTR and the right edge in RTL. */\nexport type SheetSide = 'start' | 'end' | 'top' | 'bottom'\n\nexport type SheetTriggerRenderProps = Omit<ButtonProps, 'children' | 'variant' | 'size'>\nexport type SheetTrigger = Child | ((props: SheetTriggerRenderProps) => JSX.Element)\n\nexport type SheetProps = Pick<\n  DialogOptions,\n  'open' | 'defaultOpen' | 'closeOnEscape' | 'closeOnInteractOutside' | 'dir' | 'onOpenChange'\n> & {\n  id?: string\n  class?: string\n  side?: SheetSide\n  title: Child\n  description?: Child\n  trigger: SheetTrigger\n  triggerVariant?: ButtonVariant\n  triggerSize?: 'sm' | 'md' | 'lg'\n  triggerClass?: string\n  /** Accessible name of the icon close button. */\n  closeLabel?: string\n  children: Child\n  ref?: (element: HTMLDivElement) => void\n}\n\n/** A modal dialog panel that slides in from one edge of the viewport. */\nexport function Sheet(props: SheetProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      side: 'end' as SheetSide,\n      closeOnEscape: true,\n      closeOnInteractOutside: true,\n      closeLabel: 'Close',\n      triggerVariant: 'secondary' as ButtonVariant,\n      triggerSize: 'md' as const,\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'side',\n    'title',\n    'description',\n    'trigger',\n    'triggerVariant',\n    'triggerSize',\n    'triggerClass',\n    'closeLabel',\n    'children',\n    'open',\n    'defaultOpen',\n    'closeOnEscape',\n    'closeOnInteractOutside',\n    'dir',\n    'onOpenChange',\n  ] as const)\n  let rootElement: HTMLDivElement | undefined\n  const target = createOverlayHost(\n    () => rootElement,\n    () => local.dir,\n  )\n  const machine = createDialog(\n    () => ({\n      ...(local.id === undefined ? {} : { id: local.id }),\n      ...(local.open === undefined ? {} : { open: local.open }),\n      ...(local.defaultOpen === undefined ? {} : { defaultOpen: local.defaultOpen }),\n      modal: true,\n      trapFocus: true,\n      preventScroll: true,\n      restoreFocus: true,\n      closeOnEscape: local.closeOnEscape,\n      closeOnInteractOutside: local.closeOnInteractOutside,\n      ...(local.dir === undefined ? {} : { dir: local.dir }),\n      ...(local.onOpenChange === undefined ? {} : { onOpenChange: local.onOpenChange }),\n    }),\n    () => rootElement,\n  )\n  const api = machine.api\n  const machineTriggerProps = api().getTriggerProps()\n  const machineTriggerRef = machineTriggerProps.ref as\n    ((element: HTMLButtonElement) => void) | undefined\n  const triggerProps = {\n    ...machineTriggerProps,\n    type: 'button',\n    tabIndex: 0,\n    dir: 'auto',\n    ref: (element: HTMLButtonElement) => machineTriggerRef?.(element),\n  } as SheetTriggerRenderProps\n  const trigger =\n    typeof local.trigger === 'function' ? (\n      local.trigger(triggerProps)\n    ) : (\n      <button\n        {...triggerProps}\n        class={[\n          'benos-button',\n          'benos-button--' + local.triggerVariant,\n          'benos-button--' + local.triggerSize,\n          local.triggerClass,\n        ]\n          .filter(Boolean)\n          .join(' ')}\n      >\n        {local.trigger}\n      </button>\n    )\n  const ref = (element: HTMLDivElement) => {\n    rootElement = element\n    local.ref?.(element)\n  }\n\n  return (\n    <div\n      {...native}\n      id={local.id}\n      class={['benos-sheet', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      {trigger}\n      <Show when={api().open}>\n        <Portal mount={target()}>\n          <div class=\"benos-sheet__positioner\" {...api().getPositionerProps()}>\n            <div class=\"benos-sheet__backdrop\" {...api().getBackdropProps()} />\n            <section\n              class={'benos-sheet__content benos-sheet__content--' + local.side}\n              data-side={local.side}\n              {...api().getContentProps()}\n            >\n              <header class=\"benos-sheet__header\">\n                <h2 class=\"benos-sheet__title\" {...api().getTitleProps()} dir=\"auto\">\n                  {local.title}\n                </h2>\n                {local.description !== undefined && (\n                  <p class=\"benos-sheet__description\" {...api().getDescriptionProps()} dir=\"auto\">\n                    {local.description}\n                  </p>\n                )}\n              </header>\n              <div class=\"benos-sheet__body\" dir=\"auto\">\n                {local.children}\n              </div>\n              <button\n                class=\"benos-sheet__close\"\n                type=\"button\"\n                tabIndex={0}\n                {...api().getCloseTriggerProps()}\n                aria-label={local.closeLabel}\n              >\n                <svg class=\"benos-sheet__close-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">\n                  <line x1=\"4\" y1=\"4\" x2=\"12\" y2=\"12\" />\n                  <line x1=\"12\" y1=\"4\" x2=\"4\" y2=\"12\" />\n                </svg>\n              </button>\n            </section>\n          </div>\n        </Portal>\n      </Show>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:eb25226018779d8b53a458ca6d9a68ae7e2f1830ef9dc444f3ce4d4c469cf2fd"
+    },
+    {
+      "path": "sheet.css",
+      "target": "css/sheet.css",
+      "contentType": "text/css",
+      "content": "@import './button.css';\n\n.benos-sheet__positioner {\n  inset: 0;\n  position: fixed;\n  z-index: var(--benos-z-dialog, 30);\n}\n\n.benos-sheet__positioner[hidden],\n.benos-sheet__positioner[data-state='closed'] {\n  display: none;\n  pointer-events: none;\n  visibility: hidden;\n}\n\n.benos-sheet__backdrop {\n  animation: benos-sheet-fade var(--benos-motion-normal, 180ms) var(--benos-ease-standard, ease-out);\n  background: rgb(8 16 32 / 58%);\n  inset: 0;\n  position: fixed;\n}\n\n.benos-sheet__content {\n  background: var(--benos-color-surface-raised, #fff);\n  border-color: var(--benos-color-border, #d8deea);\n  border-style: solid;\n  border-width: 0;\n  box-shadow: var(--benos-shadow-overlay, 0 18px 48px rgb(8 16 32 / 24%));\n  box-sizing: border-box;\n  color: var(--benos-color-text, #172033);\n  display: flex;\n  flex-direction: column;\n  gap: var(--benos-space-4, 1rem);\n  overflow: auto;\n  padding: var(--benos-space-5, 1.5rem);\n  position: fixed;\n}\n\n.benos-sheet__content--start,\n.benos-sheet__content--end {\n  block-size: 100dvh;\n  inline-size: min(24rem, calc(100vw - 3rem));\n  inset-block: 0;\n}\n\n.benos-sheet__content--start {\n  animation: benos-sheet-from-left var(--benos-motion-normal, 180ms)\n    var(--benos-ease-standard, ease-out);\n  border-inline-end-width: 1px;\n  inset-inline-start: 0;\n}\n\n.benos-sheet__content--end {\n  animation: benos-sheet-from-right var(--benos-motion-normal, 180ms)\n    var(--benos-ease-standard, ease-out);\n  border-inline-start-width: 1px;\n  inset-inline-end: 0;\n}\n\n.benos-sheet__content--start:dir(rtl) {\n  animation-name: benos-sheet-from-right;\n}\n\n.benos-sheet__content--end:dir(rtl) {\n  animation-name: benos-sheet-from-left;\n}\n\n.benos-sheet__content--top,\n.benos-sheet__content--bottom {\n  inline-size: 100vw;\n  inset-inline: 0;\n  max-block-size: 85dvh;\n}\n\n.benos-sheet__content--top {\n  animation: benos-sheet-from-top var(--benos-motion-normal, 180ms)\n    var(--benos-ease-standard, ease-out);\n  border-block-end-width: 1px;\n  inset-block-start: 0;\n}\n\n.benos-sheet__content--bottom {\n  animation: benos-sheet-from-bottom var(--benos-motion-normal, 180ms)\n    var(--benos-ease-standard, ease-out);\n  border-block-start-width: 1px;\n  inset-block-end: 0;\n}\n\n.benos-sheet__header {\n  padding-inline-end: var(--benos-space-6, 2rem);\n}\n\n.benos-sheet__title {\n  font-size: var(--benos-text-lg, 1.125rem);\n  line-height: 1.25;\n  margin: 0;\n}\n\n.benos-sheet__description {\n  color: var(--benos-color-text-muted, #566176);\n  font-size: var(--benos-text-sm, 0.875rem);\n  margin: var(--benos-space-2, 0.5rem) 0 0;\n}\n\n.benos-sheet__body {\n  flex: 1 1 auto;\n  font-size: var(--benos-text-sm, 0.875rem);\n  line-height: var(--benos-line-height-body, 1.5);\n}\n\n.benos-sheet__close {\n  align-items: center;\n  background: transparent;\n  border: 0;\n  border-radius: var(--benos-radius-sm, 0.25rem);\n  color: var(--benos-color-text-muted, #566176);\n  cursor: pointer;\n  display: inline-flex;\n  inline-size: 2rem;\n  block-size: 2rem;\n  inset-block-start: var(--benos-space-3, 0.75rem);\n  inset-inline-end: var(--benos-space-3, 0.75rem);\n  justify-content: center;\n  padding: 0;\n  position: absolute;\n}\n\n.benos-sheet__close:hover {\n  background: color-mix(in srgb, var(--benos-color-text, #172033) 8%, transparent);\n  color: var(--benos-color-text, #172033);\n}\n\n.benos-sheet__close:focus-visible {\n  outline: 3px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-sheet__close-icon {\n  block-size: 1rem;\n  fill: none;\n  inline-size: 1rem;\n  stroke: currentColor;\n  stroke-linecap: round;\n  stroke-width: 2;\n}\n\n@keyframes benos-sheet-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes benos-sheet-from-left {\n  from {\n    transform: translateX(-100%);\n  }\n}\n\n@keyframes benos-sheet-from-right {\n  from {\n    transform: translateX(100%);\n  }\n}\n\n@keyframes benos-sheet-from-top {\n  from {\n    transform: translateY(-100%);\n  }\n}\n\n@keyframes benos-sheet-from-bottom {\n  from {\n    transform: translateY(100%);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-sheet__backdrop,\n  .benos-sheet__content {\n    animation: none;\n  }\n\n  .benos-sheet__content--start:dir(rtl),\n  .benos-sheet__content--end:dir(rtl) {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:9554495c17c351b9aed2ec8bee5671f2d998059d70d24c008f3f442d092c275b"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "hover-card",
+  "type": "registry:component",
+  "title": "Hover Card",
+  "description": "A preview card that opens on link hover or focus for sighted users.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@zag-js/popover",
+      "version": "1.44.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "overlay-host"
+  ],
+  "files": [
+    {
+      "path": "hover-card.tsx",
+      "target": "components/hover-card.tsx",
+      "contentType": "text/tsx",
+      "content": "import { onCleanup, signal, untrack } from '@benosjs/core'\nimport { createPopover } from '@benosjs/primitives/popover'\nimport { mergeProps, Portal, Show, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\nimport type { PopoverOptions } from '@benosjs/primitives/popover'\nimport { createOverlayHost } from './overlay-host.js'\n\nexport interface HoverCardOpenChangeDetails {\n  open: boolean\n}\n\nexport type HoverCardProps = Pick<PopoverOptions, 'positioning' | 'dir'> & {\n  id?: string\n  class?: string\n  /** Destination of the trigger link. */\n  href: string\n  /** Link text. */\n  trigger: Child\n  triggerClass?: string\n  /** Milliseconds of hover or focus before the card opens. */\n  openDelay?: number\n  /** Milliseconds after pointer and focus leave before the card closes. */\n  closeDelay?: number\n  open?: boolean\n  defaultOpen?: boolean\n  onOpenChange?: (details: HoverCardOpenChangeDetails) => void\n  children: Child\n  ref?: (element: HTMLSpanElement) => void\n}\n\n/**\n * A preview card for sighted pointer and keyboard users. It opens on hover or\n * focus of a link, never takes focus, and closes on Escape. The card is\n * supplemental: the link destination must offer the same information.\n */\nexport function HoverCard(props: HoverCardProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      openDelay: 600,\n      closeDelay: 300,\n      positioning: {\n        placement: 'bottom-start',\n        strategy: 'fixed',\n        gutter: 8,\n        flip: true,\n        overflowPadding: 8,\n        fitViewport: true,\n      },\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'href',\n    'trigger',\n    'triggerClass',\n    'openDelay',\n    'closeDelay',\n    'open',\n    'defaultOpen',\n    'onOpenChange',\n    'positioning',\n    'dir',\n    'children',\n  ] as const)\n  let rootElement: HTMLSpanElement | undefined\n  let triggerElement: HTMLAnchorElement | undefined\n  const target = createOverlayHost(\n    () => rootElement,\n    () => local.dir,\n  )\n  const uncontrolled = signal(untrack(() => local.defaultOpen) ?? false)\n  const isOpen = () => local.open ?? uncontrolled()\n  let openTimer: ReturnType<typeof setTimeout> | undefined\n  let closeTimer: ReturnType<typeof setTimeout> | undefined\n  const clearTimers = () => {\n    clearTimeout(openTimer)\n    clearTimeout(closeTimer)\n  }\n  // Pointer and focus presence over the trigger and the card.\n  let pointerOnTrigger = false\n  let pointerOnContent = false\n  let focusInside = false\n  const setOpen = (next: boolean) => {\n    clearTimers()\n    if (!next) pointerOnContent = false\n    if (next === untrack(isOpen)) return\n    if (local.open === undefined) uncontrolled.set(next)\n    local.onOpenChange?.({ open: next })\n  }\n  const machine = createPopover(\n    () => ({\n      ...(local.id === undefined ? {} : { id: local.id }),\n      open: isOpen(),\n      modal: false,\n      autoFocus: false,\n      portalled: true,\n      closeOnEscape: true,\n      closeOnInteractOutside: true,\n      positioning: { ...merged.positioning, ...local.positioning },\n      ...(local.dir === undefined ? {} : { dir: local.dir }),\n      onFocusOutside(event) {\n        const focusTarget = event.detail.originalEvent.target\n        if (focusTarget instanceof Node && triggerElement?.contains(focusTarget))\n          event.preventDefault()\n      },\n      onOpenChange(details) {\n        if (!details.open) setOpen(false)\n      },\n    }),\n    () => rootElement,\n  )\n  const api = machine.api\n\n  const sync = () => {\n    clearTimers()\n    if (pointerOnTrigger || pointerOnContent || focusInside) {\n      if (!untrack(isOpen)) openTimer = setTimeout(() => setOpen(true), local.openDelay)\n    } else if (untrack(isOpen)) {\n      closeTimer = setTimeout(() => setOpen(false), local.closeDelay)\n    }\n  }\n  const isTouch = (event: PointerEvent) => event.pointerType === 'touch'\n  onCleanup(clearTimers)\n\n  const ref = (element: HTMLSpanElement) => {\n    rootElement = element\n    local.ref?.(element)\n  }\n\n  return (\n    <span\n      {...native}\n      id={local.id}\n      class={['benos-hover-card', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      <span class=\"benos-hover-card__anchor\" {...api().getAnchorProps()}>\n        <a\n          class={['benos-hover-card__trigger', local.triggerClass].filter(Boolean).join(' ')}\n          href={local.href}\n          dir=\"auto\"\n          data-state={isOpen() ? 'open' : 'closed'}\n          ref={(element) => {\n            triggerElement = element\n          }}\n          onPointerenter={(event) => {\n            if (isTouch(event)) return\n            pointerOnTrigger = true\n            sync()\n          }}\n          onPointerleave={(event) => {\n            if (isTouch(event)) return\n            pointerOnTrigger = false\n            sync()\n          }}\n          onFocusin={() => {\n            focusInside = true\n            sync()\n          }}\n          onFocusout={() => {\n            focusInside = false\n            sync()\n          }}\n        >\n          {local.trigger}\n        </a>\n      </span>\n      <Show when={api().open}>\n        <Portal mount={target()}>\n          <div class=\"benos-hover-card__positioner\" {...api().getPositionerProps()}>\n            <div\n              class=\"benos-hover-card__content\"\n              id={api().getContentProps().id}\n              data-state=\"open\"\n              data-side={api().getContentProps()['data-side']}\n              dir=\"auto\"\n              onPointerenter={(event) => {\n                if (isTouch(event)) return\n                pointerOnContent = true\n                sync()\n              }}\n              onPointerleave={(event) => {\n                if (isTouch(event)) return\n                pointerOnContent = false\n                sync()\n              }}\n              onFocusin={() => {\n                focusInside = true\n                sync()\n              }}\n              onFocusout={() => {\n                focusInside = false\n                sync()\n              }}\n            >\n              {local.children}\n            </div>\n          </div>\n        </Portal>\n      </Show>\n    </span>\n  )\n}\n",
+      "checksum": "sha256:860819ba07307b4d380fea4ac2a6e1f933c6ffc52d3678ef45a9eba3e531c67d"
+    },
+    {
+      "path": "hover-card.css",
+      "target": "css/hover-card.css",
+      "contentType": "text/css",
+      "content": ".benos-hover-card__trigger {\n  color: var(--benos-color-brand, #12306b);\n  font-weight: 600;\n  text-decoration: underline;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 0.2em;\n}\n\n.benos-hover-card__trigger:hover {\n  text-decoration-thickness: 2px;\n}\n\n.benos-hover-card__trigger:focus-visible {\n  border-radius: var(--benos-radius-sm, 0.25rem);\n  outline: 3px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-hover-card__positioner {\n  max-block-size: calc(100dvh - 1rem);\n  max-inline-size: calc(100vw - 1rem);\n  z-index: var(--benos-z-popover, 20);\n}\n\n.benos-hover-card__positioner[hidden],\n.benos-hover-card__positioner[data-state='closed'] {\n  display: none;\n  pointer-events: none;\n  visibility: hidden;\n}\n\n.benos-hover-card__content {\n  animation: benos-hover-card-enter var(--benos-motion-fast, 120ms)\n    var(--benos-ease-standard, ease-out);\n  background: var(--benos-color-surface-raised, #fff);\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  box-shadow: var(--benos-shadow-overlay, 0 18px 48px rgb(8 16 32 / 24%));\n  color: var(--benos-color-text, #172033);\n  font-size: var(--benos-text-sm, 0.875rem);\n  inline-size: min(20rem, calc(100vw - 1rem));\n  line-height: var(--benos-line-height-body, 1.5);\n  max-block-size: calc(100dvh - 2rem);\n  overflow: auto;\n  padding: var(--benos-space-4, 1rem);\n}\n\n@keyframes benos-hover-card-enter {\n  from {\n    opacity: 0;\n    transform: translateY(-0.25rem);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-hover-card__content {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:ff46a79d71b17a0a0f8004c0ae50820963ee87ddfdffbd802d0a315ebc475a9f"
+    }
+  ]
+}

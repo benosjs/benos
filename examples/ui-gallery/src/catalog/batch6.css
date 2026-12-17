@@ -1,1 +1,28 @@
-/* Batch 6 component styles. */
+@import '../../../../registry/source/css/alert-dialog.css';
+@import '../../../../registry/source/css/collapsible.css';
+@import '../../../../registry/source/css/context-menu.css';
+@import '../../../../registry/source/css/drawer.css';
+@import '../../../../registry/source/css/hover-card.css';
+@import '../../../../registry/source/css/sheet.css';
+
+.catalog6-list {
+  display: grid;
+  gap: var(--benos-space-2);
+  margin: 0;
+  padding-inline-start: var(--benos-space-4);
+}
+
+.catalog6-field {
+  display: grid;
+  gap: var(--benos-space-1);
+}
+
+.catalog6-card-title {
+  font-weight: 600;
+  margin: 0;
+}
+
+.catalog6-card-text {
+  color: var(--benos-color-text-muted);
+  margin: var(--benos-space-1) 0 0;
+}
