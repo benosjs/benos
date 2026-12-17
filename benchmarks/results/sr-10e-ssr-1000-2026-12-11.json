@@ -1,0 +1,118 @@
+{
+  "protocol": "server render of the bench:ssr page (renderToString, or Svelte's render; React also through renderToPipeableStream), 1000 rows, 2 warmups, 7 interleaved rounds with rotated order",
+  "node": "v26.10.0",
+  "platform": "darwin arm64",
+  "versions": {
+    "benos": "0.8.1",
+    "solid-js (Solid 2)": "2.0.4",
+    "@solidjs/web": "2.0.4",
+    "solid-js (Solid 1)": "1.9.20",
+    "svelte": "5.59.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "vue": "3.5.46",
+    "@vitejs/plugin-vue": "6.0.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.0"
+  },
+  "nodeEnv": "production",
+  "variants": {
+    "benos": "Benos renderToString (compiled, hydration markers)",
+    "solid2": "Solid 2 renderToString (compiled by @solidjs/vite-plugin, hydration keys)",
+    "solid1": "Solid 1 renderToString (hand-lowered babel-preset-solid ssr output, no hydration keys)",
+    "svelte": "Svelte 5 render from svelte/server (compiled by @sveltejs/vite-plugin-svelte for the server, hydration comments)",
+    "vue": "Vue 3 renderToString of createSSRApp (SFC compiled by @vitejs/plugin-vue in SSR mode, fragment comments)",
+    "react": "React 19 renderToString (JSX automatic runtime, text separator comments)",
+    "react-stream": "React 19 renderToPipeableStream, piped after onAllReady and collected to a string"
+  },
+  "loadAverage": {
+    "start": [3.46, 6.04, 7.06],
+    "end": [3.46, 6.04, 7.06]
+  },
+  "summary": {
+    "benos": {
+      "medianMs": 0.9922090000000026,
+      "minMs": 0.8972080000003189,
+      "maxMs": 1.3666250000001128,
+      "samplesMs": [
+        0.977292000000034, 1.2407499999999345, 1.3666250000001128,
+        0.9479169999999613, 0.8972080000003189, 0.9939580000000205,
+        0.9922090000000026
+      ],
+      "htmlBytes": 81830,
+      "htmlComments": 10
+    },
+    "solid2": {
+      "medianMs": 0.6021670000000086,
+      "minMs": 0.47100000000000364,
+      "maxMs": 2.099499999999807,
+      "samplesMs": [
+        0.6021670000000086, 0.7294999999999163, 2.099499999999807,
+        0.5040829999998095, 0.47100000000000364, 0.511417000000165,
+        0.9103339999996933
+      ],
+      "htmlBytes": 91710,
+      "htmlComments": 4
+    },
+    "solid1": {
+      "medianMs": 0.2628330000002279,
+      "minMs": 0.19366700000000492,
+      "maxMs": 1.6451250000000073,
+      "samplesMs": [
+        0.27187499999990905, 0.2628330000002279, 0.2161670000000413,
+        0.19366700000000492, 0.20645899999999529, 1.6451250000000073,
+        0.3219579999999951
+      ],
+      "htmlBytes": 81737,
+      "htmlComments": 0
+    },
+    "svelte": {
+      "medianMs": 0.2314160000000811,
+      "minMs": 0.198334000000159,
+      "maxMs": 0.4113340000003518,
+      "samplesMs": [
+        0.31712500000003274, 0.2314160000000811, 0.22429200000033234,
+        0.20145800000000236, 0.198334000000159, 0.4113340000003518,
+        0.2548750000000837
+      ],
+      "htmlBytes": 81792,
+      "htmlComments": 6
+    },
+    "vue": {
+      "medianMs": 0.31691700000010314,
+      "minMs": 0.2535000000002583,
+      "maxMs": 0.9398750000000291,
+      "samplesMs": [
+        0.3316660000000411, 0.30529100000012477, 0.31691700000010314,
+        0.2664169999998194, 0.2535000000002583, 0.9398750000000291,
+        0.33504199999970297
+      ],
+      "htmlBytes": 81753,
+      "htmlComments": 2
+    },
+    "react": {
+      "medianMs": 1.2341670000000704,
+      "minMs": 0.9179169999997612,
+      "maxMs": 2.5970420000003287,
+      "samplesMs": [
+        2.5970420000003287, 1.2341670000000704, 1.2779160000000047,
+        0.9179169999997612, 0.9574579999998605, 1.9950420000000122,
+        0.9554160000002412
+      ],
+      "htmlBytes": 81754,
+      "htmlComments": 2
+    },
+    "react-stream": {
+      "medianMs": 2.1319579999999405,
+      "minMs": 1.7177919999999176,
+      "maxMs": 4.753375000000233,
+      "samplesMs": [
+        2.103791999999885, 2.1909169999998994, 2.1319579999999405,
+        1.7177919999999176, 1.726415999999972, 4.753375000000233,
+        2.3597920000001977
+      ],
+      "htmlBytes": 81754,
+      "htmlComments": 2
+    }
+  }
+}
