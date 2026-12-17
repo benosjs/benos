@@ -224,6 +224,18 @@ Server rendering is Benos's largest gap: `renderToString` is 17–23× slower th
 - **SR-10d:** eager serialization while streaming.
 - **SR-10e:** verification and a pull request.
 
+## Phase 16 — Interop and migration — complete, in review
+
+**Outcome (2026-12-17, [IO-16e](./checkpoints/io-16e.md)):** `@benosjs/react` runs React components inside Benos and Benos components inside React, with props, children, events and context bridged; `@benosjs/elements` publishes any Benos component as a custom element; `@benosjs/codemod` converts React and Solid components; migration guides cover React, Vue and Svelte. The codemod target, "most components without manual edits", is missed: 37% of React and 48% of Solid components on six open-source apps ([IO-16d](./checkpoints/io-16d.md)). Routers, custom hooks and component libraries block most of the rest.
+
+The brief is [interop-plan.md](./interop-plan.md), the design [architecture/interop.md](./architecture/interop.md), with checkpoints `docs/checkpoints/io-<step>.md`.
+
+- **16a:** design.
+- **16b:** `@benosjs/react`.
+- **16c:** `@benosjs/elements`.
+- **16d:** `@benosjs/codemod`, measured on three apps per source framework.
+- **16e:** Vue and Svelte guides, the React guide, release wiring, and a pull request.
+
 ## Current release and next scope
 
 Versions 0.2.0 through 0.8.0 are published. The optional UI system is complete and shipped: primitives, the source-owned component registry, `benos init/add/list/diff/update`, and theming are part of the released product. 0.4.0 shipped async resources and the router ([router-async-plan.md](./router-async-plan.md)); 0.5.0 shipped query, forms, and the flagship integration as executable code ([query-plan.md](./query-plan.md), [forms-plan.md](./forms-plan.md)); 0.5.1 made the `benos` CLI read its registry index from its own release tag ([registry-pin-plan.md](./registry-pin-plan.md)); 0.6.0 shipped server rendering and hydration ([ssr-plan.md](./ssr-plan.md)); 0.7.0 shipped streaming, progressive hydration, and the server fast path ([streaming-plan.md](./streaming-plan.md)).
@@ -242,4 +254,4 @@ Measure every scorecard row against the current version of each competitor, incl
 
 ## Scope boundary
 
-Shipped scope includes the core, DOM renderer, compiler, Vite integration, diagnostics, benchmark and dashboard validation, documentation, and the optional UI system listed above. The router, async resources, Suspense, and transitions shipped in 0.4.0; query, forms, and the flagship integration shipped in 0.5.0; string server rendering and hydration shipped in 0.6.0; streaming shipped in 0.7.0. Phase 7, row creation performance, shipped in 0.7.2; Phase 8, the devtools, is planned. Blocks, eager server serialization, and React interop remain upcoming unless a later approved plan changes this document.
+Shipped scope includes the core, DOM renderer, compiler, Vite integration, diagnostics, benchmark and dashboard validation, documentation, and the optional UI system listed above. The router, async resources, Suspense, and transitions shipped in 0.4.0; query, forms, and the flagship integration shipped in 0.5.0; string server rendering and hydration shipped in 0.6.0; streaming shipped in 0.7.0. Phase 7, row creation performance, shipped in 0.7.2; Phase 8, the devtools, is planned. Blocks and eager server serialization remain upcoming unless a later approved plan changes this document; React interop, custom elements and the codemods are Phase 16, in review.

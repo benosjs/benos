@@ -203,6 +203,25 @@ describe('transformReact', () => {
     )
   })
 
+  it('spells DOM events the Benos way on elements only', () => {
+    const code = squash(
+      run(`
+        import { Card } from './card'
+        export function Row(props: { onOpen: () => void }) {
+          return (
+            <Card onMouseEnter={props.onOpen}>
+              <div onKeyDown={props.onOpen} onDoubleClick={props.onOpen} onPointerDownCapture={props.onOpen} />
+            </Card>
+          )
+        }
+      `).code,
+    )
+    expect(code).toContain('<Card onMouseEnter={props.onOpen}>')
+    expect(code).toContain('onKeydown={props.onOpen}')
+    expect(code).toContain('onDblClick={props.onOpen}')
+    expect(code).toContain('onPointerdownCapture={props.onOpen}')
+  })
+
   it('leaves files without React untouched', () => {
     const source = 'export const add = (a: number, b: number) => a + b\n'
     const result = run(source, 'math.ts')

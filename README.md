@@ -28,6 +28,8 @@ Vite, Vitest, ESLint, Prettier, signals, components, `<Show>`, and `<For>`.
 - [Forms guide](docs/forms.md)
 - [Server rendering guide](docs/ssr.md)
 - [React migration guide](docs/react-migration.md)
+- [Vue migration guide](docs/vue-migration.md)
+- [Svelte migration guide](docs/svelte-migration.md)
 - [Benos UI guide and component catalog](docs/ui/README.md)
 - [Event ordering](docs/event-ordering.md)
 - [Architecture](docs/architecture/README.md)

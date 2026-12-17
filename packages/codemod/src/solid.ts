@@ -6,6 +6,7 @@ import {
   accessorParameter,
   attribute,
   attributeExpression,
+  benosEventName,
   bindingReferences,
   findComponents,
   finish,
@@ -556,6 +557,7 @@ export function transformSolid(
           }
         }
       } else if (/^on[A-Z]/.test(name.name)) {
+        if (intrinsic) name.name = benosEventName(name.name) ?? name.name
         const value = attributeExpression(path.node.value)
         if (t.isArrayExpression(value)) {
           const [handler, data] = value.elements

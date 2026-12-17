@@ -55,11 +55,41 @@ All notable changes to Benos are documented here.
 - The `@benosjs/server` size cap rises from 8,448 to 9,216 B for the string
   path (now 8,906 B).
 
+### Interop and migration (Phase 16)
+
+- **`@benosjs/react`** (new): `fromReact` renders a React component inside a
+  Benos tree and `toReact` a Benos component inside a React tree. Props cross
+  as signals, so a React re-render that changes one prop updates one Benos
+  binding, and a signal passed to a React component re-renders it. Children
+  keep their own framework's context, nested islands share context
+  automatically, `bridgeContext` carries a value across one boundary, and
+  `useSignal` subscribes React code to a signal. DOM events bubble across
+  both boundaries. Client only: each side renders an empty host on the
+  server. 1,671 B minified + gzip with core, DOM and React external.
+- **`@benosjs/elements`** (new): `defineElement(name, Component, options)`
+  publishes any Benos component as a custom element, with typed attributes,
+  reflection, properties set before upgrade, shadow or light DOM, slots,
+  styles, and disposal a microtask after removal so a moved element keeps
+  its state. `getElementHost()` returns the element for dispatching events.
+  1,287 B minified + gzip.
+- **`@benosjs/codemod`** (new): `benos-codemod react|solid <paths>` rewrites
+  React and Solid (1 and 2) components to Benos and reports which converted
+  without manual edits; the rest get `// TODO(benos-codemod)` comments
+  naming the Benos replacement. On three open-source apps per framework it
+  converted 37% of React and 48% of Solid components without manual edits;
+  routers, custom hooks and component libraries block most of the rest.
+- Migration guides for [Vue](./docs/vue-migration.md) and
+  [Svelte](./docs/svelte-migration.md), and the
+  [React guide](./docs/react-migration.md) covers moving one component at a
+  time and the codemod.
+
 ### Changed
 
-- All fourteen packages move to 0.8.1 together, the first release to publish
-  `@benosjs/pixel` through the release workflow. The registry stays at
-  release 0.8.0.
+- All seventeen packages move to 0.8.1 together, the first release to publish
+  `@benosjs/pixel` through the release workflow. `@benosjs/react`,
+  `@benosjs/elements` and `@benosjs/codemod` need a one-time placeholder
+  publish by hand before the release (see the release checklist). The
+  registry stays at release 0.8.0.
 
 ## [0.8.0] — 2026-12-05
 

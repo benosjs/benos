@@ -130,6 +130,28 @@ describe('transformSolid', () => {
     ])
   })
 
+  it('spells DOM events the Benos way on elements only', () => {
+    const code = squash(
+      transformSolid(
+        `
+        import { Show } from 'solid-js'
+        import { Card } from './card'
+        export function Row(props: { onOpen: () => void }) {
+          return (
+            <Card onMouseEnter={props.onOpen}>
+              <Show when={true}><div onKeyDown={props.onOpen} onDblClick={props.onOpen} /></Show>
+            </Card>
+          )
+        }
+      `,
+        { filename: 'row.tsx' },
+      ).code,
+    )
+    expect(code).toContain('<Card onMouseEnter={props.onOpen}>')
+    expect(code).toContain('onKeydown={props.onOpen}')
+    expect(code).toContain('onDblClick={props.onOpen}')
+  })
+
   it('leaves files without Solid untouched', () => {
     const source = 'export const one = 1\n'
     expect(transformSolid(source, { filename: 'one.ts' })).toMatchObject({

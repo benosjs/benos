@@ -133,10 +133,43 @@ published by hand, alone, outside a release:
 
 From the next release on, the workflow publishes all fourteen packages.
 
+## First publish of `@benosjs/react`, `@benosjs/elements` and `@benosjs/codemod` (0.8.1)
+
+Phase 16 adds three packages at the monorepo version, 0.8.1, and lists them
+in the release workflow. npm can only trust-publish a package that already
+exists, and the workflow's publish of 0.8.1 would fail if 0.8.1 were
+published by hand first. So each package is created once by hand with a
+placeholder prerelease, and the release workflow publishes 0.8.1 itself,
+with provenance:
+
+1. Merge the Phase 16 pull request.
+2. From the merged `main` commit, publish a placeholder of each package,
+   then restore the manifests:
+
+   ```sh
+   npm login
+   pnpm build
+   for name in react elements codemod; do
+     node -e "const f='packages/$name/package.json',fs=require('fs'),j=JSON.parse(fs.readFileSync(f));j.version='0.8.1-init.0';fs.writeFileSync(f,JSON.stringify(j,null,2)+'\\n')"
+     pnpm --filter @benosjs/$name publish --access public --tag init --no-git-checks
+   done
+   git checkout -- packages/react/package.json packages/elements/package.json packages/codemod/package.json
+   npm view @benosjs/react versions
+   ```
+
+   npm also points `latest` at a package's first version; the workflow's
+   0.8.1 publish moves it. The placeholders can be deprecated afterwards
+   (`npm deprecate @benosjs/react@0.8.1-init.0 "Placeholder"`).
+
+3. Configure trusted publishing for the three packages with the same
+   settings as the other packages.
+
+From then on, the workflow publishes all seventeen packages.
+
 ## Automated release (default for future versions)
 
 The `.github/workflows/release.yml` workflow runs when a `v*` tag is pushed.
-It checks that the tag version matches every package manifest (thirteen from 0.6.0, fourteen once `@benosjs/pixel` is published), runs the
+It checks that the tag version matches every package manifest (thirteen from 0.6.0, fourteen once `@benosjs/pixel` is published, seventeen from 0.8.1), runs the
 full verification suite and OS/package-manager consumer matrices, and checks
 the registry item URLs from that tag. Only after those jobs pass does the
 `publish` job wait for approval in the GitHub `release` environment. It then
@@ -209,6 +242,9 @@ pnpm --filter @benosjs/vite publish --dry-run --access public --publish-branch m
 pnpm --filter @benosjs/eslint-plugin publish --dry-run --access public --publish-branch main
 pnpm --filter @benosjs/primitives publish --dry-run --access public --publish-branch main
 pnpm --filter @benosjs/pixel publish --dry-run --access public --publish-branch main
+pnpm --filter @benosjs/react publish --dry-run --access public --publish-branch main
+pnpm --filter @benosjs/elements publish --dry-run --access public --publish-branch main
+pnpm --filter @benosjs/codemod publish --dry-run --access public --publish-branch main
 pnpm --filter benos publish --dry-run --access public --publish-branch main
 pnpm --filter create-benos publish --dry-run --access public --publish-branch main
 pnpm check:packed
@@ -230,6 +266,9 @@ pnpm --filter @benosjs/vite publish --access public --publish-branch main
 pnpm --filter @benosjs/eslint-plugin publish --access public --publish-branch main
 pnpm --filter @benosjs/primitives publish --access public --publish-branch main
 pnpm --filter @benosjs/pixel publish --access public --publish-branch main
+pnpm --filter @benosjs/react publish --access public --publish-branch main
+pnpm --filter @benosjs/elements publish --access public --publish-branch main
+pnpm --filter @benosjs/codemod publish --access public --publish-branch main
 pnpm --filter benos publish --access public --publish-branch main
 pnpm --filter create-benos publish --access public --publish-branch main
 ```
@@ -248,6 +287,10 @@ npm view @benosjs/compiler version
 npm view @benosjs/vite version
 npm view @benosjs/eslint-plugin version
 npm view @benosjs/primitives version
+npm view @benosjs/pixel version
+npm view @benosjs/react version
+npm view @benosjs/elements version
+npm view @benosjs/codemod version
 npm view benos version
 npm view create-benos version
 ```

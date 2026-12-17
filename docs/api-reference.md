@@ -414,6 +414,45 @@ owner cleanup. `createToast` additionally requires the public Zag toast-group
 `parent` service in its options. Zag's public connected API and option types
 are preserved; factories do not expose Benos-internal imports.
 
+## `@benosjs/react` (optional package)
+
+Runs React and Benos in one app; the design is in
+[interop.md](./architecture/interop.md) and the guide in
+[react-migration.md](./react-migration.md#moving-one-component-at-a-time).
+`react` and `react-dom` 18 or later are peer dependencies.
+
+| Export                                  | Purpose                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `fromReact(Component, options?)`        | A Benos component that renders a React component; props are read by one Benos effect.      |
+| `toReact(Component, options?)`          | A React component that mounts a Benos component once per React mount; one signal per prop. |
+| `bridgeContext(benosContext, ReactCtx)` | A context bridge for `options.bridges`, carrying a value across one boundary.              |
+| `useSignal(read)`                       | A React hook that subscribes to a Benos signal or computed.                                |
+| `options.as`                            | Tag of the `display: contents` host element (`benos-react` or `benos-root`).               |
+| Types                                   | `BridgeOptions`, `ContextBridge`, `BenosPropsOf`, `ReactPropsOf`.                          |
+
+Rendering is client only: on the server each side renders its empty host.
+
+## `@benosjs/elements` (optional package)
+
+`defineElement(name, Component, { props, shadow, styles })` registers a
+custom element that renders a Benos component. Each entry in `props` has a
+`type` (`'string'`, `'number'`, `'boolean'`, `'json'` or `'any'`), an
+optional `attribute` name, `reflect`, and `default`. Properties set before
+the element is defined are picked up on upgrade; the component is disposed
+a microtask after the element leaves the document, so moving it keeps its
+state. `getElementHost()`, called in the component, returns the element, for
+dispatching DOM events. See the [package README](../packages/elements/README.md).
+
+## `@benosjs/codemod`
+
+`benos-codemod react|solid <paths> [--dry-run] [--json file]
+[--solid-version 1|2] [--quiet]` rewrites React or Solid components to Benos
+and reports, per component, whether it converted without manual edits. The
+same transforms are exported as `transformReact(source, options?)` and
+`transformSolid(source, options?)`. Spots it cannot convert get a
+`// TODO(benos-codemod): ...` comment. See the
+[package README](../packages/codemod/README.md).
+
 ## CLI packages
 
 ### `benos`
