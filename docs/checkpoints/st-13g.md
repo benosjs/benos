@@ -44,25 +44,31 @@ cores), so the ratios are indicative. Raw file:
   string keys; `examples/start-demo/types/checks.tsx` proves the errors.
   Typed search params for file routes remain open.
 
-## Checks (after merging `origin/main`)
+## Checks
 
-See the pull request for the final run. Before the merge:
+Run after merging `origin/main` (Phase 10's protocol 2, Phase 17's
+governance docs, and the Vite 8.4.4 bump, which Benos Start's own manifests
+now follow):
 
-- `pnpm build`, `tsc -b`, `pnpm lint`, `pnpm typecheck:types`.
+- `pnpm install`, `pnpm build`, `tsc -b`, `pnpm lint`, `pnpm typecheck:types`.
 - `pnpm test`: 74 files, 825 passed, 1 skipped (the Bun adapter case; Bun is
-  not installed here). Benos Start's own: 9 files, 57 tests (codec, cookies
-  and sessions, matching and prerender paths, file routes and plugin
-  transforms, head, replay, the handler, the client against the handler,
-  and every adapter's build output, run).
-- `tests/create-benos-ssr.test.ts`: packed packages, `--ssr` scaffold,
-  install, build, typecheck, test, lint, and a served page: passed.
+  not installed here, the CI job "Server on Bun" has it). Benos Start's own
+  share: 9 files and 57 tests in `packages/start/tests` (codec, cookies and
+  sessions, matching and prerender paths, file routes and plugin
+  transforms, head, replay, the handler, and the client hydrating the
+  handler's pages), `tests/start-adapters.test.ts` (every adapter's build,
+  run), and `tests/create-benos-ssr.test.ts` (packed packages, `--ssr`
+  scaffold, install, build, typecheck, test, lint, served pages).
 - `packages/create-benos` CLI tests: 18 passed.
 - `examples/start-demo` browser suite (Chromium, under the shared lock):
   12 passed. The development server was also driven in Chromium (pages,
   islands, navigation, forms).
-- `pnpm size` (start 3,410 / 3,584; client 3,436 / 3,584; islands 926 /
-  1,024 B), `check:packed`, `check:public-imports`, `check:doc-examples`,
-  `check:jsx-types`, `check:engines`, `registry:check`.
+- `pnpm size` (start 3,410 / 3,584 B; client 3,436 / 3,584 B; islands
+  926 / 1,024 B), `check:packed`, `check:public-imports`,
+  `check:doc-examples`, `check:jsx-types`, `check:engines`,
+  `registry:check`.
+- The root browser suites were not rerun: this phase changes no code in
+  core, DOM, router, server, or the compiler.
 
 `check:engines` now skips `benchmarks/start/`: SolidStart 2 requires
 Node 24, and the benchmark apps are standalone installs that Benos does not
