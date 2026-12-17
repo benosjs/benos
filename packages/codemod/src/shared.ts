@@ -520,3 +520,18 @@ export function flagPackageComponents(
     }
   }
 }
+
+/**
+ * Benos's JSX types spell DOM events in lower case after `on` (`onKeydown`,
+ * `onMouseenter`), except `onDblClick`; React and Solid use camel case.
+ */
+export function benosEventName(name: string): string | null {
+  const match = /^on([A-Z][A-Za-z]*?)(Capture)?$/.exec(name)
+  if (!match) return null
+  const lower = (match[1] as string).toLowerCase()
+  const base =
+    lower === 'doubleclick' || lower === 'dblclick'
+      ? 'DblClick'
+      : `${lower[0]?.toUpperCase() ?? ''}${lower.slice(1)}`
+  return `on${base}${match[2] ?? ''}`
+}

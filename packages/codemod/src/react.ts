@@ -7,6 +7,7 @@ import {
   asJsxChild,
   attribute,
   attributeExpression,
+  benosEventName,
   bindingReferences,
   callReference,
   element,
@@ -62,11 +63,6 @@ const UNITLESS = new Set([
 ])
 const LENGTH_PROPERTY =
   /^(width|height|top|left|right|bottom|inset|gap|row-gap|column-gap|font-size|border-radius|(max|min)-(width|height)|(margin|padding)(-(top|right|bottom|left))?|border(-(top|right|bottom|left))?-width)$/
-
-const EVENT_RENAMES: Record<string, string> = {
-  onDoubleClick: 'onDblClick',
-  onDoubleClickCapture: 'onDblClickCapture',
-}
 
 const TYPE_EVENTS: Record<string, string> = {
   MouseEvent: 'MouseEvent',
@@ -1059,8 +1055,12 @@ function convertJsx(
       // Components keep their own prop names; only elements take DOM names.
       if (name.name === 'className' && intrinsic) name.name = 'class'
       else if (name.name === 'htmlFor' && intrinsic) name.name = 'for'
-      else if (EVENT_RENAMES[name.name])
-        name.name = EVENT_RENAMES[name.name] as string
+      else if (
+        name.name !== 'onChange' &&
+        intrinsic &&
+        /^on[A-Z]/.test(name.name)
+      )
+        name.name = benosEventName(name.name) ?? name.name
       else if (
         name.name === 'onChange' &&
         intrinsic &&

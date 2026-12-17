@@ -1,7 +1,7 @@
 import { expectTypeOf } from 'expect-type'
 import { expect, it } from 'vitest'
 import { createContext } from '@benosjs/core'
-import type { Child, Component } from '@benosjs/dom'
+import type { Child, Component, JSX } from '@benosjs/dom'
 import { createContext as createReactContext } from 'react'
 import type { FunctionComponent, ReactNode } from 'react'
 import { bridgeContext, fromReact, toReact, useSignal } from '../src/index.js'
@@ -12,6 +12,9 @@ it('maps props and children across the boundary', () => {
   }
   const BenosCard = fromReact(Card)
   expectTypeOf(BenosCard).toEqualTypeOf<
+    (props: Readonly<{ title: string } & { children?: Child }>) => JSX.Element
+  >()
+  expectTypeOf(BenosCard).toExtend<
     Component<{ title: string } & { children?: Child }>
   >()
 

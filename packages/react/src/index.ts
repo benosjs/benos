@@ -123,16 +123,47 @@ interface BenosSlotProps {
   readonly render: () => Child
 }
 
+// A portal host whose portals render where the calling React component is.
+function usePortalHost(): {
+  host: PortalHost
+  portals: ReadonlyMap<string, ReactPortal>
+} {
+  const [portals, setPortals] = useState<ReadonlyMap<string, ReactPortal>>(
+    () => new Map(),
+  )
+  const host = useRef<PortalHost | null>(null)
+  host.current ??= {
+    set(key, node) {
+      setPortals((previous) => {
+        if (!node && !previous.has(key)) return previous
+        const next = new Map(previous)
+        if (node) next.set(key, node)
+        else next.delete(key)
+        return next
+      })
+    },
+  }
+  return { host: host.current, portals }
+}
+
 // Mounts Benos children inside a React tree, under the owner of the place the
-// children were written.
+// children were written. React islands among those children render as portals
+// here, inside the React component that received the children, so they see
+// its React context.
 function BenosSlot({ owner, render: renderChild }: BenosSlotProps): ReactNode {
   const ref = useRef<HTMLElement>(null)
+  const { host: portalHost, portals } = usePortalHost()
   useLayoutEffect(() => {
     const host = ref.current
     if (!host) return
+    const content = (): JSX.Element =>
+      jsx(PortalHostContext.Provider as Component, {
+        value: portalHost,
+        children: renderChild,
+      })
     let stage: ReturnType<typeof prepareInternalStage>
     try {
-      stage = runWithOwner(owner, () => prepareInternalStage(renderChild, host))
+      stage = runWithOwner(owner, () => prepareInternalStage(content, host))
     } catch (error) {
       if (error instanceof Error && error.message === 'Owner is disposed')
         return
@@ -147,8 +178,13 @@ function BenosSlot({ owner, render: renderChild }: BenosSlotProps): ReactNode {
         reactCommitDepth--
       }
     }
-  }, [owner, renderChild])
-  return createElement('benos-slot', { ref, style: { display: 'contents' } })
+  }, [owner, renderChild, portalHost])
+  return createElement(
+    ReactFragment,
+    null,
+    createElement('benos-slot', { ref, style: { display: 'contents' } }),
+    ...portals.values(),
+  )
 }
 
 /**
@@ -159,10 +195,10 @@ function BenosSlot({ owner, render: renderChild }: BenosSlotProps): ReactNode {
 export function fromReact<P extends object>(
   component: ComponentType<P>,
   options: BridgeOptions = {},
-): Component<BenosPropsOf<P>> {
+): (props: Readonly<BenosPropsOf<P>>) => JSX.Element {
   const tag = options.as ?? 'benos-react'
   const bridges = (options.bridges ?? []) as readonly ContextBridge<unknown>[]
-  return function ReactIsland(props: Readonly<BenosPropsOf<P>>): Child {
+  return function ReactIsland(props: Readonly<BenosPropsOf<P>>): JSX.Element {
     const portalHost = getContext(PortalHostContext)
     const bridged = bridges.map(
       (bridge) => [bridge.react, getContext(bridge.benos)] as const,
@@ -297,31 +333,16 @@ export function toReact<P extends object>(
     const ref = useRef<HTMLElement>(null)
     const outerOwner = useContext(OwnerContext)
     const bridged = bridges.map((bridge) => useContext(bridge.react))
-    const [portals, setPortals] = useState<ReadonlyMap<string, ReactPortal>>(
-      () => new Map(),
-    )
+    const { host: portalHost, portals } = usePortalHost()
     const state = useRef<PropsState | null>(null)
     state.current ??= createPropsState()
-    const host = useRef<PortalHost | null>(null)
-    host.current ??= {
-      set(key, node) {
-        setPortals((previous) => {
-          if (!node && !previous.has(key)) return previous
-          const next = new Map(previous)
-          if (node) next.set(key, node)
-          else next.delete(key)
-          return next
-        })
-      },
-    }
     useLayoutEffect(() => {
       state.current?.write(props)
     })
     useLayoutEffect(() => {
       const target = ref.current
       const propsState = state.current
-      const portalHost = host.current
-      if (!target || !propsState || !portalHost) return
+      if (!target || !propsState) return
       const app = (): JSX.Element => {
         let content = (): Child =>
           jsx(component as Component, propsState.props as never)

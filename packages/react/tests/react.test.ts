@@ -130,6 +130,53 @@ describe('fromReact', () => {
     expect(setups).toBe(1)
   })
 
+  it('renders React islands among Benos children inside the React component that received them', () => {
+    const Selected = createReactContext('none')
+    function Tabs(props: { value: string; children?: ReactNode }) {
+      return h(
+        Selected.Provider,
+        { value: props.value },
+        h('div', { role: 'tablist' }, props.children),
+      )
+    }
+    function Tab(props: { name: string }) {
+      const selected = useContext(Selected)
+      return h(
+        'button',
+        { 'aria-selected': String(selected === props.name) },
+        props.name,
+      )
+    }
+    const BenosTabs = fromReact(Tabs)
+    const BenosTab = fromReact(Tab)
+    const value = signal('b')
+    const host = mountBenos(() =>
+      jsx(BenosTabs, {
+        get value() {
+          return value()
+        },
+        get children() {
+          return jsx('span', {
+            children: [
+              jsx(BenosTab, { name: 'a' }),
+              jsx(BenosTab, { name: 'b' }),
+            ],
+          })
+        },
+      }),
+    )
+    const selected = () =>
+      [...host.querySelectorAll('button')].map((button) =>
+        button.getAttribute('aria-selected'),
+      )
+    expect(selected()).toEqual(['false', 'true'])
+    expect(
+      host.querySelectorAll('[role=tablist] span benos-react > button'),
+    ).toHaveLength(2)
+    act(() => value.set('a'))
+    expect(selected()).toEqual(['true', 'false'])
+  })
+
   it('carries a Benos context into React with bridgeContext', () => {
     const BenosTheme = createContext('light')
     const ReactTheme = createReactContext('light')
