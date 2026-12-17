@@ -3,7 +3,23 @@ import {
   type Optimization,
   type TransformResult,
 } from '@benosjs/compiler'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import type { Plugin, ResolvedConfig } from 'vite'
+
+const HMR_RUNTIME = '@benosjs/vite/hmr'
+
+/**
+ * This package's own copy of the hot-update runtime, beside this module:
+ * `hmr.development.js` in the published package, `hmr.ts` in the source.
+ */
+function ownHmrRuntime(): string | undefined {
+  for (const name of ['./hmr.development.js', './hmr.ts']) {
+    const path = fileURLToPath(new URL(name, import.meta.url))
+    if (existsSync(path)) return path
+  }
+  return undefined
+}
 
 export interface BenosViteOptions {
   include?: RegExp | readonly RegExp[]
@@ -43,6 +59,17 @@ export default function benos(options: BenosViteOptions = {}): Plugin {
     },
     configResolved(next) {
       config = next
+    },
+    async resolveId(source, importer, resolveOptions) {
+      if (source !== HMR_RUNTIME) return null
+      // The compiler imports the runtime by name. A project that gets this
+      // plugin through another package cannot resolve that name itself, so
+      // fall back to the copy that ships with the plugin.
+      const resolved = await this.resolve(source, importer, {
+        ...resolveOptions,
+        skipSelf: true,
+      })
+      return resolved ?? ownHmrRuntime() ?? null
     },
     transform(code, id) {
       const clean = id.split('?', 1)[0] ?? id
