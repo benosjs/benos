@@ -14,7 +14,17 @@
 
 ## Checks run on the final branch
 
-CHECKS_8F
+Run on 2026-12-17 on the branch after merging `origin/main` at `24fb2c8` (Phase 10 server rendering with hydration protocol 2, and Phase 17 governance; the only conflict was the Phase 8/Phase 10 sections of `docs/plan.md`, resolved by keeping both):
+
+- `pnpm install` and `pnpm build`: clean.
+- `pnpm lint` (ESLint and Prettier) and `pnpm typecheck:types` (including the extension's typecheck): clean.
+- `pnpm test`: **1,128 tests in 96 files pass**, including the packed consumer project.
+- `node scripts/check-production-unchanged.mjs origin/main`: **all 25 runtime production bundles are byte-identical to `24fb2c8`** (and, before the merge, to the phase's base `0510817`). The router's new names are development-only.
+- `pnpm size`: unchanged from `main` (core 4,583; core + DOM 11,854; async 2,084; query 3,744; forms 2,888; router 6,899; hydrate 4,048; server 8,906).
+- Browser suites, Chromium (Playwright 1.63): **193 passed**, the whole suite, including the devtools agent and extension specs on the dashboard and the hydration fixture after the protocol 2 merge.
+- Browser suites, Firefox and WebKit, for the devtools agent, devtools extension, hydrate, stream, and dashboard specs: **50 passed, 18 skipped** (the extension specs, which run only in Chromium).
+- The dashboard session (`scripts/devtools-session.mjs`) on the fixed branch: 34 flushes, 0 dropped records, 0 render-write warnings (3 before the fix), every navigation's trigger named; see [devtools-findings.md](../devtools-findings.md).
+- `node packages/devtools-extension/scripts/build.mjs`: `benos-devtools-chrome-0.8.1.zip` and `benos-devtools-firefox-0.8.1.zip`.
 
 ## Not verified
 
