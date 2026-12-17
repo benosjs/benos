@@ -1,0 +1,274 @@
+{
+  "mode": "cpu",
+  "rows": 5000,
+  "renders": 143,
+  "categoriesMsPerRender": [
+    {
+      "key": "gc",
+      "ms": 11,
+      "share": 39.6
+    },
+    {
+      "key": "server:serialize",
+      "ms": 4.883,
+      "share": 17.6
+    },
+    {
+      "key": "server:skeleton",
+      "ms": 3.795,
+      "share": 13.7
+    },
+    {
+      "key": "server:for",
+      "ms": 2.422,
+      "share": 8.7
+    },
+    {
+      "key": "server:templates",
+      "ms": 2.393,
+      "share": 8.6
+    },
+    {
+      "key": "core",
+      "ms": 1.28,
+      "share": 4.6
+    },
+    {
+      "key": "server:slots",
+      "ms": 0.912,
+      "share": 3.3
+    },
+    {
+      "key": "app",
+      "ms": 0.603,
+      "share": 2.2
+    },
+    {
+      "key": "server:bindings",
+      "ms": 0.454,
+      "share": 1.6
+    },
+    {
+      "key": "dom",
+      "ms": 0.025,
+      "share": 0.1
+    },
+    {
+      "key": "server:request",
+      "ms": 0.013,
+      "share": 0
+    },
+    {
+      "key": "other:",
+      "ms": 0.006,
+      "share": 0
+    },
+    {
+      "key": "other:render",
+      "ms": 0.001,
+      "share": 0
+    }
+  ],
+  "topFunctionsMsPerRender": [
+    {
+      "key": "(garbage collector) :0",
+      "ms": 11,
+      "share": 39.6
+    },
+    {
+      "key": "serializeChildren server-index.js:126",
+      "ms": 2.052,
+      "share": 7.4
+    },
+    {
+      "key": "remove server-index.js:63",
+      "ms": 1.86,
+      "share": 6.7
+    },
+    {
+      "key": "escapeText server-index.js:115",
+      "ms": 1.678,
+      "share": 6
+    },
+    {
+      "key": "(anonymous) server-index.js:742",
+      "ms": 1.504,
+      "share": 5.4
+    },
+    {
+      "key": "(anonymous) server-index.js:527",
+      "ms": 0.902,
+      "share": 3.2
+    },
+    {
+      "key": "serialize server-index.js:137",
+      "ms": 0.876,
+      "share": 3.2
+    },
+    {
+      "key": "insert server-index.js:45",
+      "ms": 0.852,
+      "share": 3.1
+    },
+    {
+      "key": "buildSkeleton server-index.js:486",
+      "ms": 0.659,
+      "share": 2.4
+    },
+    {
+      "key": "(anonymous) server-index.js:560",
+      "ms": 0.574,
+      "share": 2.1
+    },
+    {
+      "key": "(anonymous) server-index.js:755",
+      "ms": 0.568,
+      "share": 2
+    },
+    {
+      "key": "(anonymous) server-index.js:553",
+      "ms": 0.407,
+      "share": 1.5
+    },
+    {
+      "key": "updateSlot server-index.js:365",
+      "ms": 0.404,
+      "share": 1.5
+    },
+    {
+      "key": "(anonymous) app.mjs:4",
+      "ms": 0.39,
+      "share": 1.4
+    },
+    {
+      "key": "(anonymous) server-index.js:525",
+      "ms": 0.326,
+      "share": 1.2
+    },
+    {
+      "key": "requestOf core-index.js:164",
+      "ms": 0.321,
+      "share": 1.2
+    },
+    {
+      "key": "setSlotRange server-index.js:325",
+      "ms": 0.3,
+      "share": 1.1
+    },
+    {
+      "key": "collectDisposal core-index.js:169",
+      "ms": 0.283,
+      "share": 1
+    },
+    {
+      "key": "escapeAttribute server-index.js:118",
+      "ms": 0.278,
+      "share": 1
+    },
+    {
+      "key": "nodeAtPath server-index.js:446",
+      "ms": 0.203,
+      "share": 0.7
+    },
+    {
+      "key": "applyOneProp server-index.js:276",
+      "ms": 0.171,
+      "share": 0.6
+    },
+    {
+      "key": "(anonymous) server-index.js:778",
+      "ms": 0.16,
+      "share": 0.6
+    },
+    {
+      "key": "onCleanup core-index.js:262",
+      "ms": 0.154,
+      "share": 0.6
+    },
+    {
+      "key": "bind server-index.js:189",
+      "ms": 0.146,
+      "share": 0.5
+    },
+    {
+      "key": "comment server-index.js:35",
+      "ms": 0.143,
+      "share": 0.5
+    },
+    {
+      "key": "disposeMounted server-index.js:320",
+      "ms": 0.133,
+      "share": 0.5
+    },
+    {
+      "key": "rejectDynamicContent server-index.js:597",
+      "ms": 0.122,
+      "share": 0.4
+    },
+    {
+      "key": "(anonymous) app.mjs:26",
+      "ms": 0.108,
+      "share": 0.4
+    },
+    {
+      "key": "untrack core-index.js:800",
+      "ms": 0.104,
+      "share": 0.4
+    },
+    {
+      "key": "createOwner core-index.js:37",
+      "ms": 0.101,
+      "share": 0.4
+    },
+    {
+      "key": "runWithOwner core-index.js:861",
+      "ms": 0.087,
+      "share": 0.3
+    },
+    {
+      "key": "mountDirectTemplate server-index.js:515",
+      "ms": 0.082,
+      "share": 0.3
+    },
+    {
+      "key": "mountValue server-index.js:408",
+      "ms": 0.071,
+      "share": 0.3
+    },
+    {
+      "key": "clear server-index.js:731",
+      "ms": 0.069,
+      "share": 0.2
+    },
+    {
+      "key": "(anonymous) server-index.js:530",
+      "ms": 0.065,
+      "share": 0.2
+    },
+    {
+      "key": "children app.mjs:17",
+      "ms": 0.056,
+      "share": 0.2
+    },
+    {
+      "key": "(anonymous) server-index.js:770",
+      "ms": 0.051,
+      "share": 0.2
+    },
+    {
+      "key": "element server-index.js:13",
+      "ms": 0.049,
+      "share": 0.2
+    },
+    {
+      "key": "(anonymous) server-index.js:771",
+      "ms": 0.049,
+      "share": 0.2
+    },
+    {
+      "key": "internalRequest core-index.js:830",
+      "ms": 0.048,
+      "share": 0.2
+    }
+  ]
+}
