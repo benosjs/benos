@@ -24,6 +24,7 @@ Run on 2026-12-17 on the branch after merging `origin/main` at `24fb2c8` (Phase 
 - Browser suites, Chromium (Playwright 1.63): **193 passed**, the whole suite, including the devtools agent and extension specs on the dashboard and the hydration fixture after the protocol 2 merge.
 - Browser suites, Firefox and WebKit, for the devtools agent, devtools extension, hydrate, stream, and dashboard specs: **50 passed, 18 skipped** (the extension specs, which run only in Chromium).
 - The dashboard session (`scripts/devtools-session.mjs`) on the fixed branch: 34 flushes, 0 dropped records, 0 render-write warnings (3 before the fix), every navigation's trigger named; see [devtools-findings.md](../devtools-findings.md).
+- After `main` gained the Vite 8.4.4 bump (`712ff1f`), it was merged too (no conflicts) and the checks were run again: build, lint, and typecheck clean; `pnpm test` 1,128 passed; the Chromium browser suite 193 passed; the 25 production bundles byte-identical to `712ff1f`.
 - `node packages/devtools-extension/scripts/build.mjs`: `benos-devtools-chrome-0.8.1.zip` and `benos-devtools-firefox-0.8.1.zip`.
 
 ## Not verified
