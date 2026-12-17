@@ -22,6 +22,7 @@ Key rules: components run once, so read props through `props.name` (never destru
 - [v0.1 API reference](https://github.com/benosjs/benos/blob/main/docs/api-reference.md): Application code imports only the package roots listed here. The `@benosjs/dom/internal` and `@benosjs/core/internal` subpaths are compiler/runtime implementation seams and are rejected by the application import CI check
 - [Event ordering](https://github.com/benosjs/benos/blob/main/docs/event-ordering.md): The delegated event set is `click`, `input`, `change`, `keydown`, `keyup`, `pointerdown`, `pointerup`, `submit`, `focusin`, `focusout`, and `dblclick`. Delegated callbacks receive the matched element as `event.currentTar
 - [Diagnostics](https://github.com/benosjs/benos/blob/main/docs/diagnostics.md): The compiler reports these in development builds. `@benosjs/vite` shows each one as a Vite warning with a link to its section here; the TypeScript plugin (`docs/editor.md`) reports the props and signal-read problems as y
+- [Stability policy](https://github.com/benosjs/benos/blob/main/docs/stability.md): This policy takes effect with Benos 1.0. Until then, 0.x minor releases may change public APIs, as the changelog records.
 
 ## Architecture
 
