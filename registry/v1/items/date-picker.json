@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "date-picker",
+  "type": "registry:component",
+  "title": "Date Picker",
+  "description": "A trigger button that shows the chosen date and opens a calendar in a popover.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@zag-js/popover",
+      "version": "1.44.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "calendar",
+    "overlay-host"
+  ],
+  "files": [
+    {
+      "path": "date-picker.tsx",
+      "target": "components/date-picker.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createUniqueId, signal, untrack } from '@benosjs/core'\nimport { createPopover } from '@benosjs/primitives/popover'\nimport { mergeProps, Portal, Show, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\nimport type { PopoverOptions } from '@benosjs/primitives/popover'\nimport { Calendar, toISODate } from './calendar.js'\nimport type { CalendarProps } from './calendar.js'\nimport { createOverlayHost } from './overlay-host.js'\n\nexport type DatePickerProps = Pick<\n  CalendarProps,\n  | 'min'\n  | 'max'\n  | 'isDateDisabled'\n  | 'locale'\n  | 'weekStartsOn'\n  | 'today'\n  | 'previousLabel'\n  | 'nextLabel'\n> &\n  Pick<PopoverOptions, 'open' | 'defaultOpen' | 'positioning' | 'dir' | 'onOpenChange'> & {\n    id?: string\n    class?: string\n    /** Visible label, associated with the trigger. */\n    label: string\n    /** Selected date (controlled). */\n    value?: Date | null\n    defaultValue?: Date | null\n    onValueChange?: (date: Date) => void\n    /** Text shown when no date is selected. */\n    placeholder?: string\n    /** Display format for the trigger. Default `{ dateStyle: 'long' }`. */\n    format?: Intl.DateTimeFormatOptions\n    /** Renders a hidden input with the ISO date (YYYY-MM-DD) for form posts. */\n    name?: string\n    /** Accessible name of the calendar dialog. Defaults to the label. */\n    dialogLabel?: string\n    disabled?: boolean\n    ref?: (element: HTMLDivElement) => void\n  }\n\n/** A button that shows the chosen date and opens a calendar in a popover. */\nexport function DatePicker(props: DatePickerProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      placeholder: 'Pick a date',\n      format: { dateStyle: 'long' } as Intl.DateTimeFormatOptions,\n      disabled: false,\n      positioning: {\n        placement: 'bottom-start',\n        strategy: 'fixed',\n        flip: true,\n        overflowPadding: 8,\n        fitViewport: true,\n      } as PopoverOptions['positioning'],\n    },\n    props,\n  )\n  const [local] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'label',\n    'value',\n    'defaultValue',\n    'onValueChange',\n    'placeholder',\n    'format',\n    'name',\n    'dialogLabel',\n    'disabled',\n    'min',\n    'max',\n    'isDateDisabled',\n    'locale',\n    'weekStartsOn',\n    'today',\n    'previousLabel',\n    'nextLabel',\n    'open',\n    'defaultOpen',\n    'positioning',\n    'dir',\n    'onOpenChange',\n  ] as const)\n  const id = local.id ?? createUniqueId()\n  const labelId = id + '-label'\n  const valueId = id + '-value'\n  const internalValue = signal<Date | null>(untrack(() => local.defaultValue ?? null))\n  const value = () => (local.value !== undefined ? local.value : internalValue())\n  const formatter = () => new Intl.DateTimeFormat(local.locale, local.format)\n\n  let rootElement: HTMLDivElement | undefined\n  let contentElement: HTMLElement | undefined\n  const target = createOverlayHost(\n    () => rootElement,\n    () => local.dir,\n  )\n  const machine = createPopover(\n    () => ({\n      id,\n      ...(local.open === undefined ? {} : { open: local.open }),\n      ...(local.defaultOpen === undefined ? {} : { defaultOpen: local.defaultOpen }),\n      modal: false,\n      autoFocus: true,\n      portalled: true,\n      closeOnInteractOutside: true,\n      closeOnEscape: true,\n      restoreFocus: true,\n      initialFocusEl: () =>\n        contentElement?.querySelector<HTMLElement>('.benos-calendar__day[tabindex=\"0\"]') ?? null,\n      positioning: { ...merged.positioning, ...local.positioning },\n      ...(local.dir === undefined ? {} : { dir: local.dir }),\n      ...(local.onOpenChange === undefined ? {} : { onOpenChange: local.onOpenChange }),\n    }),\n    () => rootElement,\n  )\n  const api = machine.api\n  const machineTriggerProps = api().getTriggerProps()\n  const triggerId = String(machineTriggerProps.id)\n  const machineTriggerRef = machineTriggerProps.ref as\n    ((element: HTMLButtonElement) => void) | undefined\n\n  function choose(date: Date): void {\n    internalValue.set(date)\n    local.onValueChange?.(date)\n    api().setOpen(false)\n  }\n\n  const ref = (element: HTMLDivElement) => {\n    rootElement = element\n    local.ref?.(element)\n  }\n\n  return (\n    <div id={id} class={['benos-date-picker', local.class].filter(Boolean).join(' ')} ref={ref}>\n      <label id={labelId} class=\"benos-date-picker__label\" for={triggerId} dir=\"auto\">\n        {local.label}\n      </label>\n      <div {...api().getAnchorProps()}>\n        <button\n          {...api().getTriggerProps()}\n          ref={(element: HTMLButtonElement) => machineTriggerRef?.(element)}\n          type=\"button\"\n          tabIndex={0}\n          class=\"benos-date-picker__trigger\"\n          aria-labelledby={labelId + ' ' + valueId}\n          disabled={local.disabled}\n          data-placeholder={value() ? undefined : ''}\n        >\n          <span id={valueId} class=\"benos-date-picker__value\" dir=\"auto\">\n            {value() ? formatter().format(value() as Date) : local.placeholder}\n          </span>\n          <svg class=\"benos-date-picker__icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">\n            <rect x=\"2\" y=\"3\" width=\"12\" height=\"11\" rx=\"2\" />\n            <line x1=\"2\" y1=\"6.5\" x2=\"14\" y2=\"6.5\" />\n            <line x1=\"5.5\" y1=\"1.5\" x2=\"5.5\" y2=\"4\" />\n            <line x1=\"10.5\" y1=\"1.5\" x2=\"10.5\" y2=\"4\" />\n          </svg>\n        </button>\n      </div>\n      {local.name !== undefined && (\n        <input type=\"hidden\" name={local.name} value={value() ? toISODate(value() as Date) : ''} />\n      )}\n      <Show when={api().open}>\n        <Portal mount={target()}>\n          <div class=\"benos-date-picker__positioner\" {...api().getPositionerProps()}>\n            <section\n              class=\"benos-date-picker__content\"\n              role=\"dialog\"\n              aria-label={local.dialogLabel ?? local.label}\n              {...api().getContentProps()}\n              ref={(element: HTMLElement) => {\n                contentElement = element\n              }}\n            >\n              <Calendar\n                value={value()}\n                onValueChange={choose}\n                headingLevel={2}\n                {...(local.min === undefined ? {} : { min: local.min })}\n                {...(local.max === undefined ? {} : { max: local.max })}\n                {...(local.isDateDisabled === undefined\n                  ? {}\n                  : { isDateDisabled: local.isDateDisabled })}\n                {...(local.locale === undefined ? {} : { locale: local.locale })}\n                {...(local.weekStartsOn === undefined ? {} : { weekStartsOn: local.weekStartsOn })}\n                {...(local.today === undefined ? {} : { today: local.today })}\n                {...(local.previousLabel === undefined\n                  ? {}\n                  : { previousLabel: local.previousLabel })}\n                {...(local.nextLabel === undefined ? {} : { nextLabel: local.nextLabel })}\n              />\n            </section>\n          </div>\n        </Portal>\n      </Show>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:0b54508db77afc25b52b1bf0b8638b3abe7abeb303a05c86408def81d291dd43"
+    },
+    {
+      "path": "date-picker.css",
+      "target": "css/date-picker.css",
+      "contentType": "text/css",
+      "content": "@import './calendar.css';\n\n.benos-date-picker {\n  display: inline-flex;\n  flex-direction: column;\n  gap: var(--benos-space-1, 0.25rem);\n  min-inline-size: 15rem;\n}\n\n.benos-date-picker__label {\n  color: var(--benos-color-text, #172033);\n  font-size: var(--benos-text-sm, 0.875rem);\n  font-weight: 600;\n}\n\n.benos-date-picker__trigger {\n  align-items: center;\n  background: var(--benos-color-surface, #fff);\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  color: var(--benos-color-text, #172033);\n  cursor: pointer;\n  display: flex;\n  font: inherit;\n  font-size: var(--benos-text-sm, 0.875rem);\n  gap: var(--benos-space-2, 0.5rem);\n  inline-size: 100%;\n  justify-content: space-between;\n  min-block-size: 2.5rem;\n  padding-inline: var(--benos-space-3, 0.75rem);\n  text-align: start;\n}\n\n.benos-date-picker__trigger[data-placeholder] .benos-date-picker__value {\n  color: var(--benos-color-text-muted, #566176);\n}\n\n.benos-date-picker__trigger:hover:not(:disabled) {\n  border-color: color-mix(in srgb, var(--benos-color-text, #172033) 35%, transparent);\n}\n\n.benos-date-picker__trigger:focus-visible {\n  outline: 3px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-date-picker__trigger:disabled {\n  cursor: not-allowed;\n  opacity: 0.55;\n}\n\n.benos-date-picker__icon {\n  block-size: 1rem;\n  color: var(--benos-color-text-muted, #566176);\n  fill: none;\n  flex: none;\n  inline-size: 1rem;\n  stroke: currentColor;\n  stroke-linecap: round;\n  stroke-width: 1.5;\n}\n\n.benos-date-picker__positioner {\n  max-block-size: calc(100dvh - 1rem);\n  max-inline-size: calc(100vw - 1rem);\n  z-index: var(--benos-z-popover, 20);\n}\n\n.benos-date-picker__positioner[hidden],\n.benos-date-picker__positioner[data-state='closed'] {\n  display: none;\n  pointer-events: none;\n  visibility: hidden;\n}\n\n.benos-date-picker__content {\n  animation: benos-date-picker-enter var(--benos-motion-fast, 120ms)\n    var(--benos-ease-standard, ease-out);\n  background: var(--benos-color-surface-raised, #fff);\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  box-shadow: var(--benos-shadow-overlay, 0 18px 48px rgb(8 16 32 / 24%));\n  color: var(--benos-color-text, #172033);\n  max-block-size: calc(100dvh - 2rem);\n  overflow: auto;\n}\n\n@keyframes benos-date-picker-enter {\n  from {\n    opacity: 0;\n    transform: translateY(-0.25rem);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-date-picker__content {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:6a5bf87b22b3f9a7055e3233259ed497f7483248391ab31517a70a4c552d6b24"
+    }
+  ]
+}

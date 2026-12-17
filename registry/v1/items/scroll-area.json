@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "scroll-area",
+  "type": "registry:component",
+  "title": "Scroll Area",
+  "description": "A focusable, labelled scroll container with thin themed scrollbars.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "scroll-area.tsx",
+      "target": "components/scroll-area.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type ScrollAreaOrientation = 'vertical' | 'horizontal' | 'both'\n\nexport type ScrollAreaProps = Omit<\n  JSX.IntrinsicElements['div'],\n  'class' | 'ref' | 'role' | 'tabIndex' | 'aria-label'\n> & {\n  id?: string\n  class?: string\n  /** Accessible name of the scrollable region. */\n  label: string\n  /** Scroll direction. Default `vertical`. */\n  orientation?: ScrollAreaOrientation\n  /** Maximum block size, as a CSS length or a number of pixels. */\n  maxHeight?: string | number\n  /** Maximum inline size, as a CSS length or a number of pixels. */\n  maxWidth?: string | number\n  ref?: (element: HTMLDivElement) => void\n}\n\nconst length = (value: string | number | undefined) =>\n  typeof value === 'number' ? value + 'px' : value\n\n/** Pixels scrolled per Left/Right arrow press, as browsers do natively. */\nconst ARROW_SCROLL_STEP = 40\n\n/**\n * Scrolls a focused overflow region sideways with Left/Right arrows. Chromium\n * and Firefox do this natively; WebKit only scrolls vertically, so the region\n * handles the keys itself in every engine to behave the same everywhere.\n */\nfunction scrollSideways(event: KeyboardEvent) {\n  const element = event.currentTarget as HTMLElement\n  if (event.target !== element || event.defaultPrevented) return\n  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return\n  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return\n  if (element.scrollWidth <= element.clientWidth + 1) return\n  if (getComputedStyle(element).overflowX === 'hidden') return\n  event.preventDefault()\n  element.scrollBy({ left: event.key === 'ArrowRight' ? ARROW_SCROLL_STEP : -ARROW_SCROLL_STEP })\n}\n\n/**\n * A scroll container with thin themed scrollbars. It is a named, focusable\n * region so keyboard users can scroll it with the arrow and page keys.\n */\nexport function ScrollArea(props: ScrollAreaProps): JSX.Element {\n  const merged = mergeProps({ orientation: 'vertical' as ScrollAreaOrientation }, props)\n  const [local, native] = splitProps(merged, [\n    'class',\n    'label',\n    'orientation',\n    'maxHeight',\n    'maxWidth',\n    'ref',\n    'children',\n  ] as const)\n  const ref = (element: HTMLDivElement) => {\n    element.addEventListener('keydown', scrollSideways)\n    local.ref?.(element)\n  }\n\n  return (\n    <div\n      {...native}\n      role=\"region\"\n      tabIndex={0}\n      aria-label={local.label}\n      data-orientation={local.orientation}\n      class={['benos-scroll-area', 'benos-scroll-area--' + local.orientation, local.class]\n        .filter(Boolean)\n        .join(' ')}\n      style={{\n        'max-block-size': length(local.maxHeight),\n        'max-inline-size': length(local.maxWidth),\n      }}\n      ref={ref}\n    >\n      {local.children}\n    </div>\n  )\n}\n",
+      "checksum": "sha256:039a3b815af09965f5b8f5ebb3ae48891964e7e1737f3b83846c220f7e3d29fb"
+    },
+    {
+      "path": "scroll-area.css",
+      "target": "css/scroll-area.css",
+      "contentType": "text/css",
+      "content": ".benos-scroll-area {\n  --benos-scroll-area-thumb: color-mix(\n    in srgb,\n    var(--benos-color-text-muted, #566176) 45%,\n    transparent\n  );\n  border-radius: var(--benos-radius-md, 0.5rem);\n  overscroll-behavior: contain;\n  scrollbar-color: var(--benos-scroll-area-thumb) transparent;\n  scrollbar-width: thin;\n}\n\n.benos-scroll-area--vertical {\n  overflow-x: hidden;\n  overflow-y: auto;\n}\n\n.benos-scroll-area--horizontal {\n  overflow-x: auto;\n  overflow-y: hidden;\n}\n\n.benos-scroll-area--both {\n  overflow: auto;\n}\n\n.benos-scroll-area:focus-visible {\n  outline: 3px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-scroll-area::-webkit-scrollbar {\n  block-size: 0.5rem;\n  inline-size: 0.5rem;\n}\n\n.benos-scroll-area::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n.benos-scroll-area::-webkit-scrollbar-thumb {\n  background: var(--benos-scroll-area-thumb);\n  background-clip: padding-box;\n  border: 2px solid transparent;\n  border-radius: var(--benos-radius-pill, 999px);\n}\n\n.benos-scroll-area::-webkit-scrollbar-thumb:hover {\n  background-color: color-mix(in srgb, var(--benos-color-text-muted, #566176) 70%, transparent);\n}\n\n.benos-scroll-area::-webkit-scrollbar-corner {\n  background: transparent;\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .benos-scroll-area {\n    scroll-behavior: smooth;\n  }\n}\n",
+      "checksum": "sha256:ac93db09e25c765135f4efc2e8e818942ddfe2e47d60babcfae3ebf97233ac45"
+    }
+  ]
+}

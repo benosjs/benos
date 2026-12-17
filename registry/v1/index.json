@@ -149,6 +149,25 @@
       "checksum": "sha256:c39fed77d508b4e565d12ecd1c20ffd792c031c5dae897d6ed139e953ee1b7b4"
     },
     {
+      "name": "calendar",
+      "type": "registry:component",
+      "title": "Calendar",
+      "description": "A keyboard-navigable month grid for picking a single date.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/calendar.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:8fe95923854b60c152dd244b8c60b6524c6ff85212afb74d3459d8c0ebca6f7d"
+    },
+    {
       "name": "card",
       "type": "registry:component",
       "title": "Card",
@@ -218,6 +237,36 @@
       "checksum": "sha256:67ff1340043e00f9390aabf27bf3aa352cfa7219e1e76b36d256cb0fcc30ff04"
     },
     {
+      "name": "command",
+      "type": "registry:component",
+      "title": "Command",
+      "description": "A searchable, grouped command menu, available inline or in a modal palette.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/command.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/primitives",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@zag-js/dialog",
+          "version": "1.44.0"
+        }
+      ],
+      "registryDependencies": [
+        "button",
+        "overlay-host"
+      ],
+      "checksum": "sha256:07e849b0e01c1692b7575068a82756bd14d97bee7683b68c7c745b5dd59abfec"
+    },
+    {
       "name": "context-menu",
       "type": "registry:component",
       "title": "Context Menu",
@@ -245,6 +294,36 @@
         "overlay-host"
       ],
       "checksum": "sha256:ec330f05329f629fe5e6710b22f644190af68c869a955a47ccd048f21b8d798f"
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:component",
+      "title": "Date Picker",
+      "description": "A trigger button that shows the chosen date and opens a calendar in a popover.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/date-picker.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/primitives",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@zag-js/popover",
+          "version": "1.44.0"
+        }
+      ],
+      "registryDependencies": [
+        "calendar",
+        "overlay-host"
+      ],
+      "checksum": "sha256:a54890928ee50a995164d9bc4461a964037c0d42071879fc1a335f3a1a182625"
     },
     {
       "name": "dialog",
@@ -335,6 +414,21 @@
         "button"
       ],
       "checksum": "sha256:e18d2276a746e2a114bb96dbff77ef08d0ebab25f274f0841e884088e4eee02e"
+    },
+    {
+      "name": "empty",
+      "type": "registry:component",
+      "title": "Empty",
+      "description": "A centred placeholder for empty lists and searches, with a heading, text and actions.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/empty.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:ece6977b86ac13ad19a15e494495290304f15ac0053ffbb205d085738c36d083"
     },
     {
       "name": "field",
@@ -481,6 +575,25 @@
       "dependencies": [],
       "registryDependencies": [],
       "checksum": "sha256:7a87d136c7dbca9f3ebe9e5cdbbfca1f55eac105f60f6a6d1a1aa129d43c84f4"
+    },
+    {
+      "name": "pagination",
+      "type": "registry:component",
+      "title": "Pagination",
+      "description": "Page navigation with previous and next controls, a windowed page list and ellipses.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pagination.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:24b95d4680b149200fe7cbef7f3666e1d6a75bb495d49a080698cc7535a9b1e9"
     },
     {
       "name": "pixel-accordion",
@@ -2202,6 +2315,21 @@
       "checksum": "sha256:6cdda3a2924797b9a3c81ab4c64e7913cf34077a4a2ed6f33bbe4f7762cfeb57"
     },
     {
+      "name": "scroll-area",
+      "type": "registry:component",
+      "title": "Scroll Area",
+      "description": "A focusable, labelled scroll container with thin themed scrollbars.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/scroll-area.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:e70e4782b72bc5883a2ff16962ae564948c6326cc56fd511a48ce97d8a155cfc"
+    },
+    {
       "name": "select",
       "type": "registry:component",
       "title": "Select",
@@ -2342,6 +2470,25 @@
       ],
       "registryDependencies": [],
       "checksum": "sha256:32d34bbcc90faa86e63635ea5895cfa1aa82d495b47890a7115979ce071ae439"
+    },
+    {
+      "name": "table",
+      "type": "registry:component",
+      "title": "Table",
+      "description": "A styled native data table that becomes a keyboard-scrollable region when it overflows.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/table.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:f4cc09df466a9ce5e0202ae68e193fc8d73efa02eba35ec2089fa4cbffcc337a"
     },
     {
       "name": "tabs",

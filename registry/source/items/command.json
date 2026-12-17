@@ -1,0 +1,53 @@
+{
+  "name": "command",
+  "title": "Command",
+  "description": "A searchable, grouped command menu, available inline or in a modal palette.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@zag-js/dialog",
+      "version": "1.44.0"
+    }
+  ],
+  "registryDependencies": ["button", "overlay-host"],
+  "files": [
+    {
+      "path": "command.tsx",
+      "target": "components/command.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/command.tsx"
+    },
+    {
+      "path": "command.css",
+      "target": "css/command.css",
+      "contentType": "text/css",
+      "sourceFile": "css/command.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.8.0"
+    }
+  ]
+}

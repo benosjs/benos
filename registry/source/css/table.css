@@ -1,0 +1,89 @@
+.benos-table {
+  border-radius: var(--benos-radius-md, 0.5rem);
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  position: relative;
+}
+
+.benos-table:focus-visible {
+  outline: 3px solid var(--benos-color-focus, #2459b2);
+  outline-offset: 2px;
+}
+
+.benos-table__table {
+  border-collapse: collapse;
+  color: var(--benos-color-text, #172033);
+  font-size: var(--benos-text-sm, 0.875rem);
+  inline-size: 100%;
+  line-height: var(--benos-line-height-body, 1.5);
+}
+
+.benos-table__caption {
+  caption-side: top;
+  color: var(--benos-color-text-muted, #566176);
+  font-size: var(--benos-text-sm, 0.875rem);
+  padding-block: var(--benos-space-2, 0.5rem);
+  text-align: start;
+}
+
+.benos-table__caption--bottom {
+  caption-side: bottom;
+}
+
+.benos-table__header .benos-table__row {
+  border-block-end: 1px solid var(--benos-color-border, #d8deea);
+}
+
+.benos-table__row {
+  border-block-end: 1px solid var(--benos-color-border, #d8deea);
+  transition: background-color var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out);
+}
+
+.benos-table__body .benos-table__row:last-child {
+  border-block-end: 0;
+}
+
+.benos-table__table--striped .benos-table__body .benos-table__row:nth-child(even) {
+  background: color-mix(in srgb, var(--benos-color-text, #172033) 3%, transparent);
+}
+
+.benos-table__body .benos-table__row:hover {
+  background: color-mix(in srgb, var(--benos-color-text, #172033) 6%, transparent);
+}
+
+.benos-table__row[data-state='selected'] {
+  background: var(--benos-color-brand-soft, #e7edf8);
+}
+
+.benos-table__head,
+.benos-table__cell {
+  padding: var(--benos-space-2, 0.5rem) var(--benos-space-3, 0.75rem);
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.benos-table__head {
+  color: var(--benos-color-text-muted, #566176);
+  font-weight: 600;
+  block-size: 2.5rem;
+}
+
+.benos-table__head--numeric,
+.benos-table__cell--numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.benos-table__footer {
+  background: color-mix(in srgb, var(--benos-color-text, #172033) 4%, transparent);
+  border-block-start: 1px solid var(--benos-color-border, #d8deea);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-table__row {
+    transition: none;
+  }
+}
