@@ -138,7 +138,7 @@ export async function renderToStream(
     if (development) validateStructure(session.root)
     const html = serializeChildren(session.root)
     const payload = payloadDelta()
-    shellHtml = `<!--benos:${rootId}:1-->${html}<!--/benos:${rootId}-->${payloadScript(rootId, payload)}`
+    shellHtml = `<!--benos:${rootId}:2-->${html}<!--/benos:${rootId}-->${payloadScript(rootId, payload)}`
   } catch (error) {
     session.dispose()
     throw error
