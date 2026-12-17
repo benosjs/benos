@@ -1,0 +1,54 @@
+@import './button.css';
+
+.benos-button-group {
+  display: inline-flex;
+  isolation: isolate;
+}
+
+.benos-button-group--vertical {
+  flex-direction: column;
+}
+
+.benos-button-group > .benos-button {
+  position: relative;
+}
+
+/* Keep the focused or hovered button's border and ring above its neighbours. */
+.benos-button-group > .benos-button:hover,
+.benos-button-group > .benos-button:focus-visible {
+  z-index: 1;
+}
+
+/* Logical corners, so the outer rounded corners follow the reading direction. */
+.benos-button-group--horizontal > .benos-button:not(:first-child) {
+  border-end-start-radius: 0;
+  border-start-start-radius: 0;
+  margin-inline-start: -1px;
+}
+
+.benos-button-group--horizontal > .benos-button:not(:last-child) {
+  border-end-end-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.benos-button-group--vertical > .benos-button:not(:first-child) {
+  border-start-end-radius: 0;
+  border-start-start-radius: 0;
+  margin-block-start: -1px;
+}
+
+.benos-button-group--vertical > .benos-button:not(:last-child) {
+  border-end-end-radius: 0;
+  border-end-start-radius: 0;
+}
+
+/* Solid buttons have transparent borders; a divider keeps them apart. */
+.benos-button-group--horizontal > .benos-button--primary:not(:first-child),
+.benos-button-group--horizontal > .benos-button--danger:not(:first-child) {
+  border-inline-start-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.benos-button-group--vertical > .benos-button--primary:not(:first-child),
+.benos-button-group--vertical > .benos-button--danger:not(:first-child) {
+  border-block-start-color: color-mix(in srgb, currentColor 35%, transparent);
+}

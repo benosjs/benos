@@ -1,0 +1,41 @@
+{
+  "name": "toggle",
+  "title": "Toggle",
+  "description": "A two-state button that reports its pressed state with aria-pressed.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "toggle.tsx",
+      "target": "components/toggle.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/toggle.tsx"
+    },
+    {
+      "path": "toggle.css",
+      "target": "css/toggle.css",
+      "contentType": "text/css",
+      "sourceFile": "css/toggle.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

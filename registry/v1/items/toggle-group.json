@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "toggle-group",
+  "type": "registry:component",
+  "title": "Toggle group",
+  "description": "A labelled group of toggle buttons with single or multiple selection and roving focus.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "toggle"
+  ],
+  "files": [
+    {
+      "path": "toggle-group.tsx",
+      "target": "components/toggle-group.tsx",
+      "contentType": "text/tsx",
+      "content": "import { signal } from '@benosjs/core'\nimport { For, mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\nimport type { ToggleSize, ToggleVariant } from './toggle.js'\n\nexport interface ToggleGroupItem {\n  value: string\n  label: string\n  disabled?: boolean\n}\n\nexport type ToggleGroupType = 'single' | 'multiple'\nexport type ToggleGroupOrientation = 'horizontal' | 'vertical'\n\nexport type ToggleGroupProps = Omit<\n  JSX.IntrinsicElements['div'],\n  'class' | 'ref' | 'children' | 'role' | 'defaultValue' | 'onKeydown' | 'items'\n> & {\n  id?: string\n  class?: string\n  /** Accessible name of the group. */\n  label: string\n  items: readonly ToggleGroupItem[]\n  /** `single` presses at most one item; `multiple` presses any number. */\n  type?: ToggleGroupType\n  /** Controlled pressed values. In `single` mode it has at most one entry. */\n  value?: readonly string[]\n  /** Initial pressed values when uncontrolled. */\n  defaultValue?: readonly string[]\n  onValueChange?: (value: string[]) => void\n  /** In `single` mode, keep one item pressed: pressing it again does nothing. */\n  required?: boolean\n  disabled?: boolean\n  orientation?: ToggleGroupOrientation\n  /** Move focus from the last item to the first and back. */\n  loop?: boolean\n  variant?: ToggleVariant\n  size?: ToggleSize\n  /** Submits one hidden input per pressed value inside a form. */\n  name?: string\n  form?: string\n  ref?: (element: HTMLDivElement) => void\n}\n\nexport function ToggleGroup(props: ToggleGroupProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      type: 'single' as ToggleGroupType,\n      orientation: 'horizontal' as ToggleGroupOrientation,\n      variant: 'default' as ToggleVariant,\n      size: 'md' as ToggleSize,\n      loop: true,\n      required: false,\n      disabled: false,\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'class',\n    'ref',\n    'label',\n    'items',\n    'type',\n    'value',\n    'defaultValue',\n    'onValueChange',\n    'required',\n    'disabled',\n    'orientation',\n    'loop',\n    'variant',\n    'size',\n    'name',\n    'form',\n  ] as const)\n  const uncontrolled = signal<readonly string[]>(local.defaultValue ?? [])\n  const pressed = () => local.value ?? uncontrolled()\n  const isPressed = (value: string) => pressed().includes(value)\n  const isDisabled = (item: ToggleGroupItem) => local.disabled || Boolean(item.disabled)\n  // The roving tab stop: the last focused item, else the first pressed one, else the first.\n  const focused = signal<string | undefined>(undefined)\n  const tabStop = () => {\n    const enabled = local.items.filter((item) => !isDisabled(item))\n    const last = focused()\n    if (last !== undefined && enabled.some((item) => item.value === last)) return last\n    return (enabled.find((item) => isPressed(item.value)) ?? enabled[0])?.value\n  }\n  let root: HTMLDivElement | undefined\n\n  function toggle(value: string): void {\n    const current = pressed()\n    let next: string[]\n    if (local.type === 'multiple') {\n      next = current.includes(value)\n        ? current.filter((entry) => entry !== value)\n        : [...current, value]\n    } else if (current.includes(value)) {\n      if (local.required) return\n      next = []\n    } else {\n      next = [value]\n    }\n    uncontrolled.set(next)\n    local.onValueChange?.(next)\n  }\n\n  function onKeydown(event: KeyboardEvent): void {\n    if (!root || event.altKey || event.ctrlKey || event.metaKey) return\n    const buttons = Array.from(\n      root.querySelectorAll<HTMLButtonElement>('.benos-toggle-group__item'),\n    ).filter((button) => !button.disabled)\n    const index = buttons.indexOf(event.target as HTMLButtonElement)\n    if (index === -1 || buttons.length === 0) return\n    const rtl = getComputedStyle(root).direction === 'rtl'\n    const step = (delta: number) => {\n      const target = index + delta\n      if (local.loop) return (target + buttons.length) % buttons.length\n      return Math.min(Math.max(target, 0), buttons.length - 1)\n    }\n    let nextIndex: number | undefined\n    switch (event.key) {\n      case 'ArrowRight':\n        nextIndex = step(rtl ? -1 : 1)\n        break\n      case 'ArrowLeft':\n        nextIndex = step(rtl ? 1 : -1)\n        break\n      case 'ArrowDown':\n        nextIndex = step(1)\n        break\n      case 'ArrowUp':\n        nextIndex = step(-1)\n        break\n      case 'Home':\n        nextIndex = 0\n        break\n      case 'End':\n        nextIndex = buttons.length - 1\n        break\n      default:\n        return\n    }\n    event.preventDefault()\n    buttons[nextIndex]?.focus()\n  }\n\n  const ref = (element: HTMLDivElement) => {\n    root = element\n    local.ref?.(element)\n  }\n\n  return (\n    <div\n      {...native}\n      role=\"group\"\n      aria-label={local.label}\n      class={['benos-toggle-group', 'benos-toggle-group--' + local.orientation, local.class]\n        .filter(Boolean)\n        .join(' ')}\n      data-orientation={local.orientation}\n      data-disabled={local.disabled ? 'true' : undefined}\n      onKeydown={onKeydown}\n      ref={ref}\n    >\n      <For each={local.items} by={(item) => item.value}>\n        {(item) => (\n          <button\n            type=\"button\"\n            class={[\n              'benos-toggle',\n              'benos-toggle--' + local.variant,\n              'benos-toggle--' + local.size,\n              'benos-toggle-group__item',\n            ].join(' ')}\n            aria-pressed={isPressed(item().value) ? 'true' : 'false'}\n            data-state={isPressed(item().value) ? 'on' : 'off'}\n            data-value={item().value}\n            disabled={isDisabled(item())}\n            tabIndex={tabStop() === item().value ? 0 : -1}\n            dir=\"auto\"\n            onFocus={() => focused.set(item().value)}\n            onClick={() => toggle(item().value)}\n          >\n            {item().label}\n          </button>\n        )}\n      </For>\n      {local.name !== undefined && (\n        <For each={[...pressed()]} by={(value) => value}>\n          {(value) => <input type=\"hidden\" name={local.name} form={local.form} value={value()} />}\n        </For>\n      )}\n    </div>\n  )\n}\n",
+      "checksum": "sha256:ead5d6813b9081f218cca4657692321a34d26a596033757f2eb4430e92f53da7"
+    },
+    {
+      "path": "toggle-group.css",
+      "target": "css/toggle-group.css",
+      "contentType": "text/css",
+      "content": "@import './toggle.css';\n\n.benos-toggle-group {\n  align-items: stretch;\n  display: inline-flex;\n  gap: var(--benos-space-1, 0.25rem);\n}\n\n.benos-toggle-group--vertical {\n  flex-direction: column;\n}\n\n.benos-toggle-group--vertical .benos-toggle-group__item {\n  justify-content: flex-start;\n}\n",
+      "checksum": "sha256:5e2f56bb03376f06d87310f8d4c005e4407331a64828777d2ad81905a1087ef1"
+    }
+  ]
+}

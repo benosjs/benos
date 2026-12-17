@@ -1,0 +1,41 @@
+{
+  "name": "input-otp",
+  "title": "Input OTP",
+  "description": "A one-time code field drawn as separate slots over a single input.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "input-otp.tsx",
+      "target": "components/input-otp.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/input-otp.tsx"
+    },
+    {
+      "path": "input-otp.css",
+      "target": "css/input-otp.css",
+      "contentType": "text/css",
+      "sourceFile": "css/input-otp.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

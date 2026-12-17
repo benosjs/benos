@@ -122,6 +122,23 @@
       "checksum": "sha256:99680b855f0a4aa18b9193234e0c77c905109d3c1d93bcc635eca56f0f2d0b06"
     },
     {
+      "name": "button-group",
+      "type": "registry:component",
+      "title": "Button group",
+      "description": "A labelled group that joins adjacent buttons horizontally or vertically.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/button-group.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "checksum": "sha256:766fca9efdda2c434f7b472da5329e6db3ee42115a88eaf6f42a4be7e3f52e4b"
+    },
+    {
       "name": "button",
       "type": "registry:component",
       "title": "Button",
@@ -180,6 +197,25 @@
         "button"
       ],
       "checksum": "sha256:bf06b4fec449b6bd1e07adf02dc69304710291af04aaabc82a339efaf1b9af03"
+    },
+    {
+      "name": "combobox",
+      "type": "registry:component",
+      "title": "Combobox",
+      "description": "An editable combobox that filters a list of options as you type.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/combobox.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:67ff1340043e00f9390aabf27bf3aa352cfa7219e1e76b36d256cb0fcc30ff04"
     },
     {
       "name": "context-menu",
@@ -345,6 +381,44 @@
       "checksum": "sha256:6b8b6b60d393bad64670b3de8df5c70fcdb1ee14291438698d4ecfdfe4ace992"
     },
     {
+      "name": "input-group",
+      "type": "registry:component",
+      "title": "Input group",
+      "description": "An input with start and end addons and an optional trailing button.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/input-group.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:9c3b68d79821c56679a0ad807945741c36704ef360b9da5f6c36769c065ad734"
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:component",
+      "title": "Input OTP",
+      "description": "A one-time code field drawn as separate slots over a single input.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/input-otp.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:f6f05bda7c58c0d9a581bf3bd51fa0622e288248f3d0f506cf8689eec260ae80"
+    },
+    {
       "name": "input",
       "type": "registry:component",
       "title": "Input",
@@ -378,6 +452,25 @@
       "dependencies": [],
       "registryDependencies": [],
       "checksum": "sha256:4d33c7624c0a59eb103b9a393c56a61d7d2e0a468979eb206e3c32f58e563344"
+    },
+    {
+      "name": "native-select",
+      "type": "registry:component",
+      "title": "Native select",
+      "description": "A styled native select with sizes, option groups and an invalid state.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/native-select.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:d31fb2889cad329b16dd9247ee24fd2b8666ea2bf620ef69a6fa894db9ac2a92"
     },
     {
       "name": "overlay-host",
@@ -2179,6 +2272,25 @@
       "checksum": "sha256:2aaff14e9deb07da92e9a3baa53fb21fab3f06f9519beb8a87c34809efdc650c"
     },
     {
+      "name": "slider",
+      "type": "registry:component",
+      "title": "Slider",
+      "description": "A labelled range input with a filled track, optional value display and spoken value text.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/slider.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:1490fcd5ca67b21fc7b2f9fd708bb8b95c50894496498578807737aeab17911e"
+    },
+    {
       "name": "sortable-table",
       "type": "registry:component",
       "title": "Sortable table",
@@ -2292,6 +2404,46 @@
         "overlay-host"
       ],
       "checksum": "sha256:ebf71af1e21306696e294658dee895e31856ae74dbefd31cd078fbbd10bb21d4"
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:component",
+      "title": "Toggle group",
+      "description": "A labelled group of toggle buttons with single or multiple selection and roving focus.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/toggle-group.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [
+        "toggle"
+      ],
+      "checksum": "sha256:678a0f69afecb3f0d4545423e1c641f08ecbab88991a097b684718b860aeca3a"
+    },
+    {
+      "name": "toggle",
+      "type": "registry:component",
+      "title": "Toggle",
+      "description": "A two-state button that reports its pressed state with aria-pressed.",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/toggle.json",
+      "dependencies": [
+        {
+          "name": "@benosjs/core",
+          "version": "^0.8.0"
+        },
+        {
+          "name": "@benosjs/dom",
+          "version": "^0.8.0"
+        }
+      ],
+      "registryDependencies": [],
+      "checksum": "sha256:b46002b20950887c6574b4d9f702d79c8b95df157c4127ab203784a8a9aca115"
     },
     {
       "name": "tooltip",

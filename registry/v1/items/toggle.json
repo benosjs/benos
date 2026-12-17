@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "toggle",
+  "type": "registry:component",
+  "title": "Toggle",
+  "description": "A two-state button that reports its pressed state with aria-pressed.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "toggle.tsx",
+      "target": "components/toggle.tsx",
+      "contentType": "text/tsx",
+      "content": "import { signal } from '@benosjs/core'\nimport { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type ToggleVariant = 'default' | 'outline'\nexport type ToggleSize = 'sm' | 'md' | 'lg'\n\nexport type ToggleProps = Omit<\n  JSX.IntrinsicElements['button'],\n  'class' | 'ref' | 'type' | 'aria-pressed'\n> & {\n  id?: string\n  class?: string\n  /** Controlled pressed state. */\n  pressed?: boolean\n  /** Initial pressed state when uncontrolled. */\n  defaultPressed?: boolean\n  onPressedChange?: (pressed: boolean) => void\n  variant?: ToggleVariant\n  size?: ToggleSize\n  ref?: (element: HTMLButtonElement) => void\n}\n\nexport function Toggle(props: ToggleProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      variant: 'default' as ToggleVariant,\n      size: 'md' as ToggleSize,\n      defaultPressed: false,\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'class',\n    'ref',\n    'children',\n    'pressed',\n    'defaultPressed',\n    'onPressedChange',\n    'variant',\n    'size',\n    'onClick',\n  ] as const)\n  const uncontrolled = signal(local.defaultPressed)\n  const pressed = () => local.pressed ?? uncontrolled()\n  const ref = (element: HTMLButtonElement) => local.ref?.(element)\n\n  return (\n    <button\n      {...native}\n      type=\"button\"\n      class={[\n        'benos-toggle',\n        'benos-toggle--' + local.variant,\n        'benos-toggle--' + local.size,\n        local.class,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      aria-pressed={pressed() ? 'true' : 'false'}\n      data-state={pressed() ? 'on' : 'off'}\n      onClick={(event) => {\n        local.onClick?.(event)\n        if (event.defaultPrevented) return\n        const next = !pressed()\n        uncontrolled.set(next)\n        local.onPressedChange?.(next)\n      }}\n      ref={ref}\n    >\n      {local.children}\n    </button>\n  )\n}\n",
+      "checksum": "sha256:c8369f6da03846c305dd129691479e83627ab45ca9d000ed6e2dca22717952b1"
+    },
+    {
+      "path": "toggle.css",
+      "target": "css/toggle.css",
+      "contentType": "text/css",
+      "content": ".benos-toggle {\n  align-items: center;\n  background: transparent;\n  border: 1px solid transparent;\n  border-radius: var(--benos-radius-md, 0.5rem);\n  color: var(--benos-color-text, #172033);\n  cursor: pointer;\n  display: inline-flex;\n  font: inherit;\n  font-size: var(--benos-text-xs, 0.75rem);\n  font-weight: 600;\n  gap: var(--benos-space-2, 0.5rem);\n  justify-content: center;\n  line-height: 1.25;\n  transition:\n    background-color var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out),\n    border-color var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out),\n    color var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out);\n}\n\n.benos-toggle--sm {\n  min-block-size: 2rem;\n  min-inline-size: 2rem;\n  padding-inline: var(--benos-space-2, 0.5rem);\n}\n\n.benos-toggle--md {\n  min-block-size: 2.5rem;\n  min-inline-size: 2.5rem;\n  padding-inline: var(--benos-space-3, 0.75rem);\n}\n\n.benos-toggle--lg {\n  min-block-size: 3rem;\n  min-inline-size: 3rem;\n  padding-inline: var(--benos-space-4, 1rem);\n}\n\n.benos-toggle--outline {\n  border-color: var(--benos-color-border, #d8deea);\n}\n\n.benos-toggle:hover:not(:disabled, [aria-pressed='true']) {\n  background: var(--benos-color-canvas, #f6f8fc);\n}\n\n.benos-toggle[aria-pressed='true'] {\n  background: var(--benos-color-brand-soft, #e8eef9);\n  border-color: color-mix(in srgb, var(--benos-color-brand, #12306b) 45%, transparent);\n  color: var(--benos-color-text, #172033);\n}\n\n.benos-toggle:focus-visible {\n  outline: 3px solid var(--benos-color-focus, #2563eb);\n  outline-offset: 2px;\n}\n\n.benos-toggle:disabled {\n  cursor: not-allowed;\n  opacity: 0.58;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-toggle {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:d51c6eff63bc6866ad2236881d6df1eb35b0a332ee72ede017ece1898803e78e"
+    }
+  ]
+}

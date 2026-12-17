@@ -1,0 +1,41 @@
+{
+  "name": "combobox",
+  "title": "Combobox",
+  "description": "An editable combobox that filters a list of options as you type.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "combobox.tsx",
+      "target": "components/combobox.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/combobox.tsx"
+    },
+    {
+      "path": "combobox.css",
+      "target": "css/combobox.css",
+      "contentType": "text/css",
+      "sourceFile": "css/combobox.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

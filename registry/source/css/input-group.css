@@ -1,0 +1,130 @@
+.benos-input-group {
+  align-items: stretch;
+  background: var(--benos-color-surface, #fff);
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-radius: var(--benos-radius-md, 0.5rem);
+  box-sizing: border-box;
+  color: var(--benos-color-text, #172033);
+  display: flex;
+  font-size: var(--benos-text-xs, 0.75rem);
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.benos-input-group--sm {
+  block-size: 2rem;
+}
+
+.benos-input-group--md {
+  block-size: 2.5rem;
+}
+
+.benos-input-group--lg {
+  block-size: 3rem;
+}
+
+/* One focus ring around the whole group while the input has keyboard focus. */
+.benos-input-group:has(.benos-input-group__input:focus-visible) {
+  border-color: var(--benos-color-focus, #2563eb);
+  outline: 3px solid var(--benos-color-focus, #2563eb);
+  outline-offset: 2px;
+}
+
+.benos-input-group__input {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  flex: 1;
+  font: inherit;
+  margin: 0;
+  min-inline-size: 0;
+  padding-inline: var(--benos-space-3, 0.75rem);
+}
+
+.benos-input-group--sm .benos-input-group__input {
+  padding-inline: var(--benos-space-2, 0.5rem);
+}
+
+.benos-input-group__input:focus-visible {
+  outline: none;
+}
+
+.benos-input-group__input::placeholder {
+  color: var(--benos-color-text-muted, #566176);
+  opacity: 1;
+}
+
+.benos-input-group__addon {
+  align-items: center;
+  color: var(--benos-color-text-muted, #566176);
+  cursor: text;
+  display: inline-flex;
+  flex: none;
+  gap: var(--benos-space-1, 0.25rem);
+  white-space: nowrap;
+}
+
+.benos-input-group__addon--start {
+  padding-inline-start: var(--benos-space-3, 0.75rem);
+}
+
+.benos-input-group__addon--end {
+  padding-inline-end: var(--benos-space-3, 0.75rem);
+}
+
+.benos-input-group__addon--start + .benos-input-group__input {
+  padding-inline-start: var(--benos-space-2, 0.5rem);
+}
+
+.benos-input-group__input:has(+ .benos-input-group__addon--end) {
+  padding-inline-end: var(--benos-space-2, 0.5rem);
+}
+
+.benos-input-group__addon svg {
+  block-size: 1rem;
+  inline-size: 1rem;
+}
+
+.benos-input-group__action {
+  align-items: center;
+  background: var(--benos-color-brand-soft, #e8eef9);
+  border: 0;
+  border-inline-start: 1px solid var(--benos-color-border, #d8deea);
+  color: var(--benos-color-text, #172033);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  font-weight: 650;
+  gap: var(--benos-space-1, 0.25rem);
+  padding-inline: var(--benos-space-3, 0.75rem);
+}
+
+.benos-input-group__action:hover:not(:disabled) {
+  background: var(--benos-color-canvas, #f6f8fc);
+}
+
+.benos-input-group__action:focus-visible {
+  outline: 3px solid var(--benos-color-focus, #2563eb);
+  outline-offset: -3px;
+}
+
+.benos-input-group[data-invalid] {
+  border-color: var(--benos-color-danger, #b42318);
+}
+
+.benos-input-group[data-disabled] {
+  background: var(--benos-color-canvas, #f6f8fc);
+  color: var(--benos-color-text-muted, #566176);
+  cursor: not-allowed;
+}
+
+.benos-input-group[data-disabled] .benos-input-group__input,
+.benos-input-group[data-disabled] .benos-input-group__action {
+  cursor: not-allowed;
+}
+
+.benos-input-group[data-disabled] .benos-input-group__action {
+  opacity: 0.58;
+}

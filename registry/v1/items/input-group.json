@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "input-group",
+  "type": "registry:component",
+  "title": "Input group",
+  "description": "An input with start and end addons and an optional trailing button.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "input-group.tsx",
+      "target": "components/input-group.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createUniqueId } from '@benosjs/core'\nimport { mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\n\nexport type InputGroupSize = 'sm' | 'md' | 'lg'\nexport type InputGroupType = 'email' | 'number' | 'password' | 'search' | 'tel' | 'text' | 'url'\n\nexport interface InputGroupAction {\n  /** Visible button text, or an icon together with `aria-label`. */\n  label: Child\n  /** Accessible name when `label` is an icon. */\n  'aria-label'?: string\n  /** Receives the input, for example to copy or submit its value. */\n  onClick: (input: HTMLInputElement) => void\n  /** Submit the surrounding form instead of acting as a plain button. */\n  type?: 'button' | 'submit'\n}\n\nexport type InputGroupProps = Omit<\n  JSX.IntrinsicElements['input'],\n  'class' | 'ref' | 'type' | 'size' | 'children' | 'disabled' | 'action'\n> & {\n  /** The id of the input. Generated when omitted; addons get `<id>-start` and `<id>-end`. */\n  id?: string\n  /** Class for the group. */\n  class?: string\n  type?: InputGroupType\n  size?: InputGroupSize\n  /** Text or an icon before the input, such as `https://` or a search icon. */\n  start?: Child\n  /** Text or an icon after the input, such as a unit. */\n  end?: Child\n  /** A trailing button inside the group. */\n  action?: InputGroupAction\n  invalid?: boolean\n  disabled?: boolean\n  /** Receives the input. */\n  ref?: (element: HTMLInputElement) => void\n}\n\nexport function InputGroup(props: InputGroupProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      type: 'text' as InputGroupType,\n      size: 'md' as InputGroupSize,\n      invalid: false,\n      disabled: false,\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'size',\n    'start',\n    'end',\n    'action',\n    'invalid',\n    'disabled',\n    'aria-invalid',\n  ] as const)\n  const id = local.id ?? createUniqueId()\n  const ariaInvalid = () =>\n    local.invalid || local['aria-invalid'] === true || local['aria-invalid'] === 'true'\n      ? 'true'\n      : undefined\n  let input: HTMLInputElement | undefined\n  const ref = (element: HTMLInputElement) => {\n    input = element\n    local.ref?.(element)\n  }\n\n  return (\n    <div\n      class={['benos-input-group', 'benos-input-group--' + local.size, local.class]\n        .filter(Boolean)\n        .join(' ')}\n      data-invalid={ariaInvalid() ? 'true' : undefined}\n      data-disabled={local.disabled ? 'true' : undefined}\n      onClick={(event) => {\n        // Clicking an addon focuses the input, like a label would.\n        if ((event.target as Element).closest('.benos-input-group__addon')) input?.focus()\n      }}\n    >\n      {local.start !== undefined && (\n        <span\n          id={id + '-start'}\n          class=\"benos-input-group__addon benos-input-group__addon--start\"\n          dir=\"auto\"\n        >\n          {local.start}\n        </span>\n      )}\n      <input\n        {...native}\n        id={id}\n        class=\"benos-input-group__input\"\n        disabled={local.disabled}\n        aria-invalid={ariaInvalid()}\n        ref={ref}\n      />\n      {local.end !== undefined && (\n        <span\n          id={id + '-end'}\n          class=\"benos-input-group__addon benos-input-group__addon--end\"\n          dir=\"auto\"\n        >\n          {local.end}\n        </span>\n      )}\n      {local.action && (\n        <button\n          type={local.action.type ?? 'button'}\n          class=\"benos-input-group__action\"\n          aria-label={local.action['aria-label']}\n          disabled={local.disabled}\n          onClick={() => {\n            if (input) local.action?.onClick(input)\n          }}\n        >\n          {local.action.label}\n        </button>\n      )}\n    </div>\n  )\n}\n",
+      "checksum": "sha256:04349770dfa4ec95e839771a404ecf0a740021efb34ca287ca99efcc870aad8b"
+    },
+    {
+      "path": "input-group.css",
+      "target": "css/input-group.css",
+      "contentType": "text/css",
+      "content": ".benos-input-group {\n  align-items: stretch;\n  background: var(--benos-color-surface, #fff);\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  box-sizing: border-box;\n  color: var(--benos-color-text, #172033);\n  display: flex;\n  font-size: var(--benos-text-xs, 0.75rem);\n  inline-size: 100%;\n  min-inline-size: 0;\n  overflow: hidden;\n}\n\n.benos-input-group--sm {\n  block-size: 2rem;\n}\n\n.benos-input-group--md {\n  block-size: 2.5rem;\n}\n\n.benos-input-group--lg {\n  block-size: 3rem;\n}\n\n/* One focus ring around the whole group while the input has keyboard focus. */\n.benos-input-group:has(.benos-input-group__input:focus-visible) {\n  border-color: var(--benos-color-focus, #2563eb);\n  outline: 3px solid var(--benos-color-focus, #2563eb);\n  outline-offset: 2px;\n}\n\n.benos-input-group__input {\n  background: transparent;\n  border: 0;\n  color: inherit;\n  flex: 1;\n  font: inherit;\n  margin: 0;\n  min-inline-size: 0;\n  padding-inline: var(--benos-space-3, 0.75rem);\n}\n\n.benos-input-group--sm .benos-input-group__input {\n  padding-inline: var(--benos-space-2, 0.5rem);\n}\n\n.benos-input-group__input:focus-visible {\n  outline: none;\n}\n\n.benos-input-group__input::placeholder {\n  color: var(--benos-color-text-muted, #566176);\n  opacity: 1;\n}\n\n.benos-input-group__addon {\n  align-items: center;\n  color: var(--benos-color-text-muted, #566176);\n  cursor: text;\n  display: inline-flex;\n  flex: none;\n  gap: var(--benos-space-1, 0.25rem);\n  white-space: nowrap;\n}\n\n.benos-input-group__addon--start {\n  padding-inline-start: var(--benos-space-3, 0.75rem);\n}\n\n.benos-input-group__addon--end {\n  padding-inline-end: var(--benos-space-3, 0.75rem);\n}\n\n.benos-input-group__addon--start + .benos-input-group__input {\n  padding-inline-start: var(--benos-space-2, 0.5rem);\n}\n\n.benos-input-group__input:has(+ .benos-input-group__addon--end) {\n  padding-inline-end: var(--benos-space-2, 0.5rem);\n}\n\n.benos-input-group__addon svg {\n  block-size: 1rem;\n  inline-size: 1rem;\n}\n\n.benos-input-group__action {\n  align-items: center;\n  background: var(--benos-color-brand-soft, #e8eef9);\n  border: 0;\n  border-inline-start: 1px solid var(--benos-color-border, #d8deea);\n  color: var(--benos-color-text, #172033);\n  cursor: pointer;\n  display: inline-flex;\n  flex: none;\n  font: inherit;\n  font-weight: 650;\n  gap: var(--benos-space-1, 0.25rem);\n  padding-inline: var(--benos-space-3, 0.75rem);\n}\n\n.benos-input-group__action:hover:not(:disabled) {\n  background: var(--benos-color-canvas, #f6f8fc);\n}\n\n.benos-input-group__action:focus-visible {\n  outline: 3px solid var(--benos-color-focus, #2563eb);\n  outline-offset: -3px;\n}\n\n.benos-input-group[data-invalid] {\n  border-color: var(--benos-color-danger, #b42318);\n}\n\n.benos-input-group[data-disabled] {\n  background: var(--benos-color-canvas, #f6f8fc);\n  color: var(--benos-color-text-muted, #566176);\n  cursor: not-allowed;\n}\n\n.benos-input-group[data-disabled] .benos-input-group__input,\n.benos-input-group[data-disabled] .benos-input-group__action {\n  cursor: not-allowed;\n}\n\n.benos-input-group[data-disabled] .benos-input-group__action {\n  opacity: 0.58;\n}\n",
+      "checksum": "sha256:699ba1b15f380aae62f92ce3723aa230e99cdb7a993e1543fd0662daafe5672f"
+    }
+  ]
+}

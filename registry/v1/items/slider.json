@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.0",
+  "name": "slider",
+  "type": "registry:component",
+  "title": "Slider",
+  "description": "A labelled range input with a filled track, optional value display and spoken value text.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "slider.tsx",
+      "target": "components/slider.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createUniqueId, onCleanup, onMount, signal } from '@benosjs/core'\nimport { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type SliderProps = Omit<\n  JSX.IntrinsicElements['input'],\n  | 'class'\n  | 'ref'\n  | 'type'\n  | 'value'\n  | 'defaultValue'\n  | 'min'\n  | 'max'\n  | 'step'\n  | 'children'\n  | 'disabled'\n  | 'onInput'\n> & {\n  /** The id of the range input. Generated when omitted. */\n  id?: string\n  /** Class for the slider root. */\n  class?: string\n  /** Visible label and accessible name. */\n  label: string\n  min?: number\n  max?: number\n  step?: number\n  /** Controlled value. */\n  value?: number\n  /** Initial value when uncontrolled. Defaults to `min`. */\n  defaultValue?: number\n  onValueChange?: (value: number) => void\n  /** Show the formatted value next to the label. */\n  showValue?: boolean\n  /** Formats the shown value and sets `aria-valuetext`, for example `(v) => v + '%'`. */\n  formatValue?: (value: number) => string\n  disabled?: boolean\n  /** Receives the range input. */\n  ref?: (element: HTMLInputElement) => void\n}\n\nexport function Slider(props: SliderProps): JSX.Element {\n  const merged = mergeProps({ min: 0, max: 100, step: 1, showValue: false, disabled: false }, props)\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'label',\n    'min',\n    'max',\n    'step',\n    'value',\n    'defaultValue',\n    'onValueChange',\n    'showValue',\n    'formatValue',\n    'disabled',\n  ] as const)\n  const id = local.id ?? createUniqueId()\n  const clamp = (value: number) =>\n    Math.min(Math.max(value, local.min), Math.max(local.max, local.min))\n  const initial = clamp(local.defaultValue ?? local.min)\n  const uncontrolled = signal(initial)\n  const current = () => clamp(local.value ?? uncontrolled())\n  const ratio = () => {\n    const span = local.max - local.min\n    return span > 0 ? (current() - local.min) / span : 0\n  }\n  const text = () => (local.formatValue ? local.formatValue(current()) : String(current()))\n  let input: HTMLInputElement | undefined\n\n  function commit(next: number): void {\n    uncontrolled.set(next)\n    local.onValueChange?.(next)\n    // A controlled slider that was not updated snaps back to its value.\n    if (input && local.value !== undefined && local.value !== next) input.value = String(current())\n  }\n\n  // The reset event fires before the form restores its controls.\n  const onReset = () =>\n    setTimeout(() => {\n      if (input) commit(clamp(input.valueAsNumber))\n    })\n\n  // Form reset restores the initial value; keep the fill and output in step.\n  let form: HTMLFormElement | null | undefined\n  onMount(() => {\n    form = input?.form\n    form?.addEventListener('reset', onReset)\n  })\n  onCleanup(() => form?.removeEventListener('reset', onReset))\n\n  const ref = (element: HTMLInputElement) => {\n    input = element\n    element.defaultValue = String(initial)\n    local.ref?.(element)\n  }\n\n  return (\n    <div\n      class={['benos-slider', local.class].filter(Boolean).join(' ')}\n      data-disabled={local.disabled ? 'true' : undefined}\n    >\n      <div class=\"benos-slider__header\">\n        <label class=\"benos-slider__label\" for={id} dir=\"auto\">\n          {local.label}\n        </label>\n        {local.showValue && (\n          <span class=\"benos-slider__value\" aria-hidden=\"true\">\n            {text()}\n          </span>\n        )}\n      </div>\n      <div class=\"benos-slider__control\" style={{ '--benos-slider-ratio': String(ratio()) }}>\n        <span class=\"benos-slider__track\" aria-hidden=\"true\">\n          <span class=\"benos-slider__range\" />\n        </span>\n        <input\n          {...native}\n          id={id}\n          type=\"range\"\n          class=\"benos-slider__input\"\n          min={local.min}\n          max={local.max}\n          step={local.step}\n          value={String(current())}\n          disabled={local.disabled}\n          aria-valuetext={local.formatValue ? text() : undefined}\n          onInput={(event) => commit(clamp(event.currentTarget.valueAsNumber))}\n          ref={ref}\n        />\n      </div>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:0a0f60a7958529f113c696641fec01ab0424901fa52bfea8d80927a510df5df4"
+    },
+    {
+      "path": "slider.css",
+      "target": "css/slider.css",
+      "contentType": "text/css",
+      "content": ".benos-slider {\n  --benos-slider-thumb: 1.25rem;\n  color: var(--benos-color-text, #172033);\n  display: grid;\n  font-size: var(--benos-text-xs, 0.75rem);\n  gap: var(--benos-space-2, 0.5rem);\n  min-inline-size: 0;\n}\n\n.benos-slider__header {\n  align-items: baseline;\n  display: flex;\n  gap: var(--benos-space-3, 0.75rem);\n  justify-content: space-between;\n}\n\n.benos-slider__label {\n  font-weight: 600;\n}\n\n.benos-slider__value {\n  color: var(--benos-color-text-muted, #566176);\n  font-variant-numeric: tabular-nums;\n}\n\n.benos-slider__control {\n  align-items: center;\n  block-size: var(--benos-slider-thumb);\n  display: grid;\n  position: relative;\n}\n\n/* The visible track sits behind the native input, whose own track is transparent. */\n.benos-slider__track {\n  background: var(--benos-color-brand-soft, #e8eef9);\n  block-size: 0.375rem;\n  border-radius: var(--benos-radius-pill, 999px);\n  inset-inline: 0;\n  overflow: hidden;\n  pointer-events: none;\n  position: absolute;\n}\n\n/* Ends under the thumb's centre: half a thumb plus the ratio of the remaining width. */\n.benos-slider__range {\n  background: var(--benos-color-brand, #12306b);\n  block-size: 100%;\n  inline-size: calc(\n    var(--benos-slider-thumb) / 2 + var(--benos-slider-ratio, 0) *\n      (100% - var(--benos-slider-thumb))\n  );\n  inset-inline-start: 0;\n  position: absolute;\n}\n\n.benos-slider__input {\n  appearance: none;\n  background: transparent;\n  block-size: var(--benos-slider-thumb);\n  cursor: pointer;\n  inline-size: 100%;\n  margin: 0;\n  position: relative;\n}\n\n.benos-slider__input::-webkit-slider-runnable-track {\n  background: transparent;\n  block-size: var(--benos-slider-thumb);\n}\n\n.benos-slider__input::-moz-range-track {\n  background: transparent;\n  block-size: var(--benos-slider-thumb);\n}\n\n.benos-slider__input::-moz-range-progress {\n  background: transparent;\n}\n\n.benos-slider__input::-webkit-slider-thumb {\n  appearance: none;\n  background: var(--benos-color-surface, #fff);\n  block-size: var(--benos-slider-thumb);\n  border: 2px solid var(--benos-color-brand, #12306b);\n  border-radius: 50%;\n  box-sizing: border-box;\n  inline-size: var(--benos-slider-thumb);\n  transition: box-shadow var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out);\n}\n\n.benos-slider__input::-moz-range-thumb {\n  background: var(--benos-color-surface, #fff);\n  block-size: var(--benos-slider-thumb);\n  border: 2px solid var(--benos-color-brand, #12306b);\n  border-radius: 50%;\n  box-sizing: border-box;\n  inline-size: var(--benos-slider-thumb);\n  transition: box-shadow var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out);\n}\n\n.benos-slider__input:focus-visible {\n  outline: none;\n}\n\n.benos-slider__input:focus-visible::-webkit-slider-thumb {\n  box-shadow: 0 0 0 3px var(--benos-color-focus, #2563eb);\n}\n\n.benos-slider__input:focus-visible::-moz-range-thumb {\n  box-shadow: 0 0 0 3px var(--benos-color-focus, #2563eb);\n}\n\n.benos-slider[data-disabled] {\n  opacity: 0.58;\n}\n\n.benos-slider__input:disabled {\n  cursor: not-allowed;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-slider__input::-webkit-slider-thumb {\n    transition: none;\n  }\n\n  .benos-slider__input::-moz-range-thumb {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:f8a724f08dc54c8b936ae74e7b967ca525643d16ad3d34752b5b284483469fc4"
+    }
+  ]
+}
