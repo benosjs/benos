@@ -74,6 +74,23 @@ Sonner).
 | tooltip         | `tooltip`                                                   | `pixel-tooltip`               | —               |
 | typography      | missing                                                     | —                             | 9               |
 
+## Status after Phase 14
+
+**59 of 59** entries covered. Batches 5–9 added 37 components, `table`
+replaced the partial `sortable-table` coverage for the Table entry, and the
+14c `data-grid` covers Data Table (sorting, selection, a fixed header and
+windowed rendering of 100,000 rows). Six blocks were added in 14d.
+Checkpoints: [batch 5](../checkpoints/ui-14b-batch5.md),
+[6](../checkpoints/ui-14b-batch6.md), [7](../checkpoints/ui-14b-batch7.md),
+[8](../checkpoints/ui-14b-batch8.md), [9](../checkpoints/ui-14b-batch9.md),
+[14c](../checkpoints/ui-14c.md), [14d](../checkpoints/ui-14d.md),
+[14e](../checkpoints/ui-14e.md).
+
+Known differences from shadcn/ui's feature list, each recorded in its
+checkpoint: the slider has one thumb (no range), the menubar and navigation
+menu popups are not portaled, and the data grid's columns are fixed for the
+grid's lifetime.
+
 ## Batches
 
 Ordered by use: display pieces that almost every screen needs first, then

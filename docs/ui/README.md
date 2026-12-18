@@ -2,8 +2,9 @@
 
 Benos UI is an optional source registry. `benos add` copies editable TSX and
 CSS into your application; components do not add a runtime cost until you add
-them. This guide covers the install/update workflow and the full 19-component
-catalog.
+them. This guide covers the install/update workflow and the full catalog:
+57 components, including a virtualized data grid, which together cover every
+entry in shadcn/ui's catalog, and six blocks.
 
 ## Installation
 
@@ -142,30 +143,87 @@ checker compiles each JSX example and runs TypeScript strict checking in CI.
 ### Foundations
 
 - [Button](components/button.md)
+- [ButtonGroup](components/button-group.md)
 - [Input](components/input.md)
+- [InputGroup](components/input-group.md)
 - [Textarea](components/textarea.md)
 - [Label](components/label.md)
 - [Card](components/card.md)
 - [Badge](components/badge.md)
 - [Separator](components/separator.md)
+- [Kbd](components/kbd.md)
+- [Typography](components/typography.md)
+- [AspectRatio](components/aspect-ratio.md)
 
-### Inputs and navigation
+### Form controls
 
 - [Checkbox](components/checkbox.md)
 - [Switch](components/switch.md)
 - [RadioGroup](components/radio-group.md)
 - [Select](components/select.md)
-- [Tabs](components/tabs.md)
-- [Accordion](components/accordion.md)
+- [NativeSelect](components/native-select.md)
+- [Combobox](components/combobox.md)
+- [Slider](components/slider.md)
+- [Toggle](components/toggle.md)
+- [ToggleGroup](components/toggle-group.md)
+- [InputOTP](components/input-otp.md)
+- [Calendar](components/calendar.md)
+- [DatePicker](components/date-picker.md)
 
-### Overlays and data
+### Feedback and display
+
+- [Alert](components/alert.md)
+- [Toast](components/toast.md)
+- [Progress](components/progress.md)
+- [Spinner](components/spinner.md)
+- [Skeleton](components/skeleton.md)
+- [Avatar](components/avatar.md)
+- [Empty](components/empty.md)
+- [Item](components/item.md)
+- [Chart](components/chart.md)
+- [Carousel](components/carousel.md)
+
+### Overlays
 
 - [Dialog](components/dialog.md)
+- [AlertDialog](components/alert-dialog.md)
+- [Sheet](components/sheet.md)
+- [Drawer](components/drawer.md)
 - [Popover](components/popover.md)
+- [HoverCard](components/hover-card.md)
 - [Tooltip](components/tooltip.md)
 - [DropdownMenu](components/dropdown-menu.md)
-- [Toast](components/toast.md)
+- [ContextMenu](components/context-menu.md)
+- [Command](components/command.md)
+
+### Navigation and layout
+
+- [Tabs](components/tabs.md)
+- [Accordion](components/accordion.md)
+- [Collapsible](components/collapsible.md)
+- [Breadcrumb](components/breadcrumb.md)
+- [Pagination](components/pagination.md)
+- [Menubar](components/menubar.md)
+- [NavigationMenu](components/navigation-menu.md)
+- [Sidebar](components/sidebar.md)
+- [Resizable](components/resizable.md)
+- [ScrollArea](components/scroll-area.md)
+
+### Data
+
+- [Table](components/table.md)
 - [SortableTable](components/sortable-table.md)
+- [DataGrid](components/data-grid.md)
+
+`DataGrid` renders only the visible rows of 10,000 or 100,000; its
+benchmark against TanStack Table and TanStack Virtual is in
+`benchmarks/data-grid`.
+
+### Blocks
+
+Whole application sections assembled from the components: authentication,
+dashboard, settings, data table, marketing page and checkout. See the
+[blocks guide](blocks/README.md).
 
 ### Pixel set
 

@@ -7,6 +7,8 @@
 needed and after finishing do a final release”. Under that approval each step
 below gets its own commit and checkpoint instead of a stop; the pull request is
 the review point. This branch is not merged, tagged, or published from here.
+**Status:** all steps done (2026-12-17); outcome and open questions in
+[UI-14e](./checkpoints/ui-14e.md).
 
 ## Gap
 

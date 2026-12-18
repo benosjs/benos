@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "release": "0.8.0",
+  "release": "0.8.1",
   "items": [
     {
       "name": "accordion",
       "type": "registry:component",
       "title": "Accordion",
       "description": "An accessible disclosure group with single or multiple expanded items.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/accordion.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/accordion.json",
       "dependencies": [
         {
           "name": "@benosjs/primitives",
@@ -19,14 +19,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:4562f7b36007353cb987ace50f7374e801d7024467332ea9597672bba37eeea4"
+      "checksum": "sha256:169bb148dd05f219df8af25d707374f06da70e2e2cd16f45b9b8153f2846f85f"
     },
     {
       "name": "alert-dialog",
       "type": "registry:component",
       "title": "Alert Dialog",
       "description": "A modal confirmation with Cancel and Action buttons that interrupts the user.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/alert-dialog.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/alert-dialog.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -45,14 +45,14 @@
         "button",
         "overlay-host"
       ],
-      "checksum": "sha256:27b32c614387cf355f39501900548484b18ecde204a164b2666898c6012738fe"
+      "checksum": "sha256:8b8c45e36462089d818f96acf4ed39258dc4341020d70c0112b0ebedd11be35d"
     },
     {
       "name": "alert",
       "type": "registry:component",
       "title": "Alert",
       "description": "A callout for information, success, warning, and error messages, optionally announced.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/alert.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/alert.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -60,14 +60,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:bf4329d3d378b7c81b2802bb6a6f796e7c4588d8e55bca6bef4b2752c3481b84"
+      "checksum": "sha256:e87e88a8da353d219a099cc2f8c9c979854582b0e79a07d07b920196ebd7adb1"
     },
     {
       "name": "aspect-ratio",
       "type": "registry:component",
       "title": "Aspect ratio",
       "description": "A box that keeps media at a fixed width-to-height ratio.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/aspect-ratio.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/aspect-ratio.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -75,14 +75,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:b5b19cf47c3d8da6dd1cf063bf5ae05b9cb9c9e431d1fd4a51cc970e268d5e18"
+      "checksum": "sha256:01c62f6b763bb1fd63e2dd437f7166e301654507656666d5ec0137a24a512bd9"
     },
     {
       "name": "auth-block",
       "type": "registry:component",
       "title": "Auth Block",
       "description": "Sign-in and sign-up forms with @benosjs/forms validation, a focused error summary, and a forgot-password link.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/auth-block.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/auth-block.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -109,14 +109,14 @@
         "field",
         "input"
       ],
-      "checksum": "sha256:7e4bd3ba9294ee6cba33946d249c04e88f9e7f54fdc33404f1667acc15c6e32a"
+      "checksum": "sha256:0125a882c9b925a1c405c8aba30da0d4d738146d44c63a48e16fc6b8c8487f2c"
     },
     {
       "name": "avatar",
       "type": "registry:component",
       "title": "Avatar",
       "description": "A person or entity image with an initials fallback when the image is missing or fails.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/avatar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/avatar.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -128,24 +128,24 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:e97465e932fba797ad59d6ad97e23ea5ad2758483de7e8a3771c8646b165467e"
+      "checksum": "sha256:743b4a1c7aae9faf1788388930a0f33c19c9803e9668103350452c976dac1fa5"
     },
     {
       "name": "badge",
       "type": "registry:component",
       "title": "Badge",
       "description": "A compact status label with brand and semantic tones.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/badge.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/badge.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:2a73cfa377ae06fbf3beaf99b59c9b6584c0ca8b76c5b90a1d2f4da9ae11a256"
+      "checksum": "sha256:cf258e637511c15628d6b93025feb1b86178008648e370f420509cb8c175a253"
     },
     {
       "name": "breadcrumb",
       "type": "registry:component",
       "title": "Breadcrumb",
       "description": "A navigation landmark listing the path to the current page.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/breadcrumb.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/breadcrumb.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -153,14 +153,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:99680b855f0a4aa18b9193234e0c77c905109d3c1d93bcc635eca56f0f2d0b06"
+      "checksum": "sha256:d7c273e3de14c78ecbe63a9e7ddd2890c0d75219321c875ac0260fced0248940"
     },
     {
       "name": "button-group",
       "type": "registry:component",
       "title": "Button group",
       "description": "A labelled group that joins adjacent buttons horizontally or vertically.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/button-group.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/button-group.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -170,24 +170,24 @@
       "registryDependencies": [
         "button"
       ],
-      "checksum": "sha256:766fca9efdda2c434f7b472da5329e6db3ee42115a88eaf6f42a4be7e3f52e4b"
+      "checksum": "sha256:c2530c54e683079dd72522e04c5e8cece730a6ab0d1897a0b877ea75c362b525"
     },
     {
       "name": "button",
       "type": "registry:component",
       "title": "Button",
       "description": "A typed button with accessible focus, size, and intent variants.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/button.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/button.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:c39fed77d508b4e565d12ecd1c20ffd792c031c5dae897d6ed139e953ee1b7b4"
+      "checksum": "sha256:f6309d44ee2efa2e19bf8b6539dd94933dbf02794a8c4dd289ee7fa3d774e91c"
     },
     {
       "name": "calendar",
       "type": "registry:component",
       "title": "Calendar",
       "description": "A keyboard-navigable month grid for picking a single date.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/calendar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/calendar.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -199,24 +199,24 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:8fe95923854b60c152dd244b8c60b6524c6ff85212afb74d3459d8c0ebca6f7d"
+      "checksum": "sha256:5268232628152177e35d89ea5fac7a10918da1f66ee3c315811e3dec31317fcf"
     },
     {
       "name": "card",
       "type": "registry:component",
       "title": "Card",
       "description": "A neutral content surface with default, outlined, and raised variants.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/card.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/card.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:518d5542df1084f14beca618dec0da76ef3c5acb0b1113fd7f415d91359094e5"
+      "checksum": "sha256:7862f1ddc7996144fdb952e7ee2407d58d6d55ce5b9cb8326494f4be6f188ccd"
     },
     {
       "name": "carousel",
       "type": "registry:component",
       "title": "Carousel",
       "description": "A scroll-snapping slide viewer with previous and next buttons and a slide picker.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/carousel.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/carousel.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -228,14 +228,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:ebfd44368c8f8925b57df3503519d532f5ca9244e12187bf9914633c725493c9"
+      "checksum": "sha256:14d96c19f14f82102afc53184e13b5f75fff3324dac489660878484ef80612fd"
     },
     {
       "name": "chart",
       "type": "registry:component",
       "title": "Chart",
       "description": "A dependency-free SVG bar, line, or area chart backed by an accessible data table.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/chart.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/chart.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -247,14 +247,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:a5969825e0a9205b8f60b49802f211cd1f34a5a19451e6fb24521a2e5317b121"
+      "checksum": "sha256:d2996f54321e46e6171979e665e35e904e3370f9dc275eff1dcdc1ad28ba2c66"
     },
     {
       "name": "checkbox",
       "type": "registry:component",
       "title": "Checkbox",
       "description": "An accessible checkbox with controlled and uncontrolled state.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/checkbox.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/checkbox.json",
       "dependencies": [
         {
           "name": "@benosjs/primitives",
@@ -266,14 +266,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:c975dec3519076b7d7272e1f3f54028551c92413014d6f806928df964ed29f32"
+      "checksum": "sha256:4fafe019bbcc0e66360838dc1a9fff7cb45e2c2b154c406b74835bc779b95bae"
     },
     {
       "name": "checkout-block",
       "type": "registry:component",
       "title": "Checkout Block",
       "description": "An order summary with contact, shipping, and payment fields validated by @benosjs/forms; layout only, no payment integration.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/checkout-block.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/checkout-block.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -301,14 +301,14 @@
         "native-select",
         "separator"
       ],
-      "checksum": "sha256:2e52c2754a55f2ced5c328ed50b234b6b80653033757c33f1f87b2af853443bd"
+      "checksum": "sha256:9e7afd54e2b82f89c160576af7e12d8fb98021d3c7a827a02a25948e5fedd2d4"
     },
     {
       "name": "collapsible",
       "type": "registry:component",
       "title": "Collapsible",
       "description": "A disclosure button that shows and hides a content region.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/collapsible.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/collapsible.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -322,14 +322,14 @@
       "registryDependencies": [
         "button"
       ],
-      "checksum": "sha256:bf06b4fec449b6bd1e07adf02dc69304710291af04aaabc82a339efaf1b9af03"
+      "checksum": "sha256:9032d9ec9d2bc99c8b6fb97e583343d9e0c0f140b75981950324195c2c21b1a5"
     },
     {
       "name": "combobox",
       "type": "registry:component",
       "title": "Combobox",
       "description": "An editable combobox that filters a list of options as you type.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/combobox.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/combobox.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -341,14 +341,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:67ff1340043e00f9390aabf27bf3aa352cfa7219e1e76b36d256cb0fcc30ff04"
+      "checksum": "sha256:82e5a70c54af359e0b5dd5dcb78d3451602fa1cd25398a4eb902d60d42d412ae"
     },
     {
       "name": "command",
       "type": "registry:component",
       "title": "Command",
       "description": "A searchable, grouped command menu, available inline or in a modal palette.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/command.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/command.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -371,14 +371,14 @@
         "button",
         "overlay-host"
       ],
-      "checksum": "sha256:07e849b0e01c1692b7575068a82756bd14d97bee7683b68c7c745b5dd59abfec"
+      "checksum": "sha256:9672633f5a65b8c44d2851bd38cdf8cc3d8bfa3a98cf451d9d64aaaf2cda0c3c"
     },
     {
       "name": "context-menu",
       "type": "registry:component",
       "title": "Context Menu",
       "description": "A menu opened by right-click, long-press, Shift+F10 or the Menu key on an area.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/context-menu.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/context-menu.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -400,14 +400,14 @@
       "registryDependencies": [
         "overlay-host"
       ],
-      "checksum": "sha256:ec330f05329f629fe5e6710b22f644190af68c869a955a47ccd048f21b8d798f"
+      "checksum": "sha256:3c4c0757cd1f614470c2ec8799a967b3494fb01db526b81aed5a6b96c3dcc851"
     },
     {
       "name": "dashboard-block",
       "type": "registry:component",
       "title": "Dashboard Block",
       "description": "An app shell with a sidebar, stat cards, a chart with its data table, and a recent-activity table.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/dashboard-block.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/dashboard-block.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -427,14 +427,14 @@
         "sidebar",
         "table"
       ],
-      "checksum": "sha256:f896260450f50384396e94a0611310dff24de54e1b32ad8929f874870882e1a1"
+      "checksum": "sha256:1855139df39b837fca7133ebbcd67b2e112b02061a1ad76fde6a6eb6a8460fc0"
     },
     {
       "name": "data-grid",
       "type": "registry:component",
       "title": "Data grid",
       "description": "A virtualized grid with a sticky header, sorting, row selection and windowed rows for large data sets.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/data-grid.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/data-grid.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -446,14 +446,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:d2fe615c2d595d7f5243ef45c2adf52592e2ba53ca44ee08ed9a561f5fde6af2"
+      "checksum": "sha256:22745b217ff642eb4ffa059e1cce87d54a96a8c34b5a3a7e82e6d7d15fbc6a80"
     },
     {
       "name": "data-table-block",
       "type": "registry:component",
       "title": "Data Table Block",
       "description": "A table with a filter, sortable columns, row selection, and pagination.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/data-table-block.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/data-table-block.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -471,14 +471,14 @@
         "pagination",
         "table"
       ],
-      "checksum": "sha256:9bc17793950294e6d33ab3583a7369e23aa735e1df98431391ae5764ae1c0843"
+      "checksum": "sha256:d9b363ff13400e2c9b0c47fecd8d8860988db1e8665cb63f4f0704ba911080a6"
     },
     {
       "name": "date-picker",
       "type": "registry:component",
       "title": "Date Picker",
       "description": "A trigger button that shows the chosen date and opens a calendar in a popover.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/date-picker.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/date-picker.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -501,14 +501,14 @@
         "calendar",
         "overlay-host"
       ],
-      "checksum": "sha256:a54890928ee50a995164d9bc4461a964037c0d42071879fc1a335f3a1a182625"
+      "checksum": "sha256:4db6e8dc536e61e1a2cdf1be689f4ff3f415503d8836e5b98c6ae03ec5cd1ecc"
     },
     {
       "name": "dialog",
       "type": "registry:component",
       "title": "Dialog",
       "description": "A focus-trapped modal dialog with themed portal rendering.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/dialog.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/dialog.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -531,14 +531,14 @@
         "overlay-host",
         "button"
       ],
-      "checksum": "sha256:f35e11347a363c09c44fdd28b26bd299431a1f3c2446ea25aa430403d7aae8ef"
+      "checksum": "sha256:de0bd5e760ab6bfa02107c9176418a6cc85163077b29d1a5a592a05ff226e50f"
     },
     {
       "name": "drawer",
       "type": "registry:component",
       "title": "Drawer",
       "description": "A modal bottom panel with a drag handle and a scrollable body.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/drawer.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/drawer.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -561,14 +561,14 @@
         "button",
         "overlay-host"
       ],
-      "checksum": "sha256:a24408e45b9a36ec5a6008e5e186df699676b8ec751bb0976c0dcc16aea204ce"
+      "checksum": "sha256:84379a3d82e22e278701fc6c95d45ac3fb4f1047cdf19dc7e2303fe330754c27"
     },
     {
       "name": "dropdown-menu",
       "type": "registry:component",
       "title": "Dropdown menu",
       "description": "A typeahead-enabled action menu with collision-aware placement.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/dropdown-menu.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/dropdown-menu.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -591,14 +591,14 @@
         "overlay-host",
         "button"
       ],
-      "checksum": "sha256:e18d2276a746e2a114bb96dbff77ef08d0ebab25f274f0841e884088e4eee02e"
+      "checksum": "sha256:7418610efb33770b10950a5d03bd59aebbeebecbc0e92e9393549c7d6d895b67"
     },
     {
       "name": "empty",
       "type": "registry:component",
       "title": "Empty",
       "description": "A centred placeholder for empty lists and searches, with a heading, text and actions.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/empty.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/empty.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -606,14 +606,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:ece6977b86ac13ad19a15e494495290304f15ac0053ffbb205d085738c36d083"
+      "checksum": "sha256:dedffbde1c28059fd65950a952f6b5fbd24fd1f52e3833fe0911f569c8246a6c"
     },
     {
       "name": "field",
       "type": "registry:style",
       "title": "Field",
       "description": "Layout, description, and error styles for @benosjs/forms <form.Field>.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/field.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/field.json",
       "dependencies": [
         {
           "name": "@benosjs/forms",
@@ -621,14 +621,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:608d3832e16d09bdfd17a94410298960320432e6af35301bc2b04f1594cb90a8"
+      "checksum": "sha256:126a52597428efd4fa72e897ec7c26befc7c998be6c3cc5bc9c44d7989e93f68"
     },
     {
       "name": "hover-card",
       "type": "registry:component",
       "title": "Hover Card",
       "description": "A preview card that opens on link hover or focus for sighted users.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/hover-card.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/hover-card.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -650,14 +650,14 @@
       "registryDependencies": [
         "overlay-host"
       ],
-      "checksum": "sha256:6b8b6b60d393bad64670b3de8df5c70fcdb1ee14291438698d4ecfdfe4ace992"
+      "checksum": "sha256:0e5372ae14ae13bef8521e6d547476e417caba05560ad2da8e4f50328fa1fd5e"
     },
     {
       "name": "input-group",
       "type": "registry:component",
       "title": "Input group",
       "description": "An input with start and end addons and an optional trailing button.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/input-group.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/input-group.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -669,14 +669,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:9c3b68d79821c56679a0ad807945741c36704ef360b9da5f6c36769c065ad734"
+      "checksum": "sha256:b1f8e1286304098c2a7a85c3f95e804dc1ca3feea918acf24a2f9a3999312ebb"
     },
     {
       "name": "input-otp",
       "type": "registry:component",
       "title": "Input OTP",
       "description": "A one-time code field drawn as separate slots over a single input.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/input-otp.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/input-otp.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -688,24 +688,24 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:f6f05bda7c58c0d9a581bf3bd51fa0622e288248f3d0f506cf8689eec260ae80"
+      "checksum": "sha256:e1abe88ee7bd7209c3e9ff19e8baa40a301376e9bf777331692ca341001606bc"
     },
     {
       "name": "input",
       "type": "registry:component",
       "title": "Input",
       "description": "A styled native input with size and invalid-state support.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/input.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/input.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:294182ab166906a192a926aa0243fc01e0c9c7b328516f25685609e6c3cce7e0"
+      "checksum": "sha256:91371061a715886471e63c33cbb6389ab44e50ed493e146438963bce55667924"
     },
     {
       "name": "item",
       "type": "registry:component",
       "title": "Item",
       "description": "A flexible row with media, title, description, and actions, groupable into a list.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/item.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/item.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -717,14 +717,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:5237be0e8ddd7f13a482e1be2489d142f32a0e482bd634b3d447cd470b9605f1"
+      "checksum": "sha256:5a8f1906e0675e5fe9532ea0ba06ec0315d29810cd22a0a919a5a5798b684d3c"
     },
     {
       "name": "kbd",
       "type": "registry:component",
       "title": "Kbd",
       "description": "Keyboard key and key-combination markup.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/kbd.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/kbd.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -732,24 +732,24 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:27a7acc311398c9951ec89d60b5c82bdeb96b3d699c85277647811343373886e"
+      "checksum": "sha256:91577141e40236802ed26fde6bed7e72bcb435b468cf2edd15132bde44e3fe4b"
     },
     {
       "name": "label",
       "type": "registry:component",
       "title": "Label",
       "description": "A styled, native label with typed control association.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/label.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/label.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:4d33c7624c0a59eb103b9a393c56a61d7d2e0a468979eb206e3c32f58e563344"
+      "checksum": "sha256:7b97c99fbaae5d4c455e62c2d131fff2fc7afa59758ec28dfcb5b19102aa50b5"
     },
     {
       "name": "marketing-block",
       "type": "registry:component",
       "title": "Marketing Block",
       "description": "A landing page with a hero, feature grid, pricing cards, FAQ accordion, and footer.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/marketing-block.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/marketing-block.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -767,14 +767,14 @@
         "card",
         "separator"
       ],
-      "checksum": "sha256:05c7459965f1348b3d27689d5a39f2959dc9c86f71aa332a537ee1179008edde"
+      "checksum": "sha256:f2c1cdcbf04c8d4b27f2d8fe611949ef84a31293e7b4256cddf1c1bee72c82a3"
     },
     {
       "name": "menubar",
       "type": "registry:component",
       "title": "Menubar",
       "description": "An application-style menu bar of drop-down command menus with full arrow-key navigation.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/menubar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/menubar.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -786,14 +786,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:db54b2d58b02cd05de6082a2b99e677e5eebddb20ca2630c4a4e699a444f5cba"
+      "checksum": "sha256:6db9bdb0c21e61bf8f8fc590f4b0a0a7e7a9a2b764b800c262ac96e2dc9e6ebc"
     },
     {
       "name": "native-select",
       "type": "registry:component",
       "title": "Native select",
       "description": "A styled native select with sizes, option groups and an invalid state.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/native-select.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/native-select.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -805,14 +805,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:d31fb2889cad329b16dd9247ee24fd2b8666ea2bf620ef69a6fa894db9ac2a92"
+      "checksum": "sha256:be4182803df4906eaf406724f224def873521f07e889eb195f4b1b26b02d93ec"
     },
     {
       "name": "navigation-menu",
       "type": "registry:component",
       "title": "Navigation Menu",
       "description": "Site navigation whose top-level buttons reveal panels of described links.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/navigation-menu.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/navigation-menu.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -824,24 +824,24 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:695eebd1e044691664fb2227dc8eeb269b34d8c4cfdf203601e37e0fb5d0625d"
+      "checksum": "sha256:ef5d15fe842628cb3cffe3ab470b07e6e712e5dd2c9a0a78b22cf6fbd0ce7614"
     },
     {
       "name": "overlay-host",
       "type": "registry:style",
       "title": "Overlay host support",
       "description": "Shared themed portal host used by overlay components.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/overlay-host.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/overlay-host.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:7a87d136c7dbca9f3ebe9e5cdbbfca1f55eac105f60f6a6d1a1aa129d43c84f4"
+      "checksum": "sha256:7afd354eb1396572c4572b0426af69e808935212fc149db4d1a34fde6ba4c46a"
     },
     {
       "name": "pagination",
       "type": "registry:component",
       "title": "Pagination",
       "description": "Page navigation with previous and next controls, a windowed page list and ellipses.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pagination.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pagination.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -853,440 +853,440 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:24b95d4680b149200fe7cbef7f3666e1d6a75bb495d49a080698cc7535a9b1e9"
+      "checksum": "sha256:e5f38d633aa9018831e3a2315dd2d2368bd7eb936b4c9403cdcb814b4a0e7a00"
     },
     {
       "name": "pixel-accordion",
       "type": "registry:style",
       "title": "Pixel accordion",
       "description": "Stacked rows that open and close. Built on details and summary, so it needs no script.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-accordion.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-accordion.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:843f8cc2228d92f0e7b004c3f48a2163c2dfde0edc6a09d7c460466b6a2ea8a9"
+      "checksum": "sha256:c15697738130bb35d080dc49fddb600218825f0b657edf06f50a3f87f7c8c85d"
     },
     {
       "name": "pixel-achievement",
       "type": "registry:style",
       "title": "Pixel achievement",
       "description": "An \"achievement unlocked\" toast with an icon tile, a small label and a title.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-achievement.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-achievement.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:9baed6ac64077f23f5e72560eabfc28ad1f77ac6b1662e459780a96397a3d1a7"
+      "checksum": "sha256:a7afabf10127d88a18d7c56dcdc9453efaefc0d298378b8b2e8ea5e07f55b6f8"
     },
     {
       "name": "pixel-alert",
       "type": "registry:style",
       "title": "Pixel alert",
       "description": "An inline message box with a thick coloured bar on the left, for notes, successes and errors.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-alert.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-alert.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:f6bd22534bdce6dacabc56bceb31079807bada21c2151c16848b4fda9769f070"
+      "checksum": "sha256:3cfbfb7eba208412ae4fa25d3d7de0e809db02e8bb99128de031cd71ed3d09c6"
     },
     {
       "name": "pixel-avatar-group",
       "type": "registry:style",
       "title": "Pixel avatar group",
       "description": "A row of overlapping avatars, with a tile at the end that counts the ones not shown.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-avatar-group.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-avatar-group.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-avatar"
       ],
-      "checksum": "sha256:490612235f03ba18039d7eeb12cc69f8018ad21911c9e3be3a0806a29f74323d"
+      "checksum": "sha256:0a80171063a7e9f5736e8fabe046564409d68233448fb77924115f4a474f695b"
     },
     {
       "name": "pixel-avatar",
       "type": "registry:style",
       "title": "Pixel avatar",
       "description": "A square avatar that shows initials or an image, with an optional status corner.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-avatar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-avatar.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:eed1e8e0c5b80a91a05f8bb5d5a991188c7216cfffb3981608944241216d9821"
+      "checksum": "sha256:138e4e31cd5a7b240b05febbde8b163ea64f45d3cd80f2fa494f59e452d7d08a"
     },
     {
       "name": "pixel-badge",
       "type": "registry:component",
       "title": "Pixel badge",
       "description": "A small bordered label for statuses, counts and tags.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-badge.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-badge.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:948a029e5514d22d7d0e11f1d20aca11f354522f98079070cb83c1ae1d6dd660"
+      "checksum": "sha256:ca167c89811a33f9f8794cee021442bf3e01d438187d9d673d703c672a1eadd2"
     },
     {
       "name": "pixel-banner",
       "type": "registry:style",
       "title": "Pixel banner",
       "description": "A full-width announcement strip with a short message and a link or button.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-banner.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-banner.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:ec56a184c9c2210d222a8f1b0f5e914a84c9df802371c86c2654da8f2cf5caad"
+      "checksum": "sha256:55079ae554f09cb823c5638afd62ef181a4019301fa3ae7a6e5b1253397fcae6"
     },
     {
       "name": "pixel-bar-chart",
       "type": "registry:style",
       "title": "Pixel bar chart",
       "description": "A simple bar chart made with CSS. Each bar gets its height from an inline --value.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-bar-chart.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-bar-chart.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:0039dcd38491e8684fd32c883cf246380f94037e04adeba8e581469053ce3fbb"
+      "checksum": "sha256:ee49c774d7b34e431301f69c523f816e1eb8115cb3170ad714b76207b40377e1"
     },
     {
       "name": "pixel-blockquote",
       "type": "registry:style",
       "title": "Pixel blockquote",
       "description": "A quote with a thick accent bar on the left and a line saying who said it.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-blockquote.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-blockquote.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:2afc4d40b33fed4b62fc5bb7280d52d0a6a3e766130b368350f4a7ed21a5394f"
+      "checksum": "sha256:39b43278139fd62f2b381e242c1524e582d0bec14e4f38b20b4e3284d1bdbbce"
     },
     {
       "name": "pixel-bottom-bar",
       "type": "registry:style",
       "title": "Pixel bottom bar",
       "description": "A mobile style tab bar with an icon and a label for each destination.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-bottom-bar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-bottom-bar.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:5230fecf35bfdb97af4487a93ab5496ccb7d13671e949866a0d81434402ecc99"
+      "checksum": "sha256:0ec4be6e9fa39869a8140ba320960ff69ee0c975e4941347c2784ef4c277f01f"
     },
     {
       "name": "pixel-breadcrumb",
       "type": "registry:style",
       "title": "Pixel breadcrumb",
       "description": "A trail of links showing where the current page sits. The last item is the page itself.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-breadcrumb.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-breadcrumb.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:588fc18c740add0d3ad4e00d3231e45061befc97baf34855304f629036826dc0"
+      "checksum": "sha256:ea9425ad2183f1bdd32378755949929b08fc735d3a096f74dd6127779eb98e43"
     },
     {
       "name": "pixel-button-group",
       "type": "registry:style",
       "title": "Pixel button group",
       "description": "Several buttons joined edge to edge, for a set of related actions or views.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-button-group.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-button-group.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:4de44a52679dc121a6209019434f32ea55b8971dad968d0ff231194625765426"
+      "checksum": "sha256:b88775b043b85cd8af50e6453b7d625ded32ff346d2b99669ae5f2aad2cd1f19"
     },
     {
       "name": "pixel-button",
       "type": "registry:component",
       "title": "Pixel button",
       "description": "A chunky button that presses into its own hard shadow.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-button.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-button.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:ed0d3ea2410f4966e8fc044059309714ceb77c141b86ca0ff45e836d4da3c9ec"
+      "checksum": "sha256:5dae8b1bdf3508bf3443779dd33ef6f36f986dcf0a9240429e4b3e3f9d79eed2"
     },
     {
       "name": "pixel-calendar",
       "type": "registry:style",
       "title": "Pixel calendar",
       "description": "A month grid with today and selected states. Each day is a button.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-calendar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-calendar.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:b1e238639e73e22c184c1856af394282253774009cd4697657f0214307248466"
+      "checksum": "sha256:28c6f6491a5ab30b4cb911045b4f4cda120654414b1779d3d0575845bcf92840"
     },
     {
       "name": "pixel-callout",
       "type": "registry:style",
       "title": "Pixel callout",
       "description": "A note box with a label tab on its top edge, for tips, notes and warnings in longer text.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-callout.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-callout.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:29ce692c1e3f5ef6bd02e1766a548ffcd92f3f008759f7ec5d13e59ba826a8cd"
+      "checksum": "sha256:f817000862d5de02b6a53c992d63a101bb9a76a049671797b77f53cd0fa1c874"
     },
     {
       "name": "pixel-card",
       "type": "registry:component",
       "title": "Pixel card",
       "description": "A bordered panel with an optional title, text and footer.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-card.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-card.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:ef0c9b52285b9f0cb1a29c72e2d4afd733699f2a0e30244b77002e0f14427cf7"
+      "checksum": "sha256:45c3c2af1d01a5aa5f7db24c01166f54646c98338095ffbbb588c9ec1bed359e"
     },
     {
       "name": "pixel-chat-bubble",
       "type": "registry:style",
       "title": "Pixel chat bubble",
       "description": "Message bubbles with a stepped pixel tail, for incoming and outgoing messages.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-chat-bubble.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-chat-bubble.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:08891db51c92eebe6158a8f6d97dc86b4401eb91ab97a873124591b5632dcbc0"
+      "checksum": "sha256:acfa5524bb0876d1643d9c60a893becdaca1e33ac96895f56a716bfcc97f10f8"
     },
     {
       "name": "pixel-checkbox-card",
       "type": "registry:style",
       "title": "Pixel checkbox card",
       "description": "A card you can tick. Checked cards get an accent border and a tick in the corner.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-checkbox-card.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-checkbox-card.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:94fd9af92282d09ef47bede6e7f748b744e426064104acaf1bd79f83a22086e4"
+      "checksum": "sha256:1c25a5b822731906d1add47bf1b57cffbd6bea4db6543b801ed871e10b74566e"
     },
     {
       "name": "pixel-checkbox",
       "type": "registry:component",
       "title": "Pixel checkbox",
       "description": "A square checkbox with a pixel tick.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-checkbox.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-checkbox.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-choice"
       ],
-      "checksum": "sha256:393b715890c25212f5936ec48ab3d00c797faa93772fdd01638f0d75e31eca49"
+      "checksum": "sha256:fe2120504d881896a47e27b6a50647ebac8ee01cea2a801074149b28dd241e28"
     },
     {
       "name": "pixel-chip",
       "type": "registry:style",
       "title": "Pixel chip",
       "description": "A small tag with a button to remove it. Use it for filters and chosen items.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-chip.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-chip.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:dca36b9e6b8ec6ec2446b219b12e1ac263fc37dbde605e9512aeb418d250ea01"
+      "checksum": "sha256:9005fabf7c8085e282036edd7e0ea8d1c09d3903bde1e2c61da76b54332bbe68"
     },
     {
       "name": "pixel-choice",
       "type": "registry:style",
       "title": "Pixel choice styles",
       "description": "Shared styles for the pixel checkbox, radio and toggle.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-choice.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-choice.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:68e4c72d6c1e8a2e0350a55622050e4b9286c0a06a99cb435f768e77be5e9545"
+      "checksum": "sha256:4eec21d633f309af8313545b2dcf9e275718300cbea222837bb0420ad716a3b3"
     },
     {
       "name": "pixel-close-button",
       "type": "registry:style",
       "title": "Pixel close button",
       "description": "A small square x button for closing panels, dialogs and notices.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-close-button.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-close-button.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-card",
         "pixel-icon"
       ],
-      "checksum": "sha256:faf3c2ef65f7b4ecabcf2698e9969ef0be3f582cc6ddebbc090ccb02035b8e22"
+      "checksum": "sha256:39934561bdfdc4e39db200db68ed91b6dd45a8c685ad1cec84e90a08ae0182db"
     },
     {
       "name": "pixel-cluster",
       "type": "registry:style",
       "title": "Pixel cluster",
       "description": "A row that wraps onto new lines, for groups of buttons or tags.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-cluster.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-cluster.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-badge",
         "pixel-button"
       ],
-      "checksum": "sha256:a24289fa877a612630be055785a5b748b6c6281b2aeb670e4a387a805a25e8c4"
+      "checksum": "sha256:939f7b6da0f291349e83a55fc8e54883a3da183f9589ec1dc7e2ee21ccea2a60"
     },
     {
       "name": "pixel-code-block",
       "type": "registry:style",
       "title": "Pixel code block",
       "description": "A dark block for code, with an optional title bar and line numbers.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-code-block.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-code-block.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:2ea8a3ae62274bef0fb882969e64fb4dccb467a24eedd46ddf128adcaa53b34d"
+      "checksum": "sha256:f0f5a278dda6ea4fe64f679be4d7de0ba204d5717178a44b27d941696742a81e"
     },
     {
       "name": "pixel-coin-counter",
       "type": "registry:style",
       "title": "Pixel coin counter",
       "description": "A coin icon next to a count, for currency in a header or a shop.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-coin-counter.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-coin-counter.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:1a95b7a2a3e53cde20a3cb476cb89bcab09128163c418612be83eeaf5581ee84"
+      "checksum": "sha256:3a35f431a61ebb9ce0568243c6d76f92d195ae9ac68a9f5b4cca943bfbf67786"
     },
     {
       "name": "pixel-command-box",
       "type": "registry:style",
       "title": "Pixel command box",
       "description": "The look of a command palette: a search input above a list of results with key hints.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-command-box.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-command-box.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:40e5adee0cc999a708911e05c0476df6f6512f1645ba1975b21f1a96d653c7ec"
+      "checksum": "sha256:e609631a437dd062afe80d262fe22d7aef06561673012380ff716e721f39979e"
     },
     {
       "name": "pixel-container",
       "type": "registry:style",
       "title": "Pixel container",
       "description": "Centres page content and stops it getting too wide. Has padding on the left and right.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-container.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-container.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:dc52cf221076dce449dfa92a0fca6c89a111049c0e31a773a44ee50b987a4aa6"
+      "checksum": "sha256:45b70891a6d1fc0cb98fc0042ba85a1ac0bbe229220862fde29996b105bf4ce0"
     },
     {
       "name": "pixel-context-menu",
       "type": "registry:style",
       "title": "Pixel context menu",
       "description": "A compact raised menu with shortcut hints and a separator, as shown after a right click.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-context-menu.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-context-menu.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:28b92e0134e8a2a00751d92d2c87baa8f0e4b9fadc57565cb16f02bf99e24f6c"
+      "checksum": "sha256:a3cc85cb63dd6ca2ffa4301a0e4ab8039223f3e3312cccd07e7ef2fa016cf455"
     },
     {
       "name": "pixel-cooldown",
       "type": "registry:style",
       "title": "Pixel cooldown",
       "description": "An ability slot with a dark overlay and a seconds number while it recharges.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-cooldown.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-cooldown.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:8a517092dc79744f9ea2ee643e56869c93c09422ef932fe19a24167984b4cf0f"
+      "checksum": "sha256:4f83d517520baef402d84bf01ec102b2e0185d5c7d5ca3cd8f1033c1c7de719b"
     },
     {
       "name": "pixel-counter-badge",
       "type": "registry:style",
       "title": "Pixel counter badge",
       "description": "A small count pinned to the corner of another element, such as an icon button.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-counter-badge.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-counter-badge.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button",
         "pixel-icon"
       ],
-      "checksum": "sha256:541640102bf382538e77c30719f79a6e5159bf4431689a6f8a6474d6f0426d17"
+      "checksum": "sha256:36282317d1ecf0e28d65995cbdf853c38eb7de4512b73c6fc32b83ad2edafac0"
     },
     {
       "name": "pixel-cta-band",
       "type": "registry:style",
       "title": "Pixel cta band",
       "description": "A filled band with a heading and a button, for the one action you want people to take.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-cta-band.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-cta-band.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:b3af07810fa4107c6c8962cffaa00b145384b771cb3b58dd9c279b8b67cd99ab"
+      "checksum": "sha256:71dc2caa7a6720aa10fc702e5138432ed1267e8babbdd686446da4278c4eb689"
     },
     {
       "name": "pixel-d-pad",
       "type": "registry:style",
       "title": "Pixel d-pad",
       "description": "Four direction buttons in a plus shape around a centre block, for on-screen controls.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-d-pad.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-d-pad.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:643ce7bc31d09a963149ce2e3551350911e647385475e034bb8598117b1b18af"
+      "checksum": "sha256:54f0e555e61cff8cf9f548b6eea03a3415590a22554020dc507d1f02eecdfa21"
     },
     {
       "name": "pixel-date-field",
       "type": "registry:style",
       "title": "Pixel date field",
       "description": "A date input styled to match the text input.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-date-field.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-date-field.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-input"
       ],
-      "checksum": "sha256:9e8089a29a29aca3e454c23b0527b6637566692dcaea716f275ce55b56be1da4"
+      "checksum": "sha256:19d7befafffe26c70be384323feaa5c18d0d99beab01b360a1ee2b1ba15222f6"
     },
     {
       "name": "pixel-description-list",
       "type": "registry:style",
       "title": "Pixel description list",
       "description": "Term and value pairs in two columns. Use it for details such as stats or settings.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-description-list.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-description-list.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:4b86b873634cf3efeb72618122d0af50f906a3bb387437072d727c15ec6a5c1e"
+      "checksum": "sha256:849cdfa2810cad8405e7f3a1e057f3407c244a478d492b6b618e947a435dcb81"
     },
     {
       "name": "pixel-dialog",
       "type": "registry:component",
       "title": "Pixel dialog",
       "description": "An accessible modal with a hard shadow, in the pixel style.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-dialog.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-dialog.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -1309,180 +1309,180 @@
         "overlay-host",
         "pixel-button"
       ],
-      "checksum": "sha256:dc74b93351a9b08abd891d72b61109f526463eedfae02031b0ba4f31755f5c07"
+      "checksum": "sha256:06d8772380221f69e50073a033b56f8309a980e5309d8e9e94c14dbb9d3703f7"
     },
     {
       "name": "pixel-dialogue-box",
       "type": "registry:style",
       "title": "Pixel dialogue box",
       "description": "An RPG text box with a speaker name tab and a blinking arrow for the next line.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-dialogue-box.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-dialogue-box.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:081f60b353e3004b7cae1f96dff9edc108489cbe970d14e163e5603e25591b47"
+      "checksum": "sha256:a1df904ebc29fb6cfd13f88b5cdf4f812128ac59a269db2a62d7a2b387f3292b"
     },
     {
       "name": "pixel-digit-counter",
       "type": "registry:style",
       "title": "Pixel digit counter",
       "description": "A row of separate boxed digits, like an arcade score or an odometer.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-digit-counter.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-digit-counter.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:4d799b7e71a19289cb09ab3569b7df5fe0a53bfb1852ae305ab2be602861a643"
+      "checksum": "sha256:36ed8d63400eec4e9a7a2b577cbdd36406532957f66918531dbeab806e157150"
     },
     {
       "name": "pixel-divider",
       "type": "registry:style",
       "title": "Pixel divider",
       "description": "A horizontal rule for separating content. Comes solid, dashed or with a label in the middle.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-divider.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-divider.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:52d670dc03fb7a5070332a68853edd2802cc2ec49a57b83dcd7c4126e9027109"
+      "checksum": "sha256:7aba4d01e7b3d3e0f40132b62cdeb6a41096ee0e3207b19d20c0e00d2402015e"
     },
     {
       "name": "pixel-dropdown",
       "type": "registry:style",
       "title": "Pixel dropdown",
       "description": "A button that opens a small menu panel below it. Built on details and summary.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-dropdown.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-dropdown.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:88dcc4c6a080258dc77c9b216fa4a1b23aa85c2ce1ecdcd9efa5a3a57bff02e9"
+      "checksum": "sha256:90535eb1318910fa80d4ee0930e79844497e044546b80d3cde6394ea9b14c5f5"
     },
     {
       "name": "pixel-empty-state",
       "type": "registry:style",
       "title": "Pixel empty state",
       "description": "A centred block with a title, a line of text and a button, for places with nothing in them yet.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-empty-state.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-empty-state.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button",
         "pixel-icon"
       ],
-      "checksum": "sha256:5f07507f8db399543dbbbde0688f313fe67279e9f281102b5ce76ebb4ca1a5e1"
+      "checksum": "sha256:ef82a3fff44113d453294e18c85523110cabadd97e86680723a43fc25e90eec0"
     },
     {
       "name": "pixel-fab",
       "type": "registry:style",
       "title": "Pixel floating action button",
       "description": "A large square button for the one main action on a screen, usually pinned to a corner.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-fab.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-fab.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:43530d635f99c886cb799cb89a82f01fb9a22dfe920410c542ac5c4798de4294"
+      "checksum": "sha256:2f44f3fb8a2a171369c99cf657d382b4806168be9301d24390453a55d5c4f71c"
     },
     {
       "name": "pixel-faq",
       "type": "registry:style",
       "title": "Pixel faq",
       "description": "A list of questions that open to show their answers, with no script.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-faq.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-faq.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:16f5dc6e50b1cbf4e22038560376dff742c041478585524f8a6cacc7a8e59681"
+      "checksum": "sha256:643d69a1b8c534474fa09fce9ae5bb41f032da8c1249609240198bf7e4d180eb"
     },
     {
       "name": "pixel-feature-grid",
       "type": "registry:style",
       "title": "Pixel feature grid",
       "description": "A grid of features, each with an icon tile, a title and a line of text.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-feature-grid.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-feature-grid.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:0d9c2f9fe3743f2309996414834d9f3ddd3bc71e64455b74cdb2453809081ed5"
+      "checksum": "sha256:b2f2e185d3836624549fc6c4d27f1c60ae6dae2152a11b479454707589d7e2f4"
     },
     {
       "name": "pixel-fieldset",
       "type": "registry:style",
       "title": "Pixel fieldset",
       "description": "A bordered group of controls with a legend that sits on the border.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-fieldset.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-fieldset.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-choice"
       ],
-      "checksum": "sha256:6da76cbefdd2a2aa9e5271738970907255452f90cd77681b535c85608dd9463b"
+      "checksum": "sha256:0aac5fcf51b2d08ddef02ea886e0db95df51e05064013ca42b6b8230f68db78d"
     },
     {
       "name": "pixel-file-drop",
       "type": "registry:style",
       "title": "Pixel file drop",
       "description": "A dashed area to drop or choose a file, wrapped around a real file input.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-file-drop.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-file-drop.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:229d2c065814fd236ae2a4e69d86df31484b3372d69482c70cf6cefab458e158"
+      "checksum": "sha256:6355d428578453596e4feb7673709fce7fd453262b19e4917ae750c6929290b1"
     },
     {
       "name": "pixel-file-item",
       "type": "registry:style",
       "title": "Pixel file item",
       "description": "A row for one file, with a type tile, the name, the size and an action.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-file-item.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-file-item.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button",
         "pixel-icon"
       ],
-      "checksum": "sha256:1219efbd1b0d825dd3e943a0d200ca4cb9a7be11afe90dda23c2017686d5ed9d"
+      "checksum": "sha256:67c948d9994f52c660477dd6bc0b72e6a1cf8c64d1af2c17870b424f4bd93ff4"
     },
     {
       "name": "pixel-footer-nav",
       "type": "registry:style",
       "title": "Pixel footer nav",
       "description": "Columns of link lists with small headings, for the bottom of a page.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-footer-nav.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-footer-nav.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:0e3029f389af19b385c10b238f7f7d7f587faa426279dc0e0ecf09b0bc340e05"
+      "checksum": "sha256:5e8ce43bfa94f499bb332291cde914370846e8078881bd21604f918b4743e75f"
     },
     {
       "name": "pixel-footer",
       "type": "registry:style",
       "title": "Pixel footer",
       "description": "A page footer with a brand, a row of links and a line of small print.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-footer.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-footer.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:b047a3157931acc62dfc9cb9bd0a5756250d70a0d2c314689c6f462db59b273b"
+      "checksum": "sha256:839bfd26129551e3027f32f128857b358c56aa1a0f4171204314bfcd4218ed55"
     },
     {
       "name": "pixel-form-row",
       "type": "registry:style",
       "title": "Pixel form row",
       "description": "A label on the left and a control on the right. Stacks when the row is narrow.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-form-row.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-form-row.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
@@ -1490,219 +1490,219 @@
         "pixel-select",
         "pixel-textarea"
       ],
-      "checksum": "sha256:79937321a98bd505e363a11e5ea1dbd93c50e19a87eae528bbfe41e49f9dc66d"
+      "checksum": "sha256:53c63a69fd6c69a3c41e7ab9fd3442b20e6647ebfdbfc7a6c8253079d7f49c9e"
     },
     {
       "name": "pixel-frame",
       "type": "registry:style",
       "title": "Pixel frame",
       "description": "A decorative pixel border with notched corners that goes around any content.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-frame.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-frame.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-cluster"
       ],
-      "checksum": "sha256:aa55b936f589fda8161e27c1a482af6542bd164dde14e3e1f9d07f729caa89f3"
+      "checksum": "sha256:5b73f02ba9c13bba4cb0cbeacadc177c6a4520d7a454b69d8e9e4e9433514743"
     },
     {
       "name": "pixel-grid",
       "type": "registry:style",
       "title": "Pixel grid",
       "description": "A grid that fits as many equal columns as the space allows, with a minimum column width.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-grid.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-grid.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-card"
       ],
-      "checksum": "sha256:7f7cc462dc14331537bddd8e9d41a4d931d8008fb386cdf1bf409c9576cc335b"
+      "checksum": "sha256:1bbc3de890651ab2630799f1c19b7f87fb522e2faaea4f6d86cfa9f29818f35f"
     },
     {
       "name": "pixel-hearts",
       "type": "registry:style",
       "title": "Pixel hearts",
       "description": "A row of hearts for lives or health, with full and empty states.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-hearts.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-hearts.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:cc8ebb4f39d5c532418e5bdf93817f719dcfd2e885d1e20bf1af8679f24a309e"
+      "checksum": "sha256:96115deab8713079c30716bf7d868a97b5a47c8b0c0958bf7eb6380e9522937a"
     },
     {
       "name": "pixel-hero",
       "type": "registry:style",
       "title": "Pixel hero",
       "description": "The opening block of a page: a big heading, a line of text and one or two buttons.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-hero.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-hero.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button",
         "pixel-wall"
       ],
-      "checksum": "sha256:294ca92457a7cc2e5b3d3f2c535d50e71541a66368f5dc460b71518d14894b82"
+      "checksum": "sha256:fad7bd51a11ec6511e73c8a677a95f747da47a76691db0d98e87285af812518e"
     },
     {
       "name": "pixel-hotbar",
       "type": "registry:style",
       "title": "Pixel hotbar",
       "description": "A row of numbered quick slots with one active, for tools or abilities.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-hotbar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-hotbar.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:665cef3231b83bfb95aa3cca8e5f620df99602c30b78964e08d301e8374fd873"
+      "checksum": "sha256:21768329f69e94634784cf603f2fa8203a19c567b58abed22f2284f73229c956"
     },
     {
       "name": "pixel-icon-button",
       "type": "registry:style",
       "title": "Pixel icon button",
       "description": "A square button that holds only an icon. Use it for common actions in tight spaces.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-icon-button.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-icon-button.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button",
         "pixel-icon"
       ],
-      "checksum": "sha256:bd0e9376b803ce1543023d440546eb56be45a2c93465f8dd583b628f7246af9f"
+      "checksum": "sha256:e8bc646465c5e48083dcf6a5a6efe6df0d6626b4a4414d972273440a3bb31baa"
     },
     {
       "name": "pixel-icon-input",
       "type": "registry:style",
       "title": "Pixel icon input",
       "description": "A text input with an icon inside its left or right edge.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-icon-input.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-icon-input.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-input",
         "pixel-icon"
       ],
-      "checksum": "sha256:a73fa0e446e2b42b8620a9b9690f7fdf666b7697fe11c2b233a5a46552e8c1d9"
+      "checksum": "sha256:feeaddc58d71eaf272e44ec89a19246cc1ffcf774f2fa2abcc2e50a56c1f990c"
     },
     {
       "name": "pixel-icon",
       "type": "registry:style",
       "title": "Pixel icon",
       "description": "Sizes and colours an inline SVG pixel icon to match the text around it.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-icon.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-icon.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:ff984e2be84eb7a8271265d8c8774899c82a46082861ac405be98155bce82113"
+      "checksum": "sha256:ea0a604518b34db6b04b945104f06c063fe5629b58d81ffbbe521f6e9199be18"
     },
     {
       "name": "pixel-input-group",
       "type": "registry:style",
       "title": "Pixel input group",
       "description": "An input joined to a fixed label or a button, drawn as one field.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-input-group.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-input-group.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:aa86aa764fcb76c540fd36076b4ee98a70567e88e828ceada57273409c08d58b"
+      "checksum": "sha256:dd41ce0811a5e5931cc85a1a18e820a1da127b370a5f9099a0ba53fcdea3d274"
     },
     {
       "name": "pixel-input",
       "type": "registry:component",
       "title": "Pixel input",
       "description": "A text field with a label and hint, in the pixel style.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-input.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-input.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:142f5aa53947c12cca9708ab01c99ff17284fb170b5699876d9d13e870233568"
+      "checksum": "sha256:39d510f881fdad8ebadcb448ab718e7fa211f1e28564a29ca0ec7cf490dc080f"
     },
     {
       "name": "pixel-inventory",
       "type": "registry:style",
       "title": "Pixel inventory",
       "description": "A grid of square item slots. Slots can be filled, empty or selected.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-inventory.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-inventory.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:9b68c1a9f745023de5ccd2916ebbe965eaba393f358cc823a838367d7986fd8e"
+      "checksum": "sha256:7cece27b8007fb480216f1319261868f06c5b6f19595c3419aa71295524e38eb"
     },
     {
       "name": "pixel-item-slot",
       "type": "registry:style",
       "title": "Pixel item slot",
       "description": "A single framed item with a quantity in the corner and border colours for rarity.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-item-slot.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-item-slot.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:0e3bbf7ede2e16cbdf132eaa77a4fad44e219e2dbf477282ba872643e5996417"
+      "checksum": "sha256:c8fef6ace82e643cabaf0e849cf9bd3b7d1ad5e240c752527728f00ffe6b63f2"
     },
     {
       "name": "pixel-kbd",
       "type": "registry:style",
       "title": "Pixel kbd",
       "description": "A keyboard key cap, for showing shortcuts and controls.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-kbd.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-kbd.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:4376883fd7618864e3bc83d11ada56e865ece65be9a41b6c5c3178e205b94205"
+      "checksum": "sha256:9b2a11f9f8d91b615101b0d065ae4a291fddfc7b2728b49c28c02b04cf0180fb"
     },
     {
       "name": "pixel-key-hint",
       "type": "registry:style",
       "title": "Pixel key hint",
       "description": "A short control hint that pairs a key cap with an action, like \"Press A to jump\".",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-key-hint.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-key-hint.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:a9d67abf25bc538aedc8f87711b2929b73a1180fd8f22bdbe5f7575835046341"
+      "checksum": "sha256:80c9b72a0a96366bda28e2eefe5e33fc1219f97917ee68c0f749d7a6db3dade6"
     },
     {
       "name": "pixel-level-badge",
       "type": "registry:style",
       "title": "Pixel level badge",
       "description": "A square emblem that shows a level number under a small \"LV\" label.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-level-badge.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-level-badge.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:7e617801c0c26a6b4d9f11b4e3f10e79d491ef0cbdb66f2faa0871b54715a3b3"
+      "checksum": "sha256:97351cd45aa17014206c53311e04ffb3b8c95539df6938fc47cc0ecefdd0311c"
     },
     {
       "name": "pixel-link",
       "type": "registry:style",
       "title": "Pixel link",
       "description": "A text link with a solid pixel underline that gets thicker on hover.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-link.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-link.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:5ff13165ef9a1a9a8e9aa2a309d72f5a2a9bcfc97b2977e5e46f5f8fe1cb009e"
+      "checksum": "sha256:3f3cc91f89385456f238d779ec48ae7c474ff3a9c971607d718b9a075ac8cceb"
     },
     {
       "name": "pixel-list",
       "type": "registry:style",
       "title": "Pixel list",
       "description": "A bordered list of rows, each with a title, meta text and an optional badge at the end.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-list.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-list.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
@@ -1710,572 +1710,572 @@
         "pixel-badge",
         "pixel-button"
       ],
-      "checksum": "sha256:2d9b1026e0528f64e9f5556fdef5661112390039c1a4aa9fe3e3f4cb707e2ab6"
+      "checksum": "sha256:5d32107bf9ae9aff8227dc384f2794b57463ac6b3dc83d7102548f608d479615"
     },
     {
       "name": "pixel-loading-bar",
       "type": "registry:style",
       "title": "Pixel loading bar",
       "description": "A bar with a block that marches across in steps, for work with no known length.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-loading-bar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-loading-bar.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:c268d6de561f69883eac9d333542fce24c77c8c8a9f981e32a4eab71d9cc0b59"
+      "checksum": "sha256:bab3bff0bfd4c4e168427b6d93173a1ef38b178c6c4423d6a75a335dea6e871b"
     },
     {
       "name": "pixel-loading-dots",
       "type": "registry:style",
       "title": "Pixel loading dots",
       "description": "Three square dots that blink one after the other, for short waits and typing indicators.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-loading-dots.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-loading-dots.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:4bf3b11fd28eac739e0b2a9030f55ab7269df2aad2093ab63abaddb11819e199"
+      "checksum": "sha256:d5a1bc6f149a73a1878a25b7ba87e5a809903b5ce3274cbf346f198d797d69d7"
     },
     {
       "name": "pixel-logo-row",
       "type": "registry:style",
       "title": "Pixel logo row",
       "description": "A row of evenly spaced name tiles under a small label, such as \"Trusted by\".",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-logo-row.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-logo-row.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:4c125e7da1c4c79e0b292b55a2e1201a0d5535d1c351fe03f35d2f750d57bd41"
+      "checksum": "sha256:048ac782f862b082e78d649a8a24e20d685ec2c14f6aa4b54a92b2f8316f1330"
     },
     {
       "name": "pixel-marquee",
       "type": "registry:style",
       "title": "Pixel marquee",
       "description": "A strip of items that scrolls sideways in a loop. Pauses on hover and stops for reduced motion.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-marquee.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-marquee.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:0d321fb9b37cff22ec1972dd3e996b5851b75d272d6f5ab8136788f40b72476f"
+      "checksum": "sha256:b2a4dd25f2caf8c9cf3608e9b36d7e91cf5fda1faf9a9e7a7832bad1c0cf575b"
     },
     {
       "name": "pixel-media-object",
       "type": "registry:style",
       "title": "Pixel media object",
       "description": "An image or icon box on the left with a title and text on the right.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-media-object.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-media-object.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon",
         "pixel-stack"
       ],
-      "checksum": "sha256:79314de48d38b7df1712c3bfc76f6f1b51405c55dfb047640a79d935b059c42c"
+      "checksum": "sha256:99f2fbb705f91c3586d3fcbe35b1b02760830bc5af00ac2b8ce9e9dd3262426d"
     },
     {
       "name": "pixel-menu",
       "type": "registry:style",
       "title": "Pixel menu",
       "description": "A vertical list of actions or links, with a current item, a divider and a disabled item.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-menu.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-menu.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:f06011a0d95e8771da43ff16388e030e98572bd1919a5325bc9aea9888a2e755"
+      "checksum": "sha256:c8ee893416aae487eae543cedac6fc9414ac93ad72164d42cea0e10bc98b6b35"
     },
     {
       "name": "pixel-meter",
       "type": "registry:style",
       "title": "Pixel meter",
       "description": "A chunky gauge on the standard meter element that changes colour when the value is low or high.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-meter.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-meter.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-input"
       ],
-      "checksum": "sha256:9d502928193974261b64e7cbfebaa49d756472cc04c253019912b890b1d680a8"
+      "checksum": "sha256:9bf2a791b4a9baae9a802b3f89c7c2f92dd67bb268d6ee62f511a2d4f6a1add3"
     },
     {
       "name": "pixel-nameplate",
       "type": "registry:style",
       "title": "Pixel nameplate",
       "description": "A compact plate with a character name, a level and a thin health bar.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-nameplate.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-nameplate.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:d627fc67d1a822ca4a61503b8bc8ab277a4a65f8e06efe9e49dbaf71ace9f223"
+      "checksum": "sha256:a2ce4135a899617c73c36dc2605c50218869bcedf98ef6d4009d18e0400fe51e"
     },
     {
       "name": "pixel-navbar",
       "type": "registry:style",
       "title": "Pixel navbar",
       "description": "A top bar with a brand on the left and page links on the right.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-navbar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-navbar.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:70ab77dc5591627699fa986f57fbb8312c7159230c9a211ed474d6054f5e07f8"
+      "checksum": "sha256:1d230574f20ba957915551ab1669d120af932147202c47194c9914295feeda65"
     },
     {
       "name": "pixel-newsletter",
       "type": "registry:style",
       "title": "Pixel newsletter",
       "description": "A sign-up block: a heading, an email input joined to a button, and a small note.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-newsletter.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-newsletter.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-input"
       ],
-      "checksum": "sha256:f9c846637e56ce887be3f7b57f9c890a3e6d4dd848ef6238ade996c4ffadc36e"
+      "checksum": "sha256:1b09081ea7c3245bb6c03046fd013165d4a55851dfc3ebaf13072fdf138ad0e7"
     },
     {
       "name": "pixel-number-stepper",
       "type": "registry:style",
       "title": "Pixel number stepper",
       "description": "A number input between a minus and a plus button, joined edge to edge.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-number-stepper.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-number-stepper.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon",
         "pixel-input"
       ],
-      "checksum": "sha256:ec4fc488c84afa4e12e902a33d7736c09185605f409d030065ddeedf75e190c8"
+      "checksum": "sha256:2c7c4cfb579686f982278af75dbf12e94d3be6e4629e9b17f0e7cb97ce70091f"
     },
     {
       "name": "pixel-pagination",
       "type": "registry:style",
       "title": "Pixel pagination",
       "description": "Previous and next buttons with numbered pages. The current page is filled.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-pagination.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-pagination.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:9a5c4a3477e4b11da3111f3d307e0fb3770a4f6b66b42fbc615d8b34c274f958"
+      "checksum": "sha256:7c96c357cc8af5e050ac447f585334ef17f9d32a1985ee42f78e265da09a6e38"
     },
     {
       "name": "pixel-panel",
       "type": "registry:style",
       "title": "Pixel panel",
       "description": "A bordered box with a filled title bar across the top and a body below.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-panel.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-panel.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:1415c8a72c2b88395cbab9fe89485270a695f4af06b72bee9d9da52531ba4713"
+      "checksum": "sha256:38a6dae2d82573c8757099a862133f41c87023e63ab3c2a92a6c3806948a83c0"
     },
     {
       "name": "pixel-pill-button",
       "type": "registry:style",
       "title": "Pixel pill button",
       "description": "A compact, low button for dense toolbars and table rows.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-pill-button.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-pill-button.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:3114344c96e9b1dab8c16874a61f52a3329837c960ee785f24d824ae083d73b8"
+      "checksum": "sha256:143e6e81bb579f61ab580891e233bae9281a00d4fe9073f5cdb3d7aee5811721"
     },
     {
       "name": "pixel-pin-input",
       "type": "registry:style",
       "title": "Pixel pin input",
       "description": "A row of single-character boxes for a short code.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-pin-input.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-pin-input.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:3d975be75fc550d8a733f3e041fd1dfbf8c8408003e9dc42e863401d6a277c48"
+      "checksum": "sha256:5bf959ac9d81d862fca383d3268c8b0aa93b5b25be702a40e5682e7bed5bc37b"
     },
     {
       "name": "pixel-popover",
       "type": "registry:style",
       "title": "Pixel popover",
       "description": "A button that opens a small raised panel beneath it, built on details and summary.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-popover.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-popover.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:509cbdadca16877a6c87f6e8e1794601622cdb25fb74040e5b2e4ae771308309"
+      "checksum": "sha256:2b6c94b2ca8d60de4967b8d2ab29b86e5285124cd59b9ea0f0458e71bb17cef9"
     },
     {
       "name": "pixel-pricing",
       "type": "registry:style",
       "title": "Pixel pricing",
       "description": "Plan cards side by side with a name, price, feature list and button. One can be highlighted.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-pricing.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-pricing.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-badge",
         "pixel-button"
       ],
-      "checksum": "sha256:fbf31e4adb6247477283ac0514c8d42f7b9bf129cdacbb7b12cf3dd91f454d1f"
+      "checksum": "sha256:d34a4a2da7eea0f8718f26861dbe435c292567b97078312d7a9da394511c9f36"
     },
     {
       "name": "pixel-progress",
       "type": "registry:component",
       "title": "Pixel progress bar",
       "description": "A bar that fills in blocks, like a health bar.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-progress.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-progress.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:c7d8b351245a4d9a5626485b76d7a497d2b421730368440858ca392fd3bb8a02"
+      "checksum": "sha256:9b2a6d7e258db147dc913cc8e96f9bb1f2a1e87a7da6548e7fd20f1ec81b1104"
     },
     {
       "name": "pixel-quest-log",
       "type": "registry:style",
       "title": "Pixel quest log",
       "description": "A list of quests with box markers that show which are done and which is active.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-quest-log.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-quest-log.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:56fc9c00ac687250cda1b9002381fac911c93bebd9e9827c4003f7137df04b55"
+      "checksum": "sha256:f1f47287aad4add77e9a1567f2a949f57c7409639ea0d366a8ae90b97446e312"
     },
     {
       "name": "pixel-radio-card",
       "type": "registry:style",
       "title": "Pixel radio card",
       "description": "A set of cards where one can be chosen, built from radio inputs.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-radio-card.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-radio-card.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:a34d560a2626bbd193028790afbc320960e4297676c4b9078345ac3831a4d755"
+      "checksum": "sha256:bf3a1062bd6adcd04ae8067af2921a9bc668bb97fcfd5abb56900042cdb025bb"
     },
     {
       "name": "pixel-radio",
       "type": "registry:component",
       "title": "Pixel radio",
       "description": "A square radio button for picking one option from a group.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-radio.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-radio.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-choice"
       ],
-      "checksum": "sha256:99703842419423458a97b397277f064ac9705656cb49aaaaf4ac320c298a4f11"
+      "checksum": "sha256:04c58aed36b91e5c580c543e736676e1c72d3f9a87c10dcabd5428bdd298c7d9"
     },
     {
       "name": "pixel-rating",
       "type": "registry:style",
       "title": "Pixel rating",
       "description": "Five stars built from radio inputs. Stars up to the chosen one fill in.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-rating.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-rating.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:84734df2b45837074f6e4c349e092d0ea298b99765f578253807882438d2d2af"
+      "checksum": "sha256:bb5ff372bdda5b9d6f54bdede87935d421958e29bfda8b5fbf121ac149809585"
     },
     {
       "name": "pixel-score",
       "type": "registry:style",
       "title": "Pixel score",
       "description": "A labelled score readout with large monospace digits.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-score.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-score.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:c5068f78b5ee50de960e65e00056cc058886244608c15904c73175c3cb1d26f9"
+      "checksum": "sha256:d5f982d3b0dd31a9f30e7f265bab1bc5c4f91ab1eeadb8850e1773506930d4b2"
     },
     {
       "name": "pixel-scroll-area",
       "type": "registry:style",
       "title": "Pixel scroll area",
       "description": "A fixed-height box that scrolls its content, with a chunky square scrollbar.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-scroll-area.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-scroll-area.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:b958b0c02355d02d97ff94f577495ba6a19929d55989555499f849a3c707db73"
+      "checksum": "sha256:0322e0a8149c412f3f45a49881b062b29ad10e5026cd9a8f18c5ee68c2729c2a"
     },
     {
       "name": "pixel-search-field",
       "type": "registry:style",
       "title": "Pixel search field",
       "description": "A search input with a search icon inside its left edge.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-search-field.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-search-field.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-input",
         "pixel-icon"
       ],
-      "checksum": "sha256:cd85b855fc1b20076a4987cc8d5a59c11163ea0b305216f8c91882e3e995be0a"
+      "checksum": "sha256:082655d039754f69dc84a5b5fc68aa78c5a2d52e869ce0968a3aeb4547bc77ed"
     },
     {
       "name": "pixel-section-header",
       "type": "registry:style",
       "title": "Pixel section header",
       "description": "A heading with a small label above it and an optional action on the right.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-section-header.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-section-header.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:ef1047418feb539cc9cc9aecd9846f34b5ec9fc109bcdeb68db758fea580c20b"
+      "checksum": "sha256:0613713642b11f59bedb377336a0f9c9f3da888c0f87409877b6c9e57233ad5d"
     },
     {
       "name": "pixel-segmented",
       "type": "registry:style",
       "title": "Pixel segmented control",
       "description": "A radio group drawn as joined buttons, with the chosen one filled in.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-segmented.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-segmented.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:d7072bdfe6fed391dfdaf30e199763ac588db939725397e18700c1f6c731017b"
+      "checksum": "sha256:ceb387f479b7805b459e8677eff6160c56f94831fd1c41b0dd324da6c7957674"
     },
     {
       "name": "pixel-select",
       "type": "registry:component",
       "title": "Pixel select",
       "description": "A dropdown with a stepped pixel arrow that keeps the browser menu.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-select.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-select.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-input"
       ],
-      "checksum": "sha256:6f5962d56e452bfd99de853db642b26a910448dfa1389d9f10b67328419c7a2f"
+      "checksum": "sha256:1bdfbf140ee80b9d7e952ec6d310c620ed9f3ff1d6a3e18e6f7d3798ba0a3481"
     },
     {
       "name": "pixel-side-nav",
       "type": "registry:style",
       "title": "Pixel side nav",
       "description": "A vertical navigation with section headings. A thick bar marks the current page.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-side-nav.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-side-nav.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:7594b0f08131bea6f12fe4aeda81b19549b6a5836c3937685831ab32abaa41d8"
+      "checksum": "sha256:acd72af461ab65b734d5389a6f60aa6d2faa94ec8f8317bf38cf57a981e4c00e"
     },
     {
       "name": "pixel-skeleton",
       "type": "registry:style",
       "title": "Pixel skeleton",
       "description": "Grey placeholder blocks that stand in for text and images while content loads.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-skeleton.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-skeleton.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-card"
       ],
-      "checksum": "sha256:5fcb064213f30adcf8edb5481f6273cf9198a3f3c1a2408d18210f45b923b846"
+      "checksum": "sha256:6b5888884ef952908cf8a2d74e3e3e75f63d28c591f0ac4eb4c9397cb362abc2"
     },
     {
       "name": "pixel-slider",
       "type": "registry:style",
       "title": "Pixel slider",
       "description": "A range input with a chunky track and a square thumb.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-slider.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-slider.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-input"
       ],
-      "checksum": "sha256:5599eb8b9933e092cee0fea8c9df2335cfe87d9d1b055c97d220d125f86b75e6"
+      "checksum": "sha256:094de75da055ce0e49f1ed630d05c8f85e3eee35b1e8f92507b014f5f780d060"
     },
     {
       "name": "pixel-spinner",
       "type": "registry:style",
       "title": "Pixel spinner",
       "description": "A loading spinner made of four squares that light up in turn.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-spinner.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-spinner.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:291d5423a7ab6458b9c8c1e34e6e210630d136b9f5a05837fd100dda0a26b3d4"
+      "checksum": "sha256:09d20d5eed24a2f04af36f403a08f72a149311b6c1966fbd0ccf8aa196f67c70"
     },
     {
       "name": "pixel-split-button",
       "type": "registry:style",
       "title": "Pixel split button",
       "description": "A main action joined to an arrow that opens a short menu of related actions.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-split-button.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-split-button.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:681f1144ff2750505d4c1dc962ea419162334588c5e1634cdebf4c19c739512f"
+      "checksum": "sha256:e7fbcf3b795ced916719ae91cbe5dfdb5a45803dfc87c8192ea684d7b295cd98"
     },
     {
       "name": "pixel-stack",
       "type": "registry:style",
       "title": "Pixel stack",
       "description": "Puts its children in a column with an even gap between them.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-stack.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-stack.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-badge",
         "pixel-card"
       ],
-      "checksum": "sha256:bef11438add3fce8a83b215fe094866caf343ee197115daac226da152e7707da"
+      "checksum": "sha256:deee951c424a0e861b24aecb3249ce783647476e720b16e2a1095a7c8edd878f"
     },
     {
       "name": "pixel-start-menu",
       "type": "registry:style",
       "title": "Pixel start menu",
       "description": "A vertical title-screen menu. A pointer arrow marks the hovered or focused item.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-start-menu.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-start-menu.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:01ac5a02e7f4e773877fdf148c07276cd742cfdfdc81a666ed25f55fb9c227a1"
+      "checksum": "sha256:b0dc63209400016ad83c48b8d7d5407a8ba62568a6fdd046daff49653ead7fc0"
     },
     {
       "name": "pixel-stat",
       "type": "registry:style",
       "title": "Pixel stat",
       "description": "One big number with a label and a small note saying how it changed.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-stat.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-stat.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:167a7727318be7a37fbbbe3a03ccae230c567633545ac4db17719541ceb6bc73"
+      "checksum": "sha256:24ee968e2b0a86c44f322f2f07fbcacbd029c10fa8f7a33ef8f3cc95d99f9a15"
     },
     {
       "name": "pixel-stats-band",
       "type": "registry:style",
       "title": "Pixel stats band",
       "description": "A band of three or four big numbers, each with a short label.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-stats-band.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-stats-band.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:928279219c21b068b83cb9c18b4e963569b86271cb93d4ad66acc14d6e08207a"
+      "checksum": "sha256:81dcb62ee2377fec14c54308ba5cf9ca945da6325911067646486706634d5af6"
     },
     {
       "name": "pixel-status-dot",
       "type": "registry:style",
       "title": "Pixel status dot",
       "description": "A small square indicator with a label, for showing whether a player or service is online.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-status-dot.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-status-dot.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:f44370ef04bc2b23424c27928f5182550c1fa1b69dcd7cc2db304b8354ca0272"
+      "checksum": "sha256:c61b3688226bbaa0e4ebac327559fcd92ca7570cd391c03780ca58f1e6885404"
     },
     {
       "name": "pixel-stepped-divider",
       "type": "registry:style",
       "title": "Pixel stepped divider",
       "description": "A decorative stepped edge to put between two sections, in a few colours and shapes.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-stepped-divider.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-stepped-divider.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-hero",
         "pixel-wall"
       ],
-      "checksum": "sha256:f8a52d3dafb5a5f0df9dd89448b06a37146c8bf852a08b821b636178bcd3edab"
+      "checksum": "sha256:6fdec2d3e4ea25001e6d50b3ea540195a29c71654b57349ceeb6f7174dd90ac3"
     },
     {
       "name": "pixel-stepper",
       "type": "registry:style",
       "title": "Pixel stepper",
       "description": "Numbered steps in a row joined by lines, showing which are done, current and still to come.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-stepper.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-stepper.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:eb450b076c6768c923bace8bec0f391197b57ed55e191f33b4cd2581d2ec096a"
+      "checksum": "sha256:d035cb4354b23efed7c56e18e1a37d1698c18aeafa5b014e039198e093db1768"
     },
     {
       "name": "pixel-steps",
       "type": "registry:style",
       "title": "Pixel steps",
       "description": "A numbered \"how it works\" sequence with a number tile, title and text for each step.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-steps.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-steps.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:7860bb3962200861cf01cf778a649e0cf0555027cdb215b6cc6522122d84e178"
+      "checksum": "sha256:cc7fba948aeb7b7f79baae0f4643f761bd1cba84f5329de68a665c0693f4068d"
     },
     {
       "name": "pixel-sticky-note",
       "type": "registry:style",
       "title": "Pixel sticky note",
       "description": "A coloured note with a folded corner, for reminders and short asides.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-sticky-note.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-sticky-note.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-grid"
       ],
-      "checksum": "sha256:00ded2d919c56485b5fec222eb20211b2b2e5ca0e9ed9ef9f06035c04fdd0d30"
+      "checksum": "sha256:218e10cddec4fd3dbbeb7983a8862fbb19fbb831fed0e26a037ef937575d9723"
     },
     {
       "name": "pixel-swatch-picker",
       "type": "registry:style",
       "title": "Pixel swatch picker",
       "description": "A row of colour squares to choose one from, built from radio inputs.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-swatch-picker.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-swatch-picker.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:8ec95bc298755ed2fe3c52502bf6860a5a694293aec7bd5ffc4233e1dc301c2a"
+      "checksum": "sha256:3815192d2e70e9965924a495090fe4958ccee2539ae5b0f1c2d528e391a5bb4d"
     },
     {
       "name": "pixel-table",
       "type": "registry:style",
       "title": "Pixel table",
       "description": "A bordered data table with a filled header row. Zebra and compact variants are included.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-table.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-table.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:ba9386ba4c88bfbced5759f09e9ba1333938b81e10de99456b4747bcdbf00896"
+      "checksum": "sha256:c5a6016c577d8ab0dbc19775cbfbf60d2f4be5eac96913e0bc6381ac8ac42375"
     },
     {
       "name": "pixel-tabs",
       "type": "registry:component",
       "title": "Pixel tabs",
       "description": "Accessible tabs with the open tab joined to its panel, in the pixel style.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-tabs.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-tabs.json",
       "dependencies": [
         {
           "name": "@benosjs/primitives",
@@ -2289,173 +2289,173 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:d6d5a81d5b80b6e8227cd4725a3e3e0a5df4015f79708760baa88a0634ecf249"
+      "checksum": "sha256:de885693592925f4b5c376e9f81385c0acfcf5c2812e8ebff7fbff8baf26e887"
     },
     {
       "name": "pixel-tag-input",
       "type": "registry:style",
       "title": "Pixel tag input",
       "description": "A box that looks like one input, holding chips followed by a text input.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-tag-input.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-tag-input.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon",
         "pixel-input"
       ],
-      "checksum": "sha256:fad4de88770305c048d2f9890e70aac9512aa65f7b7a4d40ebd34f538d8345c3"
+      "checksum": "sha256:02b6a191ff36c718e59c83012ca38b4025111954041667798081d0129cb7bfed"
     },
     {
       "name": "pixel-tag",
       "type": "registry:style",
       "title": "Pixel tag",
       "description": "A small flat label for categories. Lighter than a badge, with an optional dot.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-tag.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-tag.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:e2aabd02a6ea5484e838100d61bd6f6602e6aa0363adede699c30724ece2f49a"
+      "checksum": "sha256:c372ce80240ab9c569fac17ceaeb42ab8392b134f1da52d4306d109b89fda81a"
     },
     {
       "name": "pixel-team",
       "type": "registry:style",
       "title": "Pixel team",
       "description": "A grid of people cards, each with an initials tile, a name and a role.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-team.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-team.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:13c182f955c14ac11331574ce94ada57049f8a9c9722ea66a50ee4343138fcae"
+      "checksum": "sha256:8b45e93bf3e9a3feb387d4b435d385f149471f50ab9b1b432fa3c4858579df7c"
     },
     {
       "name": "pixel-testimonial",
       "type": "registry:style",
       "title": "Pixel testimonial",
       "description": "A quote card with an initials tile, a name and a role.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-testimonial.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-testimonial.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:63b23f3755341c129be5a6a8057646dcc2f1d9e37b057758733362f4fe7dbde7"
+      "checksum": "sha256:145bcae50a7bf30d4e8e8645ca6338b86922c7fc2f085591b7fa50de7c569187"
     },
     {
       "name": "pixel-textarea",
       "type": "registry:component",
       "title": "Pixel textarea",
       "description": "A multi-line text field that matches the pixel input.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-textarea.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-textarea.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-input"
       ],
-      "checksum": "sha256:28e26a78dc6020421bbed1bd20cdc99990cb688af94c49527025fcd3c1fa2552"
+      "checksum": "sha256:ff83659d87965b9a89e62f7c6b09881b268959880ee4830b1c6a4e757f6ec265"
     },
     {
       "name": "pixel-timeline",
       "type": "registry:style",
       "title": "Pixel timeline",
       "description": "A vertical list of events, with square markers joined by a line.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-timeline.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-timeline.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:0e1feef3b655b23b6d7eb90b8f09d71ddb7146586593e9c0164417ed50fcc6a4"
+      "checksum": "sha256:2d6c88e41658f3e76b95d348aa0270807b240748b153c8a43fa25bc7917b2033"
     },
     {
       "name": "pixel-toast",
       "type": "registry:style",
       "title": "Pixel toast",
       "description": "A small raised notification with a title, a line of text and a close button.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-toast.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-toast.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:49d6de5790922ad5e42c69f4498e0edeecda87a1a3b61454b1f6a98886e9b39c"
+      "checksum": "sha256:3a75a64564fdeffc7891d6f5282c62665722edc2e7b12da546f0aae42f800c8d"
     },
     {
       "name": "pixel-toc",
       "type": "registry:style",
       "title": "Pixel table of contents",
       "description": "An \"on this page\" list of section links with nested levels and a current item.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-toc.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-toc.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:fd29904905345b59687d3e4c8f5b9ad20581b5f23b74b352aeff1e615d4e1286"
+      "checksum": "sha256:86d0f7b4518c886788148b58464c652bdcc6388b6aad8bd54e4db973f53a078e"
     },
     {
       "name": "pixel-toggle-button",
       "type": "registry:style",
       "title": "Pixel toggle button",
       "description": "A button that stays pressed in while it is on. Use it for settings with two states.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-toggle-button.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-toggle-button.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-icon"
       ],
-      "checksum": "sha256:41c126e452d5529fb56dde16525c31034bfd54e114611518c8b61b34eeec5d96"
+      "checksum": "sha256:72fbfa8050971fa393393c936006ea9020135d10a58b1657a6f5e0c771e2384a"
     },
     {
       "name": "pixel-toggle",
       "type": "registry:component",
       "title": "Pixel toggle",
       "description": "An on-off switch with a sliding block.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-toggle.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-toggle.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-choice"
       ],
-      "checksum": "sha256:3c49ca6bb53297e1be79b35a763d13f67280c0711d12fcc56b8e2391f5ff60a5"
+      "checksum": "sha256:8572f6fa5c189d1023a12ad246bdd5c3e36d26bed092204af0846ef9d7cf4e0e"
     },
     {
       "name": "pixel-tokens",
       "type": "registry:style",
       "title": "Pixel tokens",
       "description": "Colours, sizes and fonts shared by every pixel component.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-tokens.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-tokens.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:3b9741f6c87f3cdcd83301804344b07c603dc2bc8e0886ace1a86746e762784e"
+      "checksum": "sha256:35501d17ee71a4f09fde417710db8ec29c43a2b7fcd3d478d2ed015f0016548e"
     },
     {
       "name": "pixel-tooltip",
       "type": "registry:style",
       "title": "Pixel tooltip",
       "description": "A small label that appears next to a control on hover and on keyboard focus, with no script.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-tooltip.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-tooltip.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button"
       ],
-      "checksum": "sha256:1291036f086353581c4f47021a82663b18787c8eeb744c5a2f048cfafd6a8ea6"
+      "checksum": "sha256:f00bcc4e057e79dd499ad658ed4244d4b34f4900fb01ff62938017181eb507a7"
     },
     {
       "name": "pixel-tree",
       "type": "registry:style",
       "title": "Pixel tree",
       "description": "A nested list with pixel connector lines. Folders open and close without a script.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-tree.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-tree.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:3c3d1a05d99603a978ab60c3a6245f92b5b14013fa8cbe4d1ae196ae41e96bca"
+      "checksum": "sha256:ac1c8eb387163bf94027cc53eaf4e96fded99ed23ad16e7c89f4226174b117bc"
     },
     {
       "name": "pixel-wall",
       "type": "registry:component",
       "title": "Pixel wall",
       "description": "A section background of even pixels that can light up under the pointer.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-wall.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-wall.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2465,53 +2465,53 @@
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:f26f99d3d86ec93742303c8306ec3dc6b2d055124860236e8c27606038bb1f5a"
+      "checksum": "sha256:f4383f404a6ef980bf4019c0ffe60e44f88a712f6cb2558651338462a9f99702"
     },
     {
       "name": "pixel-well",
       "type": "registry:style",
       "title": "Pixel well",
       "description": "A sunken area with a hard inner shadow, for holding secondary content.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-well.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-well.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-card"
       ],
-      "checksum": "sha256:ace1e8fb278c30a1028cba7af651fcb13fbc7d039bb005cbe086dde4ee34eaea"
+      "checksum": "sha256:689c06fec0e5e4c50caa0204ae269d73bd53ad377c0e10e679aa186958150e65"
     },
     {
       "name": "pixel-window",
       "type": "registry:style",
       "title": "Pixel window",
       "description": "A desktop-style window with a title bar, three square control buttons and a body.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-window.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-window.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens",
         "pixel-button",
         "pixel-cluster"
       ],
-      "checksum": "sha256:d0cc7e9cec0ae66cc466c43b1b6994b6d7292a1ac8a3f3b641684096cbb4a4d4"
+      "checksum": "sha256:de1ab440bbddb715ed7261988092ceb48fc769a2e0be1491dbfc5d341151c9f0"
     },
     {
       "name": "pixel-xp-bar",
       "type": "registry:style",
       "title": "Pixel xp bar",
       "description": "An experience bar with a level label and a points readout.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/pixel-xp-bar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/pixel-xp-bar.json",
       "dependencies": [],
       "registryDependencies": [
         "pixel-tokens"
       ],
-      "checksum": "sha256:c393078e8a07e599adfd3e16e2d832bbb3870e28c3086e79c3ba23b6acfde27a"
+      "checksum": "sha256:4034eb101026531da514a16c8d79b488602c2180a069652072a47f83ea6062b5"
     },
     {
       "name": "popover",
       "type": "registry:component",
       "title": "Popover",
       "description": "A collision-aware popover with focus management and themed portal rendering.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/popover.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/popover.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2534,14 +2534,14 @@
         "overlay-host",
         "button"
       ],
-      "checksum": "sha256:895fe6d6a60091810eb849990947a7526e83583b1735daf0e275609ca1ad192c"
+      "checksum": "sha256:1ae609e8c13f54d013601aa2317c939b9c5da915baaa4e4c3fb78bb0864e18e9"
     },
     {
       "name": "progress",
       "type": "registry:component",
       "title": "Progress",
       "description": "A labelled determinate or indeterminate progress bar.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/progress.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/progress.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2553,14 +2553,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:71b90b0cbc38efb4bcee1788f1452e3e0769cbd760ca1235bdb4c2160ce60eb4"
+      "checksum": "sha256:82427cd9a59945ec8fa5fe5d75172e1ee3f824fefddf32ec4aa4e48066d0a40e"
     },
     {
       "name": "radio-group",
       "type": "registry:component",
       "title": "Radio Group",
       "description": "A typed, keyboard-accessible group of mutually exclusive options.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/radio-group.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/radio-group.json",
       "dependencies": [
         {
           "name": "@benosjs/primitives",
@@ -2572,14 +2572,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:6cdda3a2924797b9a3c81ab4c64e7913cf34077a4a2ed6f33bbe4f7762cfeb57"
+      "checksum": "sha256:abbd964e30b154c1866c6533533d527a4404b2df0b6796533e770152d32cb1b9"
     },
     {
       "name": "resizable",
       "type": "registry:component",
       "title": "Resizable",
       "description": "Side-by-side or stacked panels split by keyboard- and pointer-draggable separators.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/resizable.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/resizable.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2591,14 +2591,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:f7cf55a147f8b4c55e5269f1f45075a6d863e939542c2fb37ef515e567bf84d6"
+      "checksum": "sha256:4ff726b80904f48885cecaafa98fa1b2b022a9ba02b36308a7a4c32bfeb3b2e1"
     },
     {
       "name": "scroll-area",
       "type": "registry:component",
       "title": "Scroll Area",
       "description": "A focusable, labelled scroll container with thin themed scrollbars.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/scroll-area.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/scroll-area.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -2606,14 +2606,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:e70e4782b72bc5883a2ff16962ae564948c6326cc56fd511a48ce97d8a155cfc"
+      "checksum": "sha256:504594dbab56a4fb1c6c21b64738ba62e680186f5f9b8616c1125ba2f72ea305"
     },
     {
       "name": "select",
       "type": "registry:component",
       "title": "Select",
       "description": "A styled select-only combobox with Zag collection and keyboard behavior.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/select.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/select.json",
       "dependencies": [
         {
           "name": "@benosjs/primitives",
@@ -2625,24 +2625,24 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:a1113835f6db6a69d45bce3b8aad84a1f2010b988505ae11d337d27d86fefa44"
+      "checksum": "sha256:254d963e3385c8e1e793f28fe0d665c6cccff6afd062370e5e6990b7dd7b41e8"
     },
     {
       "name": "separator",
       "type": "registry:component",
       "title": "Separator",
       "description": "An accessible horizontal or vertical separator.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/separator.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/separator.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:507468ce0fdcff336fdfe158883d8398b22c996921ad16face5eee3df4f354ef"
+      "checksum": "sha256:f3c4c07cf3ce51d4fb2a1a04c81cd5a218abb912720ea74725e578450f5627dd"
     },
     {
       "name": "settings-block",
       "type": "registry:component",
       "title": "Settings Block",
       "description": "A tabbed settings page: profile form, notification switches, and a danger zone confirmed in an alert dialog.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/settings-block.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/settings-block.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2673,14 +2673,14 @@
         "tabs",
         "textarea"
       ],
-      "checksum": "sha256:316903645d2d866db5a9fc25963e814868ee69bf6bcbcc94034a87ba819c6581"
+      "checksum": "sha256:ab4dfa7dbf16cb9eddb138ff80eff0837207c69daf001f9a2ac535dbddd8246c"
     },
     {
       "name": "sheet",
       "type": "registry:component",
       "title": "Sheet",
       "description": "A modal panel that slides in from a logical edge of the viewport.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/sheet.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/sheet.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -2699,14 +2699,14 @@
         "button",
         "overlay-host"
       ],
-      "checksum": "sha256:345a6e0e9ac8cdddfbc7601da48690b1c8d84746e2ff261905963962d5adae4d"
+      "checksum": "sha256:fbd59c22d2ac6d0bec5a4633340af3e180086af5063c87882f8cc49c02fc6963"
     },
     {
       "name": "sidebar",
       "type": "registry:component",
       "title": "Sidebar",
       "description": "A collapsible side navigation landmark with grouped links that folds into an icon rail.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/sidebar.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/sidebar.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2718,14 +2718,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:9570000207138fbdfcb78e5239d6206f3d77178d2be231f8ea75698e5c314742"
+      "checksum": "sha256:bcfa1492c4bef086c7dc97b0d42488f207acda7ae32dd4747f2b32f1749f71f3"
     },
     {
       "name": "skeleton",
       "type": "registry:component",
       "title": "Skeleton",
       "description": "A decorative loading placeholder in text, rectangle, and circle shapes.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/skeleton.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/skeleton.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -2733,14 +2733,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:2aaff14e9deb07da92e9a3baa53fb21fab3f06f9519beb8a87c34809efdc650c"
+      "checksum": "sha256:35b5393dc991823c6ef11cfc142838e4d83d503ed0cb3dc94c39e10ad1d23157"
     },
     {
       "name": "slider",
       "type": "registry:component",
       "title": "Slider",
       "description": "A labelled range input with a filled track, optional value display and spoken value text.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/slider.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/slider.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2752,14 +2752,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:1490fcd5ca67b21fc7b2f9fd708bb8b95c50894496498578807737aeab17911e"
+      "checksum": "sha256:d64565b0d565d76905e2633c37987f5e6036021a3f4d20d9ace7534afcef3c23"
     },
     {
       "name": "sortable-table",
       "type": "registry:component",
       "title": "Sortable table",
       "description": "An accessible keyed table with a three-state sortable header.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/sortable-table.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/sortable-table.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2771,14 +2771,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:0a3111acb5cd8e9dce4e253a7501fd51134c6bc08f4bcbb0974bc798ade41a30"
+      "checksum": "sha256:e1a28675833db52e14a7be13bf74f83de367800abeb70f668cdd2aaafbaa7595"
     },
     {
       "name": "spinner",
       "type": "registry:component",
       "title": "Spinner",
       "description": "A compact loading indicator with an announced status label.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/spinner.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/spinner.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -2786,14 +2786,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:e3ba07f4aa228f3eea8494022ba6f76b6c06b23c03395b0bb390904f19ed2600"
+      "checksum": "sha256:87fa86cc24e75c68aa8fa166745130c67474cfae59c3482dd8f3b9fccd414ff6"
     },
     {
       "name": "switch",
       "type": "registry:component",
       "title": "Switch",
       "description": "An accessible on/off switch with the switch role and native form behavior.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/switch.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/switch.json",
       "dependencies": [
         {
           "name": "@benosjs/primitives",
@@ -2805,14 +2805,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:32d34bbcc90faa86e63635ea5895cfa1aa82d495b47890a7115979ce071ae439"
+      "checksum": "sha256:e933a9133a23da287f5b71fde0a8c2d9ef68e84f1c67ab4b006ec0c6d16b290f"
     },
     {
       "name": "table",
       "type": "registry:component",
       "title": "Table",
       "description": "A styled native data table that becomes a keyboard-scrollable region when it overflows.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/table.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/table.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2824,14 +2824,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:f4cc09df466a9ce5e0202ae68e193fc8d73efa02eba35ec2089fa4cbffcc337a"
+      "checksum": "sha256:bf249e6cccf38ea0e2cb3c6756857d45f38f70afb32a88fe9b691d2e27373f80"
     },
     {
       "name": "tabs",
       "type": "registry:component",
       "title": "Tabs",
       "description": "A keyboard-navigable tab list with typed panels and activation modes.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/tabs.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/tabs.json",
       "dependencies": [
         {
           "name": "@benosjs/primitives",
@@ -2843,24 +2843,24 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:ee843389982282db40ecd0c167e463126d1f2367ee483f431b3c61e73f029fb1"
+      "checksum": "sha256:f5d9f43dc3b7a9ee47fbbd8baecce6db7c4686936a80dd16c83f47aa955a7326"
     },
     {
       "name": "textarea",
       "type": "registry:component",
       "title": "Textarea",
       "description": "A styled native textarea with size and invalid-state support.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/textarea.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/textarea.json",
       "dependencies": [],
       "registryDependencies": [],
-      "checksum": "sha256:f9432ecb00d217df7e2a910fecc0d78cb308955e1d3deb2aef57bd8554a95fc2"
+      "checksum": "sha256:ed600d27529c92f6e688f178a23a87c3b5f7d1cca0207e10e782849e2eb7c4cc"
     },
     {
       "name": "toast",
       "type": "registry:component",
       "title": "Toast",
       "description": "A themed live notification with non-stealing focus behavior.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/toast.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/toast.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2886,14 +2886,14 @@
       "registryDependencies": [
         "overlay-host"
       ],
-      "checksum": "sha256:ebf71af1e21306696e294658dee895e31856ae74dbefd31cd078fbbd10bb21d4"
+      "checksum": "sha256:a08ea0aac5873e5f0f22e20e9c026a68a7d876491fe5fd8575cf8979a591aaa5"
     },
     {
       "name": "toggle-group",
       "type": "registry:component",
       "title": "Toggle group",
       "description": "A labelled group of toggle buttons with single or multiple selection and roving focus.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/toggle-group.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/toggle-group.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2907,14 +2907,14 @@
       "registryDependencies": [
         "toggle"
       ],
-      "checksum": "sha256:678a0f69afecb3f0d4545423e1c641f08ecbab88991a097b684718b860aeca3a"
+      "checksum": "sha256:0acac30ffbced1e61dee9a90e77f59cc58272683645584977f5c15438e10ae3d"
     },
     {
       "name": "toggle",
       "type": "registry:component",
       "title": "Toggle",
       "description": "A two-state button that reports its pressed state with aria-pressed.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/toggle.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/toggle.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2926,14 +2926,14 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:b46002b20950887c6574b4d9f702d79c8b95df157c4127ab203784a8a9aca115"
+      "checksum": "sha256:bb320ad23b6890fc9340149a1e1d306aed74e5e7c7f0e1af09b98f4e5a910ee9"
     },
     {
       "name": "tooltip",
       "type": "registry:component",
       "title": "Tooltip",
       "description": "Supplemental hover and keyboard-focus help with collision-aware placement.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/tooltip.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/tooltip.json",
       "dependencies": [
         {
           "name": "@benosjs/core",
@@ -2956,14 +2956,14 @@
         "overlay-host",
         "button"
       ],
-      "checksum": "sha256:1a5ac030c388b3d2041ca5c0dac59d859fc8337b59da227d78f180996c480a56"
+      "checksum": "sha256:4965070d5d588704575cf7513daf947e39d371496c55bb63e321b1d8b2de3ce3"
     },
     {
       "name": "typography",
       "type": "registry:component",
       "title": "Typography",
       "description": "Prose, Heading, and Text components that give long-form content a consistent type scale.",
-      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.0/registry/v1/items/typography.json",
+      "url": "https://raw.githubusercontent.com/benosjs/benos/v0.8.1/registry/v1/items/typography.json",
       "dependencies": [
         {
           "name": "@benosjs/dom",
@@ -2971,7 +2971,7 @@
         }
       ],
       "registryDependencies": [],
-      "checksum": "sha256:864b23287f5a3148910f36abd5c9625a67e06e5d5f9b4dd7e591f89cc388f0ed"
+      "checksum": "sha256:d859bcdf63859f2d11bc7ef215d813b344175ce0162164c5032520b82358adbb"
     }
   ]
 }
