@@ -74,6 +74,7 @@ const helperExports = {
   instantiate: '__benos_instantiate',
   directDefinition: '__benos_direct_definition',
   directTemplate: '__benos_direct_template',
+  componentCall: '__benos_component',
 } as const
 
 function record(node: t.Node): AstRecord {
@@ -574,14 +575,25 @@ function buildDynamicJsx(
   helpers: Set<keyof typeof helperExports>,
   locations: DevLocations | undefined,
 ): t.CallExpression {
-  helpers.add('jsx')
   const { props, key } = buildProps(node, helpers)
   const type = t.isJSXFragment(node)
     ? t.identifier(helperExports.fragment)
     : jsxNameExpression(node.openingElement.name)
   const args: t.Expression[] = [type, props]
   if (key) args.push(key)
-  const call = t.callExpression(t.identifier(helperExports.jsx), args)
+  // A component whose props are one object literal (no spread) owns them:
+  // the runtime need not copy them, which is what `jsx` does.
+  const helper =
+    !t.isJSXFragment(node) &&
+    !key &&
+    t.isObjectExpression(props) &&
+    !t.isIdentifier(type, { name: helperExports.fragment }) &&
+    (t.isMemberExpression(type) ||
+      (t.isIdentifier(type) && /^[A-Z]/.test(type.name)))
+      ? 'componentCall'
+      : 'jsx'
+  helpers.add(helper)
+  const call = t.callExpression(t.identifier(helperExports[helper]), args)
   // Development: `__benos_loc(__benos_jsx(...), "<loc>")` reports where a
   // component or element descriptor was written. Fragments are not reported.
   if (
@@ -1117,52 +1129,6 @@ function collectLocalReferences(
   visit(expression, undefined, new Set())
 }
 
-function replaceLocalReferences(
-  expression: t.Expression,
-  captures: ReadonlyMap<string, number>,
-): t.Expression {
-  const rewriteExpression = (
-    node: t.Node,
-    parent: t.Node | undefined,
-    shadowed: ReadonlySet<string>,
-  ): t.Node => {
-    const nestedShadowed = t.isFunction(node)
-      ? new Set([...shadowed, ...functionBindings(node)])
-      : shadowed
-    if (
-      t.isIdentifier(node) &&
-      !nestedShadowed.has(node.name) &&
-      isReferenceIdentifier(node, parent)
-    ) {
-      const index = captures.get(node.name)
-      if (index !== undefined)
-        return t.callExpression(
-          t.memberExpression(
-            t.identifier('__benos_values'),
-            t.numericLiteral(index),
-            true,
-          ),
-          [],
-        )
-    }
-    const keys = t.VISITOR_KEYS[node.type] ?? []
-    const value = record(node)
-    for (const key of keys) {
-      const child = value[key]
-      if (Array.isArray(child))
-        value[key] = child.map((item) =>
-          item && typeof item === 'object' && 'type' in item
-            ? rewriteExpression(item as t.Node, node, nestedShadowed)
-            : item,
-        )
-      else if (child && typeof child === 'object' && 'type' in child)
-        value[key] = rewriteExpression(child as t.Node, node, nestedShadowed)
-    }
-    return node
-  }
-  return rewriteExpression(expression, undefined, new Set()) as t.Expression
-}
-
 function directEventDetails(
   name: string,
 ): { name: string; capture: boolean } | null {
@@ -1466,13 +1432,6 @@ function addDirectTemplate(
         locations,
       ) as t.Expression,
   )
-  const captureNames = new Set(direct.captures)
-  for (const expression of rewrittenExpressions)
-    collectLocalReferences(expression, locals, captureNames)
-  const captureList = [...captureNames]
-  const captures = new Map(
-    captureList.map((capture, position) => [capture, position]),
-  )
   const attributes = t.arrayExpression(
     direct.attributes.map((attribute) =>
       t.objectExpression([
@@ -1492,9 +1451,7 @@ function addDirectTemplate(
     ),
   )
   const bindings = t.arrayExpression(
-    direct.bindings.map((binding, bindingIndex) => {
-      const expression = rewrittenExpressions[bindingIndex] as t.Expression
-      const captured = replaceLocalReferences(expression, captures)
+    direct.bindings.map((binding) => {
       return t.objectExpression([
         t.objectProperty(t.identifier('kind'), t.stringLiteral(binding.kind)),
         t.objectProperty(
@@ -1517,10 +1474,6 @@ function addDirectTemplate(
           ? [t.objectProperty(t.identifier('capture'), t.booleanLiteral(true))]
           : []),
         ...locProperty(locations, binding.source),
-        t.objectProperty(
-          t.identifier('get'),
-          t.arrowFunctionExpression([t.identifier('__benos_values')], captured),
-        ),
       ])
     }),
   )
@@ -1557,9 +1510,8 @@ function addDirectTemplate(
           ),
         ),
         t.arrayExpression(
-          direct.bindings.map((binding, bindingIndex) => {
-            const entry = bindings.elements[bindingIndex] as t.ObjectExpression
-            return t.arrayExpression([
+          direct.bindings.map((binding) =>
+            t.arrayExpression([
               t.stringLiteral(binding.kind),
               t.arrayExpression(
                 binding.path.map((item) => t.numericLiteral(item)),
@@ -1567,13 +1519,8 @@ function addDirectTemplate(
               t.stringLiteral(binding.namespace),
               binding.name ? t.stringLiteral(binding.name) : t.nullLiteral(),
               t.booleanLiteral(binding.capture ?? false),
-              entry.properties.find(
-                (property): property is t.ObjectProperty =>
-                  t.isObjectProperty(property) &&
-                  t.isIdentifier(property.key, { name: 'get' }),
-              )?.value as t.Expression,
-            ])
-          }),
+            ]),
+          ),
         ),
       ])
   declarations.push(
@@ -1586,14 +1533,32 @@ function addDirectTemplate(
       ),
     ]),
   )
-  return t.callExpression(t.identifier(helperExports.directTemplate), [
-    t.identifier(name),
-    t.arrayExpression(
-      captureList.map((capture) =>
-        t.arrowFunctionExpression([], t.identifier(capture)),
-      ),
-    ),
-  ])
+  // One reader per instance evaluates binding `i` where the JSX was written,
+  // so a binding reads its variables directly: no values array, and no thunk
+  // per captured variable. Each read evaluates the expression afresh, as a
+  // getter does, so reassignment and read timing are unchanged.
+  const position = t.identifier('__benos_i')
+  return t.callExpression(
+    t.identifier(helperExports.directTemplate),
+    rewrittenExpressions.length
+      ? [
+          t.identifier(name),
+          t.arrowFunctionExpression(
+            [position],
+            t.blockStatement([
+              t.switchStatement(
+                position,
+                rewrittenExpressions.map((expression, case_) =>
+                  t.switchCase(t.numericLiteral(case_), [
+                    t.returnStatement(expression),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+        ]
+      : [t.identifier(name)],
+  )
 }
 
 function addTemplatePlan(
@@ -1849,6 +1814,7 @@ function addRuntimeImport(
     instantiate: 'instantiate',
     directDefinition: 'directTemplateDefinition',
     directTemplate: 'directTemplate',
+    componentCall: 'componentCall',
   }
   const specifiers = [...helpers].map((helper) =>
     t.importSpecifier(

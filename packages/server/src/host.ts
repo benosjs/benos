@@ -35,6 +35,20 @@ import {
   type TemplateScope,
 } from '@benosjs/dom'
 import type { DirectTemplateDescriptor } from '@benosjs/dom/internal'
+
+/**
+ * Binding `index`'s value: compiled output passes one reader for all of a
+ * template's bindings; hand-written definitions pass values for `get`.
+ */
+function readDirect(
+  descriptor: DirectTemplateDescriptor,
+  index: number,
+): unknown {
+  const values = descriptor.values
+  return typeof values === 'function'
+    ? values(index)
+    : descriptor.definition.bindings[index]?.get?.(values ?? [])
+}
 import {
   comment,
   element,
@@ -52,6 +66,7 @@ import {
 } from './nodes.js'
 import {
   elementPath,
+  escapeAttribute,
   escapeText,
   noscriptElements,
   openTag,
@@ -272,30 +287,26 @@ function isDangerousUrl(value: string): boolean {
   )
 }
 
-/** Mirrors the DOM renderer's attribute rules, producing attribute strings. */
-function applyOneProp(
-  target: SElement,
-  key: PropertyKey,
+/**
+ * The DOM renderer's attribute rules as a serialized value: the string to
+ * write, `undefined` to leave the attribute out, or `null` to ignore the
+ * write entirely (a property with no attribute form).
+ */
+function attributeValue(
+  key: string,
   value: unknown,
-): void {
-  if (typeof key !== 'string') return
+  tag: string,
+): string | undefined | null {
   const lower = key.toLowerCase()
   if (key === 'selectedIndex') {
     if (development)
       console.warn(
         'selectedIndex cannot be serialized; it is ignored on the server',
       )
-    return
+    return null
   }
-  if (booleanAttributes.has(lower)) {
-    if (value) target.attrs[key] = ''
-    else target.attrs[key] = undefined
-    return
-  }
-  if (value === null || value === undefined) {
-    target.attrs[key] = undefined
-    return
-  }
+  if (booleanAttributes.has(lower)) return value ? '' : undefined
+  if (value === null || value === undefined) return undefined
   if (key === 'style' && typeof value === 'object') {
     let css = ''
     for (const name of Reflect.ownKeys(value)) {
@@ -304,27 +315,28 @@ function applyOneProp(
       if (next === null || next === undefined) continue
       css += `${css ? ' ' : ''}${name}: ${String(next)};`
     }
-    if (css) target.attrs.style = css
-    else target.attrs.style = undefined
-    return
+    return css || undefined
   }
   if (urlAttributes.has(lower) && typeof value === 'string') {
-    if (isDangerousUrl(value)) {
-      target.attrs[key] = undefined
-      return
-    }
+    if (isDangerousUrl(value)) return undefined
     if (value.trim().toLowerCase().startsWith('data:')) {
       const imageData =
-        lower === 'src' &&
-        target.tag === 'img' &&
-        /^data:image\//i.test(value.trim())
-      if (!imageData) {
-        target.attrs[key] = undefined
-        return
-      }
+        lower === 'src' && tag === 'img' && /^data:image\//i.test(value.trim())
+      if (!imageData) return undefined
     }
   }
-  target.attrs[key] = String(value)
+  return String(value)
+}
+
+/** Mirrors the DOM renderer's attribute rules, producing attribute strings. */
+function applyOneProp(
+  target: SElement,
+  key: PropertyKey,
+  value: unknown,
+): void {
+  if (typeof key !== 'string') return
+  const next = attributeValue(key, value, target.tag)
+  if (next !== null) target.attrs[key] = next
 }
 
 function emptyComment(parent: SContainer, before: SNode | null): SNode {
@@ -604,6 +616,13 @@ interface StringProgram {
   slots: number[]
   /** Child holes that are their element's only child: no slot pair. */
   bare: boolean[]
+  /**
+   * Per element hole whose bound attributes have names of their own (no
+   * static attribute and no other binding shares one): its open tag up to the
+   * dynamic attributes, which are then written in binding order after it.
+   * Other element holes build their tag through a scratch element.
+   */
+  open: (string | undefined)[]
 }
 const programs = new WeakMap<object, StringProgram | null>()
 let stringPath = true
@@ -627,6 +646,7 @@ function compileProgram(
     holes: [],
     slots: [],
     bare: [],
+    open: [],
   }
   const keys = new Map<string, number>()
   // Each open element's path and how many children it has so far.
@@ -702,6 +722,21 @@ function compileProgram(
   program.slots = targets.map((at) =>
     at < 0 ? -1 : (holeOf.get(at) as number),
   )
+  const names = new Map<number, Set<string>>()
+  definition.bindings.forEach((binding, index) => {
+    const hole = program.slots[index] as number
+    const spec = program.holes[hole]
+    if (binding.kind !== 'attribute' || !spec) return
+    let seen = names.get(hole)
+    if (!seen) names.set(hole, (seen = new Set()))
+    const name = binding.name ?? ''
+    if (seen.has(name) || spec.attributes.some(([other]) => other === name))
+      seen.add('\u0000')
+    seen.add(name)
+  })
+  for (const [hole, seen] of names)
+    if (!seen.has('\u0000'))
+      program.open[hole] = openTag(scratchFor(program, hole)).slice(0, -1)
   return program
 }
 
@@ -733,6 +768,13 @@ interface ReadSoFar {
   ordinals: number[]
 }
 
+// Scratch arrays for `renderString`, reused by every template it writes; a
+// nested render (a binding that renders another root) takes fresh ones.
+let rendering = false
+const scratchValues: unknown[] = []
+const scratchOrdinals: number[] = []
+const scratchOut: (string | SElement | undefined)[] = []
+
 /**
  * Production, with nothing pending: reads every binding once, in order, and
  * writes the template as one string. Returns what was read when a binding
@@ -744,42 +786,84 @@ function renderString(
   program: StringProgram,
   request: InternalRequest | undefined,
 ): string | ReadSoFar {
-  const { bindings } = descriptor.definition
-  const values: unknown[] = []
-  const ordinals: number[] = []
-  const out: unknown[] = []
-  for (let index = 0; index < bindings.length; index++) {
-    const binding = bindings[index] as (typeof bindings)[number]
-    const hole = program.slots[index] as number
-    if (hole < 0) continue
-    const child = binding.kind === 'child'
-    if (child) ordinals[index] = claimInternalOrdinal()
-    const value = (values[index] = binding.get(descriptor.values))
-    if (request?.pendingCount || (child && !isPlain(value)))
-      return { index, values, ordinals }
-    if (child) {
-      const content =
-        typeof value === 'string' || typeof value === 'number'
-          ? escapeText(String(value))
-          : '<!---->'
-      out[hole] = program.bare[hole] ? content : `<!--b-->${content}<!--/b-->`
-      continue
+  const nested = rendering
+  rendering = true
+  const values = nested ? [] : scratchValues
+  const ordinals = nested ? [] : scratchOrdinals
+  const out = nested ? [] : scratchOut
+  try {
+    const { bindings } = descriptor.definition
+    const holes = program.holes.length
+    for (let hole = 0; hole < holes; hole++) out[hole] = undefined
+    for (let index = 0; index < bindings.length; index++) {
+      const binding = bindings[index] as (typeof bindings)[number]
+      const hole = program.slots[index] as number
+      if (hole < 0) continue
+      const child = binding.kind === 'child'
+      if (child) ordinals[index] = claimInternalOrdinal()
+      const value = (values[index] = readDirect(descriptor, index))
+      if (request?.pendingCount || (child && !isPlain(value)))
+        return {
+          index,
+          values: values.slice(0, index + 1),
+          ordinals: ordinals.slice(0, index + 1),
+        }
+      if (child) {
+        const content =
+          typeof value === 'string' || typeof value === 'number'
+            ? escapeText(String(value))
+            : '<!---->'
+        out[hole] = program.bare[hole] ? content : `<!--b-->${content}<!--/b-->`
+        continue
+      }
+      const name = binding.name ?? ''
+      const open = program.open[hole]
+      if (open !== undefined) {
+        const next = attributeValue(
+          name,
+          value,
+          (program.holes[hole] as { tag: string }).tag,
+        )
+        const piece =
+          next === null || next === undefined
+            ? ''
+            : ` ${name}="${escapeAttribute(next)}"`
+        out[hole] = ((out[hole] as string | undefined) ?? open) + piece
+        continue
+      }
+      applyOneProp(
+        (out[hole] ??= scratchFor(program, hole)) as SElement,
+        name,
+        value,
+      )
     }
-    applyOneProp(
-      (out[hole] ??= scratchFor(program, hole)) as SElement,
-      binding.name ?? '',
-      value,
-    )
+    let html = program.statics[0] as string
+    for (let hole = 0; hole < holes; hole++) {
+      const part = out[hole] ?? scratchFor(program, hole)
+      html +=
+        (typeof part === 'string'
+          ? program.open[hole] !== undefined && program.holes[hole]
+            ? `${part}>`
+            : part
+          : openTag(part)) + (program.statics[hole + 1] as string)
+    }
+    return html
+  } finally {
+    rendering = nested
   }
-  let html = program.statics[0] as string
-  for (let hole = 0; hole < program.holes.length; hole++) {
-    const part = out[hole] ?? scratchFor(program, hole)
-    html +=
-      (typeof part === 'string' ? part : openTag(part as SElement)) +
-      (program.statics[hole + 1] as string)
-  }
-  return html
 }
+
+/** The template `writeUntracked` renders; see `mountDirectTemplate`. */
+let writingDescriptor: DirectTemplateDescriptor | null = null
+let writingProgram: StringProgram | null = null
+let writingRequest: InternalRequest | undefined
+const writeCurrent = (): string | ReadSoFar =>
+  renderString(
+    writingDescriptor as DirectTemplateDescriptor,
+    writingProgram as StringProgram,
+    writingRequest,
+  )
+const writeUntracked = (): string | ReadSoFar => untrack(writeCurrent)
 
 function mountDirectTemplate(
   descriptor: DirectTemplateDescriptor,
@@ -795,10 +879,23 @@ function mountDirectTemplate(
     if (program === undefined)
       programs.set(definition, (program = compileProgram(definition)))
     if (program) {
-      // Read untracked, as `bind` does, under the template's owner.
-      const result = runWithOwner(owner, () =>
-        untrack(() => renderString(descriptor, program, request)),
-      )
+      // Read untracked, as `bind` does, under the template's owner. The
+      // arguments travel through module state so a row allocates no closures;
+      // a nested render saves and restores them.
+      const savedDescriptor = writingDescriptor
+      const savedProgram = writingProgram
+      const savedRequest = writingRequest
+      writingDescriptor = descriptor
+      writingProgram = program
+      writingRequest = request
+      let result: string | ReadSoFar
+      try {
+        result = runWithOwner(owner, writeUntracked)
+      } finally {
+        writingDescriptor = savedDescriptor
+        writingProgram = savedProgram
+        writingRequest = savedRequest
+      }
       if (typeof result === 'string') {
         const node = raw(result)
         insert(parent, node, before)
@@ -832,7 +929,7 @@ function mountDirectTemplate(
         if (done) applyOneProp(target, binding.name ?? '', known?.value)
         else
           bind(
-            () => binding.get(descriptor.values),
+            () => readDirect(descriptor, index),
             (value) => applyOneProp(target, binding.name ?? '', value),
             () => elementPath(target),
             known,
@@ -886,7 +983,7 @@ function mountDirectTemplate(
           slot.range.nodes = []
         })
         bind(
-          () => binding.get(descriptor.values) as Child,
+          () => readDirect(descriptor, index) as Child,
           (value) =>
             updateSlot(slot, value, owner, (branch, at) =>
               createChildMount(value, container, at, branch),
@@ -1177,10 +1274,22 @@ interface ForEntry {
   /** The item pair, or the item's one element when it has no pair. */
   open: SNode
   close: SNode
+  /** The nodes between the pair; empty for a one-element item. */
   nodes: SNode[]
   item: unknown
   value?: ReturnType<typeof signal<unknown>>
   index?: ReturnType<typeof signal<number>>
+}
+
+const notReady = (): boolean => false
+const noNodes: SNode[] = []
+
+/** An item function's accessors, closing over their entry alone. */
+function itemValue(entry: ForEntry, keyed: boolean): () => unknown {
+  return () => (keyed ? (entry.value ??= signal(entry.item))() : entry.item)
+}
+function itemIndex(entry: ForEntry, position: number): () => number {
+  return () => (entry.index ??= signal(position))()
 }
 
 /**
@@ -1228,12 +1337,16 @@ function mountFor(
         slot.current = null
         slot.initialized = false
         const seen = new Set<unknown>()
-        items.forEach((item, position) => {
+        const nodes: SNode[] = slot.open ? [slot.open] : []
+        for (let position = 0; position < items.length; position++) {
+          const item = items[position]
           const key = by ? by(item) : item
+          // Only a string or number key names its row, so only those are
+          // checked for duplicates.
           const keyed =
             (typeof key === 'string' || typeof key === 'number') &&
             !seen.has(key)
-          seen.add(key)
+          if (keyed) seen.add(key)
           // A row takes the ordinal hydration gives it: the client claims its
           // slot, then its reconcile effect, then its rows. Rows without a
           // string or number key use it as their id segment, and a server
@@ -1241,18 +1354,20 @@ function mountFor(
           const itemOwner = runWithOwner(owner, () =>
             createInternalOwner(
               'branch',
-              () => false,
+              notReady,
               keyed
                 ? `k${encodeURIComponent(key as string | number)}`
                 : undefined,
               slot.ordinal + 2 + position,
             ),
           )
-          const entry = {
+          const entry: ForEntry = {
             owner: itemOwner,
-            nodes: [],
+            open: slot.marker,
+            close: slot.marker,
+            nodes: noNodes,
             item,
-          } as unknown as ForEntry
+          }
           let child!: Child
           runWithOwner(itemOwner, () => {
             child =
@@ -1262,38 +1377,31 @@ function mountFor(
                       item: () => unknown,
                       index: () => number,
                     ) => Child
-                  )(
-                    () =>
-                      by ? (entry.value ??= signal(entry.item))() : entry.item,
-                    () => (entry.index ??= signal(position))(),
-                  )
+                  )(itemValue(entry, by !== null), itemIndex(entry, position))
                 : (props.children as Child)
           })
-          entry.nodes = mountValue(child, parent, slot.marker, itemOwner).nodes
-          const only = entry.nodes[0]
+          const mounted = mountValue(
+            child,
+            parent,
+            slot.marker,
+            itemOwner,
+          ).nodes
+          const only = mounted[0]
           // An item that is one element needs no item pair: nothing can merge
           // with a neighbour, and the client passes the pair by anyway.
-          if (
-            entry.nodes.length === 1 &&
-            (only?.kind === 1 || only?.kind === 4)
-          ) {
+          if (mounted.length === 1 && (only?.kind === 1 || only?.kind === 4)) {
             entry.open = entry.close = only
-            entry.nodes = []
+            nodes.push(only)
           } else {
+            entry.nodes = mounted
             insert(parent, (entry.open = comment('i')), only ?? slot.marker)
             insert(parent, (entry.close = comment('/i')), slot.marker)
+            nodes.push(entry.open, ...mounted, entry.close)
           }
           entries.push(entry)
-        })
-        slot.range.nodes = [
-          ...(slot.open ? [slot.open] : []),
-          ...entries.flatMap((entry) =>
-            entry.open === entry.close
-              ? [entry.open]
-              : [entry.open, ...entry.nodes, entry.close],
-          ),
-          slot.marker,
-        ]
+        }
+        nodes.push(slot.marker)
+        slot.range.nodes = nodes
       },
       () => pathOf(parent),
     )

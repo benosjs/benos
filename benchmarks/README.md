@@ -1924,3 +1924,65 @@ byte, but serves 0.56× SvelteKit's requests per second: the page render is
 the Phase 10 server renderer, whose `renderToString` is still 4–6× the
 fastest (scorecard S7, moved to Phase 11). Next.js, Nuxt, and Lighthouse
 scores were not measured.
+
+## Phase 11: compiled components (2026-12-18)
+
+[Phase 11](../docs/Benos-final-version.md#phase-11--compiled-components-rows-tables-and-the-kernel) removed the per-binding and per-row records a compiled row created ([design](../docs/architecture/performance.md#phase-11-design--compiled-components-2026-12-18), checkpoints [CC-11a](../docs/checkpoints/cc-11a.md)–[CC-11d](../docs/checkpoints/cc-11d.md)). Every figure below compares `main`'s saved build (`benos@main`) with this branch's (`benos@final`) and the competitors in the same interleaved rounds. Node 26.10.0, Chromium 153.0.8010.12, macOS arm64. **Loaded machine** (one-minute load 5–24; each file records its own), so the ratios are indicative.
+
+**New tools:**
+
+- A tagged adapter (`benos@main`, `table-benos@main`) is a saved build in `dist/<name>`, never rebuilt by `run.mjs`, `run-table.mjs`, `alloc-rows.mjs`, or `run-memory.mjs`. Build one from another commit with `JFB_FRAMEWORK=benos@main pnpm exec vite build --config vite.config.mjs`.
+- `cpu-rows.mjs [adapter] [button] [cycles]`: a CPU profile of create-and-clear cycles, self time per function, from an unminified build (`JFB_SOURCE=1` builds Benos from its TypeScript sources).
+- `JFB_MEASURE=sync` (existing): click to the DOM settled and laid out, without the frame; far less bimodal than the trace on a loaded machine.
+- `ssr-ab.mjs <dir> [rows]` compares whole stacks when `<dir>` holds saved `compiler`, `core`, `dom`, and `server` dist folders.
+- `compare-kernel.mjs` adds a column for `KERNEL_BASE_CORE=<saved core dist>`.
+
+#### Row operations (`cc-11d-rows-2026-12-18.json`, trace, 2 + 11 rounds)
+
+| Operation                  | Benos `main`        | Benos Phase 11       | Solid 2.0.4          | Solid 1.9.20            | Svelte 5.59.2       | Vue 3.5.46          | React 19.3.1        | Phase 11 ÷ fastest |
+| -------------------------- | ------------------- | -------------------- | -------------------- | ----------------------- | ------------------- | ------------------- | ------------------- | -----------------: |
+| create rows                | 32.3 [32.0–34.7]    | 29.1 [28.7–30.4]     | 25.9 [25.7–29.3]     | **24.6 [24.4–25.6]**    | 27.8 [26.6–29.4]    | 29.5 [29.1–30.6]    | 29.5 [29.3–31.2]    |              1.18× |
+| replace all rows           | 32.6 [32.2–40.2]    | 29.2 [28.5–33.6]     | 26.2 [25.6–33.8]     | **26.0 [25.4–32.3]**    | 28.9 [27.0–31.9]    | 29.0 [27.0–38.2]    | 31.3 [30.4–39.3]    |              1.12× |
+| partial update             | 12.5 [12.5–14.5]    | **12.3 [12.2–12.8]** | 14.0 [13.8–15.7]     | 13.6 [13.5–16.5]        | 13.5 [13.3–24.0]    | 24.1 [18.6–25.1]    | 17.4 [17.0–18.4]    |              0.91× |
+| select row                 | 1.0 [1.0–1.2]       | 0.9 [0.9–25.5]       | 1.3 [1.2–24.1]       | **0.8 [0.8–1.0]**       | 1.5 [1.4–24.4]      | 18.9 [15.4–25.9]    | 6.9 [5.2–8.9]       |              1.10× |
+| swap rows                  | 3.6 [3.6–13.3]      | 3.5 [3.4–24.3]       | 2.8 [2.8–25.8]       | **2.8 [2.7–3.2]**       | 22.6 [4.4–24.3]     | 20.1 [18.1–24.5]    | 26.8 [26.4–31.8]    |              1.23× |
+| remove row                 | 4.5 [4.4–4.9]       | 4.4 [4.3–22.2]       | 4.4 [4.3–5.6]        | **4.3 [4.1–5.8]**       | 6.6 [6.1–23.8]      | 24.2 [20.3–27.0]    | 10.0 [9.5–20.2]     |              1.01× |
+| create many rows           | 316.5 [304.6–336.0] | 285.9 [268.9–326.8]  | 252.6 [243.9–280.6]  | **249.7 [240.6–311.3]** | 266.1 [253.8–289.2] | 289.0 [282.0–317.3] | 543.6 [512.8–617.7] |              1.15× |
+| append rows to large table | 42.1 [41.5–44.6]    | 37.8 [37.4–39.7]     | **35.6 [35.1–41.2]** | 35.7 [35.4–43.9]        | 41.8 [37.5–49.4]    | 42.8 [41.2–52.5]    | 44.3 [42.6–46.4]    |              1.06× |
+| clear rows                 | 4.0 [3.6–4.6]       | 3.5 [2.7–4.2]        | 3.1 [2.9–8.7]        | **2.7 [2.6–8.2]**       | 5.5 [2.1–12.9]      | 4.6 [3.4–5.0]       | 5.0 [4.6–11.8]      |              1.28× |
+
+Geometric mean ÷ the fastest per operation: Benos `main` 1.21×, Benos Phase 11 1.11×, Solid 2 1.08×, Solid 1 1.00×, Svelte 1.60×, Vue 2.58×, React 2.28×. The synchronous harness (`cc-11d-rows-sync-2026-12-18.json`, 3 + 15 rounds) gives `main` 1.27×, Phase 11 1.16×, Solid 2 1.10×.
+
+#### Sortable table (`cc-11d-table-2026-12-18.json`)
+
+Geometric mean over 2/3/5/8 columns × 5k/10k rows, ÷ Solid 1, 2 + 7 rounds: mount — React 0.99×, Solid 1 1.00×, Vue 1.03×, Solid 2 1.12×, **Benos registry 1.37× (`main` 1.68×)**, Benos handwritten 1.42×, Svelte 1.44×; sort — Solid 1 1.00×, Benos handwritten 1.03×, Benos registry 1.07× (`main` 1.08×), Vue 1.07×, Solid 2 1.13×, React 1.56×, Svelte 8.94×.
+
+#### Memory and retained objects (`cc-11d-memory-2026-12-18.json`, `cc-11d-alloc-2026-12-18.json`)
+
+| Case (MB)       | Benos Phase 11 | Benos CV-9d | Solid 2 |   Solid 1 | Svelte |   Vue | React |
+| --------------- | -------------: | ----------: | ------: | --------: | -----: | ----: | ----: |
+| 21 ready        |           1.92 |        1.92 |    1.86 |  **1.79** |   1.90 |  2.00 |  2.22 |
+| 22 run 1k       |           3.91 |        4.67 |    3.20 |  **2.93** |   3.44 |  4.03 |  4.12 |
+| 23 update ×5    |           4.11 |        4.83 |    3.55 |  **3.14** |   3.73 |  4.20 |  5.61 |
+| 25 run/clear ×5 |           2.37 |        2.35 |    2.31 |  **2.15** |   2.50 |  2.61 |  3.58 |
+| 26 run 10k      |          19.37 |       26.67 |   13.06 | **10.77** |  13.95 | 19.68 | 17.65 |
+
+Retained per row: Benos `main` 82.0 JS objects (2,511 B), Phase 11 54.0 (1,771 B); Solid 2 26.9 (1,135 B), Solid 1 31.9 (904 B), Svelte 38.3 (1,200 B), Vue 46.9 (1,817 B). The 20 `NodeList`s per row that only Benos kept are gone (113.8 other native objects, Solid's figure).
+
+#### Server rendering (`benchmarks/results/cc-11d-ssr-{1k,5k}-2026-12-18.json`, 2 + 15 rounds)
+
+| Page                                           | 1k rows (ms) | 5k rows (ms) |
+| ---------------------------------------------- | -----------: | -----------: |
+| Solid 1.9.20 (hand-lowered, no hydration keys) |     **0.27** |     **1.04** |
+| Svelte 5.59.2                                  |         0.30 |         1.15 |
+| Vue 3.5.46                                     |         0.32 |         1.17 |
+| Solid 2.0.4                                    |         0.71 |         2.73 |
+| **Benos Phase 11**                             |         0.72 |         3.30 |
+| React 19.3.1 `renderToString`                  |         1.13 |         5.46 |
+| React 19.3.1 `renderToPipeableStream`          |         1.99 |         9.73 |
+
+2.4× (1k) and 2.9× (5k) the fastest hydratable renderer, from 4.3× and 5.9× at SR-10e; `ssr-ab.mjs` against `main`'s whole stack in the same session: 0.83× and 0.78×, HTML identical.
+
+#### Kernel and sizes
+
+`compare-kernel.mjs` against `main`'s core, three runs: unchanged within ±3%; `guard-kernel.mjs` 1.06–1.82× Preact. Sizes (minified + gzip): core 4,699 B (4,583 on `main`), core + DOM 12,813 B (11,854), server 9,290 B (8,906), hydrate 4,048 B (unchanged); the row app's main chunk 13,591 B gzip -9 (12,559).

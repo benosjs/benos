@@ -16,8 +16,10 @@ import {
 import type { InternalOwner } from '@benosjs/core/internal'
 import type { ReadonlySignal } from '@benosjs/core'
 import type {
+  DirectBindingDefinition,
   DirectTemplateDefinition,
   DirectTemplateDescriptor,
+  DirectValues,
 } from './experimental-direct.js'
 import type {
   EventHandler as GeneratedEventHandler,
@@ -615,6 +617,14 @@ const booleanAttributes = new Set([
   'selected',
 ])
 const propertyNames = new Set(['value', 'checked', 'selected', 'selectedIndex'])
+const urlAttributes = new Set([
+  'href',
+  'src',
+  'action',
+  'formaction',
+  'poster',
+  'xlink:href',
+])
 const delegatedEvents = new Set([
   'click',
   'input',
@@ -634,8 +644,20 @@ type EventSlot = EventHandlerGetter | EventHandlerGetter[]
 interface EventHub {
   root: Document | ShadowRoot
   byType: Map<string, Map<Element, EventSlot>>
+  /** Direct-template handlers per type, which live on their elements. */
+  direct: Map<string, number>
   listeners: Map<string, EventListener>
 }
+
+/**
+ * A direct template's delegated handler is not recorded in the hub: its
+ * element carries the template instance under this key, and dispatch reads
+ * the handler from the instance's bindings.
+ */
+const directKeys: Record<string, string> = {}
+const directKey = (name: string): string =>
+  (directKeys[name] ??= `$$benos:${name}`)
+type DirectCarrier = Element & Record<string, DirectInstance | undefined>
 const hubs = new WeakMap<Document | ShadowRoot, EventHub>()
 
 function eventName(
@@ -652,7 +674,9 @@ function eventName(
 
 function rootFor(element: Element): Document | ShadowRoot {
   const root = element.getRootNode()
-  if (root instanceof ShadowRoot) return root
+  // A shadow root is the one fragment with a host.
+  if (root.nodeType === 11 && (root as ShadowRoot).host)
+    return root as ShadowRoot
   if (!element.ownerDocument)
     throw new Error('Benos element has no owner document')
   return element.ownerDocument
@@ -680,9 +704,84 @@ function invokeHandler(
 function getHub(root: Document | ShadowRoot): EventHub {
   const existing = hubs.get(root)
   if (existing) return existing
-  const hub: EventHub = { root, byType: new Map(), listeners: new Map() }
+  const hub: EventHub = {
+    root,
+    byType: new Map(),
+    direct: new Map(),
+    listeners: new Map(),
+  }
   hubs.set(root, hub)
   return hub
+}
+
+/** Handlers on `item` for `name`: a direct template's first, in binding order. */
+function handlersAt(
+  item: Element,
+  name: string,
+  hub: EventHub,
+): EventHandlerGetter[] | null {
+  const instance = (item as DirectCarrier)[directKey(name)]
+  const group = hub.byType.get(name)?.get(item)
+  if (!instance && !group) return null
+  const handlers: EventHandlerGetter[] = []
+  if (instance)
+    instance.bindings.forEach((binding, index) => {
+      if (
+        binding.kind === 'event' &&
+        binding.name === name &&
+        !binding.capture &&
+        instance.targets[index] === item
+      )
+        handlers.push(() =>
+          readDirect(instance.values, instance.bindings, index),
+        )
+    })
+  if (group) handlers.push(...(Array.isArray(group) ? group : [group]))
+  return handlers
+}
+
+function listen(hub: EventHub, name: string): void {
+  if (hub.listeners.has(name)) return
+  const root = hub.root
+  const listener: EventListener = (event) => {
+    for (const item of event.composedPath()) {
+      if (item === root) break
+      if (!(item instanceof Element)) continue
+      const handlers = handlersAt(item, name, hub)
+      if (!handlers) continue
+      for (const handler of handlers) {
+        if (event.cancelBubble && item !== event.target) return
+        const previousCurrentTarget = Object.getOwnPropertyDescriptor(
+          event,
+          'currentTarget',
+        )
+        try {
+          Object.defineProperty(event, 'currentTarget', {
+            configurable: true,
+            value: item,
+          })
+        } catch {
+          continue
+        }
+        invokeHandler(item, handler, event)
+        if (previousCurrentTarget)
+          Object.defineProperty(event, 'currentTarget', previousCurrentTarget)
+        else
+          delete (event as unknown as { currentTarget?: unknown }).currentTarget
+        if (event.cancelBubble) return
+      }
+    }
+  }
+  hub.listeners.set(name, listener)
+  root.addEventListener(name, listener)
+}
+
+/** Removes the root listener once no handler of that type is left. */
+function unlisten(hub: EventHub, name: string): void {
+  if (hub.byType.has(name) || hub.direct.get(name)) return
+  const listener = hub.listeners.get(name)
+  if (listener) hub.root.removeEventListener(name, listener)
+  hub.listeners.delete(name)
 }
 
 function installDelegated(
@@ -701,46 +800,7 @@ function installDelegated(
   if (previous === undefined) byElement.set(element, getHandler)
   else if (Array.isArray(previous)) previous.push(getHandler)
   else byElement.set(element, [previous, getHandler])
-  if (!hub.listeners.has(name)) {
-    const listener: EventListener = (event) => {
-      for (const item of event.composedPath()) {
-        if (item === root) break
-        if (!(item instanceof Element)) continue
-        const group = hub.byType.get(name)?.get(item)
-        if (group) {
-          const handlers = Array.isArray(group) ? [...group] : [group]
-          for (const handler of handlers) {
-            if (event.cancelBubble && item !== event.target) return
-            const previousCurrentTarget = Object.getOwnPropertyDescriptor(
-              event,
-              'currentTarget',
-            )
-            try {
-              Object.defineProperty(event, 'currentTarget', {
-                configurable: true,
-                value: item,
-              })
-            } catch {
-              continue
-            }
-            invokeHandler(item, handler, event)
-            if (previousCurrentTarget)
-              Object.defineProperty(
-                event,
-                'currentTarget',
-                previousCurrentTarget,
-              )
-            else
-              delete (event as unknown as { currentTarget?: unknown })
-                .currentTarget
-            if (event.cancelBubble) return
-          }
-        }
-      }
-    }
-    hub.listeners.set(name, listener)
-    root.addEventListener(name, listener)
-  }
+  listen(hub, name)
   return () => {
     const handlers = byElement?.get(element)
     if (handlers === getHandler) byElement?.delete(element)
@@ -752,11 +812,7 @@ function installDelegated(
         byElement?.set(element, handlers[0] as EventHandlerGetter)
     }
     if (byElement?.size === 0) hub.byType.delete(name)
-    if (!hub.byType.has(name)) {
-      const listener = hub.listeners.get(name)
-      if (listener) root.removeEventListener(name, listener)
-      hub.listeners.delete(name)
-    }
+    unlisten(hub, name)
   }
 }
 
@@ -828,23 +884,12 @@ function setAttributeValue(
     }
     return
   }
-  if (
-    ['href', 'src', 'action', 'formaction', 'poster', 'xlink:href'].includes(
-      lower,
-    ) &&
-    typeof value === 'string' &&
-    isDangerousUrl(value)
-  ) {
+  const url = urlAttributes.has(lower) && typeof value === 'string'
+  if (url && isDangerousUrl(value as string)) {
     element.removeAttribute(name)
     return
   }
-  if (
-    ['href', 'src', 'action', 'formaction', 'poster', 'xlink:href'].includes(
-      lower,
-    ) &&
-    typeof value === 'string' &&
-    value.trim().toLowerCase().startsWith('data:')
-  ) {
+  if (url && (value as string).trim().toLowerCase().startsWith('data:')) {
     const imageData =
       lower === 'src' &&
       element.localName === 'img' &&
@@ -1097,8 +1142,8 @@ interface ForEntry {
   key: unknown
   item: unknown
   position: number
-  index?: (value?: number, write?: boolean) => number
-  value?: (value?: unknown, write?: boolean) => unknown
+  index: ((value?: number, write?: boolean) => number) | undefined
+  value: ((value?: unknown, write?: boolean) => unknown) | undefined
   getItem: () => unknown
   getIndex: () => number
   owner: InternalOwner
@@ -1117,6 +1162,8 @@ function sameKey(a: unknown, b: unknown): boolean {
   return Object.is(a, b)
 }
 
+const removalRanges = new WeakMap<Document, Range>()
+
 // Removes a list's rows with one Range when they sit together right before
 // `end`. Anything it skips is still removed row by row after disposal.
 function removeRows(entries: ForEntry[], end: Node): void {
@@ -1129,7 +1176,30 @@ function removeRows(entries: ForEntry[], end: Node): void {
     last?.nextSibling !== end
   )
     return
-  const range = ownerDocumentOf(first).createRange()
+  // A list that starts its parent and is followed only by markers (its own,
+  // and those of the slots around it) empties the parent at once and puts the
+  // markers back; no element of anyone else's leaves the document.
+  const parent = end.parentNode as Node
+  if (parent.firstChild === first) {
+    let markers = 0
+    let node: Node | null = end
+    for (; node && node.nodeType === 8 && markers < 4; node = node.nextSibling)
+      markers++
+    if (!node) {
+      const after: Node[] = []
+      for (let marker: Node | null = end; marker; marker = marker.nextSibling)
+        after.push(marker)
+      parent.textContent = ''
+      for (const marker of after) parent.appendChild(marker)
+      return
+    }
+  }
+  // One Range per document, reused: the browser updates every live Range on
+  // each later DOM change, so a Range per removal slows every insertion after
+  // it until it is collected.
+  const document = ownerDocumentOf(first)
+  let range = removalRanges.get(document)
+  if (!range) removalRanges.set(document, (range = document.createRange()))
   range.setStartBefore(first)
   range.setEndAfter(last)
   range.deleteContents()
@@ -1157,6 +1227,38 @@ function lisIndices(values: number[]): Set<number> {
     cursor = previous[cursor] ?? -1
   }
   return result
+}
+
+const noNodes: Node[] = []
+const getNothing = (): unknown => undefined
+
+/**
+ * A list entry. Its accessors close over the entry alone: a closure made in
+ * the reconcile would keep that pass's key arrays and maps alive as long as
+ * the row.
+ */
+function forEntry(
+  key: unknown,
+  item: unknown,
+  position: number,
+  keyed: boolean,
+  owner: InternalOwner,
+): ForEntry {
+  const entry: ForEntry = {
+    key,
+    item,
+    position,
+    index: undefined,
+    value: undefined,
+    getItem: getNothing,
+    getIndex: getNothing as () => number,
+    owner,
+    range: { nodes: noNodes, owner },
+  }
+  entry.getItem = () =>
+    keyed ? (entry.value ??= internalState(entry.item))() : entry.item
+  entry.getIndex = () => (entry.index ??= internalState(entry.position))()
+  return entry
 }
 
 function mountFor(
@@ -1210,16 +1312,7 @@ function mountFor(
             : undefined,
         ),
       )
-      const entry: ForEntry = {
-        key,
-        item,
-        position: index,
-        getItem: () =>
-          by ? (entry.value ??= internalState(entry.item))() : entry.item,
-        getIndex: () => (entry.index ??= internalState(entry.position))(),
-        owner: itemOwner,
-        range: { nodes: [], owner: itemOwner },
-      }
+      const entry = forEntry(key, item, index, by !== null, itemOwner)
       let child!: Child
       runWithOwner(itemOwner, () => {
         child =
@@ -1703,26 +1796,189 @@ function mountTemplate(
   return range
 }
 
-const directTemplatePrototypes = new WeakMap<
-  Document,
-  Map<string, HTMLTemplateElement>
->()
+/** A direct template's parsed skeleton, per document. */
+interface DirectPlan {
+  /** As the server sends it: hydration claims against it. */
+  readonly template: HTMLTemplateElement
+  /**
+   * What a client mount clones: the skeleton with its static attributes set
+   * (all but properties, which each mount writes), and an empty Text before
+   * each child placeholder, which a text value fills in place.
+   */
+  readonly content: DocumentFragment
+  /** Per binding, its path in `content`; a child binding's ends at its Text. */
+  readonly paths: readonly (readonly number[])[]
+  /**
+   * Static attributes a mount still writes, properties such as `value`, with
+   * their paths in `content`.
+   */
+  readonly properties: DirectTemplateDefinition['attributes']
+}
 
-function directTemplatePrototype(
+const directPlans = new WeakMap<Document, Map<string, DirectPlan>>()
+
+/** The path from `root` to `node`, as child indices. */
+function routeOf(root: Node, node: Node): number[] {
+  const route: number[] = []
+  for (let current = node; current !== root;) {
+    let index = 0
+    for (let sibling = current.previousSibling; sibling;) {
+      index++
+      sibling = sibling.previousSibling
+    }
+    route.unshift(index)
+    current = current.parentNode as Node
+  }
+  return route
+}
+
+function directPlan(
   document: Document,
   definition: DirectTemplateDefinition,
-): HTMLTemplateElement {
-  let byId = directTemplatePrototypes.get(document)
+): DirectPlan {
+  let byId = directPlans.get(document)
   if (!byId) {
     byId = new Map()
-    directTemplatePrototypes.set(document, byId)
+    directPlans.set(document, byId)
   }
   const cached = byId.get(definition.id)
   if (cached) return cached
   const template = document.createElement('template')
   template.innerHTML = definition.html
-  byId.set(definition.id, template)
-  return template
+  const content = template.content.cloneNode(true) as DocumentFragment
+  const root = content.firstChild
+  if (!(root instanceof Element) || content.lastChild !== root)
+    throw new Error(`Invalid direct template ${definition.id}`)
+  const properties: [DirectTemplateDefinition['attributes'][number], Node][] =
+    []
+  for (const attribute of definition.attributes) {
+    const target = walkPath(root, attribute.path)
+    if (propertyNames.has(attribute.name)) properties.push([attribute, target])
+    else if (target instanceof Element)
+      setAttributeValue(
+        target,
+        attribute.name,
+        attribute.value,
+        attribute.namespace,
+      )
+  }
+  // Every path is resolved before any Text is added, since one shifts the
+  // indices of its siblings.
+  const targets = definition.bindings
+    .map((binding) => walkPath(root, binding.path))
+    .map((target, index) => {
+      if (
+        definition.bindings[index]?.kind !== 'child' ||
+        !(target instanceof Comment)
+      )
+        return target
+      const text = document.createTextNode('')
+      target.before(text)
+      return text
+    })
+  const plan: DirectPlan = {
+    template,
+    content,
+    paths: targets.map((target) => routeOf(root, target)),
+    properties: properties.map(([attribute, target]) => ({
+      ...attribute,
+      path: routeOf(root, target),
+    })),
+  }
+  byId.set(definition.id, plan)
+  return plan
+}
+
+/**
+ * One mounted direct template: its range (the root element), and what its
+ * bindings share, so a binding is a render effect over this record and its
+ * index instead of a closure of its own.
+ */
+interface DirectInstance extends DomRange {
+  readonly nodes: Node[]
+  readonly owner: InternalOwner
+  readonly values: DirectValues | undefined
+  readonly bindings: DirectTemplateDefinition['bindings']
+  /**
+   * Per binding: its element; for a child binding, its placeholder, then the
+   * Text node it shows (always right before the placeholder), or the Slot it
+   * became for any other value.
+   */
+  readonly targets: (Node | Slot)[]
+  /** Set when a delegated handler was installed: the hub that counts it. */
+  hub: EventHub | null
+}
+
+/** `this` of a binding's render effect; see `createRenderEffect`. */
+interface BindingEffect {
+  readonly data: DirectInstance
+  readonly slot: number
+  readonly ordinal: number
+}
+
+/**
+ * Binding `index`'s value: compiled output passes one reader for all of a
+ * template's bindings; hand-written definitions pass values for `get`.
+ */
+function readDirect(
+  values: DirectValues | undefined,
+  bindings: DirectTemplateDefinition['bindings'],
+  index: number,
+): unknown {
+  return typeof values === 'function'
+    ? values(index)
+    : bindings[index]?.get?.(values ?? [])
+}
+
+function runAttributeBinding(this: BindingEffect): void {
+  const { data, slot } = this
+  const binding = data.bindings[slot] as DirectBindingDefinition
+  applyOneProp(
+    data.targets[slot] as Element,
+    binding.name ?? '',
+    readDirect(data.values, data.bindings, slot),
+    binding.namespace,
+  )
+}
+
+// A string or number fills the Text node before the placeholder, with no
+// slot, branch, or cleanup; any other value removes the text and builds an
+// ordinary slot on the placeholder. Hydration claims server markers, so it
+// starts with the slot.
+function runChildBinding(this: BindingEffect): void {
+  const { data, slot: index } = this
+  const value = readDirect(data.values, data.bindings, index) as Child
+  let target = data.targets[index] as Text | Slot
+  if (!(target instanceof Slot)) {
+    if (typeof value === 'string' || typeof value === 'number') {
+      target.data = String(value)
+      return
+    }
+    const marker = target.nextSibling as Comment
+    target.remove()
+    // The slot's ordinal was claimed right before this effect was created.
+    target = data.targets[index] = new Slot(
+      marker.parentNode as Node,
+      marker,
+      data.owner,
+      this.ordinal - 1,
+    )
+  }
+  const slot = target
+  updateSlot(slot, value, data.owner, (branch, at) =>
+    createChildMount(value, slot.parent, at, branch),
+  )
+}
+
+/** The node at `path` under `root`, walked by sibling links (no NodeList). */
+function walkPath(root: Node, path: readonly number[]): Node {
+  let node: Node | null = root
+  for (const index of path) {
+    node = (node as Node).firstChild
+    for (let step = 0; step < index && node; step++) node = node.nextSibling
+    if (!node) throw new Error('Invalid Benos template slot path')
+  }
+  return node as Node
 }
 
 function mountDirectTemplate(
@@ -1731,96 +1987,144 @@ function mountDirectTemplate(
   before: Node | null,
   owner: InternalOwner,
 ): DomRange {
-  const document = ownerDocumentOf(parent)
-  const prototype = directTemplatePrototype(document, descriptor.definition)
-  const claimed = claim?.('direct', parent, before, prototype.content) as
+  const definition = descriptor.definition
+  const plan = directPlan(ownerDocumentOf(parent), definition)
+  const claimed = claim?.('direct', parent, before, plan.template.content) as
     { root: Element; at: (path: readonly number[]) => Node } | undefined
-  const fragment = claimed
-    ? null
-    : (prototype.content.cloneNode(true) as DocumentFragment)
-  const nodes: Node[] = claimed
-    ? [claimed.root]
-    : Array.from((fragment as DocumentFragment).childNodes)
-  const root = nodes[0]
-  if (!(root instanceof Element) || nodes.length !== 1)
-    throw new Error(`Invalid direct template ${descriptor.definition.id}`)
-  const at =
-    claimed?.at ?? ((path: readonly number[]) => nodeAtPath(root, path))
-  for (const attribute of descriptor.definition.attributes) {
-    const target = at(attribute.path)
-    if (target instanceof Element)
-      applyOneProp(target, attribute.name, attribute.value, attribute.namespace)
+  const bindings = definition.bindings
+  let root: Element
+  let targets: (Node | Slot)[]
+  if (claimed) {
+    root = claimed.root
+    for (const attribute of definition.attributes) {
+      const target = claimed.at(attribute.path)
+      if (target instanceof Element)
+        applyOneProp(
+          target,
+          attribute.name,
+          attribute.value,
+          attribute.namespace,
+        )
+    }
+    targets = bindings.map((binding) => claimed.at(binding.path))
+  } else {
+    // The root element alone, not a fragment around it: cloning and inserting
+    // one element is cheaper than moving it out of a fragment.
+    root = (plan.content.firstChild as Element).cloneNode(true) as Element
+    for (const attribute of plan.properties)
+      applyOneProp(
+        walkPath(root, attribute.path) as Element,
+        attribute.name,
+        attribute.value,
+        attribute.namespace,
+      )
+    targets = plan.paths.map((path) => walkPath(root, path))
+    insert(parent, root, before)
   }
-  if (fragment) insert(parent, fragment, before)
-  const range: DomRange = { nodes, owner }
+  const instance: DirectInstance = {
+    nodes: [root],
+    owner,
+    values: descriptor.values,
+    bindings,
+    targets,
+    hub: null,
+  }
   runWithOwner(owner, () => {
-    onCleanup(() => removeRange(range))
-    for (const binding of descriptor.definition.bindings) {
-      const target = at(binding.path)
+    onCleanup(removal(instance))
+    for (let index = 0; index < bindings.length; index++) {
+      const binding = bindings[index] as DirectBindingDefinition
+      const target = targets[index] as Node
       if (binding.kind === 'attribute') {
-        if (devtoolsBuild && devtools?.recording && target instanceof Element)
-          devtools.binding(target, 'attribute', binding.name, binding.loc)
-        if (target instanceof Element)
-          createRenderEffect(() =>
-            applyOneProp(
-              target,
-              binding.name ?? '',
-              binding.get(descriptor.values),
-              binding.namespace,
-            ),
-          )
-      } else if (binding.kind === 'child') {
-        if (!(target instanceof Comment) || !target.parentNode) continue
+        if (!(target instanceof Element)) continue
         if (devtoolsBuild && devtools?.recording)
-          devtools.binding(target, 'child', undefined, binding.loc)
+          devtools.binding(target, 'attribute', binding.name, binding.loc)
+        createRenderEffect(runAttributeBinding, instance, index)
+      } else if (binding.kind === 'child') {
+        // A client mount's target is the Text before the placeholder.
+        const marker = claimed ? target : target.nextSibling
+        if (!(marker instanceof Comment) || !marker.parentNode) continue
+        if (devtoolsBuild && devtools?.recording)
+          devtools.binding(marker, 'child', undefined, binding.loc)
         const ordinal = claimInternalOrdinal()
-        // A string or number stays a bare Text node before the placeholder,
-        // with no slot, branch, or cleanup; any other value removes the text
-        // and builds an ordinary slot on the placeholder. Hydration claims
-        // server markers, so it starts with the slot.
-        let text: Text | null = null
-        let slot: Slot | null = null
-        const toSlot = (): Slot =>
-          new Slot(target.parentNode as Node, target, owner, ordinal)
-        if (claimed) slot = toSlot()
-        createRenderEffect(() => {
-          const value = binding.get(descriptor.values) as Child
-          if (!slot) {
-            if (typeof value === 'string' || typeof value === 'number') {
-              if (text) text.data = String(value)
-              else
-                target.before((text = document.createTextNode(String(value))))
-              return
-            }
-            text?.remove()
-            slot = toSlot()
-          }
-          const current = slot
-          updateSlot(current, value, owner, (branch, at) =>
-            createChildMount(value, current.parent, at, branch),
-          )
-        })
-      } else if (binding.kind === 'event') {
-        if (devtoolsBuild && devtools?.recording && target instanceof Element)
-          devtools.binding(
-            target,
-            'event',
-            binding.name,
-            binding.loc,
-            undefined,
-            () => untrack(() => binding.get(descriptor.values)),
-          )
-        if (target instanceof Element)
-          installEventSlot(
-            target,
-            binding.name ?? '',
-            () => binding.get(descriptor.values),
-            binding.capture ?? false,
-          )
+        if (claimed)
+          targets[index] = new Slot(marker.parentNode, marker, owner, ordinal)
+        createRenderEffect(runChildBinding, instance, index)
+      } else if (binding.kind === 'event' && target instanceof Element) {
+        // A delegated handler needs no closure: dispatch reads it from the
+        // instance the element carries.
+        if (
+          !(devtoolsBuild && devtools?.recording) &&
+          !binding.capture &&
+          delegatedEvents.has(binding.name ?? '')
+        )
+          delegateDirect(target, binding.name ?? '', instance)
+        else bindDirectEvent(target, binding, instance, index)
       }
     }
   })
-  return range
+  return instance
+}
+
+/**
+ * An instance's teardown, closing over the instance alone: its delegated
+ * handlers leave their elements and their hub's count, then its nodes leave
+ * the DOM.
+ */
+function removal(instance: DirectInstance): () => void {
+  return () => {
+    const hub = instance.hub
+    if (hub)
+      instance.bindings.forEach((binding, index) => {
+        const name = binding.name ?? ''
+        if (
+          binding.kind !== 'event' ||
+          binding.capture ||
+          !delegatedEvents.has(name)
+        )
+          return
+        ;(instance.targets[index] as DirectCarrier)[directKey(name)] = undefined
+        hub.direct.set(name, (hub.direct.get(name) as number) - 1)
+        unlisten(hub, name)
+      })
+    removeRange(instance)
+  }
+}
+
+function bindDirectEvent(
+  target: Element,
+  binding: DirectBindingDefinition,
+  instance: DirectInstance,
+  index: number,
+): void {
+  const name = binding.name ?? ''
+  const read = (): unknown =>
+    readDirect(instance.values, instance.bindings, index)
+  if (devtoolsBuild && devtools?.recording)
+    devtools.binding(
+      target,
+      'event',
+      binding.name,
+      binding.loc,
+      undefined,
+      () => untrack(read),
+    )
+  if (binding.capture || !delegatedEvents.has(name)) {
+    installEventSlot(target, name, read, binding.capture ?? false)
+    return
+  }
+  delegateDirect(target, name, instance)
+}
+
+function delegateDirect(
+  target: Element,
+  name: string,
+  instance: DirectInstance,
+): void {
+  // Delegated: the element carries the instance, and the hub counts it.
+  const hub = (instance.hub ??= getHub(rootFor(target)))
+  ;(target as DirectCarrier)[directKey(name)] = instance
+  hub.direct.set(name, (hub.direct.get(name) ?? 0) + 1)
+  listen(hub, name)
 }
 
 export interface TemplatePlan {

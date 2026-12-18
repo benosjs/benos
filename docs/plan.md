@@ -278,6 +278,17 @@ Phase 8, the devtools, is complete (DT-8f); the extension's store submission is 
 
 **Road to 1.0.** [Benos-final-version.md](./Benos-final-version.md) sets out a scorecard of measurable targets for 1.0, with Phases 9–18 to reach them. The direction was approved on 2026-11-29 ("lets start with the phases"). Each phase still gets its own brief and approval.
 
+## Phase 11 — Compiled components — in review
+
+**Outcome (2026-12-18, [CC-11d](./checkpoints/cc-11d.md)):** rows, tables, and the server got cheaper without changing when user code runs; no scorecard target in this phase was met. Against `main` in the same rounds: creating rows 10–14% faster, clear 12–14%, the table mount 14–18%, a row keeps 54 JavaScript objects instead of 82, and 10,000 rows take 19.4 MB of heap instead of 26.7. The row operations' geometric mean is 1.11× the fastest (from 1.21×; Solid 2 1.08×); partial update (0.91×) and remove (1.01×) are within the S2 target, the other seven are 1.06–1.28×. `renderToString` is 2.4× (1k) and 2.9× (5k) the fastest hydratable renderer, from 4.3× and 5.9×. The kernel is unchanged (1.06–1.82× Preact). Core + DOM grows to 12,813 B (cap raised to 12,864).
+
+The design is in [architecture/performance.md](./architecture/performance.md#phase-11-design--compiled-components-2026-12-18), with checkpoints [CC-11a](./checkpoints/cc-11a.md) (baseline), [CC-11b](./checkpoints/cc-11b.md) (design and the decisions taken under the standing goal), [CC-11c](./checkpoints/cc-11c.md) (each step with its bytes, time, and allocation), and CC-11d (verification). Two changes that would close more of the gap were not built because they change what runs when or the owner structure: one effect for all of a template's attributes, and calling a template-only component at its call site (decisions 1 and 2 of CC-11b).
+
+- **11a:** baseline and attribution against Solid 2 and the others, with new benchmark tooling (tagged saved builds, `cpu-rows.mjs`, whole-stack `ssr-ab.mjs`).
+- **11b:** design.
+- **11c:** twelve increments, ten kept.
+- **11d:** verification and a pull request.
+
 ## Phase 9 — Measure against current versions — complete
 
 Measure every scorecard row against the current version of each competitor, including Solid 2.0, which became Solid's `latest` release on 2026-11-17 and has not been measured yet. The phase adds table, server, streaming, hydration, memory, and startup comparisons for all four frameworks, and runs the official js-framework-benchmark driver. No framework code changes. The brief is [measure-plan.md](./measure-plan.md), with checkpoints `docs/checkpoints/cv-<step>.md`.

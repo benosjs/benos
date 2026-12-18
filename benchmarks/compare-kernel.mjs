@@ -18,6 +18,16 @@ const solid2 = await import(
   new URL('dist/prod/index.js', solid2Root).href
 ).catch(() => undefined)
 
+// KERNEL_BASE_CORE=<dir> adds a column for another build of the core (a copy
+// of packages/core/dist from another commit), measured in the same rounds.
+const baseCore = process.env.KERNEL_BASE_CORE
+  ? await import(
+      new URL(
+        `file://${process.env.KERNEL_BASE_CORE.replace(/\/$/, '')}/js/index.production.js`,
+      ).href
+    )
+  : undefined
+
 const productionCode = readFileSync(
   new URL('../packages/core/dist/js/index.production.js', import.meta.url),
   'utf8',
@@ -30,17 +40,20 @@ if (
     'Benos benchmark input still contains development runtime paths',
   )
 
-const adapters = [
-  {
-    name: 'Benos',
-    signal(initial) {
-      const value = benos.signal(initial)
-      return { get: () => value(), set: (next) => value.set(next) }
-    },
-    computed: (fn) => benos.computed(fn),
-    effect: (fn) => benos.effect(fn),
-    scope: (setup) => benos.createRoot((dispose) => (setup(), dispose)),
+const benosAdapter = (name, core) => ({
+  name,
+  signal(initial) {
+    const value = core.signal(initial)
+    return { get: () => value(), set: (next) => value.set(next) }
   },
+  computed: (fn) => core.computed(fn),
+  effect: (fn) => core.effect(fn),
+  scope: (setup) => core.createRoot((dispose) => (setup(), dispose)),
+})
+
+const adapters = [
+  benosAdapter('Benos', benos),
+  ...(baseCore ? [benosAdapter('Benos (base)', baseCore)] : []),
   {
     name: 'Preact Signals',
     signal(initial) {
