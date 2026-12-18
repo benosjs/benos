@@ -2026,8 +2026,9 @@ function mountDirectTemplate(
     }
     targets = bindings.map((binding) => claimed.at(binding.path))
   } else {
-    const fragment = plan.content.cloneNode(true) as DocumentFragment
-    root = fragment.firstChild as Element
+    // The root element alone, not a fragment around it: cloning and inserting
+    // one element is cheaper than moving it out of a fragment.
+    root = (plan.content.firstChild as Element).cloneNode(true) as Element
     for (const attribute of plan.properties)
       applyOneProp(
         walkPath(root, attribute.path) as Element,
@@ -2036,7 +2037,7 @@ function mountDirectTemplate(
         attribute.namespace,
       )
     targets = walkTargets(root, plan.walk)
-    insert(parent, fragment, before)
+    insert(parent, root, before)
   }
   const instance: DirectInstance = {
     nodes: [root],
