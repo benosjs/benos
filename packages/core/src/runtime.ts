@@ -1549,6 +1549,9 @@ function devtoolsAdapter(): object {
           edge.seenVersion !== edge.source.version,
         )
     },
+    /** A computation's owner, without describing it. */
+    ownerOf: (node: KernelNode): Owner | undefined =>
+      node.kind === 'state' ? undefined : node.owner,
     /** How many times an effect has run in the current flush. */
     executions: (node: KernelNode): number =>
       node.kind === 'effect' && node.flushVersion === flushVersion

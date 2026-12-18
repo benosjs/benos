@@ -580,22 +580,51 @@ export class Agent {
   #registerPending(): void {
     const pending = this.#unregistered
     if (pending.length === 0) return
+    this.#rememberComponents()
     this.#unregistered = []
-    // Owners shared by many nodes (a row's bindings) are walked once.
-    const components = new Map<KernelOwner, RecordedNode['component'] | null>()
+    this.#componentsKnown = 0
     for (let index = 0; index < pending.length; index += 3) {
       const id = pending[index] as string
-      if (this.#objects.has(id)) continue
-      const node = pending[index + 1] as KernelNode
-      const runtime = pending[index + 2] as Runtime
-      this.#register(id, node, runtime)
-      const description = runtime.core.describe(node)
-      if (description.kind !== 'state' && !this.#componentOf.has(node))
-        this.#componentOf.set(
-          node,
-          this.#ownerComponent(description.owner, runtime, components),
+      if (!this.#objects.has(id))
+        this.#register(
+          id,
+          pending[index + 1] as KernelNode,
+          pending[index + 2] as Runtime,
         )
     }
+  }
+
+  /** How much of `#unregistered` has had its components looked up. */
+  #componentsKnown = 0
+
+  /**
+   * Looks up the component of every waiting node while owner chains are
+   * intact: in the idle callback, or before the first disposal after the
+   * flush (a navigation that disposes the rows just recorded).
+   */
+  #rememberComponents(): void {
+    const pending = this.#unregistered
+    // Owners shared by many nodes (a row's bindings) are walked once.
+    const components = new Map<KernelOwner, RecordedNode['component'] | null>()
+    for (
+      let index = this.#componentsKnown;
+      index < pending.length;
+      index += 3
+    ) {
+      const node = pending[index + 1] as KernelNode
+      if (this.#componentOf.has(node)) continue
+      const runtime = pending[index + 2] as Runtime
+      const core = runtime.core
+      const owner = core.ownerOf
+        ? core.ownerOf(node)
+        : core.describe(node).owner
+      if (owner)
+        this.#componentOf.set(
+          node,
+          this.#ownerComponent(owner, runtime, components),
+        )
+    }
+    this.#componentsKnown = pending.length
   }
 
   #previewContext(runtime: Runtime | undefined): PreviewContext {
@@ -1363,6 +1392,10 @@ export class Agent {
         if (!start) this.#tick()
       },
       dispose: (owner) => {
+        // A disposed owner is unlinked from its parent: look up the
+        // components of nodes waiting for their table entries first.
+        if (this.#unregistered.length > this.#componentsKnown)
+          this.#rememberComponents()
         if (this.#retention) this.#retained(owner, runtime)
         this.#tick()
       },

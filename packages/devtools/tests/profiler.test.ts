@@ -148,40 +148,46 @@ describe('the profiler', () => {
     ).toMatchObject({ instances: 6, computations: 12 })
   })
 
-  it('keeps the component of fast runs in a large flush after their rows are gone', async () => {
-    const items = signal<number[]>([])
-    // Rows without a component of their own: their bindings belong to Table.
-    function Table() {
-      return jsx('ul', {
-        children: jsx(For, {
-          get each() {
-            return items()
-          },
-          children: (item: () => number) =>
-            jsx('li', {
-              get children() {
-                return String(item())
-              },
-            }),
-        }),
-      })
-    }
-    const host = document.createElement('div')
-    document.body.append(host)
-    cleanups.push(render(() => jsx(Table, {}), host))
-    connect()
-    // 600 rows: more runs than the flush describes at once.
-    items.set(Array.from({ length: 600 }, (_, index) => index))
-    // The agent looks components up after the flush, while the rows live;
-    // disposing a row unlinks it from the table.
-    await new Promise((resolve) => setTimeout(resolve, 100))
-    items.set([])
-    const result = must(connection).request<RecordingReport>('record.report')
-    const table = must(
-      result.components.find((entry) => entry.name === 'Table'),
-    )
-    expect(table.computations).toBeGreaterThanOrEqual(600)
-  })
+  it.each([
+    ['after an idle callback', true],
+    ['when they are disposed at once', false],
+  ])(
+    'keeps the component of fast runs in a large flush, %s',
+    async (_, idle) => {
+      const items = signal<number[]>([])
+      // Rows without a component of their own: their bindings belong to Table.
+      function Table() {
+        return jsx('ul', {
+          children: jsx(For, {
+            get each() {
+              return items()
+            },
+            children: (item: () => number) =>
+              jsx('li', {
+                get children() {
+                  return String(item())
+                },
+              }),
+          }),
+        })
+      }
+      const host = document.createElement('div')
+      document.body.append(host)
+      cleanups.push(render(() => jsx(Table, {}), host))
+      connect()
+      // 600 rows: more runs than the flush describes at once.
+      items.set(Array.from({ length: 600 }, (_, index) => index))
+      // The agent looks components up after the flush (or before the first
+      // disposal), while the rows live; disposing a row unlinks it.
+      if (idle) await new Promise((resolve) => setTimeout(resolve, 100))
+      items.set([])
+      const result = must(connection).request<RecordingReport>('record.report')
+      const table = must(
+        result.components.find((entry) => entry.name === 'Table'),
+      )
+      expect(table.computations).toBeGreaterThanOrEqual(600)
+    },
+  )
 
   it('lists every run of one computation across flushes', () => {
     connect()

@@ -74,6 +74,8 @@ export interface CoreAdapter {
   sourceVersions?(node: KernelNode, out: unknown[]): void
   /** How many times an effect has run in the current flush. */
   executions?(node: KernelNode): number
+  /** A computation's owner, without describing it. */
+  ownerOf?(node: KernelNode): KernelOwner | undefined
   /** Runs `fn` as one batch (time travel's writes render once). */
   batch?(fn: () => void): void
 }
