@@ -17,6 +17,8 @@ Phase 2 designs (designed now, built later):
 - [Query](./query.md): typed query cache, mutations, invalidation, retries, optimistic updates, and route loader integration. Implemented for 0.5.0.
 - [Forms](./forms.md): form models, identity-aware editable copies, Standard Schema validation, mutation binding, and accessible fields. Implemented for 0.5.0.
 - [SSR](./ssr.md): server rendering, serialization, hydration, and streaming. String rendering and hydration shipped in 0.6.0; `renderToStream`, progressive hydration, and the server fast path are the 0.7.0 contract.
+- [Interop](./interop.md): React inside Benos and Benos inside React (`@benosjs/react`), custom elements (`@benosjs/elements`), and the React and Solid codemods (`@benosjs/codemod`). Implemented in Phase 16.
+- [Start](./start.md): Benos Start, the meta-framework: file routes, server loaders, actions, server functions, islands, event replay, and adapters. Phase 13.
 - [Risks](./risks.md): the ten principal technical and adoption risks with mitigation gates.
 
 The Phase 3 kernel and Phase 4 renderer/compiler are implemented and guarded by production-build comparisons in CI. Phase 4 design is documented in [components.md](./components.md), [renderer.md](./renderer.md), and [compiler.md](./compiler.md). Phase 5a development diagnostics and the `@benosjs/eslint-plugin` props rule are implemented; the Phase 2 features remain outside v0.1.

@@ -18,6 +18,8 @@ const documents = [
   'docs/query.md',
   'docs/forms.md',
   'docs/ssr.md',
+  'docs/vue-migration.md',
+  'docs/svelte-migration.md',
 ]
 const { transformJsx } =
   await import('../packages/compiler/dist/js/index.development.js')
@@ -96,6 +98,11 @@ try {
           '@benosjs/compiler': ['packages/compiler/src/index.ts'],
           '@benosjs/vite': ['packages/vite/src/index.ts'],
           '@benosjs/eslint-plugin': ['packages/eslint-plugin/src/index.ts'],
+          '@benosjs/react': ['packages/react/src/index.ts'],
+          '@benosjs/elements': ['packages/elements/src/index.ts'],
+          react: ['packages/react/node_modules/@types/react'],
+          'react-dom': ['packages/react/node_modules/@types/react-dom'],
+          'react-dom/*': ['packages/react/node_modules/@types/react-dom/*'],
           '@zag-js/*': ['packages/primitives/node_modules/@zag-js/*'],
           zod: ['packages/forms/node_modules/zod'],
         },

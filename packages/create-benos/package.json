@@ -25,7 +25,8 @@
   "files": [
     "src",
     "starter-ui",
-    "template"
+    "template",
+    "template-ssr"
   ],
   "scripts": {
     "test": "node --test tests/cli.test.mjs"

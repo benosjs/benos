@@ -71,6 +71,212 @@ function drop(node: Node): void {
   node.parentNode?.removeChild(node)
 }
 const development = process.env.NODE_ENV !== 'production'
+
+// Development-only devtools records (docs/architecture/devtools.md, 6.4, the
+// Server panel). Each use is a standalone `if (devtoolsBuild && devtools)`
+// statement; the production build folds `devtoolsBuild` to false and drops
+// all of it, with the functions below that only those statements reference.
+// The run-time `development` above must not be used for this.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+interface HydrationDevtoolsReporter {
+  instance(object: object): void
+  changed(): void
+}
+interface HydrationBoundaryRecord {
+  id: string
+  streamed: boolean
+  patchArrived: number | undefined
+  hydrated: number | undefined
+}
+interface HydrationRecord {
+  host: Node
+  rootId: string
+  start: number
+  end: number | undefined
+  boundaries: Map<string, HydrationBoundaryRecord>
+  snapshotKeys: string[]
+  warnings: string[]
+}
+const devtools: HydrationDevtoolsReporter | undefined = devtoolsBuild
+  ? (
+      globalThis as typeof globalThis & {
+        __BENOS_DEVTOOLS_HOOK__?: {
+          module?: (adapter: object) => HydrationDevtoolsReporter | undefined
+        }
+      }
+    ).__BENOS_DEVTOOLS_HOOK__?.module?.(hydrationDevtoolsAdapter())
+  : undefined
+/** The live record of each root on a host (development builds only). */
+const devtoolsRecords = devtoolsBuild
+  ? new WeakMap<Node, HydrationRecord[]>()
+  : undefined
+
+/** A time in milliseconds to a tenth, for the panel. */
+function devtoolsMs(value: number | undefined): number | undefined {
+  return value === undefined ? undefined : Math.round(value * 10) / 10
+}
+
+function devtoolsNow(): number {
+  return typeof performance === 'undefined' ? Date.now() : performance.now()
+}
+
+function devtoolsHostSummary(host: Node): string {
+  if (host.nodeType !== ELEMENT)
+    return host.nodeType === 11 && (host as ShadowRoot).host
+      ? '#shadow-root'
+      : '#document-fragment'
+  const element = host as Element
+  return `<${element.localName}${element.id ? `#${element.id}` : ''}>`
+}
+
+function hydrationDevtoolsAdapter(): object {
+  return {
+    protocol: 1,
+    name: 'hydration',
+    describe(instance: object) {
+      // Times are `performance.now()` milliseconds; undefined until reached.
+      const record = instance as HydrationRecord
+      return {
+        title: `Hydration of ${devtoolsHostSummary(record.host)}`,
+        badge: record.end === undefined ? 'hydrating' : 'hydrated',
+        fields: [
+          ['root', record.rootId],
+          ['start', devtoolsMs(record.start)],
+          ['end', devtoolsMs(record.end)],
+          [
+            'duration',
+            record.end === undefined
+              ? undefined
+              : devtoolsMs(record.end - record.start),
+          ],
+          ['snapshot keys consumed', [...record.snapshotKeys]],
+          ['warnings', [...record.warnings]],
+        ],
+        children: [...record.boundaries.values()].map((boundary) => ({
+          title: boundary.id,
+          key: boundary.id,
+          badge: `${boundary.streamed ? 'streamed' : 'inline'}, ${
+            boundary.hydrated === undefined ? 'waiting' : 'hydrated'
+          }`,
+          fields: [
+            ['streamed', boundary.streamed],
+            ['patch arrived at', devtoolsMs(boundary.patchArrived)],
+            ['hydrated at', devtoolsMs(boundary.hydrated)],
+          ],
+        })),
+      }
+    },
+  }
+}
+
+function devtoolsRecordOf(
+  host: Node,
+  rootId: string,
+): HydrationRecord | undefined {
+  return devtoolsRecords?.get(host)?.find((record) => record.rootId === rootId)
+}
+
+/** Hydration start: a new record replaces the root's previous one. */
+function devtoolsStart(host: Node, rootId: string): void {
+  if (!devtoolsRecords || !devtools) return
+  const record: HydrationRecord = {
+    host,
+    rootId,
+    start: devtoolsNow(),
+    end: undefined,
+    boundaries: new Map(),
+    snapshotKeys: [],
+    warnings: [],
+  }
+  const others = (devtoolsRecords.get(host) ?? []).filter(
+    (other) => other.rootId !== rootId,
+  )
+  devtoolsRecords.set(host, [...others, record])
+  devtools.instance(record)
+  devtools.changed()
+}
+
+/** Inline boundaries count as hydrated once the claim they belong to ends. */
+function devtoolsSettleInline(record: HydrationRecord, now: number): void {
+  for (const boundary of record.boundaries.values())
+    if (!boundary.streamed && boundary.hydrated === undefined)
+      boundary.hydrated = now
+}
+
+function devtoolsEnd(host: Node, rootId: string): void {
+  const record = devtoolsRecordOf(host, rootId)
+  if (!record) return
+  record.end = devtoolsNow()
+  devtoolsSettleInline(record, record.end)
+  devtools?.changed()
+}
+
+/** A claimed boundary (a stage pair before its control marker). */
+function devtoolsBoundary(
+  host: Node,
+  rootId: string,
+  streamedId: string | undefined,
+): void {
+  const record = devtoolsRecordOf(host, rootId)
+  if (!record) return
+  const id = streamedId ?? `inline ${record.boundaries.size + 1}`
+  record.boundaries.set(id, {
+    id,
+    streamed: streamedId !== undefined,
+    patchArrived: undefined,
+    hydrated: undefined,
+  })
+  devtools?.changed()
+}
+
+function devtoolsPatchArrived(host: Node, rootId: string, id: string): void {
+  const boundary = devtoolsRecordOf(host, rootId)?.boundaries.get(id)
+  if (!boundary) return
+  boundary.patchArrived = devtoolsNow()
+  devtools?.changed()
+}
+
+function devtoolsPatchHydrated(host: Node, rootId: string, id: string): void {
+  const record = devtoolsRecordOf(host, rootId)
+  const boundary = record?.boundaries.get(id)
+  if (!record || !boundary) return
+  boundary.hydrated = devtoolsNow()
+  // Boundaries nested in the patched content were claimed with it.
+  if (record.end !== undefined) devtoolsSettleInline(record, boundary.hydrated)
+  devtools?.changed()
+}
+
+function devtoolsWarning(host: Node, rootId: string, message: string): void {
+  const record = devtoolsRecordOf(host, rootId)
+  if (!record) return
+  record.warnings.push(message)
+  devtools?.changed()
+}
+
+/** Snapshot consumers delete the key they read; each deletion is a read. */
+function devtoolsSnapshots(
+  host: Node,
+  rootId: string,
+  resources: Map<string, unknown>,
+  queries: Map<string, unknown>,
+): void {
+  const record = devtoolsRecordOf(host, rootId)
+  if (!record) return
+  for (const [kind, map] of [
+    ['resource', resources],
+    ['query', queries],
+  ] as const) {
+    const remove = map.delete.bind(map)
+    map.delete = (key: string): boolean => {
+      if (map.has(key)) {
+        record.snapshotKeys.push(`${kind} ${key.replace('\u0000', ':')}`)
+        devtools?.changed()
+      }
+      return remove(key)
+    }
+  }
+}
+
 const COMMENT = 8
 const TEXT = 3
 const ELEMENT = 1
@@ -247,6 +453,12 @@ function createClaimer(
       console.error(
         `Benos hydration mismatch at ${info.path}: expected ${expected}, found ${info.actual}; the rest of this range is client rendered.`,
       )
+    if (devtoolsBuild && devtools)
+      devtoolsWarning(
+        host,
+        rootId,
+        `Mismatch at ${info.path}: expected ${expected}, found ${info.actual}; the ${info.recovered} is client rendered.`,
+      )
     onMismatch?.(info)
     recovered.add(key)
     return discard(key, from, before)
@@ -300,6 +512,12 @@ function createClaimer(
         if (development)
           console.warn(
             `Benos hydration text differs at ${pathOf(parent)}: server "${(next as Text).data}", client "${value}".`,
+          )
+        if (devtoolsBuild && devtools)
+          devtoolsWarning(
+            host,
+            rootId,
+            `Text differs at ${pathOf(parent)}: server "${(next as Text).data}", client "${value}".`,
           )
         ;(next as Text).data = value
       }
@@ -406,6 +624,12 @@ function createClaimer(
         const id = data.indexOf(':', 2)
         if (pair.index === 0 && id !== -1)
           streamedMarkers.set(next, data.slice(id + 1))
+        if (devtoolsBuild && devtools)
+          devtoolsBoundary(
+            host,
+            rootId,
+            pair.index === 0 && id !== -1 ? data.slice(id + 1) : undefined,
+          )
       }
       return next
     }
@@ -706,6 +930,7 @@ function begin(
   options: HydrateOptions,
 ): () => void {
   const rootId = options.rootId ?? '0'
+  if (devtoolsBuild && devtools) devtoolsStart(host, rootId)
   const { open, close } = findRootMarkers(host, rootId)
   const version = open?.data.slice(`benos:${rootId}:`.length)
   const versioned = version === '1' || version === '2'
@@ -731,10 +956,18 @@ function begin(
       console.error(
         `Benos hydration found ${info.actual}; the app is client rendered.`,
       )
+    if (devtoolsBuild && devtools)
+      devtoolsWarning(
+        host,
+        rootId,
+        `Found ${info.actual}; the app is client rendered.`,
+      )
     options.onMismatch?.(info)
   }
   const resources = new Map<string, unknown>()
   const queries = new Map<string, unknown>()
+  if (devtoolsBuild && devtools)
+    devtoolsSnapshots(host, rootId, resources, queries)
   readPayload(host, rootId, options.payload, resources, queries)
   // The streaming runtime lives on the host's window; a hydration registers
   // there to take patches that arrive after it started.
@@ -837,6 +1070,7 @@ function begin(
       if (!wasActive) registry.setClaim(null)
     }
     claimer.sweep(nodes.filter((node) => node.isConnected))
+    if (devtoolsBuild && devtools) devtoolsPatchHydrated(host, rootId, id)
   }
   store.h[rootId] = {
     p(id, template) {
@@ -844,6 +1078,7 @@ function begin(
         template.remove()
         return
       }
+      if (devtoolsBuild && devtools) devtoolsPatchArrived(host, rootId, id)
       const next = continuations.get(id)
       if (!next) {
         received.set(id, template)
@@ -925,6 +1160,12 @@ function begin(
           console.error(
             `Benos hydration left server nodes after the app: ${info.actual}; they are removed.`,
           )
+        if (devtoolsBuild && devtools)
+          devtoolsWarning(
+            host,
+            rootId,
+            `Server nodes left after the app: ${info.actual}; they are removed.`,
+          )
         options.onMismatch?.(info)
         for (let node: Node | null = rest; node && node !== close;) {
           const next: Node | null = node.nextSibling
@@ -938,6 +1179,7 @@ function begin(
     }
     setInternalOwnerGate(rootOwner, 0)
     notifyMount(rootOwner)
+    if (devtoolsBuild && devtools) devtoolsEnd(host, rootId)
   }
   if (pending.size === 0) finish()
   else {

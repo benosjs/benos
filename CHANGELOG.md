@@ -6,12 +6,32 @@ All notable changes to Benos are documented here.
 
 ### Added
 
+- Hot module replacement in `@benosjs/vite`: editing a component in `vite dev`
+  re-renders its mounted instances in place, and signals created at the top
+  level of a module keep their values across edits. Guide: `docs/hmr.md`.
 - Six office staff in `@benosjs/pixel`'s sprite set: a software engineer, a
   tech lead, a QA engineer, a DevOps engineer, a product manager and an
   intern, built with the character builder so they match the designer and
   the manager. Each has walk and idle animations in `SPRITE_ANIMATIONS`. The
   set grows from 62 to 68 sprites.
 - A `typescript: 'strip' | 'preserve'` option for `transformJsx`.
+- Benos Devtools, a browser extension for Chrome (121+) and Firefox (128+)
+  that inspects development builds: the owner tree, live signal and computed
+  values with their sources and subscribers, an element picker and an
+  Elements-panel pane that show each binding and the signals it reads, a
+  recorder that explains why any DOM node updated (back to the write and its
+  source line), update highlighting, per-computation timings, possible leaks
+  and repeated writes, and panels for the router, query caches, forms, async
+  resources and Suspense, and hydration. See `docs/devtools.md`. The
+  extension and the in-page agent (`@benosjs/devtools`) are not published to
+  npm; the store packages are built with
+  `node packages/devtools-extension/scripts/build.mjs`.
+- Development builds of core, DOM, async, query, forms, router, and
+  `dom/hydrate` report to the devtools hook (`__BENOS_DEVTOOLS_HOOK__`) when
+  the extension is present, and the compiler's development output records
+  source locations and the names of `signal`, `computed`, and the other Benos
+  factories. With no extension, development builds pay one flag check per
+  instrumented operation. Production bundles are byte-for-byte unchanged.
 
 ### Improved
 
@@ -34,6 +54,42 @@ All notable changes to Benos are documented here.
   Development also stops logging a false "late write" warning for every
   component child and mapped list in compiled pages.
 
+### Benos Start (Phase 13)
+
+- **New package `@benosjs/start`**, Benos's meta-framework: a Vite plugin
+  (`@benosjs/start/vite`) that turns `src/routes/` into typed routes, a Web
+  `Request → Response` handler (`@benosjs/start/server`) that streams pages
+  with `@benosjs/server`, and a client entry that hydrates them. Not yet on
+  npm: its first publish is manual.
+  - File routes with layouts, error views, a not-found page, params, and
+    catch-alls; `routes` from `@benosjs/start/routes` is typed from the files,
+    so `tsc` catches broken links, wrong params, and wrong loader data.
+  - Server loaders: data is embedded for hydration and fetched in one request
+    per client navigation, through a codec that keeps `Date`, `Map`, `Set`,
+    `BigInt`, and `undefined`.
+  - Route `head` exports and `<Head>`, deduplicated and rendered before the
+    body streams, kept in step on navigation.
+  - Route `actions` with `<Form>`, which works without JavaScript (303 or a
+    re-render with the `fail()` status) and with it (`fetch`, redirects
+    through the router, revalidation, `actionData()`); `callAction()` for
+    `@benosjs/forms` models.
+  - Server functions: exports of `*.server.ts` modules become typed fetch
+    stubs in the browser.
+  - Middleware, cookies with secure defaults, signed sessions, CSRF
+    protection on by default, and `BENOS_PUBLIC_*` environment variables.
+  - Event replay: clicks, input, and form submits made before hydration are
+    replayed after it.
+  - Islands: `island()` components and `islands = true` routes that ship only
+    the islands' JavaScript.
+  - `prerender` and `entries`, `revalidate` caching, `<Image>`, and
+    `preloadFont()`.
+  - Adapters for Node, Bun, Deno, Cloudflare Workers, Vercel, Netlify, and a
+    static export.
+- **`create-benos --ssr`** scaffolds a Benos Start app with tests, lint, and
+  the Node adapter.
+- `docs/start.md`, `examples/start-demo` with a browser suite, and
+  `pnpm bench:start` against SvelteKit and SolidStart.
+
 ### Server rendering (Phase 10)
 
 - `renderToString` and `renderToStream` are 4–6× faster on compiled pages. In
@@ -54,6 +110,53 @@ All notable changes to Benos are documented here.
   Svelte (81,792 B) and Solid 1 (81,737 B).
 - The `@benosjs/server` size cap rises from 8,448 to 9,216 B for the string
   path (now 8,906 B).
+
+### Developer experience (Phase 15)
+
+- New package `@benosjs/testing`: `render` with the real DOM renderer,
+  accessible queries (`getByRole`, `getByLabelText`, `getByText`, and the rest,
+  in Testing Library's six variants), `fireEvent`, `user` interactions,
+  `waitFor`, `renderRoot` for reactive code, and `controlledLoader` and
+  `deferred` for data loading without timers. Guide: `docs/testing.md`.
+- New package `@benosjs/typescript-plugin`: editor diagnostics for destructured
+  props (with a quick fix), signal reads in a component body that never
+  update, and `<For>` over objects without `by`. A VS Code extension in
+  `editors/vscode` bundles it with snippets. Guide: `docs/editor.md`.
+- An interactive tutorial and playground (`examples/tutorial`): eight lessons
+  with a live editor, compiled in the browser by the real compiler; the
+  playground keeps your code in the address.
+- `@benosjs/vite` links each compiler warning to its section in the new
+  `docs/diagnostics.md`.
+- `llms.txt` and `llms-full.txt` at the repository root index the
+  documentation for AI tools (`pnpm check:llms` keeps them current).
+
+### Interop and migration (Phase 16)
+
+- **`@benosjs/react`** (new): `fromReact` renders a React component inside a
+  Benos tree and `toReact` a Benos component inside a React tree. Props cross
+  as signals, so a React re-render that changes one prop updates one Benos
+  binding, and a signal passed to a React component re-renders it. Children
+  keep their own framework's context, nested islands share context
+  automatically, `bridgeContext` carries a value across one boundary, and
+  `useSignal` subscribes React code to a signal. DOM events bubble across
+  both boundaries. Client only: each side renders an empty host on the
+  server. 1,671 B minified + gzip with core, DOM and React external.
+- **`@benosjs/elements`** (new): `defineElement(name, Component, options)`
+  publishes any Benos component as a custom element, with typed attributes,
+  reflection, properties set before upgrade, shadow or light DOM, slots,
+  styles, and disposal a microtask after removal so a moved element keeps
+  its state. `getElementHost()` returns the element for dispatching events.
+  1,287 B minified + gzip.
+- **`@benosjs/codemod`** (new): `benos-codemod react|solid <paths>` rewrites
+  React and Solid (1 and 2) components to Benos and reports which converted
+  without manual edits; the rest get `// TODO(benos-codemod)` comments
+  naming the Benos replacement. On three open-source apps per framework it
+  converted 37% of React and 48% of Solid components without manual edits;
+  routers, custom hooks and component libraries block most of the rest.
+- Migration guides for [Vue](./docs/vue-migration.md) and
+  [Svelte](./docs/svelte-migration.md), and the
+  [React guide](./docs/react-migration.md) covers moving one component at a
+  time and the codemod.
 
 ### UI catalog (Phase 14)
 
@@ -81,9 +184,11 @@ All notable changes to Benos are documented here.
 
 ### Changed
 
-- All fourteen packages move to 0.8.1 together, the first release to publish
-  `@benosjs/pixel` through the release workflow. The registry moves to
-  release 0.8.1 with the Phase 14 catalog.
+- All seventeen packages move to 0.8.1 together, the first release to publish
+  `@benosjs/pixel` through the release workflow. `@benosjs/react`,
+  `@benosjs/elements` and `@benosjs/codemod` need a one-time placeholder
+  publish by hand before the release (see the release checklist). The
+  registry moves to release 0.8.1 with the Phase 14 catalog.
 
 ## [0.8.0] — 2026-12-05
 

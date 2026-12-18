@@ -75,9 +75,51 @@ const checks = [
     4_096,
   ],
   [
+    '@benosjs/react (core, DOM, React and react-dom external)',
+    await bundledSize(
+      ['react'],
+      ['@benosjs/core', '@benosjs/dom', 'react', 'react-dom'],
+    ),
+    2_048,
+  ],
+  [
+    '@benosjs/elements (core and DOM external)',
+    await bundledSize(['elements'], ['@benosjs/core', '@benosjs/dom']),
+    1_536,
+  ],
+  [
     '@benosjs/server (core and DOM external)',
     await bundledSize(['server'], ['@benosjs/core', '@benosjs/dom']),
     9_216,
+  ],
+  [
+    '@benosjs/start (core, DOM, and router external)',
+    await bundledSize(
+      ['start'],
+      ['@benosjs/core', '@benosjs/dom', '@benosjs/router'],
+    ),
+    3_584,
+  ],
+  [
+    '@benosjs/start/client (core, DOM, hydrate, and router external)',
+    await bundledSize(
+      ['start:client'],
+      [
+        '@benosjs/core',
+        '@benosjs/dom',
+        '@benosjs/dom/hydrate',
+        '@benosjs/router',
+      ],
+    ),
+    3_584,
+  ],
+  [
+    '@benosjs/start/islands (core, DOM, and hydrate external)',
+    await bundledSize(
+      ['start:islands'],
+      ['@benosjs/core', '@benosjs/dom', '@benosjs/dom/hydrate'],
+    ),
+    1_024,
   ],
 ]
 

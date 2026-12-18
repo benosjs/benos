@@ -14,6 +14,25 @@ import { blockNavigation } from '@benosjs/router'
 
 const development = process.env.NODE_ENV !== 'production'
 
+// Development-only devtools reporting (docs/architecture/devtools.md, 6.4).
+// Each use is a standalone `if (devtoolsBuild && devtools)` statement; the
+// production build folds `devtoolsBuild` to false and drops all of it,
+// together with `formsDevtoolsAdapter`, which only that branch references.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+const devtools: { instance(object: object): void } | undefined = devtoolsBuild
+  ? (
+      globalThis as typeof globalThis & {
+        __BENOS_DEVTOOLS_HOOK__?: {
+          module?: (adapter: object) => { instance(object: object): void }
+        }
+      }
+    ).__BENOS_DEVTOOLS_HOOK__?.module?.(formsDevtoolsAdapter())
+  : undefined
+/** Development only: what the devtools adapter reads of each form. */
+const devtoolsForms = devtoolsBuild
+  ? new WeakMap<object, DevtoolsForm>()
+  : undefined
+
 /** Standard Schema v1 (https://standardschema.dev), vendored as types. */
 export interface StandardSchemaV1<Input = unknown, Output = Input> {
   readonly '~standard': StandardSchemaProps<Input, Output>
@@ -505,7 +524,7 @@ export function formModel(o: {
           )?.focus()
       }
     }
-    return {
+    const form: AnyForm = {
       Field: (props) => FieldView(field, props),
       field,
       values,
@@ -621,6 +640,21 @@ export function formModel(o: {
         })
       },
     }
+    if (devtoolsBuild && devtoolsForms)
+      devtoolsForms.set(form, {
+        prefix,
+        message: o.message,
+        epoch,
+        server,
+        fields,
+        report,
+        attempted,
+        checking,
+        submission,
+        owner,
+      })
+    if (devtoolsBuild && devtools) devtools.instance(form)
+    return form
   }
 }
 
@@ -880,3 +914,137 @@ const messageOf = (error: unknown, fallback: string): string => {
   return typeof value === 'string' && value ? value : fallback
 }
 const message = (error: unknown): string => messageOf(error, 'Could not save.')
+
+/** Development only: a form's internals, for the devtools adapter. */
+interface DevtoolsForm {
+  prefix: string
+  message: ((error: unknown) => string) | undefined
+  epoch: ReadonlySignal<{ d: unknown } | undefined>
+  server: ReadonlySignal<unknown>
+  fields: Map<string, Rec>
+  report: ReadonlySignal<Report | undefined>
+  attempted: ReadonlySignal<unknown>
+  checking: ReadonlySignal<unknown>
+  submission: ReadonlySignal<Submission | undefined>
+  owner(path: string): string
+}
+interface DevtoolsNode {
+  title: string
+  badge?: string
+  fields?: Array<[string, unknown]>
+  children?: DevtoolsNode[]
+}
+
+/**
+ * The forms panel's adapter (docs/architecture/devtools.md, 6.4). Only
+ * development builds reference it. It reads signals and computeds through
+ * the core adapter's cached values, so describing a form tracks nothing,
+ * evaluates no computed, and runs no validator, `from`, or save.
+ */
+function formsDevtoolsAdapter(): object {
+  type Runtimes = Array<{
+    core: {
+      nodeOf(value: unknown): object | undefined
+      value(node: object): { kind: string; value?: unknown }
+    }
+  }>
+  /** A signal's value, or a computed's last value; undefined if never computed. */
+  const peek = <T>(read: ReadonlySignal<T>): T | undefined => {
+    const runtimes =
+      (
+        globalThis as typeof globalThis & {
+          __BENOS_DEVTOOLS_HOOK__?: { runtimes?: Runtimes }
+        }
+      ).__BENOS_DEVTOOLS_HOOK__?.runtimes ?? []
+    for (const { core } of runtimes) {
+      const node = core.nodeOf(read)
+      if (!node) continue
+      const result = core.value(node)
+      return result.kind === 'value' ? (result.value as T) : undefined
+    }
+    return undefined
+  }
+  return {
+    protocol: 1,
+    name: 'forms',
+    describe(form: object): DevtoolsNode {
+      const internals = devtoolsForms?.get(form)
+      if (!internals) return { title: 'Form', badge: 'unknown' }
+      const {
+        prefix,
+        epoch,
+        server,
+        fields,
+        report,
+        attempted,
+        checking,
+        submission,
+        owner,
+      } = internals
+      const e = peek(epoch)
+      const server_ = peek(server)
+      const tagged = <T extends { e: unknown }>(v: T | undefined) =>
+        v && e !== undefined && v.e === e ? v : undefined
+      const issues = tagged(peek(report))?.i ?? NONE
+      const tried = e !== undefined && peek(attempted) === e
+      const mine = tagged(peek(submission))
+      const rows = [...fields.entries()].map(([name, r]) => {
+        const x = tagged(peek(r.x))
+        const remote = get(server_, r.p)
+        const dirty = !!x && !equal(x.v, remote)
+        return {
+          name,
+          value: x ? x.v : remote,
+          dirty,
+          remoteChanged: !!x && dirty && !equal(remote, x.b),
+          issues: issues.filter((i) => owner(i.path) === name),
+        }
+      })
+      const dirty = rows.some((row) => row.dirty)
+      const submitting = !!mine?.p
+      const validating = e !== undefined && peek(checking) === e
+      const root = tried && issues.find((i) => !owner(i.path))
+      const failure = mine?.f
+      // A custom `message` is user code: show the raw error instead.
+      const error = root
+        ? root.message
+        : failure &&
+          (internals.message ? failure.error : message(failure.error))
+      return {
+        title: `Form ${prefix.slice(0, -1)}`,
+        badge: submitting
+          ? 'submitting'
+          : validating
+            ? 'validating'
+            : dirty
+              ? 'dirty'
+              : issues.length
+                ? 'invalid'
+                : 'clean',
+        fields: [
+          // The computed itself: the panel links it to its reactive node.
+          ['values', (form as AnyForm).values],
+          ['dirty', dirty],
+          ['remote changed', rows.some((row) => row.remoteChanged)],
+          ['submitting', submitting],
+          ['validating', validating],
+          ['issues', issues],
+          ['error', error],
+        ],
+        children: rows.map((row) => ({
+          title: row.name,
+          ...(row.dirty
+            ? { badge: 'dirty' }
+            : row.issues.length
+              ? { badge: 'invalid' }
+              : {}),
+          fields: [
+            ['value', row.value],
+            ['dirty', row.dirty],
+            ['issues', row.issues],
+          ],
+        })),
+      }
+    },
+  }
+}

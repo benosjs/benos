@@ -1,10 +1,15 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
     "rootDir": "src",
     "outDir": "dist/types",
     "tsBuildInfoFile": "dist/types.tsbuildinfo"
   },
   "include": ["src"],
-  "references": [{ "path": "../compiler" }]
+  "references": [
+    { "path": "../compiler" },
+    { "path": "../core" },
+    { "path": "../dom" }
+  ]
 }

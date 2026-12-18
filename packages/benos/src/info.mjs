@@ -20,6 +20,8 @@ const BENOS_PACKAGES = [
   '@benosjs/vite',
   '@benosjs/eslint-plugin',
   '@benosjs/primitives',
+  '@benosjs/react',
+  '@benosjs/elements',
 ]
 
 function operatingSystem() {

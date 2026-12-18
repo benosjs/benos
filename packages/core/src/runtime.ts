@@ -193,6 +193,34 @@ const debugState = development
     }
   : null
 
+// Development-only devtools reporting (docs/architecture/devtools.md). Every
+// use is a standalone `if (development && devtools…)` statement, so production
+// builds drop all of it and stay byte-for-byte unchanged.
+interface DevtoolsSink {
+  write(node: StateNode<unknown>): void
+  run(node: Computation): void
+  ran(node: Computation): void
+  mount(owner: Owner): void
+  flush(start: boolean): void
+  dispose(owner: Owner): void
+  error(error: unknown, owner: Owner | null): void
+}
+interface DevtoolsReporter {
+  sink: DevtoolsSink | null
+  root(owner: Owner, kind: 'root' | 'synthetic'): void
+  state(node: StateNode<unknown>, owner: Owner | null): void
+  effect(node: EffectNode): void
+}
+const devtools: DevtoolsReporter | undefined = development
+  ? (
+      globalThis as typeof globalThis & {
+        __BENOS_DEVTOOLS_HOOK__?: {
+          core?: (adapter: object) => DevtoolsReporter | undefined
+        }
+      }
+    ).__BENOS_DEVTOOLS_HOOK__?.core?.(devtoolsAdapter())
+  : undefined
+
 function rejectComputedSideEffect(name: string): void {
   if (computedDepth !== 0)
     throw new Error(`${name} cannot run during computed evaluation`)
@@ -270,10 +298,16 @@ function syntheticOwner(kind: 'computed' | 'effect'): Owner {
     console.warn(
       `Ownerless ${kind} has a detached lifetime; dispose ownerless effects explicitly.`,
     )
+  if (development && devtools) {
+    const owner = createOwner(null, 'root')
+    devtools.root(owner, 'synthetic')
+    return owner
+  }
   return createOwner(null, 'root')
 }
 
 function routeError(error: unknown, from: Owner | null): void {
+  if (development && devtools?.sink) devtools.sink.error(error, from)
   let owner = from
   while (owner) {
     if (!owner.disposed && !owner.disposing && owner.errorHandler) {
@@ -412,6 +446,7 @@ function collectDisposal(owner: Owner, errors: Array<[unknown, Owner]>): void {
   owner.contexts = null
   owner.errorHandler = null
   owner.disposing = false
+  if (development && devtools?.sink) devtools.sink.dispose(owner)
   unlinkOwner(owner)
 }
 
@@ -435,6 +470,7 @@ function disposeOwner(owner: Owner): void {
 export function createRoot<T>(fn: (dispose: () => void) => T): T {
   rejectComputedSideEffect('createRoot')
   const root = createOwner(null, 'root')
+  if (development && devtools) devtools.root(root, 'root')
   // A root made during a request (a route loader's, for example) shares the
   // request's caches and ids; its creator still owns its disposal.
   const inherited = currentOwner && requestOf(currentOwner)
@@ -763,6 +799,8 @@ function ensureFresh<T>(node: ComputedNode<T>): void {
   }
   const previousConsumer = currentConsumer
   const previousSuppression = trackingSuppression
+  if (development && devtools?.sink)
+    devtools.sink.run(node as ComputedNode<unknown>)
   currentConsumer = node as ComputedNode<unknown>
   trackingSuppression = 0
   computedDepth++
@@ -795,6 +833,8 @@ function ensureFresh<T>(node: ComputedNode<T>): void {
   }
   node.lastCheckedWriteVersion = writeVersion
   node.status = 'clean'
+  if (development && devtools?.sink)
+    devtools.sink.ran(node as ComputedNode<unknown>)
   if (failed) throw failure
 }
 
@@ -851,6 +891,8 @@ function writeState<T>(node: StateNode<T>, value: T): void {
     )
     if (debugState.recentWrites.length > 8) debugState.recentWrites.shift()
   }
+  if (development && devtools?.sink)
+    devtools.sink.write(node as StateNode<unknown>)
   notifySinks(node as StateNode<unknown>)
   maybeFlush()
 }
@@ -858,6 +900,8 @@ function writeState<T>(node: StateNode<T>, value: T): void {
 export function signal<T>(initial: T, options?: SignalOptions<T>): Signal<T> {
   rejectComputedSideEffect('signal')
   const node = createState(initial, options)
+  if (development && devtools)
+    devtools.state(node as StateNode<unknown>, currentOwner)
   const read = (() => {
     track(node as StateNode<unknown>)
     return node.value
@@ -1025,6 +1069,7 @@ function runEffect(node: EffectNode): void {
   currentEffectRun = node
   currentConsumer = node
   if (development && debugState) debugState.currentRunningEffect = node
+  if (development && devtools?.sink) devtools.sink.run(node)
   trackingSuppression = 0
   node.trackEpoch++
   let failed = false
@@ -1042,6 +1087,7 @@ function runEffect(node: EffectNode): void {
       debugState.currentRunningEffect = previousRunningEffect
     trackingSuppression = previousSuppression
   }
+  if (development && devtools?.sink) devtools.sink.ran(node)
   if (node.disposed) return
   if (node.sourceCount !== 1 || node.firstSource?.seenEpoch !== node.trackEpoch)
     finishTracking(node, failed)
@@ -1061,6 +1107,7 @@ function runMount(job: MountJob): void {
   job.owner.mountJobs?.delete(job)
   const previousOwner = currentOwner
   const previousConsumer = currentConsumer
+  if (development && devtools?.sink) devtools.sink.mount(job.owner)
   currentOwner = job.owner
   currentConsumer = null
   try {
@@ -1078,6 +1125,7 @@ function flush(): void {
   flushing = true
   flushVersion++
   if (development && debugState) debugState.recentWrites.length = 0
+  if (development && devtools?.sink) devtools.sink.flush(true)
   try {
     while (renderQueue.head || userQueue.head || mountQueue.head) {
       let render: EffectNode | null
@@ -1091,6 +1139,7 @@ function flush(): void {
     }
   } finally {
     flushing = false
+    if (development && devtools?.sink) devtools.sink.flush(false)
     reportPendingErrors()
   }
 }
@@ -1126,6 +1175,7 @@ function createEffect(fn: () => void, tier: 'render' | 'user'): () => void {
     executions: 0,
   }
   own(owner, node)
+  if (development && devtools) devtools.effect(node)
   enqueueEffect(node)
   maybeFlush()
   return () => {
@@ -1355,5 +1405,134 @@ export function inspectInternalQueues(): {
     render: count(renderQueue.head),
     user: count(userQueue.head),
     mount: count(mountQueue.head),
+  }
+}
+
+/**
+ * The development-only read API a devtools agent registers through
+ * `__BENOS_DEVTOOLS_HOOK__.core()` (docs/architecture/devtools.md, 1.3). Reads
+ * never track, evaluate, or change the graph; `write` and `evaluate` are the
+ * panel's explicit actions. Only development builds reference it.
+ */
+function devtoolsAdapter(): object {
+  type KernelNode = Producer | EffectNode
+  const sourcesOf = (node: Sources): Producer[] => {
+    const list: Producer[] = []
+    for (let edge = node.firstSource; edge; edge = edge.nextSource)
+      list.push(edge.source)
+    return list
+  }
+  return {
+    protocol: 1,
+    benos: process.env.BENOS_VERSION ?? 'source',
+    nodeOf(value: unknown): KernelNode | undefined {
+      if (typeof value !== 'function') return undefined
+      const read = value as () => unknown
+      return inspectedSignals.get(read) ?? inspectedComputeds.get(read)
+    },
+    describe(node: KernelNode) {
+      if (node.kind === 'state')
+        return {
+          id: node.id,
+          kind: node.kind,
+          name: node.name,
+          version: node.version,
+          subscribers: node.sinkCount,
+        }
+      if (node.kind === 'computed')
+        return {
+          id: node.id,
+          kind: node.kind,
+          version: node.version,
+          status: node.status,
+          live: node.live,
+          // An unobserved computed is current only if nothing was written
+          // since its last check; otherwise it shows as possibly stale.
+          fresh:
+            node.cacheKind !== 0 &&
+            node.status !== 'disposed' &&
+            (node.live
+              ? node.status === 'clean'
+              : node.lastCheckedWriteVersion === writeVersion),
+          owner: node.owner,
+          sources: node.sourceCount,
+          subscribers: node.sinkCount,
+        }
+      return {
+        id: node.id,
+        kind: node.kind,
+        tier: node.tier,
+        status: node.disposed
+          ? 'disposed'
+          : node.queued
+            ? 'queued'
+            : node.hasRun
+              ? 'ran'
+              : 'pending',
+        owner: node.owner,
+        runOwner: node.runOwner,
+        sources: node.sourceCount,
+        run: node.run,
+      }
+    },
+    value(node: KernelNode) {
+      if (node.kind === 'state') return { kind: 'value', value: node.value }
+      if (node.kind === 'effect') return { kind: 'none' }
+      if (node.cacheKind === 1)
+        return { kind: 'value', value: node.cachedValue }
+      if (node.cacheKind === 2)
+        return { kind: 'error', error: node.cachedError }
+      return { kind: 'uninitialized' }
+    },
+    sources: (node: KernelNode): Producer[] =>
+      node.kind === 'state' ? [] : sourcesOf(node),
+    sinks(node: KernelNode): Consumer[] {
+      const list: Consumer[] = []
+      if (node.kind === 'effect') return list
+      for (let edge = node.firstSink; edge; edge = edge.nextSink)
+        list.push(edge.consumer)
+      return list
+    },
+    changedSources(node: KernelNode): Producer[] {
+      const list: Producer[] = []
+      if (node.kind === 'state') return list
+      for (let edge = node.firstSource; edge; edge = edge.nextSource)
+        if (edge.seenVersion !== edge.source.version) list.push(edge.source)
+      return list
+    },
+    owner(owner: Owner) {
+      return {
+        kind: owner.kind,
+        parent: owner.parent,
+        disposed: owner.disposed,
+        key: owner.key,
+        ordinal: owner.ordinal,
+        boundary: owner.errorHandler !== null,
+        pendingMounts: owner.mountJobs?.size ?? 0,
+        request: owner.request?.id,
+      }
+    },
+    children(owner: Owner): Owner[] {
+      const list: Owner[] = []
+      for (let child = owner.firstChild; child; child = child.nextSibling)
+        list.push(child)
+      return list
+    },
+    computations: (owner: Owner): Computation[] => [
+      ...(owner.computations ?? []),
+    ],
+    contexts: (owner: Owner): Array<[symbol, unknown]> => [
+      ...(owner.contexts ?? []),
+    ],
+    currentOwner: (): Owner | null => currentOwner,
+    write(node: KernelNode, value: unknown): void {
+      if (node.kind !== 'state') throw new Error('Only signals can be written')
+      batch(() => writeState(node, value))
+    },
+    evaluate(node: KernelNode): unknown {
+      if (node.kind !== 'computed')
+        throw new Error('Only computeds can be evaluated')
+      return untrack(() => readComputed(node))
+    },
   }
 }
