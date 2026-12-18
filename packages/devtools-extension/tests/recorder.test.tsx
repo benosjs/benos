@@ -116,6 +116,49 @@ function recorderPage(): FakeConnection {
       return { recording: false, flushes: 2 }
     })
     .handle('record.flush', () => details)
+    .handle('record.flame', () => ({
+      flush: 2,
+      span: 1,
+      omitted: 3,
+      bars: [
+        {
+          seq: 3,
+          node: { id: 'n9', kind: 'effect', name: 'effect sync' },
+          at: 0,
+          duration: 0.6,
+          self: 0.4,
+          depth: 0,
+          update: false,
+        },
+        {
+          seq: 5,
+          node: button1,
+          at: 0.1,
+          duration: 0.1,
+          self: 0.1,
+          depth: 1,
+          update: true,
+        },
+        { seq: 'bad' },
+      ],
+    }))
+    .handle('record.profile', () => ({
+      node: { id: 'n7', kind: 'computed', name: 'double' },
+      total: 0.1,
+      self: 0.1,
+      max: 0.05,
+      runs: [
+        { flush: 1, seq: 2, duration: 0.05, self: 0.05, changed: 1 },
+        {
+          flush: 2,
+          seq: 6,
+          duration: 0.05,
+          self: 0.05,
+          changed: 1,
+          failed: true,
+        },
+      ],
+    }))
     .handle('record.chain', () => why)
     .handle('source.resolve', () => ({
       source: '/repo/src/Counter.tsx',
@@ -144,6 +187,17 @@ function recorderPage(): FakeConnection {
           self: 0.1,
           average: 0.02,
           max: 0.05,
+        },
+      ],
+      components: [
+        {
+          name: 'Counter',
+          loc: '/repo/src/App.tsx:4:5',
+          instances: 2,
+          computations: 3,
+          runs: 7,
+          total: 0.3,
+          self: 0.25,
         },
       ],
       repeatedWrites: [{ flush: 2, node: count, count: 2 }],
@@ -275,6 +329,59 @@ describe('the Recorder tab', () => {
     click(button(report, 'Runs'))
     await settle()
     expect(names()).toEqual(['double', '<button> text'])
+  })
+
+  it('draws the flush as a flame chart and explains a bar', async () => {
+    const connection = recorderPage()
+    const root = await openRecorder(connection)
+    click(root.querySelector('.flush-row') as Element)
+    await vi.waitFor(() =>
+      expect(root.querySelectorAll('.flame-bar')).toHaveLength(2),
+    )
+    const chart = root.querySelector('.flame-section') as HTMLElement
+    expect(connection.paramsOf('record.flame')).toEqual([{ flush: 1 }])
+    expect(chart.textContent).toContain('3 shortest runs not drawn')
+    const bars = [...chart.querySelectorAll<HTMLElement>('.flame-bar')]
+    expect(bars.map((bar) => bar.style.top)).toEqual(['0px', '18px'])
+    expect(bars[1]?.classList.contains('update')).toBe(true)
+    click(bars[1] as HTMLElement)
+    await settle()
+    expect(connection.paramsOf('record.chain')).toEqual([{ flush: 2, seq: 5 }])
+  })
+
+  it('groups time by component and lists the runs of one computation', async () => {
+    const connection = recorderPage()
+    const root = await openRecorder(connection)
+    click(button(root, 'Report'))
+    await settle()
+    const report = root.querySelector('.report') as HTMLElement
+    click(button(report, 'By component'))
+    await settle()
+    const components = report.querySelector(
+      'section[aria-label="Time by component"]',
+    ) as HTMLElement
+    expect(
+      [...components.querySelectorAll('tbody td')].map(
+        (cell) => cell.textContent,
+      ),
+    ).toEqual(['Counter', '2', '3', '7', '0.30 ms', '0.25 ms'])
+    click(button(report, 'By computation'))
+    await settle()
+    click(
+      report.querySelector(
+        'button[aria-label="Every run of double"]',
+      ) as HTMLElement,
+    )
+    await settle()
+    expect(connection.paramsOf('record.profile')).toEqual([{ node: 'n7' }])
+    const runs = report.querySelector(
+      'section[aria-label="Runs of one computation"]',
+    ) as HTMLElement
+    expect(runs.textContent).toContain('2 runs')
+    expect(runs.textContent).toContain('threw')
+    click(button(runs, '#1'))
+    await settle()
+    expect(connection.paramsOf('record.flush')).toEqual([{ flush: 1 }])
   })
 
   it('opens a link from a recorded chain in the Inspector', async () => {

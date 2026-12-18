@@ -15,6 +15,8 @@ import { follow, preview, type PreviewContext } from './preview.js'
 import { Recorder } from './recorder.js'
 import {
   chain,
+  flame,
+  profile,
   flushById,
   flushDetails,
   parseStack,
@@ -431,6 +433,10 @@ export class Agent {
         return this.recordReport()
       case 'record.export':
         return this.#recorder?.materialize() ?? null
+      case 'record.flame':
+        return flame(this.#requireRecording(), numberParam(params, 'flush'))
+      case 'record.profile':
+        return profile(this.#requireRecording(), stringParam(params, 'node'))
       case 'module.list':
         return this.moduleList()
       case 'module.snapshot':
@@ -1364,6 +1370,8 @@ export class Agent {
       ...this.#nodeName(node, description, runtime),
     }
     if (description.tier) result.tier = description.tier
+    const component = this.#componentFor(description, runtime)
+    if (component) result.component = component
     const binding = this.#hook.records.bindingOf.get(node)
     if (binding) {
       const target =
@@ -1378,6 +1386,34 @@ export class Agent {
       if (binding.name !== undefined) result.binding.name = binding.name
     }
     return result
+  }
+
+  /**
+   * The user component a computation belongs to, for the profiler's time by
+   * component: its owner, up through control flow (`<For>`, `<Show>`) to the
+   * first component. Signals never run, so they are not looked up.
+   */
+  #componentFor(
+    description: NodeDescription,
+    runtime: Runtime,
+  ): RecordedNode['component'] {
+    const records = this.#hook.records
+    if (description.kind === 'state') return undefined
+    let owner: KernelOwner | null | undefined = description.owner
+    while (owner) {
+      const component = records.components.get(owner)
+      if (component && !component.control) {
+        const { name, loc } = this.#ownerName(owner, runtime)
+        const result: NonNullable<RecordedNode['component']> = {
+          id: this.#ownerId(owner, runtime),
+          name,
+        }
+        if (loc) result.loc = loc
+        return result
+      }
+      owner = runtime.core.owner(owner).parent
+    }
+    return undefined
   }
 
   get recorder(): Recorder | null {

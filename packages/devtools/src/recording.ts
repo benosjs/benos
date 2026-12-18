@@ -46,6 +46,8 @@ export interface RecordedNode {
   tier?: 'render' | 'user'
   name: string
   loc?: string
+  /** The component that owns it (control flow skipped), for the profiler. */
+  component?: { id: string; name: string; loc?: string }
   /** For a render effect that writes the DOM: what it writes. */
   binding?: {
     target: string
@@ -218,6 +220,17 @@ export interface ComputationStats {
   max: number
 }
 
+/** Time by component: every computation it owns, all its instances. */
+export interface ComponentStats {
+  name: string
+  loc?: string
+  instances: number
+  computations: number
+  runs: number
+  total: number
+  self: number
+}
+
 export interface RecordingReport {
   flushes: number
   writes: number
@@ -225,6 +238,7 @@ export interface RecordingReport {
   updates: number
   dropped: number
   computations: ComputationStats[]
+  components: ComponentStats[]
   repeatedWrites: Array<{ flush: number; node: RecordedNode; count: number }>
   renderWrites: Array<{ flush: number; node: RecordedNode; by: RecordedNode }>
   manyRuns: Array<{ flush: number; node: RecordedNode; count: number }>
@@ -241,8 +255,6 @@ function nodeOf(recording: Recording, id: string): RecordedNode {
 
 export function isUpdate(recording: Recording, run: RunRecord): boolean {
   if (run.update) return true
-  // Only an effect can update the DOM; skip the node lookup for the rest.
-  if (run.update === false || !run.effect) return false
   const node = recording.nodes[run.node]
   return node?.tier === 'render' && node.binding !== undefined
 }
@@ -532,6 +544,7 @@ export function report(recording: Recording, limit = 500): RecordingReport {
     updates: 0,
     dropped: recording.dropped,
     computations: [],
+    components: [],
     repeatedWrites: [],
     renderWrites: [],
     manyRuns: [],
@@ -585,6 +598,144 @@ export function report(recording: Recording, limit = 500): RecordingReport {
   result.computations = [...stats.values()]
     .sort((a, b) => b.total - a.total)
     .slice(0, limit)
+  const components = new Map<
+    string,
+    ComponentStats & { owners: Set<string> }
+  >()
+  for (const entry of stats.values()) {
+    const component = entry.node.component
+    const name = component?.name ?? '(no component)'
+    const key = `${name}\u0000${component?.loc ?? ''}`
+    let group = components.get(key)
+    if (!group) {
+      group = {
+        name,
+        instances: 0,
+        computations: 0,
+        runs: 0,
+        total: 0,
+        self: 0,
+        owners: new Set(),
+      }
+      if (component?.loc) group.loc = component.loc
+      components.set(key, group)
+    }
+    if (component) group.owners.add(component.id)
+    group.computations++
+    group.runs += entry.runs
+    group.total += entry.total
+    group.self += entry.self
+  }
+  result.components = [...components.values()]
+    .map(({ owners, ...group }) => ({ ...group, instances: owners.size }))
+    .sort((a, b) => b.self - a.self)
+    .slice(0, limit)
+  return result
+}
+
+/** One bar of a flush's flame chart. */
+export interface FlameBar {
+  seq: number
+  node: RecordedNode
+  /** Milliseconds from the flush's start. */
+  at: number
+  duration: number
+  self: number
+  depth: number
+  update: boolean
+}
+
+export interface Flame {
+  flush: number
+  /** The flush's wall time, recorder included, which the bars span. */
+  span: number
+  bars: FlameBar[]
+  /** Runs left out (the shortest) to keep the chart drawable. */
+  omitted: number
+}
+
+/**
+ * A flush's runs as a flame chart: one row per nesting depth, each bar at
+ * its start and as long as its duration. Bars keep the recorder's own time
+ * in their positions (it ran between them) but not in their lengths.
+ */
+export function flame(
+  recording: Recording,
+  flushId: number,
+  limit = 2000,
+): Flame {
+  const flush = flushById(recording, flushId)
+  if (!flush) throw new Error(`gone: flush #${flushId}`)
+  let runs = flush.runs
+  let omitted = 0
+  if (runs.length > limit) {
+    const kept = new Set(
+      [...runs].sort((a, b) => b.duration - a.duration).slice(0, limit),
+    )
+    runs = runs.filter((run) => kept.has(run))
+    omitted = flush.runs.length - runs.length
+  }
+  return {
+    flush: flush.id,
+    span: Math.max(flush.end - flush.start, 0),
+    omitted,
+    bars: runs
+      .map((run) => ({
+        seq: run.seq,
+        node: nodeOf(recording, run.node),
+        at: Math.max(0, run.start - flush.start),
+        duration: run.duration,
+        self: run.self,
+        depth: run.depth ?? 0,
+        update: isUpdate(recording, run),
+      }))
+      .sort((a, b) => a.at - b.at),
+  }
+}
+
+/** Every run of one computation in the recording, oldest first. */
+export interface ComputationProfile {
+  node: RecordedNode
+  runs: Array<{
+    flush: number
+    seq: number
+    duration: number
+    self: number
+    changed: number
+    failed?: boolean
+  }>
+  total: number
+  self: number
+  max: number
+}
+
+export function profile(
+  recording: Recording,
+  nodeId: string,
+): ComputationProfile {
+  const result: ComputationProfile = {
+    node: nodeOf(recording, nodeId),
+    runs: [],
+    total: 0,
+    self: 0,
+    max: 0,
+  }
+  for (const flush of recording.flushes)
+    for (const run of flush.runs) {
+      if (run.node !== nodeId) continue
+      const entry: ComputationProfile['runs'][number] = {
+        flush: flush.id,
+        seq: run.seq,
+        duration: run.duration,
+        self: run.self,
+        changed: run.changed.length,
+      }
+      if (run.failed) entry.failed = true
+      result.runs.push(entry)
+      result.total += run.duration
+      result.self += run.self
+      if (run.duration > result.max) result.max = run.duration
+    }
   return result
 }
 
@@ -618,6 +769,14 @@ export function parseRecordedNode(raw: unknown): RecordedNode | null {
   if (raw.tier === 'render' || raw.tier === 'user') node.tier = raw.tier
   const loc = str(raw.loc)
   if (loc) node.loc = loc
+  if (isRecord(raw.component) && typeof raw.component.id === 'string') {
+    node.component = {
+      id: raw.component.id,
+      name: str(raw.component.name) ?? '?',
+    }
+    const componentLoc = str(raw.component.loc)
+    if (componentLoc) node.component.loc = componentLoc
+  }
   if (isRecord(raw.binding)) {
     const b = raw.binding
     const bindingKind =

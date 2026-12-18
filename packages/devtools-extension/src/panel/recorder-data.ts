@@ -3,7 +3,10 @@ import {
   parseRecordedNode,
   parseTrigger,
   type ChainStep,
+  type ComponentStats,
+  type ComputationProfile,
   type ComputationStats,
+  type Flame,
   type FlushDetails,
   type FlushSummary,
   type Leak,
@@ -196,6 +199,64 @@ function stats(value: unknown): ComputationStats | null {
   }
 }
 
+function componentStats(value: unknown): ComponentStats | null {
+  if (!isRecord(value) || typeof value.name !== 'string') return null
+  const result: ComponentStats = {
+    name: value.name,
+    instances: num(value.instances),
+    computations: num(value.computations),
+    runs: num(value.runs),
+    total: num(value.total),
+    self: num(value.self),
+  }
+  if (typeof value.loc === 'string') result.loc = value.loc
+  return result
+}
+
+export function flameChart(value: unknown): Flame | null {
+  if (!isRecord(value) || typeof value.flush !== 'number') return null
+  return {
+    flush: value.flush,
+    span: num(value.span),
+    omitted: num(value.omitted),
+    bars: list(value.bars, (entry) =>
+      isRecord(entry) && typeof entry.seq === 'number' && isRecord(entry.node)
+        ? {
+            seq: num(entry.seq),
+            node: node(entry.node),
+            at: num(entry.at),
+            duration: num(entry.duration),
+            self: num(entry.self),
+            depth: Math.min(64, Math.max(0, Math.floor(num(entry.depth)))),
+            update: entry.update === true,
+          }
+        : null,
+    ),
+  }
+}
+
+export function computationProfile(value: unknown): ComputationProfile | null {
+  if (!isRecord(value)) return null
+  return {
+    node: node(value.node),
+    total: num(value.total),
+    self: num(value.self),
+    max: num(value.max),
+    runs: list(value.runs, (entry) => {
+      if (!isRecord(entry)) return null
+      const run: ComputationProfile['runs'][number] = {
+        flush: num(entry.flush),
+        seq: num(entry.seq),
+        duration: num(entry.duration),
+        self: num(entry.self),
+        changed: num(entry.changed),
+      }
+      if (entry.failed === true) run.failed = true
+      return run
+    }),
+  }
+}
+
 function leak(value: unknown): Leak | null {
   if (!isRecord(value) || typeof value.owner !== 'string') return null
   const result: Leak = {
@@ -220,6 +281,7 @@ export function fullReport(value: unknown): FullReport | null {
     updates: num(value.updates),
     dropped: num(value.dropped),
     computations: list(value.computations, stats),
+    components: list(value.components, componentStats),
     repeatedWrites: list(value.repeatedWrites, (entry) =>
       isRecord(entry)
         ? {

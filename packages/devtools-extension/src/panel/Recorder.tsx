@@ -2,11 +2,15 @@ import { batch, onCleanup, signal, type Signal } from '@benosjs/core'
 import { For, Show } from '@benosjs/dom'
 import {
   chain,
+  flame as localFlame,
   flushDetails as localFlushDetails,
   parseRecording,
+  profile as localProfile,
   report as localReport,
   summarize,
   type ChainStep,
+  type ComputationProfile,
+  type Flame,
   type FlushDetails,
   type FlushSummary,
   type RecordedNode,
@@ -37,6 +41,10 @@ export interface RecorderModel {
   readonly selected: Signal<number | null>
   readonly details: Signal<FlushDetails | null>
   readonly why: Signal<{ seq: number; step: ChainStep } | null>
+  /** The selected flush's flame chart. */
+  readonly flame: Signal<Flame | null>
+  /** Every run of one computation, opened from the report. */
+  readonly profile: Signal<ComputationProfile | null>
   readonly report: Signal<FullReport | null>
   readonly showReport: Signal<boolean>
   /** A recording opened from a file; the views read it instead of the page. */
@@ -49,6 +57,7 @@ export interface RecorderModel {
   select(id: number): Promise<void>
   explain(seq: number): Promise<void>
   loadReport(): Promise<void>
+  loadProfile(node: string): Promise<void>
   exportRecording(): Promise<Recording | null>
   open(text: string): boolean
   closeImport(): void
@@ -71,6 +80,8 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
   const selected = signal<number | null>(null)
   const details = signal<FlushDetails | null>(null)
   const why = signal<{ seq: number; step: ChainStep } | null>(null)
+  const flame = signal<Flame | null>(null)
+  const profile = signal<ComputationProfile | null>(null)
   const report = signal<FullReport | null>(null)
   const showReport = signal(false)
   const imported = signal<Recording | null>(null)
@@ -126,6 +137,8 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
       selected.set(null)
       details.set(null)
       why.set(null)
+      flame.set(null)
+      profile.set(null)
       report.set(null)
       dropped.set(0)
       started.set(null)
@@ -141,6 +154,8 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
     selected,
     details,
     why,
+    flame,
+    profile,
     report,
     showReport,
     imported,
@@ -176,6 +191,7 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
         batch(() => {
           selected.set(id)
           why.set(null)
+          flame.set(null)
           showReport.set(false)
         })
         const local = imported()
@@ -185,6 +201,12 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
               await connection.request('record.flush', { flush: id }),
             )
         if (ticket === seq) details.set(result)
+        const chart = local
+          ? localFlame(local, id)
+          : data.flameChart(
+              await connection.request('record.flame', { flush: id }),
+            )
+        if (ticket === seq) flame.set(chart)
       }),
     explain: (runSeq) =>
       guard(async () => {
@@ -206,6 +228,17 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
           local
             ? { ...localReport(local), leaks: [] }
             : data.fullReport(await connection.request('record.report')),
+        )
+      }),
+    loadProfile: (node) =>
+      guard(async () => {
+        const local = imported()
+        profile.set(
+          local
+            ? localProfile(local, node)
+            : data.computationProfile(
+                await connection.request('record.profile', { node }),
+              ),
         )
       }),
     async exportRecording() {
@@ -606,6 +639,9 @@ function FlushView(props: {
           </For>
         </ul>
       </Show>
+      <Show when={props.model.flame()}>
+        {(chart) => <FlameView flame={chart()} model={props.model} />}
+      </Show>
       <section>
         <h3 class="section-title">
           DOM updates {props.details.updates.length}
@@ -701,6 +737,68 @@ function FlushView(props: {
   )
 }
 
+/** Bar height in the flame chart, in pixels. */
+const FLAME_ROW = 18
+
+/**
+ * A flush's runs as a flame chart: one row per nesting depth, each bar at its
+ * start and as wide as its duration. A click explains the run.
+ */
+export function FlameView(props: { flame: Flame; model: RecorderModel }) {
+  const depth = () =>
+    props.flame.bars.reduce((max, bar) => Math.max(max, bar.depth), 0)
+  const span = () =>
+    Math.max(
+      props.flame.span,
+      ...props.flame.bars.map((bar) => bar.at + bar.duration),
+      0.001,
+    )
+  const percent = (value: number): string =>
+    `${Math.min(100, (value / span()) * 100).toFixed(3)}%`
+  return (
+    <section class="flame-section" aria-label="Flame chart">
+      <h3 class="section-title">
+        Flame chart{' '}
+        <span class="meta">
+          {props.flame.bars.length} runs over {ms(span())}
+          {props.flame.omitted
+            ? ` · ${props.flame.omitted} shortest runs not drawn`
+            : ''}
+        </span>
+      </h3>
+      <div
+        class="flame"
+        role="list"
+        style={{ height: `${(depth() + 1) * FLAME_ROW}px` }}
+      >
+        <For each={props.flame.bars} by={(bar) => bar.seq}>
+          {(bar) => (
+            <button
+              type="button"
+              role="listitem"
+              class={cx(
+                'flame-bar',
+                bar().update && 'update',
+                `k-${bar().node.kind}`,
+                props.model.why()?.seq === bar().seq && 'selected',
+              )}
+              style={{
+                left: percent(bar().at),
+                width: `max(2px, ${percent(bar().duration)})`,
+                top: `${bar().depth * FLAME_ROW}px`,
+              }}
+              title={`${bar().node.name} · ${ms(bar().duration)} (self ${ms(bar().self)})`}
+              onClick={() => void props.model.explain(bar().seq)}
+            >
+              {bar().node.name}
+            </button>
+          )}
+        </For>
+      </div>
+    </section>
+  )
+}
+
 /** The chain as an indented tree, newest first. */
 export function ChainView(props: {
   step: ChainStep
@@ -769,6 +867,7 @@ type SortKey = 'total' | 'runs' | 'average' | 'self' | 'max'
 
 function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
   const sort = signal<SortKey>('total')
+  const grouping = signal<'computations' | 'components'>('computations')
   const sorted = () =>
     [...(props.model.report()?.computations ?? [])].sort(
       (a, b) => b[sort()] - a[sort()],
@@ -855,7 +954,72 @@ function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
               )}
             </For>
           </section>
-          <section>
+          <div class="segmented" role="group" aria-label="Group time by">
+            <button
+              type="button"
+              class={cx(
+                'action',
+                'small',
+                grouping() === 'computations' && 'on',
+              )}
+              aria-pressed={grouping() === 'computations'}
+              onClick={() => grouping.set('computations')}
+            >
+              By computation
+            </button>
+            <button
+              type="button"
+              class={cx('action', 'small', grouping() === 'components' && 'on')}
+              aria-pressed={grouping() === 'components'}
+              onClick={() => grouping.set('components')}
+            >
+              By component
+            </button>
+          </div>
+          <Show when={grouping() === 'components'}>
+            <section aria-label="Time by component">
+              <h3 class="section-title">Components</h3>
+              <table class="stats-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>Instances</th>
+                    <th>Computations</th>
+                    <th>Runs</th>
+                    <th>Total</th>
+                    <th>Self</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <For
+                    each={current().components}
+                    by={(entry) => `${entry.name} ${entry.loc ?? ''}`}
+                  >
+                    {(entry) => (
+                      <tr>
+                        <td title={entry().loc ?? ''}>{entry().name}</td>
+                        <td class="num">{entry().instances}</td>
+                        <td class="num">{entry().computations}</td>
+                        <td class="num">{entry().runs}</td>
+                        <td class="num">{ms(entry().total)}</td>
+                        <td class="num">{ms(entry().self)}</td>
+                      </tr>
+                    )}
+                  </For>
+                </tbody>
+              </table>
+            </section>
+          </Show>
+          <Show when={props.model.profile()}>
+            {(current) => (
+              <ProfileView
+                profile={current()}
+                model={props.model}
+                inspector={props.inspector}
+              />
+            )}
+          </Show>
+          <section class={cx(grouping() !== 'computations' && 'hidden')}>
             <h3 class="section-title">Computations</h3>
             <table class="stats-table">
               <thead>
@@ -866,6 +1030,9 @@ function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
                   {header('self', 'Self')}
                   {header('average', 'Average')}
                   {header('max', 'Max')}
+                  <th>
+                    <span class="hidden">Runs</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -884,6 +1051,18 @@ function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
                       <td class="num">{ms(entry().self)}</td>
                       <td class="num">{ms(entry().average)}</td>
                       <td class="num">{ms(entry().max)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          class="link small"
+                          aria-label={`Every run of ${entry().node.name}`}
+                          onClick={() =>
+                            void props.model.loadProfile(entry().node.id)
+                          }
+                        >
+                          runs
+                        </button>
+                      </td>
                     </tr>
                   )}
                 </For>
@@ -893,5 +1072,68 @@ function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
         </div>
       )}
     </Show>
+  )
+}
+
+/** Every run of one computation across the recording. */
+function ProfileView(props: {
+  profile: ComputationProfile
+  model: RecorderModel
+  inspector: Inspector
+}) {
+  return (
+    <section class="profile" aria-label="Runs of one computation">
+      <h3 class="section-title">
+        Runs of{' '}
+        <NodeName
+          node={props.profile.node}
+          model={props.model}
+          inspector={props.inspector}
+        />{' '}
+        <span class="meta">
+          {props.profile.runs.length} runs · total {ms(props.profile.total)} ·
+          self {ms(props.profile.self)} · max {ms(props.profile.max)}
+        </span>
+        <button
+          type="button"
+          class="close"
+          aria-label="Close"
+          onClick={() => props.model.profile.set(null)}
+        >
+          ×
+        </button>
+      </h3>
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>Flush</th>
+            <th>Duration</th>
+            <th>Self</th>
+            <th>Changed sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={props.profile.runs} by={(run) => run.seq}>
+            {(run) => (
+              <tr>
+                <td>
+                  <button
+                    type="button"
+                    class="link"
+                    onClick={() => void props.model.select(run().flush)}
+                  >
+                    #{run().flush}
+                  </button>
+                  {run().failed ? ' ⚠ threw' : ''}
+                </td>
+                <td class="num">{ms(run().duration)}</td>
+                <td class="num">{ms(run().self)}</td>
+                <td class="num">{run().changed}</td>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    </section>
   )
 }
