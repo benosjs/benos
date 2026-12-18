@@ -18,6 +18,9 @@ const packages = [
   '@benosjs/eslint-plugin',
   '@benosjs/primitives',
   '@benosjs/pixel',
+  '@benosjs/react',
+  '@benosjs/elements',
+  '@benosjs/codemod',
   'benos',
   'create-benos',
 ]

@@ -15,6 +15,9 @@ const packages = [
   'eslint-plugin',
   'primitives',
   'pixel',
+  'react',
+  'elements',
+  'codemod',
   'testing',
   'typescript-plugin',
 ]
@@ -42,9 +45,11 @@ for (const name of packages) {
             ]
           : name === 'pixel'
             ? ['index', 'png']
-            : name === 'vite'
-              ? ['index', 'hmr']
-              : ['index']
+            : name === 'codemod'
+              ? ['index', 'cli']
+              : name === 'vite'
+                ? ['index', 'hmr']
+                : ['index']
 
   // The devtools adapter reports its package version (development builds only).
   const { version } = JSON.parse(
@@ -83,6 +88,10 @@ for (const name of packages) {
               id.startsWith('@benosjs/') ||
               id.startsWith('@zag-js/') ||
               id.startsWith('@babel/') ||
+              id === 'react' ||
+              id.startsWith('react/') ||
+              id === 'react-dom' ||
+              id.startsWith('react-dom/') ||
               id.startsWith('node:') ||
               id === 'typescript',
           },

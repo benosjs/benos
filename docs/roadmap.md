@@ -97,6 +97,19 @@ bin symlinks and Windows command shims. Users should install a current release.
   [pixel set guide](./ui/pixel.md). The sprite package `@benosjs/pixel` is in
   the repository but private and unpublished.
 
+## In review: Phase 16, interop and migration
+
+- **`@benosjs/react`:** React components inside Benos (`fromReact`) and Benos
+  components inside React (`toReact`), with props, children, DOM events and
+  context bridged. Client only.
+- **`@benosjs/elements`:** `defineElement` publishes any Benos component as a
+  custom element, usable from HTML, Vue, Svelte or any other framework.
+- **`@benosjs/codemod`:** React and Solid to Benos, with a per-component
+  report. On six open-source apps it converted 37% of React and 48% of Solid
+  components without manual edits ([IO-16d](./checkpoints/io-16d.md)).
+- Migration guides for [React](./react-migration.md),
+  [Vue](./vue-migration.md) and [Svelte](./svelte-migration.md).
+
 ## Upcoming framework modules
 
 - **Blocks:** reusable application patterns such as login and dashboard flows,
