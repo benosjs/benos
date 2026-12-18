@@ -128,4 +128,8 @@ The caps are raised to what the kept steps cost plus a little headroom, under th
 
 ## Checks
 
-See the pull request description for the final run of every check; it is recorded there after the merge with `origin/main`.
+After merging `origin/main` (`e13fda3`, Phase 14; the lockfile did not change):
+
+- `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm lint`, `pnpm typecheck:types`, `pnpm check:llms`, `pnpm size`: passed.
+- `pnpm test`: 120 files, 1,270 passed, 1 skipped.
+- Dashboard `build` and `build:ssr`, then the browser suite in Chromium, Firefox, and WebKit (on port 4183 through a temporary config, since another server held 4173): 1,226 passed, 18 skipped, 1 failed. The failure is Phase 14's `context-menu: keyboard opening, navigation, and focus return` in Chromium (the menu sits 2.55 px from the area's edge, the test allows 2). It fails the same way with `origin/main`'s packages (3 of 6 runs), so it is not from this phase.
