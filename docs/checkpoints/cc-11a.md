@@ -17,17 +17,17 @@ Node 26.10.0, Chromium 153.0.8010.12, macOS arm64, 8 cores, production builds. *
 
 `results/cc-11a-rows-2026-12-18.json`: Benos `main` and the five competitors, 2 warmups and 7 rounds. Load 11.3 → 10.0.
 
-| Operation                  | Benos `main`        | Solid 2.0.4         | Solid 1.9.20            | Svelte 5.59.2       | Vue 3.5.46          | React 19.3.1        | Benos ÷ fastest |
-| -------------------------- | ------------------- | ------------------- | ----------------------- | ------------------- | ------------------- | ------------------- | --------------: |
-| create rows                | 35.5 [35.2–37.0]    | 28.5 [28.2–31.6]    | **26.1 [25.8–26.3]**    | 29.6 [29.3–33.3]    | 31.8 [30.9–33.5]    | 31.3 [30.8–34.5]    |           1.36× |
-| replace all rows           | 34.2 [32.8–34.5]    | 27.1 [26.7–28.5]    | **25.7 [25.1–26.9]**    | 27.2 [26.9–27.3]    | 27.8 [27.6–28.6]    | 33.1 [31.8–35.6]    |           1.33× |
-| partial update             | **13.5 [13.2–22.7]** | 15.5 [14.7–23.6]   | 14.6 [14.3–16.1]        | 24.0 [23.6–24.2]    | 25.1 [24.4–25.8]    | 17.7 [17.1–18.5]    |           0.93× |
-| select row                 | 1.5 [1.0–22.3]      | 1.5 [1.3–23.1]      | **1.0 [0.9–1.1]**       | 23.8 [6.9–24.1]     | 24.6 [11.2–26.8]    | 5.2 [4.9–8.1]       |           1.47× |
-| swap rows                  | 5.1 [3.7–13.3]      | 3.5 [3.0–17.8]      | **3.5 [2.9–4.1]**       | 24.2 [4.9–25.6]     | 25.5 [11.3–27.6]    | 30.7 [29.0–31.3]    |           1.46× |
-| remove row                 | 5.6 [4.9–22.2]      | 22.8 [4.5–25.6]     | **4.8 [4.4–6.9]**       | 24.1 [7.7–25.7]     | 25.2 [18.0–26.7]    | 10.2 [9.2–17.8]     |           1.17× |
-| create many rows           | 329.1 [322.4–342.8] | 259.8 [258.8–267.4] | **253.9 [250.5–270.2]** | 277.6 [271.1–284.3] | 292.3 [287.7–314.0] | 531.9 [525.8–558.7] |           1.30× |
-| append rows to large table | 49.6 [47.1–59.9]    | 50.4 [43.4–53.8]    | **40.1 [37.7–58.1]**    | 51.5 [49.0–54.5]    | 52.4 [47.2–58.8]    | 50.1 [47.8–51.5]    |           1.24× |
-| clear rows                 | 4.0 [1.9–4.9]       | 3.6 [3.2–7.3]       | **2.9 [2.7–15.5]**      | 5.2 [1.8–16.0]      | 3.2 [1.7–4.4]       | 5.4 [4.8–17.1]      |           1.40× |
+| Operation                  | Benos `main`         | Solid 2.0.4         | Solid 1.9.20            | Svelte 5.59.2       | Vue 3.5.46          | React 19.3.1        | Benos ÷ fastest |
+| -------------------------- | -------------------- | ------------------- | ----------------------- | ------------------- | ------------------- | ------------------- | --------------: |
+| create rows                | 35.5 [35.2–37.0]     | 28.5 [28.2–31.6]    | **26.1 [25.8–26.3]**    | 29.6 [29.3–33.3]    | 31.8 [30.9–33.5]    | 31.3 [30.8–34.5]    |           1.36× |
+| replace all rows           | 34.2 [32.8–34.5]     | 27.1 [26.7–28.5]    | **25.7 [25.1–26.9]**    | 27.2 [26.9–27.3]    | 27.8 [27.6–28.6]    | 33.1 [31.8–35.6]    |           1.33× |
+| partial update             | **13.5 [13.2–22.7]** | 15.5 [14.7–23.6]    | 14.6 [14.3–16.1]        | 24.0 [23.6–24.2]    | 25.1 [24.4–25.8]    | 17.7 [17.1–18.5]    |           0.93× |
+| select row                 | 1.5 [1.0–22.3]       | 1.5 [1.3–23.1]      | **1.0 [0.9–1.1]**       | 23.8 [6.9–24.1]     | 24.6 [11.2–26.8]    | 5.2 [4.9–8.1]       |           1.47× |
+| swap rows                  | 5.1 [3.7–13.3]       | 3.5 [3.0–17.8]      | **3.5 [2.9–4.1]**       | 24.2 [4.9–25.6]     | 25.5 [11.3–27.6]    | 30.7 [29.0–31.3]    |           1.46× |
+| remove row                 | 5.6 [4.9–22.2]       | 22.8 [4.5–25.6]     | **4.8 [4.4–6.9]**       | 24.1 [7.7–25.7]     | 25.2 [18.0–26.7]    | 10.2 [9.2–17.8]     |           1.17× |
+| create many rows           | 329.1 [322.4–342.8]  | 259.8 [258.8–267.4] | **253.9 [250.5–270.2]** | 277.6 [271.1–284.3] | 292.3 [287.7–314.0] | 531.9 [525.8–558.7] |           1.30× |
+| append rows to large table | 49.6 [47.1–59.9]     | 50.4 [43.4–53.8]    | **40.1 [37.7–58.1]**    | 51.5 [49.0–54.5]    | 52.4 [47.2–58.8]    | 50.1 [47.8–51.5]    |           1.24× |
+| clear rows                 | 4.0 [1.9–4.9]        | 3.6 [3.2–7.3]       | **2.9 [2.7–15.5]**      | 5.2 [1.8–16.0]      | 3.2 [1.7–4.4]       | 5.4 [4.8–17.1]      |           1.40× |
 
 Geometric mean ÷ the fastest per operation: Benos 1.28×, Solid 2 1.34× (its remove sample sat in the slow mode), Solid 1 1.00×, Svelte 2.53×, Vue 2.49×, React 2.13×. The creation ratios are scorecard v1's within noise: nothing since Phase 9 moved them.
 
@@ -50,12 +50,12 @@ The 20 extra native objects are `NodeList`s: `childNodes.item()` on a binding's 
 
 What one benchmark row holds, read from the code and matched against these counts:
 
-| Part of the row                     | Retained | What                                                                                                                         |
-| ----------------------------------- | -------: | ---------------------------------------------------------------------------------------------------------------------------- |
-| 2 attribute bindings                |       10 | per binding: effect closure, its block context, the effect node, one or two edges                                            |
-| 2 text bindings                     |       12 | the same plus a `toSlot` closure                                                                                             |
-| 2 delegated events                  |        8 | per event: getter closure and context, the hub's map entry, a removal closure and its context                                |
-| The template instance               |       ~9 | descriptor, values array, the thunk for `props`, node array, `at` closure, range, removal closure, cleanups, the `Set` of computations |
+| Part of the row                     | Retained | What                                                                                                                                                          |
+| ----------------------------------- | -------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2 attribute bindings                |       10 | per binding: effect closure, its block context, the effect node, one or two edges                                                                             |
+| 2 text bindings                     |       12 | the same plus a `toSlot` closure                                                                                                                              |
+| 2 delegated events                  |        8 | per event: getter closure and context, the hub's map entry, a removal closure and its context                                                                 |
+| The template instance               |       ~9 | descriptor, values array, the thunk for `props`, node array, `at` closure, range, removal closure, cleanups, the `Set` of computations                        |
 | The `<For>` entry and the component |      ~12 | entry, `getItem`, `getIndex`, the item state and its accessor, two key strings, the component descriptor, props copy and getter, `mountReady` and its context |
 
 ## 3. Where creating rows spends its time

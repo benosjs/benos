@@ -11,20 +11,20 @@ Other sessions ran browser suites and builds throughout (one-minute load 4–26;
 
 ## The steps
 
-| Step | Commit    | Change                                                                                     | Core | Core + DOM | Server |
-| ---- | --------- | ------------------------------------------------------------------------------------------ | ---: | ---------: | -----: |
-| cc1  | `ad3d596` | Component calls with literal props skip the props copy (compiler)                          |    0 |          0 |      0 |
-| cc2  | `240a3a8` | Bindings as shared render effects over one instance record; paths walked by sibling links  |  +37 |       +232 |      0 |
-| cc3  | `1bd22bd` | Direct reads: one reader per instance instead of a values array and thunks (compiler)      |    0 |        +27 |    +33 |
-| ss   | `956f36f` | Server string programs write attributes directly and reuse scratch; `For` rows lighter     |    0 |          0 |   +351 |
-| cc4  | `35dc71f` | A direct template's delegated handlers live on their elements                              |    0 |       +291 |      0 |
-| cc5  | `dc4a8dc` | A client copy per template: static attributes set once, a Text before each child           |    0 |       +401 |      0 |
-| cc6  | `e002d10` | Clone and insert the root element, not a fragment around it                                |    0 |        −11 |      0 |
-| cc7  | `5bcddb8` | Clearing a list that fills its parent empties the parent (did not trigger; see cc8)        |    0 |        +30 |      0 |
-| cc8  | `38b0ea8` | One removal Range per document; a list followed only by markers is cleared at once         |    0 |        +69 |      0 |
-| cc9  | `2abdd1c` | List entry accessors close over the entry alone                                            |    0 |        +46 |      0 |
-| cc10 | `fc7e248` | Owners link their computations instead of keeping a `Set` (Phase 7's candidate 6)          |  +79 |        +71 |      0 |
-| cc11 | `0aeb9a2` | Mounts walk each client path from the root: cc5's shared-route walker removed              |    0 |       −197 |      0 |
+| Step | Commit    | Change                                                                                    | Core | Core + DOM | Server |
+| ---- | --------- | ----------------------------------------------------------------------------------------- | ---: | ---------: | -----: |
+| cc1  | `ad3d596` | Component calls with literal props skip the props copy (compiler)                         |    0 |          0 |      0 |
+| cc2  | `240a3a8` | Bindings as shared render effects over one instance record; paths walked by sibling links |  +37 |       +232 |      0 |
+| cc3  | `1bd22bd` | Direct reads: one reader per instance instead of a values array and thunks (compiler)     |    0 |        +27 |    +33 |
+| ss   | `956f36f` | Server string programs write attributes directly and reuse scratch; `For` rows lighter    |    0 |          0 |   +351 |
+| cc4  | `35dc71f` | A direct template's delegated handlers live on their elements                             |    0 |       +291 |      0 |
+| cc5  | `dc4a8dc` | A client copy per template: static attributes set once, a Text before each child          |    0 |       +401 |      0 |
+| cc6  | `e002d10` | Clone and insert the root element, not a fragment around it                               |    0 |        −11 |      0 |
+| cc7  | `5bcddb8` | Clearing a list that fills its parent empties the parent (did not trigger; see cc8)       |    0 |        +30 |      0 |
+| cc8  | `38b0ea8` | One removal Range per document; a list followed only by markers is cleared at once        |    0 |        +69 |      0 |
+| cc9  | `2abdd1c` | List entry accessors close over the entry alone                                           |    0 |        +46 |      0 |
+| cc10 | `fc7e248` | Owners link their computations instead of keeping a `Set` (Phase 7's candidate 6)         |  +79 |        +71 |      0 |
+| cc11 | `0aeb9a2` | Mounts walk each client path from the root: cc5's shared-route walker removed             |    0 |       −197 |      0 |
 
 Bytes are minified + gzip from `pnpm size`, each against the step before. In total core is 4,699 B (+116 over `main`'s 4,583), core + DOM 12,813 B (+959 over 11,854), the server 9,290 B (+384 over 8,906); `dom/hydrate` did not change (4,048 B). `componentCall` lives in `@benosjs/dom/internal`, so it is counted in application bundles, not in core + DOM.
 
@@ -48,18 +48,18 @@ From `main` to cc11: create 1,000 −11%, replace −14%, create 10,000 −14%, 
 
 `alloc-rows.mjs`, three rounds, identical counts in every round (`cc-11c-alloc-{a,b,c}-2026-12-18.json`):
 
-| Build        | JS objects | JS bytes | Closures / objects / arrays / other | Native objects |
-| ------------ | ---------: | -------: | ----------------------------------- | -------------: |
-| `main`       |       82.0 |    2,511 | 18 / 40 / 8 / 16                    |          133.8 |
-| cc1          |       82.0 |    2,511 | 18 / 40 / 8 / 16                    |          133.8 |
-| cc2          |       65.0 |    2,159 | 11 / 28 / 10 / 16                   |          113.8 |
-| cc3          |       63.0 |    2,132 | 11 / 28 / 8 / 16                    |          113.8 |
-| cc4          |       57.0 |    1,888 | 7 / 24 / 8 / 18                     |          113.8 |
-| cc5, cc7, cc8 |      57.0 |    1,889 | 7 / 24 / 8 / 18                     |          113.8 |
-| cc9          |       56.0 |    1,855 | 7 / 24 / 8 / 17                     |          113.8 |
-| cc10         |       54.0 |    1,815 | 7 / 23 / 7 / 17                     |          113.8 |
-| Solid 2      |       26.9 |    1,133 | 10 / 11 / 0 / 5.9                   |          113.8 |
-| Solid 1      |       31.9 |      904 | 8 / 11 / 6 / 6.9                    |          113.8 |
+| Build         | JS objects | JS bytes | Closures / objects / arrays / other | Native objects |
+| ------------- | ---------: | -------: | ----------------------------------- | -------------: |
+| `main`        |       82.0 |    2,511 | 18 / 40 / 8 / 16                    |          133.8 |
+| cc1           |       82.0 |    2,511 | 18 / 40 / 8 / 16                    |          133.8 |
+| cc2           |       65.0 |    2,159 | 11 / 28 / 10 / 16                   |          113.8 |
+| cc3           |       63.0 |    2,132 | 11 / 28 / 8 / 16                    |          113.8 |
+| cc4           |       57.0 |    1,888 | 7 / 24 / 8 / 18                     |          113.8 |
+| cc5, cc7, cc8 |       57.0 |    1,889 | 7 / 24 / 8 / 18                     |          113.8 |
+| cc9           |       56.0 |    1,855 | 7 / 24 / 8 / 17                     |          113.8 |
+| cc10          |       54.0 |    1,815 | 7 / 23 / 7 / 17                     |          113.8 |
+| Solid 2       |       26.9 |    1,133 | 10 / 11 / 0 / 5.9                   |          113.8 |
+| Solid 1       |       31.9 |      904 | 8 / 11 / 6 / 6.9                    |          113.8 |
 
 cc2 removed the 20 `NodeList`s per row (native objects are now Solid's 113.8). A row keeps 54 objects, a third fewer than `main`, and 2.0× Solid 2's.
 
@@ -67,14 +67,14 @@ cc2 removed the 20 `NodeList`s per row (native objects are now Solid's 113.8). A
 
 `run-table.mjs`, 2/3/5/8 columns × 5k/10k rows, 2 warmups and 7 rounds; geometric mean ÷ Solid 1 (`cc-11c-table-{b,c}-2026-12-18.json`, load 7–18):
 
-| Variant                  | Mount (run b) | Sort (run b) | Mount (run c) | Sort (run c) |
-| ------------------------ | ------------: | -----------: | ------------: | -----------: |
-| Registry table, `main`   |         1.53× |        1.07× |         1.63× |        1.02× |
-| Registry table, cc7      |         1.32× |        1.12× |         1.42× |        1.00× |
-| Registry table, cc10     |             — |            — |         1.40× |        1.05× |
-| Handwritten, `main`      |         1.47× |        1.01× |             — |            — |
-| Handwritten, cc7 / cc10  |         1.27× |        1.08× |         1.33× |        0.98× |
-| Solid 2                  |         1.03× |        1.04× |             — |            — |
+| Variant                 | Mount (run b) | Sort (run b) | Mount (run c) | Sort (run c) |
+| ----------------------- | ------------: | -----------: | ------------: | -----------: |
+| Registry table, `main`  |         1.53× |        1.07× |         1.63× |        1.02× |
+| Registry table, cc7     |         1.32× |        1.12× |         1.42× |        1.00× |
+| Registry table, cc10    |             — |            — |         1.40× |        1.05× |
+| Handwritten, `main`     |         1.47× |        1.01× |             — |            — |
+| Handwritten, cc7 / cc10 |         1.27× |        1.08× |         1.33× |        0.98× |
+| Solid 2                 |         1.03× |        1.04× |             — |            — |
 
 The mount is 13–14% faster than `main` in both runs. Sort moved by less than the spread between the two runs (individual 10k-row sort cells are bimodal at this load).
 
@@ -86,10 +86,10 @@ The mount is 13–14% faster than `main` in both runs. Sort moved by less than t
 
 `node --expose-gc benchmarks/ssr-ab.mjs <saved main stack> 1000|5000`, whole stack against `main`, 2 warmup and 7 measured rounds, alternating; HTML identical in every run (81,830 B and 411,411 B):
 
-| Step                                                              | 1,000 rows | 5,000 rows |
-| ----------------------------------------------------------------- | ---------- | ---------- |
-| cc1–cc3 (compiler and DOM only)                                    | 0.979×     | 1.046×     |
-| ss: string programs, scratch reuse, lighter `For` rows, no closures | 0.878×    | 0.639×     |
+| Step                                                                | 1,000 rows | 5,000 rows |
+| ------------------------------------------------------------------- | ---------- | ---------- |
+| cc1–cc3 (compiler and DOM only)                                     | 0.979×     | 1.046×     |
+| ss: string programs, scratch reuse, lighter `For` rows, no closures | 0.878×     | 0.639×     |
 
 **Dropped: releasing an empty `For` item owner.** A server row that registered nothing on its owner left the owner tree at once instead of at disposal, through a new internal core entry point. Measured four times against the same build without it: 1.4–6.6% faster, all in the same direction with overlapping spreads. It is a server-only gain whose core entry point every client bundle would carry, so it was removed ([CC-11b](./cc-11b.md), decision 6).
 
