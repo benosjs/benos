@@ -7,10 +7,14 @@ import {
   parseRecording,
   profile as localProfile,
   report as localReport,
+  stateAt as localStateAt,
   summarize,
+  travelPoints as localTravelPoints,
   type ChainStep,
   type ComputationProfile,
   type Flame,
+  type TravelEntry,
+  type TravelPoint,
   type FlushDetails,
   type FlushSummary,
   type RecordedNode,
@@ -18,10 +22,14 @@ import {
   type StackFrame,
 } from '@benosjs/devtools'
 import type { PanelConnection } from '../connection.js'
-import { cx, errorMessage } from './format.js'
+import { cx, errorMessage, previewClass, shortText } from './format.js'
 import type { Inspector } from './inspector.js'
 import * as data from './recorder-data.js'
-import type { FullReport, RecorderStatus } from './recorder-data.js'
+import type {
+  FullReport,
+  RecorderStatus,
+  TravelStatus,
+} from './recorder-data.js'
 
 /** Flush summaries kept in the panel's table (the agent keeps more). */
 export const TABLE_LIMIT = 5000
@@ -47,6 +55,13 @@ export interface RecorderModel {
   readonly profile: Signal<ComputationProfile | null>
   readonly report: Signal<FullReport | null>
   readonly showReport: Signal<boolean>
+  /** Time travel: the recorded writes, the chosen point, its state. */
+  readonly showTravel: Signal<boolean>
+  readonly points: Signal<readonly TravelPoint[]>
+  /** Index into the points: 0 is before the first write, i after write i. */
+  readonly point: Signal<number>
+  readonly state: Signal<readonly TravelEntry[]>
+  readonly travel: Signal<TravelStatus>
   /** A recording opened from a file; the views read it instead of the page. */
   readonly imported: Signal<Recording | null>
   readonly error: Signal<string | null>
@@ -58,6 +73,12 @@ export interface RecorderModel {
   explain(seq: number): Promise<void>
   loadReport(): Promise<void>
   loadProfile(node: string): Promise<void>
+  openTravel(): Promise<void>
+  choose(index: number): Promise<void>
+  /** Explicit action: puts the page at the chosen point. */
+  applyTravel(): Promise<void>
+  /** Explicit action: writes the present values back. */
+  present(): Promise<void>
   exportRecording(): Promise<Recording | null>
   open(text: string): boolean
   closeImport(): void
@@ -85,6 +106,13 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
   const report = signal<FullReport | null>(null)
   const showReport = signal(false)
   const imported = signal<Recording | null>(null)
+  const showTravel = signal(false)
+  const points = signal<readonly TravelPoint[]>([])
+  const point = signal(0)
+  const state = signal<readonly TravelEntry[]>([])
+  const travel = signal<TravelStatus>({ travelling: false, at: null })
+  const seqAt = (index: number): number =>
+    index <= 0 ? 0 : (points()[index - 1]?.seq ?? 0)
   const error = signal<string | null>(null)
   const dropped = signal(0)
   const frames = new Map<string, Signal<ResolvedLine>>()
@@ -115,10 +143,15 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
       const event = data.flushEvent(payload)
       append(event.flushes, event.dropped)
     } else if (name === 'record.state') status.set(data.status(payload))
+    else if (name === 'travel.state') travel.set(data.travelStatus(payload))
   })
 
   void guard(async () => {
     status.set(data.status(await connection.request('record.status')))
+    connection
+      .request('travel.status')
+      .then((value) => travel.set(data.travelStatus(value)))
+      .catch(() => undefined)
     const page = data.flushPage(
       await connection.request('record.flushes', {
         offset: 0,
@@ -158,6 +191,11 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
     profile,
     report,
     showReport,
+    showTravel,
+    points,
+    point,
+    state,
+    travel,
     imported,
     error,
     dropped,
@@ -193,6 +231,7 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
           why.set(null)
           flame.set(null)
           showReport.set(false)
+          showTravel.set(false)
         })
         const local = imported()
         const result = local
@@ -222,13 +261,57 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
       }),
     loadReport: () =>
       guard(async () => {
-        showReport.set(true)
+        batch(() => {
+          showReport.set(true)
+          showTravel.set(false)
+        })
         const local = imported()
         report.set(
           local
             ? { ...localReport(local), leaks: [] }
             : data.fullReport(await connection.request('record.report')),
         )
+      }),
+    openTravel: () =>
+      guard(async () => {
+        batch(() => {
+          showTravel.set(true)
+          showReport.set(false)
+        })
+        const local = imported()
+        const next = local
+          ? localTravelPoints(local).points
+          : data.travelPoints(await connection.request('travel.points'))
+        points.set(next)
+        const at = travel().at
+        const index =
+          at === null ? next.length : next.findIndex((p) => p.seq === at) + 1
+        await model.choose(Math.max(0, index))
+      }),
+    choose: (index) =>
+      guard(async () => {
+        const clamped = Math.max(0, Math.min(points().length, index))
+        point.set(clamped)
+        const seq = seqAt(clamped)
+        const local = imported()
+        const entries = local
+          ? localStateAt(local, seq)
+          : data.travelEntries(
+              await connection.request('travel.state', { seq }),
+            )
+        if (point() === clamped) state.set(entries)
+      }),
+    applyTravel: () =>
+      guard(async () => {
+        if (imported()) return
+        await connection.request('travel.apply', { seq: seqAt(point()) })
+        travel.set(data.travelStatus(await connection.request('travel.status')))
+        status.set(data.status(await connection.request('record.status')))
+      }),
+    present: () =>
+      guard(async () => {
+        await connection.request('travel.present')
+        travel.set(data.travelStatus(await connection.request('travel.status')))
       }),
     loadProfile: (node) =>
       guard(async () => {
@@ -455,6 +538,13 @@ export function RecorderView(props: {
         >
           Report
         </button>
+        <button
+          type="button"
+          class={cx('action', 'small', model.showTravel() && 'on')}
+          onClick={() => void model.openTravel()}
+        >
+          Time travel
+        </button>
         <span class="spacer" />
         <span class="meta" role="status">
           {model.status().recording ? '● recording · ' : ''}
@@ -462,6 +552,20 @@ export function RecorderView(props: {
           {model.dropped() ? ` · ${model.dropped()} dropped` : ''}
         </span>
       </div>
+      <Show when={model.travel().travelling}>
+        <div class="notice travel-notice" role="status">
+          <span>
+            The page shows the state after write #{model.travel().at ?? 0}.
+          </span>
+          <button
+            type="button"
+            class="action small"
+            onClick={() => void model.present()}
+          >
+            Back to present
+          </button>
+        </div>
+      </Show>
       <Show when={model.imported()}>
         <div class="notice" role="status">
           <span>Showing a saved recording.</span>
@@ -538,10 +642,13 @@ export function RecorderView(props: {
           </Show>
         </div>
         <div class="pane recorder-details">
-          <Show
-            when={!model.showReport()}
-            fallback={<ReportView model={model} inspector={props.inspector} />}
-          >
+          <Show when={model.showTravel()}>
+            <TravelView model={model} inspector={props.inspector} />
+          </Show>
+          <Show when={model.showReport() && !model.showTravel()}>
+            <ReportView model={model} inspector={props.inspector} />
+          </Show>
+          <Show when={!model.showReport() && !model.showTravel()}>
             <Show
               when={model.details()}
               fallback={<p class="empty">Select a flush.</p>}
@@ -1135,5 +1242,157 @@ function ProfileView(props: {
         </tbody>
       </table>
     </section>
+  )
+}
+
+/**
+ * Time travel: a point in the recorded writes, every written signal's value
+ * there, and (on a live page) the explicit action that puts the page there.
+ */
+function TravelView(props: { model: RecorderModel; inspector: Inspector }) {
+  const confirming = signal(false)
+  const total = () => props.model.points().length
+  const current = () => props.model.points()[props.model.point() - 1]
+  const label = (): string => {
+    const at = current()
+    if (!at) return 'Before the first write'
+    return `After write ${props.model.point()} of ${total()}: ${at.node.name}${
+      at.value ? ` = ${shortText(at.value)}` : ''
+    }, flush #${at.flush}`
+  }
+  const step = (delta: number): void => {
+    confirming.set(false)
+    void props.model.choose(props.model.point() + delta)
+  }
+  return (
+    <div class="travel" aria-label="Time travel">
+      <Show
+        when={total() > 0}
+        fallback={<p class="empty">No writes recorded yet.</p>}
+      >
+        <div class="travel-bar">
+          <button
+            type="button"
+            class="tool"
+            aria-label="Previous write"
+            disabled={props.model.point() === 0}
+            onClick={() => step(-1)}
+          >
+            ◀
+          </button>
+          <input
+            type="range"
+            min="0"
+            max={String(total())}
+            value={String(props.model.point())}
+            aria-label="Point in the recording"
+            onInput={(event) => {
+              confirming.set(false)
+              void props.model.choose(Number(event.currentTarget.value))
+            }}
+          />
+          <button
+            type="button"
+            class="tool"
+            aria-label="Next write"
+            disabled={props.model.point() >= total()}
+            onClick={() => step(1)}
+          >
+            ▶
+          </button>
+        </div>
+        <p class="travel-label" role="status">
+          {label()}
+        </p>
+        <Show when={!props.model.imported()}>
+          <div class="travel-actions">
+            <Show
+              when={confirming()}
+              fallback={
+                <button
+                  type="button"
+                  class="action"
+                  onClick={() => confirming.set(true)}
+                >
+                  Put the page here
+                </button>
+              }
+            >
+              <span>
+                Write {props.model.state().length} signals in the page?
+              </span>
+              <button
+                type="button"
+                class="action primary"
+                onClick={() => {
+                  confirming.set(false)
+                  void props.model.applyTravel()
+                }}
+              >
+                Write
+              </button>
+              <button
+                type="button"
+                class="action"
+                onClick={() => confirming.set(false)}
+              >
+                Cancel
+              </button>
+            </Show>
+            <Show when={props.model.travel().travelling}>
+              <button
+                type="button"
+                class="action"
+                onClick={() => void props.model.present()}
+              >
+                Back to present
+              </button>
+            </Show>
+          </div>
+          <p class="hint">
+            Travel stops the recording and writes signals only: input values,
+            timers, and server state stay as they are, and effects run as they
+            do for any write.
+          </p>
+        </Show>
+        <table class="stats-table" aria-label="State at this point">
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th>Value</th>
+              <th>Writes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={[...props.model.state()]} by={(entry) => entry.node.id}>
+              {(entry) => (
+                <tr class={cx(entry().seq === current()?.seq && 'selected')}>
+                  <td>
+                    <NodeName
+                      node={entry().node}
+                      model={props.model}
+                      inspector={props.inspector}
+                    />
+                  </td>
+                  <td>
+                    <Show
+                      when={entry().value}
+                      fallback={<span class="meta">unknown</span>}
+                    >
+                      {(value) => (
+                        <span class={previewClass(value())}>
+                          {shortText(value(), 80)}
+                        </span>
+                      )}
+                    </Show>
+                  </td>
+                  <td class="num">{entry().writes}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </Show>
+    </div>
   )
 }

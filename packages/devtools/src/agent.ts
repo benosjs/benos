@@ -17,6 +17,8 @@ import {
   chain,
   flame,
   profile,
+  stateAt,
+  travelPoints,
   flushById,
   flushDetails,
   parseStack,
@@ -437,6 +439,16 @@ export class Agent {
         return flame(this.#requireRecording(), numberParam(params, 'flush'))
       case 'record.profile':
         return profile(this.#requireRecording(), stringParam(params, 'node'))
+      case 'travel.points':
+        return travelPoints(this.#requireRecording())
+      case 'travel.state':
+        return stateAt(this.#requireRecording(), numberParam(params, 'seq'))
+      case 'travel.status':
+        return this.travelStatus()
+      case 'travel.apply':
+        return this.travel(numberParam(params, 'seq'))
+      case 'travel.present':
+        return this.backToPresent()
       case 'module.list':
         return this.moduleList()
       case 'module.snapshot':
@@ -1321,6 +1333,7 @@ export class Agent {
   #coreSink(runtime: Runtime): CoreSink {
     const noop = (): void => undefined
     return {
+      writing: (node) => this.#recorder?.writing(node, runtime),
       write: (node) => {
         this.#recorder?.write(node, runtime)
         this.#tick()
@@ -1416,6 +1429,118 @@ export class Agent {
     return undefined
   }
 
+  // time travel (DX-15b) ---------------------------------------------------
+
+  /**
+   * While travelling: the present value of every signal travel changed, to
+   * write back, and the point the page shows.
+   */
+  #travel: {
+    at: number
+    present: Map<KernelNode, { runtime: Runtime; value: unknown }>
+  } | null = null
+
+  travelStatus(): { travelling: boolean; at: number | null } {
+    return {
+      travelling: this.#travel !== null,
+      at: this.#travel?.at ?? null,
+    }
+  }
+
+  /**
+   * **Explicit action.** Puts every signal the recording wrote back to its
+   * value right after write `seq` (0: before the first), in one batch. The
+   * recording stops first, so it does not record the travel. Only signals
+   * made by `signal()` are written, as with Edit; derived state follows.
+   */
+  travel(seq: number): {
+    at: number
+    written: number
+    unknown: number
+    gone: number
+  } {
+    const recorder = this.#recorder
+    if (!recorder) throw new Error('Nothing recorded')
+    this.stopRecording()
+    const recording = recorder.materialize()
+    const targets = new Map<
+      KernelNode,
+      { runtime: Runtime; value: unknown; known: boolean }
+    >()
+    let gone = 0
+    for (const flush of recording.flushes)
+      for (const write of flush.writes) {
+        const values = recorder.values.get(write.seq)
+        const node = values?.node.deref()
+        if (!values || !node) {
+          if (write.seq > seq) continue
+          gone++
+          continue
+        }
+        const target = targets.get(node)
+        if (write.seq <= seq)
+          targets.set(node, {
+            runtime: values.runtime,
+            value: values.next,
+            known: true,
+          })
+        else if (!target)
+          targets.set(node, {
+            runtime: values.runtime,
+            value: values.previous,
+            known: values.known,
+          })
+      }
+    const travel = (this.#travel ??= { at: seq, present: new Map() })
+    travel.at = seq
+    const writes: Array<() => void> = []
+    let unknown = 0
+    for (const [node, target] of targets) {
+      if (!target.known) {
+        unknown++
+        continue
+      }
+      if (!this.#isUserSignal(node)) continue
+      const core = target.runtime.core
+      if (!travel.present.has(node)) {
+        const current = core.value(node)
+        travel.present.set(node, {
+          runtime: target.runtime,
+          value: current.kind === 'value' ? current.value : undefined,
+        })
+      }
+      writes.push(() => core.write(node, target.value))
+    }
+    this.#writeAll(writes)
+    this.#event('travel.state', this.travelStatus())
+    return { at: seq, written: writes.length, unknown, gone }
+  }
+
+  /** **Explicit action.** Writes back the values the page had before travel. */
+  backToPresent(): { written: number } {
+    const travel = this.#travel
+    if (!travel) return { written: 0 }
+    this.#travel = null
+    const writes = [...travel.present].map(
+      ([node, entry]) =>
+        () =>
+          entry.runtime.core.write(node, entry.value),
+    )
+    this.#writeAll(writes)
+    this.#event('travel.state', this.travelStatus())
+    return { written: writes.length }
+  }
+
+  /** Runs writes as one batch when the runtime can, so the page renders once. */
+  #writeAll(writes: ReadonlyArray<() => void>): void {
+    const batch = this.#hook.runtimes[0]?.core.batch
+    const run = (): void => {
+      for (const write of writes) write()
+    }
+    if (batch && this.#hook.runtimes.length === 1) batch(run)
+    else run()
+  }
+
   get recorder(): Recorder | null {
     return this.#recorder
   }
@@ -1454,6 +1579,7 @@ export class Agent {
           return this.#recordedNode(node, this.#runtime(node), id)
         },
         writesDom: (node) => this.#hook.records.bindingOf.has(node),
+        preview: (value, runtime) => this.#preview(value, runtime, 0),
         elementOf: (node) => {
           const binding = this.#hook.records.bindingOf.get(node)
           if (!binding) return undefined

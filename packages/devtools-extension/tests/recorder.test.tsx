@@ -384,6 +384,73 @@ describe('the Recorder tab', () => {
     expect(connection.paramsOf('record.flush')).toEqual([{ flush: 1 }])
   })
 
+  it('travels to a recorded write after confirming, and back', async () => {
+    const connection = recorderPage()
+    let travelling = false
+    const points = [
+      { seq: 4, flush: 2, node: count, value: { t: 'number', v: '1' } },
+      { seq: 9, flush: 3, node: count, value: { t: 'number', v: '2' } },
+    ]
+    connection
+      .handle('travel.status', () => ({
+        travelling,
+        at: travelling ? 4 : null,
+      }))
+      .handle('travel.points', () => ({ total: 2, points }))
+      .handle('travel.state', (params) => [
+        {
+          node: count,
+          writes: (params as { seq: number }).seq >= 9 ? 2 : 1,
+          seq: (params as { seq: number }).seq,
+          value:
+            (params as { seq: number }).seq >= 9
+              ? { t: 'number', v: '2' }
+              : { t: 'number', v: '1' },
+        },
+        { bad: true },
+      ])
+      .handle('travel.apply', () => {
+        travelling = true
+        return { at: 4, written: 1, unknown: 0, gone: 0 }
+      })
+      .handle('travel.present', () => {
+        travelling = false
+        return { written: 1 }
+      })
+    const root = await openRecorder(connection)
+    click(button(root, 'Time travel'))
+    await settle()
+    const view = root.querySelector('.travel') as HTMLElement
+    // Opens at the present: after the last write.
+    expect(view.querySelector('.travel-label')?.textContent).toBe(
+      'After write 2 of 2: count = 2, flush #3',
+    )
+    click(button(view, 'Previous write'))
+    await settle()
+    expect(connection.paramsOf('travel.state').at(-1)).toEqual({ seq: 4 })
+    expect(
+      [...view.querySelectorAll('tbody td')].map((cell) => cell.textContent),
+    ).toEqual(['count', '1', '1'])
+    click(button(view, 'Put the page here'))
+    await settle()
+    expect(connection.count('travel.apply')).toBe(0)
+    click(button(view, 'Write'))
+    await settle()
+    expect(connection.paramsOf('travel.apply')).toEqual([{ seq: 4 }])
+    expect(root.querySelector('.travel-notice')?.textContent).toContain(
+      'after write #4',
+    )
+    click(
+      button(
+        root.querySelector('.travel-notice') as HTMLElement,
+        'Back to present',
+      ),
+    )
+    await settle()
+    expect(connection.count('travel.present')).toBe(1)
+    expect(root.querySelector('.travel-notice')).toBeNull()
+  })
+
   it('opens a link from a recorded chain in the Inspector', async () => {
     const connection = recorderPage()
     const root = await openRecorder(connection)
@@ -456,6 +523,14 @@ describe('saved recordings', () => {
     expect(model.report()?.computations[0]?.runs).toBe(1)
     expect(connection.count('record.flush')).toBe(0)
     expect(connection.count('record.chain')).toBe(0)
+    await model.openTravel()
+    expect(model.points().map((point) => point.seq)).toEqual([1])
+    await model.choose(0)
+    expect(model.state()[0]).toMatchObject({
+      node: { name: 'count' },
+      writes: 0,
+    })
+    expect(connection.count('travel.points')).toBe(0)
     expect(await model.exportRecording()).toBe(model.imported())
     model.dispose()
   })

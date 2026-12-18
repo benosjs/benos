@@ -222,7 +222,9 @@ export interface HighlightTarget {
  * `record.export`, and `source.resolve StackFrame` (answered asynchronously).
  *
  * The profiler (DX-15b): `record.flame {flush}` and `record.profile {node}`;
- * the report also groups time by component.
+ * the report also groups time by component. Time travel: `travel.points`,
+ * `travel.state {seq}`, `travel.status`, and the explicit actions
+ * `travel.apply {seq}` and `travel.present`; event `travel.state`.
  *
  * Module panels (8e): `module.list`, `module.snapshot {name}`, `module.watch
  * {names}`, and the explicit `module.action {name, instance, key, action}`.
@@ -259,6 +261,11 @@ export type Method =
   | 'record.export'
   | 'record.flame'
   | 'record.profile'
+  | 'travel.points'
+  | 'travel.state'
+  | 'travel.status'
+  | 'travel.apply'
+  | 'travel.present'
   | 'source.resolve'
   | 'module.list'
   | 'module.snapshot'

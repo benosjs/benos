@@ -1258,3 +1258,31 @@ p.inline-error {
   padding: 4px 8px;
   border-left: 2px solid var(--accent);
 }
+
+/* Time travel (DX-15b). */
+.travel-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.travel-bar input[type='range'] {
+  flex: 1;
+}
+
+.travel-label {
+  margin: 4px 0;
+  font-family: var(--font-mono);
+}
+
+.travel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.stats-table tr.selected {
+  background: var(--bg-selected);
+}

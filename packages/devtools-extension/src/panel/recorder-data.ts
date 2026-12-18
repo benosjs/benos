@@ -1,4 +1,5 @@
 import {
+  parsePreview,
   parseFrame,
   parseRecordedNode,
   parseTrigger,
@@ -13,6 +14,8 @@ import {
   type RecordOptions,
   type RecordedNode,
   type RecordingReport,
+  type TravelEntry,
+  type TravelPoint,
 } from '@benosjs/devtools'
 
 /**
@@ -326,5 +329,45 @@ export function resolved(
     source: value.source,
     line: num(value.line),
     column: num(value.column),
+  }
+}
+
+export function travelPoints(value: unknown): TravelPoint[] {
+  if (!isRecord(value)) return []
+  return list(value.points, (entry) => {
+    if (!isRecord(entry) || typeof entry.seq !== 'number') return null
+    const point: TravelPoint = {
+      seq: entry.seq,
+      flush: num(entry.flush),
+      node: node(entry.node),
+    }
+    if (entry.value !== undefined) point.value = parsePreview(entry.value)
+    return point
+  })
+}
+
+export function travelEntries(value: unknown): TravelEntry[] {
+  return list(value, (entry) => {
+    if (!isRecord(entry) || !isRecord(entry.node)) return null
+    const result: TravelEntry = {
+      node: node(entry.node),
+      writes: num(entry.writes),
+    }
+    if (entry.value !== undefined) result.value = parsePreview(entry.value)
+    if (typeof entry.seq === 'number') result.seq = entry.seq
+    return result
+  })
+}
+
+export interface TravelStatus {
+  travelling: boolean
+  at: number | null
+}
+
+export function travelStatus(value: unknown): TravelStatus {
+  if (!isRecord(value)) return { travelling: false, at: null }
+  return {
+    travelling: value.travelling === true,
+    at: typeof value.at === 'number' ? value.at : null,
   }
 }

@@ -1,4 +1,5 @@
 import type { CoreAdapter, KernelNode, Runtime } from './hook.js'
+import type { Preview } from './protocol.js'
 import {
   DEFAULT_RECORD_OPTIONS,
   MANY_RUNS,
@@ -46,6 +47,8 @@ export interface RecorderHost {
   flushed(summary: FlushSummary, updated: readonly Node[]): void
   /** The element a render effect writes, for highlighting. */
   elementOf(node: KernelNode): Node | undefined
+  /** A shallow preview of a written value, for the recording. */
+  preview(value: unknown, runtime: Runtime): Preview
   now(): number
 }
 
@@ -75,6 +78,17 @@ interface Bucket {
   many: Map<string, number> | null
   /** Runs that updated the DOM. */
   updates: number
+}
+
+/** A write's values: the node, the value it replaced, and the value written. */
+export interface WrittenValues {
+  /** Held weakly: a signal nothing uses any more is not kept for travel. */
+  readonly node: WeakRef<KernelNode>
+  readonly runtime: Runtime
+  /** False when the runtime did not report the value before the write. */
+  readonly known: boolean
+  readonly previous: unknown
+  readonly next: unknown
 }
 
 const emptyBucket = (): Bucket => ({
@@ -143,6 +157,14 @@ export class Recorder {
   #pending: Bucket = emptyBucket()
   #stack: Frame[] = []
   #trigger: Trigger | null = null
+  /**
+   * Each write's value before and after, by seq, for time travel: kept in
+   * memory only (the recording holds previews), and dropped with its flush.
+   */
+  readonly values = new Map<number, WrittenValues>()
+  /** The node about to be written, and its value then (`writing`). */
+  #before: KernelNode | null = null
+  #beforeValue: unknown = undefined
 
   constructor(host: RecorderHost, options: Partial<RecordOptions> = {}) {
     this.#host = host
@@ -249,6 +271,14 @@ export class Recorder {
     this.#overhead += this.#host.now() - start
   }
 
+  /** A signal is about to change: remember the value it has now. */
+  writing(node: KernelNode, runtime: Runtime): void {
+    if (!this.#active) return
+    const value = runtime.core.value(node)
+    this.#before = node
+    this.#beforeValue = value.kind === 'value' ? value.value : undefined
+  }
+
   write(node: KernelNode, runtime: Runtime): void {
     if (!this.#active) return
     const start = this.#host.now()
@@ -275,6 +305,17 @@ export class Recorder {
       if (frame) record.frame = frame
       record.stack = frames.slice(0, 12)
     }
+    const known = this.#before === node
+    const next = core.value(node)
+    this.values.set(record.seq, {
+      node: new WeakRef(node),
+      runtime,
+      known,
+      previous: known ? this.#beforeValue : undefined,
+      next: next.kind === 'value' ? next.value : undefined,
+    })
+    this.#before = null
+    this.#beforeValue = undefined
     const bucket = this.#bucket()
     bucket.writes.push(record)
     bucket.writeNodes.push(node, runtime)
@@ -451,12 +492,20 @@ export class Recorder {
     // alive (a disposed row's effects may be collected before the report):
     // its writes and its slower runs, and every run of a small flush.
     const { writeNodes, runNodes } = bucket
-    for (let index = 0; index < flush.writes.length; index++)
+    for (let index = 0; index < flush.writes.length; index++) {
+      const write = flush.writes[index] as WriteRecord
+      const runtime = writeNodes[2 * index + 1] as Runtime
       this.#describeHeld(
-        (flush.writes[index] as WriteRecord).node,
+        write.node,
         writeNodes[2 * index] as KernelNode,
-        writeNodes[2 * index + 1] as Runtime,
+        runtime,
       )
+      const values = this.values.get(write.seq)
+      if (!values) continue
+      write.value = this.#host.preview(values.next, runtime)
+      if (values.known)
+        write.previous = this.#host.preview(values.previous, runtime)
+    }
     const small = flush.runs.length <= EAGER_RUNS
     for (let index = 0; index < flush.runs.length; index++) {
       const run = flush.runs[index] as RunRecord
@@ -553,6 +602,7 @@ export class Recorder {
     const flushes = this.recording.flushes
     while (this.#kept > limit && flushes.length > 1) {
       const dropped = flushes.shift() as FlushRecord
+      for (const write of dropped.writes) this.values.delete(write.seq)
       const count = dropped.writes.length + dropped.runs.length
       this.#kept -= count
       this.recording.dropped += count

@@ -5,6 +5,8 @@
  * questions without a page, so nothing here touches the DOM or the kernel.
  */
 
+import type { Preview } from './protocol.js'
+
 export const RECORDING_FORMAT = 'benos-recording'
 export const RECORDING_VERSION = 1
 
@@ -81,6 +83,10 @@ export interface WriteRecord {
   byRender?: boolean
   frame?: StackFrame
   stack?: StackFrame[]
+  /** The value written, shallowly (time travel; from DX-15b). */
+  value?: Preview
+  /** The value it replaced, when the runtime reports it. */
+  previous?: Preview
 }
 
 export interface RunRecord {
@@ -598,10 +604,7 @@ export function report(recording: Recording, limit = 500): RecordingReport {
   result.computations = [...stats.values()]
     .sort((a, b) => b.total - a.total)
     .slice(0, limit)
-  const components = new Map<
-    string,
-    ComponentStats & { owners: Set<string> }
-  >()
+  const components = new Map<string, ComponentStats & { owners: Set<string> }>()
   for (const entry of stats.values()) {
     const component = entry.node.component
     const name = component?.name ?? '(no component)'
@@ -847,6 +850,8 @@ export function parseRecording(value: unknown): Recording | null {
       if (w.byRender === true) write.byRender = true
       const writeFrame = parseFrame(w.frame)
       if (writeFrame) write.frame = writeFrame
+      if (w.value !== undefined) write.value = parsePreview(w.value)
+      if (w.previous !== undefined) write.previous = parsePreview(w.previous)
       writes.push(write)
     }
     const runs: RunRecord[] = []
@@ -901,6 +906,115 @@ export function parseRecording(value: unknown): Recording | null {
   }
   if (typeof value.stopped === 'number') recording.stopped = value.stopped
   return recording
+}
+
+/**
+ * Checks a value preview from a file or the page. Recordings keep shallow
+ * previews (no entries); deeper ones are cut to that.
+ */
+export function parsePreview(value: unknown): Preview {
+  if (!isRecord(value) || typeof value.t !== 'string')
+    return { t: 'unreadable', reason: 'invalid preview' }
+  switch (value.t) {
+    case 'undefined':
+    case 'null':
+    case 'cycle':
+      return { t: value.t }
+    case 'boolean':
+      return { t: 'boolean', v: value.v === true }
+    case 'number':
+    case 'bigint':
+    case 'symbol':
+      return { t: value.t, v: String(value.v) }
+    case 'string': {
+      const result: Preview = { t: 'string', v: String(value.v) }
+      if (typeof value.length === 'number') result.length = value.length
+      return result
+    }
+    case 'function':
+      return {
+        t: 'function',
+        name: str(value.name) ?? '',
+        handle: str(value.handle) ?? '',
+      }
+    case 'object': {
+      const result: Preview = {
+        t: 'object',
+        class: str(value.class) ?? 'Object',
+        handle: str(value.handle) ?? '',
+      }
+      const summary = str(value.summary)
+      if (summary !== undefined) result.summary = summary
+      if (typeof value.size === 'number') result.size = value.size
+      return result
+    }
+    default:
+      return { t: 'unreadable', reason: str(value.reason) ?? 'unreadable' }
+  }
+}
+
+// Time travel ---------------------------------------------------------------
+
+/** One recorded write, as a point the page can be put back to. */
+export interface TravelPoint {
+  seq: number
+  flush: number
+  node: RecordedNode
+  value?: Preview
+}
+
+/** A signal's value at a point of the recording. */
+export interface TravelEntry {
+  node: RecordedNode
+  /** Unknown when the runtime did not report the value before a write. */
+  value?: Preview
+  /** The write that set it, at or before the point; none: as it was before. */
+  seq?: number
+  /** Writes to it up to the point. */
+  writes: number
+}
+
+/** Every write of the recording, oldest first (the last `limit`). */
+export function travelPoints(
+  recording: Recording,
+  limit = 5000,
+): { total: number; points: TravelPoint[] } {
+  const points: TravelPoint[] = []
+  for (const flush of recording.flushes)
+    for (const write of flush.writes) {
+      const point: TravelPoint = {
+        seq: write.seq,
+        flush: flush.id,
+        node: nodeOf(recording, write.node),
+      }
+      if (write.value) point.value = write.value
+      points.push(point)
+    }
+  return { total: points.length, points: points.slice(-limit) }
+}
+
+/**
+ * The value of every signal the recording wrote, right after write `seq`
+ * (0: before the first write): its last write at or before `seq`, or, if it
+ * was first written later, the value that first write replaced.
+ */
+export function stateAt(recording: Recording, seq: number): TravelEntry[] {
+  const entries = new Map<string, TravelEntry>()
+  for (const flush of recording.flushes)
+    for (const write of flush.writes) {
+      let entry = entries.get(write.node)
+      if (!entry) {
+        entry = { node: nodeOf(recording, write.node), writes: 0 }
+        if (write.seq > seq && write.previous) entry.value = write.previous
+        entries.set(write.node, entry)
+      }
+      if (write.seq > seq) continue
+      entry.writes++
+      entry.seq = write.seq
+      if (write.value) entry.value = write.value
+      else delete entry.value
+    }
+  return [...entries.values()]
 }
 
 // Stack frames --------------------------------------------------------------
