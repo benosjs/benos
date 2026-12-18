@@ -217,6 +217,38 @@ export interface Leak {
   stack?: StackFrame[]
 }
 
+/** The leak scan (DX-15b): live pages only. */
+export interface LeakScan {
+  /** Roots still subscribed after the owner that made them was disposed. */
+  outlived: Array<{
+    /** The root, for the Inspector. */
+    owner: string
+    effects: number
+    /** The component (or owner) that made the root. */
+    creator: string
+    creatorOwner?: string
+    /** The first subscribed effect in the root. */
+    effect?: string
+  }>
+  /** Render roots whose host left the document without being disposed. */
+  hosts: Leak[]
+  /** Roots made during the recording, still subscribed (possible leaks). */
+  recording: Leak[]
+  /** Disposed components still in memory, while tracking is on. */
+  retention: {
+    tracking: boolean
+    since: number | null
+    components: Array<{
+      name: string
+      disposed: number
+      collected: number
+      alive: number
+      /** Milliseconds since the oldest one still in memory was disposed. */
+      oldest: number
+    }>
+  }
+}
+
 export interface ComputationStats {
   node: RecordedNode
   runs: number

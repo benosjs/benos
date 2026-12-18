@@ -1286,3 +1286,17 @@ p.inline-error {
 .stats-table tr.selected {
   background: var(--bg-selected);
 }
+
+/* The Leaks tab (DX-15b). */
+.leaks-body {
+  padding: 6px 10px;
+  overflow: auto;
+}
+
+.leaks-body section {
+  margin: 8px 0;
+}
+
+.stats-table tr.warning td {
+  color: var(--warn-text);
+}

@@ -28,6 +28,7 @@ import {
   type ChainStep,
   type FlushDetails,
   type Leak,
+  type LeakScan,
   type FlushSummary,
   type RecordOptions,
   type RecordedNode,
@@ -84,6 +85,9 @@ const CONTROL_NAMES: Record<string, string> = {
 }
 
 type Params = Record<string, unknown>
+
+const now = (): number =>
+  typeof performance === 'undefined' ? Date.now() : performance.now()
 
 /** Runs `fn` when the page is idle (soon after, where there is no idle callback). */
 function idle(fn: () => void): void {
@@ -316,6 +320,7 @@ export class Agent {
       this.#hook.onModuleChange = null
     this.#watchedModules.clear()
     this.stopRecording()
+    this.#retention = null
     this.#registerPending()
     this.#disconnect?.()
     this.#disconnect = null
@@ -449,6 +454,10 @@ export class Agent {
         return this.travel(numberParam(params, 'seq'))
       case 'travel.present':
         return this.backToPresent()
+      case 'leaks.scan':
+        return this.scanLeaks()
+      case 'leaks.track':
+        return this.trackRetention(params.on === true)
       case 'module.list':
         return this.moduleList()
       case 'module.snapshot':
@@ -1345,7 +1354,10 @@ export class Agent {
         this.#recorder?.flush(start)
         if (!start) this.#tick()
       },
-      dispose: () => this.#tick(),
+      dispose: (owner) => {
+        if (this.#retention) this.#retained(owner, runtime)
+        this.#tick()
+      },
       error: (error, owner) => {
         if (owner) {
           this.#errors.set(owner, error)
@@ -1427,6 +1439,159 @@ export class Agent {
       owner = runtime.core.owner(owner).parent
     }
     return undefined
+  }
+
+  // leaks (DX-15b) -----------------------------------------------------------
+
+  /**
+   * Retention tracking: component owners disposed while it is on, until the
+   * garbage collector takes them. Held values name the component; the owner
+   * itself is only the registry's weak target.
+   */
+  #retention: {
+    since: number
+    registry: FinalizationRegistry<number>
+    alive: Map<number, { name: string; at: number }>
+    disposed: Map<string, number>
+    collected: Map<string, number>
+    next: number
+  } | null = null
+
+  trackRetention(on: boolean): { tracking: boolean } {
+    if (!on) this.#retention = null
+    else if (!this.#retention && typeof FinalizationRegistry === 'function') {
+      const retention = {
+        since: now(),
+        registry: new FinalizationRegistry<number>((token) => {
+          const entry = retention.alive.get(token)
+          if (!entry) return
+          retention.alive.delete(token)
+          retention.collected.set(
+            entry.name,
+            (retention.collected.get(entry.name) ?? 0) + 1,
+          )
+        }),
+        alive: new Map<number, { name: string; at: number }>(),
+        disposed: new Map<string, number>(),
+        collected: new Map<string, number>(),
+        next: 0,
+      }
+      this.#retention = retention
+    }
+    return { tracking: this.#retention !== null }
+  }
+
+  #retained(owner: KernelOwner, runtime: Runtime): void {
+    const retention = this.#retention
+    const component = this.#hook.records.components.get(owner)
+    if (!retention || !component || component.control) return
+    const name = this.#ownerName(owner, runtime).name
+    const token = ++retention.next
+    retention.alive.set(token, { name, at: now() })
+    retention.disposed.set(name, (retention.disposed.get(name) ?? 0) + 1)
+    retention.registry.register(owner, token)
+  }
+
+  /**
+   * Leaks, any time: roots that outlived the owner that made them (a
+   * `createRoot` inside a component, still subscribed after the component
+   * was disposed), render roots whose host left the document, roots made
+   * during the recording, and, while tracking, disposed components still in
+   * memory.
+   */
+  scanLeaks(): LeakScan {
+    const records = this.#hook.records
+    const outlived: LeakScan['outlived'] = []
+    for (const runtime of this.#hook.runtimes)
+      for (const ref of runtime.roots) {
+        const root = ref.deref()
+        const chain = root && records.rootCreators.get(root)
+        if (!root || !chain || runtime.core.owner(root).disposed) continue
+        const creator = chain[0]?.deref()
+        if (creator && !runtime.core.owner(creator).disposed) continue
+        const effects = this.#subscribedEffects(root, runtime)
+        if (effects === 0) continue
+        let component: KernelOwner | undefined
+        for (const link of chain) {
+          const candidate = link.deref()
+          const record = candidate && records.components.get(candidate)
+          if (candidate && record && !record.control) {
+            component = candidate
+            break
+          }
+        }
+        const entry: LeakScan['outlived'][number] = {
+          owner: this.#ownerId(root, runtime),
+          effects,
+          creator: component
+            ? this.#ownerName(component, runtime).name
+            : 'an owner that was disposed',
+        }
+        const first = this.#firstSubscribedEffect(root, runtime)
+        if (first) entry.effect = first
+        if (component) entry.creatorOwner = this.#ownerId(component, runtime)
+        outlived.push(entry)
+      }
+    const retention = this.#retention
+    const components: LeakScan['retention']['components'] = []
+    if (retention) {
+      const oldest = new Map<string, number>()
+      const alive = new Map<string, number>()
+      for (const entry of retention.alive.values()) {
+        alive.set(entry.name, (alive.get(entry.name) ?? 0) + 1)
+        oldest.set(
+          entry.name,
+          Math.min(oldest.get(entry.name) ?? entry.at, entry.at),
+        )
+      }
+      const time = now()
+      for (const [name, disposed] of retention.disposed)
+        components.push({
+          name,
+          disposed,
+          collected: retention.collected.get(name) ?? 0,
+          alive: alive.get(name) ?? 0,
+          oldest: alive.has(name) ? time - (oldest.get(name) ?? time) : 0,
+        })
+      components.sort((a, b) => b.alive - a.alive || b.disposed - a.disposed)
+    }
+    const all = this.leaks()
+    const shown = new Set(outlived.map((entry) => entry.owner))
+    return {
+      outlived,
+      hosts: all.filter((leak) => leak.kind === 'host'),
+      recording: all.filter(
+        (leak) => leak.kind === 'root' && !shown.has(leak.owner),
+      ),
+      retention: {
+        tracking: retention !== null,
+        since: retention?.since ?? null,
+        components,
+      },
+    }
+  }
+
+  #firstSubscribedEffect(
+    owner: KernelOwner,
+    runtime: Runtime,
+  ): string | undefined {
+    const visit = (current: KernelOwner): string | undefined => {
+      for (const node of runtime.core.computations(current)) {
+        const description = runtime.core.describe(node)
+        if (
+          description.kind === 'effect' &&
+          description.status !== 'disposed' &&
+          (description.sources ?? 0) > 0
+        )
+          return this.#nodeName(node, description, runtime).name
+      }
+      for (const child of runtime.core.children(current)) {
+        const found = visit(child)
+        if (found) return found
+      }
+      return undefined
+    }
+    return visit(owner)
   }
 
   // time travel (DX-15b) ---------------------------------------------------

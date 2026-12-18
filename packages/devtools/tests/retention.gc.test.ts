@@ -109,3 +109,46 @@ it.runIf(gc)('does not keep ownerless signals alive', async () => {
   const created = createRoot((dispose) => dispose)
   created()
 })
+
+it.runIf(gc)(
+  'counts a disposed component as collected once the collector takes it',
+  async () => {
+    const { Show } = await import('../../dom/src/index.js')
+    const connection = connectInProcess()
+    connection.request('leaks.track', { on: true })
+    ;(() => {
+      const shown = signal(true)
+      function Dropped() {
+        return jsx('p', { children: 'dropped' })
+      }
+      const host = document.createElement('div')
+      document.body.append(host)
+      const dispose = render(
+        () =>
+          jsx(Show, {
+            get when() {
+              return shown()
+            },
+            children: jsx(Dropped, {}),
+          }),
+        host,
+      )
+      shown.set(false)
+      dispose()
+      host.remove()
+    })()
+    type Entry = { name: string; alive: number; collected: number }
+    const dropped = (): Entry | undefined =>
+      connection
+        .request<{ retention: { components: Entry[] } }>('leaks.scan')
+        .retention.components.find((entry) => entry.name === 'Dropped')
+    expect(dropped()).toMatchObject({ alive: 1, collected: 0 })
+    for (let attempt = 0; attempt < 10 && !dropped()?.collected; attempt++) {
+      await tick()
+      gc?.()
+      await tick()
+    }
+    expect(dropped()).toMatchObject({ alive: 0, collected: 1 })
+    connection.disconnect()
+  },
+)
