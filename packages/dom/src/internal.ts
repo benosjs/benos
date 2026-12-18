@@ -19,6 +19,7 @@ export type {
   DirectNamespace,
   DirectTemplateDefinition,
   DirectTemplateDescriptor,
+  DirectValues,
 } from './experimental-direct.js'
 export type { InternalHost, TemplatePlan, TemplateScope } from '@benosjs/dom'
 

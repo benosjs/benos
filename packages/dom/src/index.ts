@@ -19,6 +19,7 @@ import type {
   DirectBindingDefinition,
   DirectTemplateDefinition,
   DirectTemplateDescriptor,
+  DirectValues,
 } from './experimental-direct.js'
 import type {
   EventHandler as GeneratedEventHandler,
@@ -1734,7 +1735,7 @@ function directTemplatePrototype(
 interface DirectInstance extends DomRange {
   readonly nodes: Node[]
   readonly owner: InternalOwner
-  readonly values: readonly unknown[]
+  readonly values: DirectValues | undefined
   readonly bindings: DirectTemplateDefinition['bindings']
   /**
    * Per binding: its element; for a child binding, its placeholder, then the
@@ -1751,13 +1752,27 @@ interface BindingEffect {
   readonly ordinal: number
 }
 
+/**
+ * Binding `index`'s value: compiled output passes one reader for all of a
+ * template's bindings; hand-written definitions pass values for `get`.
+ */
+function readDirect(
+  values: DirectValues | undefined,
+  bindings: DirectTemplateDefinition['bindings'],
+  index: number,
+): unknown {
+  return typeof values === 'function'
+    ? values(index)
+    : bindings[index]?.get?.(values ?? [])
+}
+
 function runAttributeBinding(this: BindingEffect): void {
   const { data, slot } = this
   const binding = data.bindings[slot] as DirectBindingDefinition
   applyOneProp(
     data.targets[slot] as Element,
     binding.name ?? '',
-    binding.get(data.values),
+    readDirect(data.values, data.bindings, slot),
     binding.namespace,
   )
 }
@@ -1768,9 +1783,7 @@ function runAttributeBinding(this: BindingEffect): void {
 // starts with the slot.
 function runChildBinding(this: BindingEffect): void {
   const { data, slot: index } = this
-  const value = (data.bindings[index] as DirectBindingDefinition).get(
-    data.values,
-  ) as Child
+  const value = readDirect(data.values, data.bindings, index) as Child
   let target = data.targets[index] as Node | Slot
   if (!(target instanceof Slot)) {
     if (typeof value === 'string' || typeof value === 'number') {
@@ -1870,7 +1883,7 @@ function mountDirectTemplate(
           targets[index] = new Slot(target.parentNode, target, owner, ordinal)
         createRenderEffect(runChildBinding, instance, index)
       } else if (binding.kind === 'event' && target instanceof Element)
-        bindDirectEvent(target, binding, instance.values)
+        bindDirectEvent(target, binding, instance, index)
     }
   })
   return instance
@@ -1884,18 +1897,16 @@ function removal(range: DomRange): () => void {
 function bindDirectEvent(
   target: Element,
   binding: DirectBindingDefinition,
-  values: readonly unknown[],
+  instance: DirectInstance,
+  index: number,
 ): void {
+  const read = (): unknown =>
+    readDirect(instance.values, instance.bindings, index)
   if (devtoolsBuild && devtools?.recording)
     devtools.binding(target, 'event', binding.name, binding.loc, undefined, () =>
-      untrack(() => binding.get(values)),
+      untrack(read),
     )
-  installEventSlot(
-    target,
-    binding.name ?? '',
-    () => binding.get(values),
-    binding.capture ?? false,
-  )
+  installEventSlot(target, binding.name ?? '', read, binding.capture ?? false)
 }
 
 export interface TemplatePlan {

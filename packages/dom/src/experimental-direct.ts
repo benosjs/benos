@@ -15,7 +15,8 @@ export interface DirectBindingDefinition {
   readonly namespace: DirectNamespace
   readonly name?: string
   readonly capture?: boolean
-  readonly get: (values: readonly unknown[]) => unknown
+  /** Hand-written definitions only; compiled templates pass a reader instead. */
+  readonly get?: (values: readonly unknown[]) => unknown
   /** Development output only: where the binding is written, for the devtools. */
   readonly loc?: string
 }
@@ -27,10 +28,17 @@ export interface DirectTemplateDefinition {
   readonly bindings: readonly DirectBindingDefinition[]
 }
 
+/**
+ * Binding `index`'s current value. Compiled output passes one function that
+ * evaluates the binding's expression where it was written; hand-written
+ * definitions pass values for each binding's `get`.
+ */
+export type DirectValues = ((index: number) => unknown) | readonly unknown[]
+
 export interface DirectTemplateDescriptor {
   readonly kind: 'direct-template'
   readonly definition: DirectTemplateDefinition
-  readonly values: readonly unknown[]
+  readonly values: DirectValues | undefined
 }
 
 type CompactDirectTemplateDefinition = readonly [
@@ -43,7 +51,7 @@ type CompactDirectTemplateDefinition = readonly [
     DirectNamespace,
     string | null,
     boolean,
-    DirectBindingDefinition['get'],
+    DirectBindingDefinition['get']?,
   ])[],
 ]
 
@@ -68,14 +76,14 @@ export function directTemplateDefinition(
       namespace,
       ...(name === null ? {} : { name }),
       ...(capture ? { capture } : {}),
-      get,
+      ...(get ? { get } : {}),
     })),
   }
 }
 
 export function directTemplate(
   definition: DirectTemplateDefinition,
-  values: readonly unknown[],
+  values?: DirectValues,
 ): DirectTemplateDescriptor {
   return { kind: 'direct-template', definition, values }
 }

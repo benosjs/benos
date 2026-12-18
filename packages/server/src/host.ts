@@ -35,6 +35,17 @@ import {
   type TemplateScope,
 } from '@benosjs/dom'
 import type { DirectTemplateDescriptor } from '@benosjs/dom/internal'
+
+/**
+ * Binding `index`'s value: compiled output passes one reader for all of a
+ * template's bindings; hand-written definitions pass values for `get`.
+ */
+function readDirect(descriptor: DirectTemplateDescriptor, index: number): unknown {
+  const values = descriptor.values
+  return typeof values === 'function'
+    ? values(index)
+    : descriptor.definition.bindings[index]?.get?.(values ?? [])
+}
 import {
   comment,
   element,
@@ -754,7 +765,7 @@ function renderString(
     if (hole < 0) continue
     const child = binding.kind === 'child'
     if (child) ordinals[index] = claimInternalOrdinal()
-    const value = (values[index] = binding.get(descriptor.values))
+    const value = (values[index] = readDirect(descriptor, index))
     if (request?.pendingCount || (child && !isPlain(value)))
       return { index, values, ordinals }
     if (child) {
@@ -832,7 +843,7 @@ function mountDirectTemplate(
         if (done) applyOneProp(target, binding.name ?? '', known?.value)
         else
           bind(
-            () => binding.get(descriptor.values),
+            () => readDirect(descriptor, index),
             (value) => applyOneProp(target, binding.name ?? '', value),
             () => elementPath(target),
             known,
@@ -886,7 +897,7 @@ function mountDirectTemplate(
           slot.range.nodes = []
         })
         bind(
-          () => binding.get(descriptor.values) as Child,
+          () => readDirect(descriptor, index) as Child,
           (value) =>
             updateSlot(slot, value, owner, (branch, at) =>
               createChildMount(value, container, at, branch),
