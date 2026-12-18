@@ -674,7 +674,9 @@ function eventName(
 
 function rootFor(element: Element): Document | ShadowRoot {
   const root = element.getRootNode()
-  if (root instanceof ShadowRoot) return root
+  // A shadow root is the one fragment with a host.
+  if (root.nodeType === 11 && (root as ShadowRoot).host)
+    return root as ShadowRoot
   if (!element.ownerDocument)
     throw new Error('Benos element has no owner document')
   return element.ownerDocument
@@ -1141,8 +1143,8 @@ interface ForEntry {
   key: unknown
   item: unknown
   position: number
-  index?: (value?: number, write?: boolean) => number
-  value?: (value?: unknown, write?: boolean) => unknown
+  index: ((value?: number, write?: boolean) => number) | undefined
+  value: ((value?: unknown, write?: boolean) => unknown) | undefined
   getItem: () => unknown
   getIndex: () => number
   owner: InternalOwner
@@ -1228,6 +1230,38 @@ function lisIndices(values: number[]): Set<number> {
   return result
 }
 
+const noNodes: Node[] = []
+const getNothing = (): unknown => undefined
+
+/**
+ * A list entry. Its accessors close over the entry alone: a closure made in
+ * the reconcile would keep that pass's key arrays and maps alive as long as
+ * the row.
+ */
+function forEntry(
+  key: unknown,
+  item: unknown,
+  position: number,
+  keyed: boolean,
+  owner: InternalOwner,
+): ForEntry {
+  const entry: ForEntry = {
+    key,
+    item,
+    position,
+    index: undefined,
+    value: undefined,
+    getItem: getNothing,
+    getIndex: getNothing as () => number,
+    owner,
+    range: { nodes: noNodes, owner },
+  }
+  entry.getItem = () =>
+    keyed ? (entry.value ??= internalState(entry.item))() : entry.item
+  entry.getIndex = () => (entry.index ??= internalState(entry.position))()
+  return entry
+}
+
 function mountFor(
   props: Props,
   parent: Node,
@@ -1279,16 +1313,7 @@ function mountFor(
             : undefined,
         ),
       )
-      const entry: ForEntry = {
-        key,
-        item,
-        position: index,
-        getItem: () =>
-          by ? (entry.value ??= internalState(entry.item))() : entry.item,
-        getIndex: () => (entry.index ??= internalState(entry.position))(),
-        owner: itemOwner,
-        range: { nodes: [], owner: itemOwner },
-      }
+      const entry = forEntry(key, item, index, by !== null, itemOwner)
       let child!: Child
       runWithOwner(itemOwner, () => {
         child =
