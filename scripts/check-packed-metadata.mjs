@@ -22,6 +22,8 @@ const publishable = [
   'eslint-plugin',
   'primitives',
   'pixel',
+  'testing',
+  'typescript-plugin',
   'benos',
   'create-benos',
 ]
