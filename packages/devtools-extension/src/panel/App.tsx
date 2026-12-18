@@ -6,6 +6,7 @@ import type { PageStatus } from '../messages.js'
 import { DetailsPane } from './Details.js'
 import { cx, errorMessage } from './format.js'
 import { createInspector } from './inspector.js'
+import { LeaksView } from './Leaks.js'
 import { MODULES, ModuleView, type ModuleTab } from './Modules.js'
 import { RecorderView } from './Recorder.js'
 import { OwnerTree } from './Tree.js'
@@ -140,11 +141,13 @@ function PickerIcon() {
 export const TABS = [
   ['inspector', 'Inspector'],
   ['recorder', 'Recorder'],
+  ['leaks', 'Leaks'],
   ['router', 'Router'],
   ['query', 'Query'],
   ['forms', 'Forms'],
   ['async', 'Async'],
   ['server', 'Server'],
+  ['start', 'Start'],
 ] as const
 
 export type Tab = (typeof TABS)[number][0]
@@ -198,6 +201,13 @@ function InspectorView(props: { connection: PanelConnection; hello: Hello }) {
           fallback={(error, reset) => <PaneError error={error} reset={reset} />}
         >
           <RecorderView connection={props.connection} inspector={inspector} />
+        </ErrorBoundary>
+      </Show>
+      <Show when={tab() === 'leaks'}>
+        <ErrorBoundary
+          fallback={(error, reset) => <PaneError error={error} reset={reset} />}
+        >
+          <LeaksView connection={props.connection} inspector={inspector} />
         </ErrorBoundary>
       </Show>
       {/* One item keyed by the tab, so each module tab mounts its own view. */}

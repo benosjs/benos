@@ -15,6 +15,10 @@ import { follow, preview, type PreviewContext } from './preview.js'
 import { Recorder } from './recorder.js'
 import {
   chain,
+  flame,
+  profile,
+  stateAt,
+  travelPoints,
   flushById,
   flushDetails,
   parseStack,
@@ -24,6 +28,7 @@ import {
   type ChainStep,
   type FlushDetails,
   type Leak,
+  type LeakScan,
   type FlushSummary,
   type RecordOptions,
   type RecordedNode,
@@ -80,6 +85,23 @@ const CONTROL_NAMES: Record<string, string> = {
 }
 
 type Params = Record<string, unknown>
+
+const now = (): number =>
+  typeof performance === 'undefined' ? Date.now() : performance.now()
+
+/** Runs `fn` when the page is idle (soon after, where there is no idle callback). */
+function idle(fn: () => void): void {
+  const request = (
+    globalThis as {
+      requestIdleCallback?: (
+        fn: () => void,
+        options?: { timeout: number },
+      ) => number
+    }
+  ).requestIdleCallback
+  if (typeof request === 'function') request(fn, { timeout: 1000 })
+  else setTimeout(fn, 50)
+}
 
 function defaultSchedule(fn: () => void): void {
   const hidden =
@@ -298,6 +320,8 @@ export class Agent {
       this.#hook.onModuleChange = null
     this.#watchedModules.clear()
     this.stopRecording()
+    this.#retention = null
+    this.#registerPending()
     this.#disconnect?.()
     this.#disconnect = null
     this.#watched.clear()
@@ -416,6 +440,24 @@ export class Agent {
         return this.recordReport()
       case 'record.export':
         return this.#recorder?.materialize() ?? null
+      case 'record.flame':
+        return flame(this.#requireRecording(), numberParam(params, 'flush'))
+      case 'record.profile':
+        return profile(this.#requireRecording(), stringParam(params, 'node'))
+      case 'travel.points':
+        return travelPoints(this.#requireRecording())
+      case 'travel.state':
+        return stateAt(this.#requireRecording(), numberParam(params, 'seq'))
+      case 'travel.status':
+        return this.travelStatus()
+      case 'travel.apply':
+        return this.travel(numberParam(params, 'seq'))
+      case 'travel.present':
+        return this.backToPresent()
+      case 'leaks.scan':
+        return this.scanLeaks()
+      case 'leaks.track':
+        return this.trackRetention(params.on === true)
       case 'module.list':
         return this.moduleList()
       case 'module.snapshot':
@@ -443,21 +485,23 @@ export class Agent {
   id(object: object, prefix: string): string {
     let id = this.#ids.get(object)
     if (id) return id
+    // Kernel nodes are named by their kernel ids, never by the counter.
+    if (prefix === 'n') return this.#nodeId(object, this.#runtime(object))
     id = `${prefix}${++this.#next}`
     this.#ids.set(object, id)
     this.#objects.set(id, new WeakRef(object))
     // Sweep collected entries when the table has doubled since the last
     // sweep, so handing out ids stays linear in a long recording.
-    if (this.#objects.size >= this.#sweepAt) {
-      for (const [key, ref] of this.#objects)
-        if (!ref.deref()) this.#objects.delete(key)
-      this.#sweepAt = Math.max(SWEEP_EVERY, this.#objects.size * 2)
-    }
+    if (this.#objects.size >= this.#sweepAt) this.#sweep()
     return id
   }
 
   object(id: string): object {
-    const object = this.#objects.get(id)?.deref()
+    let object = this.#objects.get(id)?.deref()
+    if (!object && this.#unregistered.length) {
+      this.#registerPending()
+      object = this.#objects.get(id)?.deref()
+    }
     if (!object) throw new Error(`gone: ${id}`)
     return object
   }
@@ -477,9 +521,110 @@ export class Agent {
     return this.id(owner, 'o')
   }
 
+  /**
+   * A node's id comes from its kernel id (`n12`, or `n2.12` in a second
+   * runtime), so the recorder can name a node without a table entry. The
+   * entry that finds the node again by id is added now here, and after the
+   * flush for nodes the recorder names (`#nodeKey`).
+   */
   #nodeId(node: KernelNode, runtime: Runtime): string {
-    this.#runtimeOf.set(node, runtime)
-    return this.id(node, 'n')
+    const id = this.#nodeKey(node, runtime)
+    if (!this.#objects.has(id)) this.#register(id, node, runtime)
+    return id
+  }
+
+  #nodeKey(node: KernelNode, runtime: Runtime): string {
+    const core = runtime.core
+    const key = core.key ? core.key(node) : core.describe(node).id
+    return runtime.id === 1 ? `n${key}` : `n${runtime.id}.${key}`
+  }
+
+  #register(id: string, object: object, runtime: Runtime): void {
+    this.#runtimeOf.set(object, runtime)
+    this.#ids.set(object, id)
+    this.#objects.set(id, new WeakRef(object))
+    if (this.#objects.size >= this.#sweepAt) this.#sweep()
+  }
+
+  #sweep(): void {
+    for (const [key, ref] of this.#objects)
+      if (!ref.deref()) this.#objects.delete(key)
+    this.#sweepAt = Math.max(SWEEP_EVERY, this.#objects.size * 2)
+  }
+
+  /**
+   * Nodes the recorder named during a flush, waiting for their table entry:
+   * id, node, runtime. Held strongly only until the next idle callback (or
+   * the next request), so a flush pays a push instead of a `WeakRef`.
+   */
+  #unregistered: unknown[] = []
+  #registerScheduled = false
+
+  /** The recorder's id for a node: no table entry until after the flush. */
+  #recordKey(node: KernelNode, runtime: Runtime): string {
+    const id = this.#nodeKey(node, runtime)
+    if (!this.#ids.has(node)) {
+      this.#unregistered.push(id, node, runtime)
+      if (this.#unregistered.length > 300_000) this.#registerPending()
+      else if (!this.#registerScheduled) {
+        this.#registerScheduled = true
+        idle(() => {
+          this.#registerScheduled = false
+          this.#registerPending()
+        })
+      }
+    }
+    return id
+  }
+
+  #registerPending(): void {
+    const pending = this.#unregistered
+    if (pending.length === 0) return
+    this.#rememberComponents()
+    this.#unregistered = []
+    this.#componentsKnown = 0
+    for (let index = 0; index < pending.length; index += 3) {
+      const id = pending[index] as string
+      if (!this.#objects.has(id))
+        this.#register(
+          id,
+          pending[index + 1] as KernelNode,
+          pending[index + 2] as Runtime,
+        )
+    }
+  }
+
+  /** How much of `#unregistered` has had its components looked up. */
+  #componentsKnown = 0
+
+  /**
+   * Looks up the component of every waiting node while owner chains are
+   * intact: in the idle callback, or before the first disposal after the
+   * flush (a navigation that disposes the rows just recorded).
+   */
+  #rememberComponents(): void {
+    const pending = this.#unregistered
+    // Owners shared by many nodes (a row's bindings) are walked once.
+    const components = new Map<KernelOwner, RecordedNode['component'] | null>()
+    for (
+      let index = this.#componentsKnown;
+      index < pending.length;
+      index += 3
+    ) {
+      const node = pending[index + 1] as KernelNode
+      if (this.#componentOf.has(node)) continue
+      const runtime = pending[index + 2] as Runtime
+      const core = runtime.core
+      const owner = core.ownerOf
+        ? core.ownerOf(node)
+        : core.describe(node).owner
+      if (owner)
+        this.#componentOf.set(
+          node,
+          this.#ownerComponent(owner, runtime, components),
+        )
+    }
+    this.#componentsKnown = pending.length
   }
 
   #previewContext(runtime: Runtime | undefined): PreviewContext {
@@ -1234,18 +1379,26 @@ export class Agent {
   #coreSink(runtime: Runtime): CoreSink {
     const noop = (): void => undefined
     return {
+      writing: (node) => this.#recorder?.writing(node, runtime),
       write: (node) => {
-        this.#recorder?.write(node)
+        this.#recorder?.write(node, runtime)
         this.#tick()
       },
-      run: (node) => this.#recorder?.run(node),
-      ran: (node) => this.#recorder?.ran(node),
+      run: (node) => this.#recorder?.run(node, runtime),
+      ran: (node) => this.#recorder?.ran(node, runtime),
       mount: noop,
       flush: (start) => {
         this.#recorder?.flush(start)
         if (!start) this.#tick()
       },
-      dispose: () => this.#tick(),
+      dispose: (owner) => {
+        // A disposed owner is unlinked from its parent: look up the
+        // components of nodes waiting for their table entries first.
+        if (this.#unregistered.length > this.#componentsKnown)
+          this.#rememberComponents()
+        if (this.#retention) this.#retained(owner, runtime)
+        this.#tick()
+      },
       error: (error, owner) => {
         if (owner) {
           this.#errors.set(owner, error)
@@ -1283,6 +1436,8 @@ export class Agent {
       ...this.#nodeName(node, description, runtime),
     }
     if (description.tier) result.tier = description.tier
+    const component = this.#componentFor(node, description, runtime)
+    if (component) result.component = component
     const binding = this.#hook.records.bindingOf.get(node)
     if (binding) {
       const target =
@@ -1297,6 +1452,325 @@ export class Agent {
       if (binding.name !== undefined) result.binding.name = binding.name
     }
     return result
+  }
+
+  /**
+   * The user component a computation belongs to, for the profiler's time by
+   * component: its owner, up through control flow (`<For>`, `<Show>`) to the
+   * first component. Signals never run, so they are not looked up.
+   */
+  #componentFor(
+    node: KernelNode,
+    description: NodeDescription,
+    runtime: Runtime,
+    cache?: Map<KernelOwner, RecordedNode['component'] | null>,
+  ): RecordedNode['component'] {
+    if (description.kind === 'state') return undefined
+    const known = this.#componentOf.get(node)
+    if (known !== undefined) return known ?? undefined
+    const component = this.#ownerComponent(description.owner, runtime, cache)
+    return component ?? undefined
+  }
+
+  /**
+   * A computation's component, found while its owner chain is intact. A
+   * disposed owner is unlinked from its parent, so nodes registered after a
+   * flush have theirs looked up then (in the idle callback), before the rows
+   * they belong to can be disposed.
+   */
+  #componentOf = new WeakMap<KernelNode, RecordedNode['component'] | null>()
+
+  #ownerComponent(
+    start: KernelOwner | undefined,
+    runtime: Runtime,
+    cache?: Map<KernelOwner, RecordedNode['component'] | null>,
+  ): RecordedNode['component'] | null {
+    const records = this.#hook.records
+    const visited: KernelOwner[] = []
+    let found: RecordedNode['component'] | null = null
+    for (let owner: KernelOwner | null | undefined = start; owner;) {
+      const cached = cache?.get(owner)
+      if (cached !== undefined) {
+        found = cached
+        break
+      }
+      visited.push(owner)
+      const component = records.components.get(owner)
+      if (component && !component.control) {
+        const { name, loc } = this.#ownerName(owner, runtime)
+        found = { id: this.#ownerId(owner, runtime), name }
+        if (loc) found.loc = loc
+        break
+      }
+      owner = runtime.core.owner(owner).parent
+    }
+    if (cache) for (const owner of visited) cache.set(owner, found)
+    return found
+  }
+
+  // leaks (DX-15b) -----------------------------------------------------------
+
+  /**
+   * Retention tracking: component owners disposed while it is on, until the
+   * garbage collector takes them. Held values name the component; the owner
+   * itself is only the registry's weak target.
+   */
+  #retention: {
+    since: number
+    registry: FinalizationRegistry<number>
+    alive: Map<number, { name: string; at: number }>
+    disposed: Map<string, number>
+    collected: Map<string, number>
+    next: number
+  } | null = null
+
+  trackRetention(on: boolean): { tracking: boolean } {
+    if (!on) this.#retention = null
+    else if (!this.#retention && typeof FinalizationRegistry === 'function') {
+      const retention = {
+        since: now(),
+        registry: new FinalizationRegistry<number>((token) => {
+          const entry = retention.alive.get(token)
+          if (!entry) return
+          retention.alive.delete(token)
+          retention.collected.set(
+            entry.name,
+            (retention.collected.get(entry.name) ?? 0) + 1,
+          )
+        }),
+        alive: new Map<number, { name: string; at: number }>(),
+        disposed: new Map<string, number>(),
+        collected: new Map<string, number>(),
+        next: 0,
+      }
+      this.#retention = retention
+    }
+    return { tracking: this.#retention !== null }
+  }
+
+  #retained(owner: KernelOwner, runtime: Runtime): void {
+    const retention = this.#retention
+    const component = this.#hook.records.components.get(owner)
+    if (!retention || !component || component.control) return
+    const name = this.#ownerName(owner, runtime).name
+    const token = ++retention.next
+    retention.alive.set(token, { name, at: now() })
+    retention.disposed.set(name, (retention.disposed.get(name) ?? 0) + 1)
+    retention.registry.register(owner, token)
+  }
+
+  /**
+   * Leaks, any time: roots that outlived the owner that made them (a
+   * `createRoot` inside a component, still subscribed after the component
+   * was disposed), render roots whose host left the document, roots made
+   * during the recording, and, while tracking, disposed components still in
+   * memory.
+   */
+  scanLeaks(): LeakScan {
+    const records = this.#hook.records
+    const outlived: LeakScan['outlived'] = []
+    for (const runtime of this.#hook.runtimes)
+      for (const ref of runtime.roots) {
+        const root = ref.deref()
+        const chain = root && records.rootCreators.get(root)
+        if (!root || !chain || runtime.core.owner(root).disposed) continue
+        const creator = chain[0]?.deref()
+        if (creator && !runtime.core.owner(creator).disposed) continue
+        const effects = this.#subscribedEffects(root, runtime)
+        if (effects === 0) continue
+        let component: KernelOwner | undefined
+        for (const link of chain) {
+          const candidate = link.deref()
+          const record = candidate && records.components.get(candidate)
+          if (candidate && record && !record.control) {
+            component = candidate
+            break
+          }
+        }
+        const entry: LeakScan['outlived'][number] = {
+          owner: this.#ownerId(root, runtime),
+          effects,
+          creator: component
+            ? this.#ownerName(component, runtime).name
+            : 'an owner that was disposed',
+        }
+        const first = this.#firstSubscribedEffect(root, runtime)
+        if (first) entry.effect = first
+        if (component) entry.creatorOwner = this.#ownerId(component, runtime)
+        outlived.push(entry)
+      }
+    const retention = this.#retention
+    const components: LeakScan['retention']['components'] = []
+    if (retention) {
+      const oldest = new Map<string, number>()
+      const alive = new Map<string, number>()
+      for (const entry of retention.alive.values()) {
+        alive.set(entry.name, (alive.get(entry.name) ?? 0) + 1)
+        oldest.set(
+          entry.name,
+          Math.min(oldest.get(entry.name) ?? entry.at, entry.at),
+        )
+      }
+      const time = now()
+      for (const [name, disposed] of retention.disposed)
+        components.push({
+          name,
+          disposed,
+          collected: retention.collected.get(name) ?? 0,
+          alive: alive.get(name) ?? 0,
+          oldest: alive.has(name) ? time - (oldest.get(name) ?? time) : 0,
+        })
+      components.sort((a, b) => b.alive - a.alive || b.disposed - a.disposed)
+    }
+    const all = this.leaks()
+    const shown = new Set(outlived.map((entry) => entry.owner))
+    return {
+      outlived,
+      hosts: all.filter((leak) => leak.kind === 'host'),
+      recording: all.filter(
+        (leak) => leak.kind === 'root' && !shown.has(leak.owner),
+      ),
+      retention: {
+        tracking: retention !== null,
+        since: retention?.since ?? null,
+        components,
+      },
+    }
+  }
+
+  #firstSubscribedEffect(
+    owner: KernelOwner,
+    runtime: Runtime,
+  ): string | undefined {
+    const visit = (current: KernelOwner): string | undefined => {
+      for (const node of runtime.core.computations(current)) {
+        const description = runtime.core.describe(node)
+        if (
+          description.kind === 'effect' &&
+          description.status !== 'disposed' &&
+          (description.sources ?? 0) > 0
+        )
+          return this.#nodeName(node, description, runtime).name
+      }
+      for (const child of runtime.core.children(current)) {
+        const found = visit(child)
+        if (found) return found
+      }
+      return undefined
+    }
+    return visit(owner)
+  }
+
+  // time travel (DX-15b) ---------------------------------------------------
+
+  /**
+   * While travelling: the present value of every signal travel changed, to
+   * write back, and the point the page shows.
+   */
+  #travel: {
+    at: number
+    present: Map<KernelNode, { runtime: Runtime; value: unknown }>
+  } | null = null
+
+  travelStatus(): { travelling: boolean; at: number | null } {
+    return {
+      travelling: this.#travel !== null,
+      at: this.#travel?.at ?? null,
+    }
+  }
+
+  /**
+   * **Explicit action.** Puts every signal the recording wrote back to its
+   * value right after write `seq` (0: before the first), in one batch. The
+   * recording stops first, so it does not record the travel. Only signals
+   * made by `signal()` are written, as with Edit; derived state follows.
+   */
+  travel(seq: number): {
+    at: number
+    written: number
+    unknown: number
+    gone: number
+  } {
+    const recorder = this.#recorder
+    if (!recorder) throw new Error('Nothing recorded')
+    this.stopRecording()
+    const recording = recorder.materialize()
+    const targets = new Map<
+      KernelNode,
+      { runtime: Runtime; value: unknown; known: boolean }
+    >()
+    let gone = 0
+    for (const flush of recording.flushes)
+      for (const write of flush.writes) {
+        const values = recorder.values.get(write.seq)
+        const node = values?.node.deref()
+        if (!values || !node) {
+          if (write.seq > seq) continue
+          gone++
+          continue
+        }
+        const target = targets.get(node)
+        if (write.seq <= seq)
+          targets.set(node, {
+            runtime: values.runtime,
+            value: values.next,
+            known: true,
+          })
+        else if (!target)
+          targets.set(node, {
+            runtime: values.runtime,
+            value: values.previous,
+            known: values.known,
+          })
+      }
+    const travel = (this.#travel ??= { at: seq, present: new Map() })
+    travel.at = seq
+    const writes: Array<() => void> = []
+    let unknown = 0
+    for (const [node, target] of targets) {
+      if (!target.known) {
+        unknown++
+        continue
+      }
+      if (!this.#isUserSignal(node)) continue
+      const core = target.runtime.core
+      if (!travel.present.has(node)) {
+        const current = core.value(node)
+        travel.present.set(node, {
+          runtime: target.runtime,
+          value: current.kind === 'value' ? current.value : undefined,
+        })
+      }
+      writes.push(() => core.write(node, target.value))
+    }
+    this.#writeAll(writes)
+    this.#event('travel.state', this.travelStatus())
+    return { at: seq, written: writes.length, unknown, gone }
+  }
+
+  /** **Explicit action.** Writes back the values the page had before travel. */
+  backToPresent(): { written: number } {
+    const travel = this.#travel
+    if (!travel) return { written: 0 }
+    this.#travel = null
+    const writes = [...travel.present].map(
+      ([node, entry]) =>
+        () =>
+          entry.runtime.core.write(node, entry.value),
+    )
+    this.#writeAll(writes)
+    this.#event('travel.state', this.travelStatus())
+    return { written: writes.length }
+  }
+
+  /** Runs writes as one batch when the runtime can, so the page renders once. */
+  #writeAll(writes: ReadonlyArray<() => void>): void {
+    const batch = this.#hook.runtimes[0]?.core.batch
+    const run = (): void => {
+      for (const write of writes) write()
+    }
+    if (batch && this.#hook.runtimes.length === 1) batch(run)
+    else run()
   }
 
   get recorder(): Recorder | null {
@@ -1316,22 +1790,30 @@ export class Agent {
     if (typeof options.measure === 'boolean') picked.measure = options.measure
     if (typeof options.limit === 'number' && options.limit > 0)
       picked.limit = Math.floor(options.limit)
-    const now = (): number =>
-      typeof performance === 'undefined' ? Date.now() : performance.now()
+    const now: () => number =
+      typeof performance === 'undefined'
+        ? Date.now
+        : performance.now.bind(performance)
     const recorder = new Recorder(
       {
-        adapter: (node) => this.#adapter(node),
-        id: (node) => this.#nodeId(node, this.#runtime(node)),
+        key: (node, runtime) => this.#recordKey(node, runtime),
+        describeNode: (node, runtime, id) => {
+          if (!this.#objects.has(id)) this.#register(id, node, runtime)
+          return this.#recordedNode(node, runtime, id)
+        },
         describe: (id) => {
-          const node = this.#objects.get(id)?.deref()
-          return node
-            ? this.#recordedNode(node, this.#runtime(node), id)
-            : undefined
+          let node: object
+          try {
+            node = this.object(id)
+          } catch {
+            return undefined
+          }
+          return this.#recordedNode(node, this.#runtime(node), id)
         },
         writesDom: (node) => this.#hook.records.bindingOf.has(node),
-        elementOf: (id) => {
-          const node = this.#objects.get(id)?.deref()
-          const binding = node && this.#hook.records.bindingOf.get(node)
+        preview: (value, runtime) => this.#preview(value, runtime, 0),
+        elementOf: (node) => {
+          const binding = this.#hook.records.bindingOf.get(node)
           if (!binding) return undefined
           return binding.element.nodeType === 1
             ? binding.element

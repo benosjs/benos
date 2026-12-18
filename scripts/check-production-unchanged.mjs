@@ -30,6 +30,7 @@ const runtimePackages = [
   'server',
   'primitives',
   'pixel',
+  'start',
 ]
 
 const args = process.argv.slice(2)

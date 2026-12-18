@@ -1,6 +1,6 @@
 # Benos Devtools
 
-A browser extension for Chrome and Firefox that shows what a running Benos app is doing: the owner tree, the reactive graph with live values, which signals each DOM binding reads, why a DOM node updated, and the state of the router, query caches, forms, async resources, and hydration. It works with development builds of Benos 0.8 or later and sends nothing off your machine.
+A browser extension for Chrome and Firefox that shows what a running Benos app is doing: the owner tree, the reactive graph with live values, which signals each DOM binding reads, why a DOM node updated, where the time went, what the page looked like after any recorded write, which effects outlived their owners, and the state of the router, query caches, forms, async resources, hydration, and Benos Start. It works with development builds of Benos 0.8 or later (the profiler's nesting, time travel's old values, and the Start panel need 0.8.2) and sends nothing off your machine.
 
 The design is [architecture/devtools.md](./architecture/devtools.md); how the extension is built and packaged is in [its README](../packages/devtools-extension/README.md).
 
@@ -49,19 +49,43 @@ Press record, use the page, and each flush (one batch of updates) appears with w
 - **Report**: run counts and times per computation (sortable), possible leaks (roots made during the recording that still have subscribed effects, render roots whose host left the page), and repeated writes (a signal written more than once in a flush, a write from inside a render effect to a signal something already reads, an effect that ran more than ten times in a flush).
 - **Save** writes the recording to a JSON file; **Open…** loads one back, with every question answered from the file.
 
-Recording slows the page while it runs (on the dashboard it added about half again to the slowest flush, which recreates 5,000 table rows); stop it when you have what you need.
+Recording slows the page while it runs, by about a tenth to a fifth on the largest updates (creating 1,000 or 10,000 rows); stop it when you have what you need.
 
-### Router, Query, Forms, Async, Server
+### Profiler
+
+- **Flame chart**: a selected flush's runs as bars, placed by when they started and as wide as they took, one row per nesting level (a computed evaluated inside an effect sits below it). Hover a bar for its time and self time; click it for **why?**. A flush with more than 2,000 runs draws its 2,000 longest.
+- **By component** in the report: time per component, summed over every computation it owns and every instance (a `<For>` row's bindings count for the row's component, not for `For`).
+- **runs** on a report row lists every run of that computation across the recording, with a link to each flush.
+
+### Time travel
+
+**Time travel** in the Recorder's toolbar lists the recorded writes. Step through them (◀ ▶ or the slider) to see every written signal's value right after any write, or before the first one. On a live page, **Put the page here** (after you confirm) writes those values back into the page in one batch, so it renders once; **Back to present** writes the values from before you travelled.
+
+- Travel stops the recording, and writes only signals created with `signal()`; everything derived from them (computeds, the DOM, a `<For>`'s rows) follows.
+- It cannot restore what is not in a signal: text typed into an input that no signal holds, timers, closures, server state. Effects run as they do for any write, so an effect that fetches will fetch.
+- A saved recording shows the values (shallowly: an object shows its class and size), but cannot put a page anywhere.
+
+### Leaks
+
+The **Leaks** tab scans the page whenever you open it or press **Scan**, recording or not:
+
+- **Outlived their owner**: a `createRoot` made inside a component or an effect is not disposed with it. Roots still subscribed after their creator was disposed are listed with the creating component and their first effect; dispose them in the creator's cleanup (`onCleanup(dispose)`), or create them at module level if they are meant to live on.
+- **Host removed**: a `render` whose host element left the page without being disposed.
+- **Made while recording**: roots made during the current recording that still have subscribed effects (possible leaks; a store made on purpose is listed too).
+- **Track retention**: from when you turn it on, every disposed component is counted until the garbage collector takes it. Components still in memory long after disposal are retained by something (an event listener, a module-level array). Collect garbage in the Memory panel first: the collector runs when it likes.
+
+### Router, Query, Forms, Async, Server, Start
 
 Each tab shows the current state of one module, and updates as the app runs:
 
-| Tab    | Shows                                                                                                                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Router | Navigation state, location, the matched routes with params, search, and loader status and data; a pending navigation; blockers                                                             |
-| Query  | Each cache's entries by query: status, fetching, stale, age, failures, holders, garbage-collection timer, data or error; mutations. **Refetch** and **Invalidate** buttons                 |
-| Forms  | Each form's state, values, dirty, submitting, validating, issues, and error, and each field's value, dirty, and issues                                                                     |
-| Async  | Resources and their state, Suspense boundaries with their pending count and whether the fallback shows, pending transitions                                                                |
-| Server | For a server-rendered page: when hydration started and ended, each boundary (streamed or inline, when its patch arrived, when it hydrated), snapshot keys consumed, and hydration warnings |
+| Tab    | Shows                                                                                                                                                                                                                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Router | Navigation state, location, the matched routes with params, search, and loader status and data; a pending navigation; blockers                                                                                                                                                              |
+| Query  | Each cache's entries by query: status, fetching, stale, age, failures, holders, garbage-collection timer, data or error; mutations. **Refetch** and **Invalidate** buttons                                                                                                                  |
+| Forms  | Each form's state, values, dirty, submitting, validating, issues, and error, and each field's value, dirty, and issues                                                                                                                                                                      |
+| Async  | Resources and their state, Suspense boundaries with their pending count and whether the fallback shows, pending transitions                                                                                                                                                                 |
+| Server | For a server-rendered page: when hydration started and ended, each boundary (streamed or inline, when its patch arrived, when it hydrated), snapshot keys consumed, snapshot keys the server sent that nothing read, and hydration warnings                                                 |
+| Start  | For a Benos Start app: server rendered, client rendered, or islands; the loader data embedded in the page and whether each entry was read; the last 50 data requests, actions, and server-function calls with their outcome, status, and duration; islands; events replayed after hydration |
 
 A value that is a signal links to it in the Inspector (**↗**).
 
@@ -70,7 +94,7 @@ A value that is a signal links to it in the Inspector (**↗**).
 - **Production builds** carry no devtools code at all, so they cannot be inspected; the panel says so.
 - **The server**: server rendering runs in Node. The Server tab shows what the browser received and hydrated.
 - **Source lines inside Benos packages**: computations the packages create themselves (`<For>` and `<Outlet>` effects, a router `Link`'s bindings) show no `file:line`, because the packages are not compiled with your app's development transform. Their chains still lead to your write and its line.
-- **Time travel or replay**: a recording describes what happened; it does not drive the app.
+- **Replay**: time travel puts signals back to recorded values; it does not replay events or re-run the code that wrote them.
 
 ## Privacy
 

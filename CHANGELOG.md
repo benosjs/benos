@@ -129,6 +129,23 @@ All notable changes to Benos are documented here.
   `docs/diagnostics.md`.
 - `llms.txt` and `llms-full.txt` at the repository root index the
   documentation for AI tools (`pnpm check:llms` keeps them current).
+- Devtools profiler: a selected flush as a flame chart (runs by start,
+  duration, and nesting), time by component in the recorder's report, and
+  every run of one computation across the recording. See `docs/devtools.md`.
+- Devtools time travel: step through the recorded writes and see every written
+  signal's value after any of them; on a live page, put the page back to that
+  point (in one batch, after confirming) and return to the present.
+- Devtools Leaks tab: roots made by `createRoot` inside a component or effect
+  that are still subscribed after their creator was disposed, render roots
+  whose host was removed, and, while tracking, disposed components still in
+  memory. Works without recording.
+- Devtools Start tab for Benos Start apps (the embedded loader data and which
+  entries were read, data requests, actions, server functions, islands, and
+  replayed events), and the snapshot keys a server-rendered page sent that
+  nothing read in the Server tab. `@benosjs/start`'s development builds report
+  to the devtools hook; production bundles are byte-for-byte unchanged.
+- Recording in the devtools costs less: about 1.05–1.2× the connected level
+  when creating or replacing rows, down from 1.4–1.5×.
 
 ### Interop and migration (Phase 16)
 

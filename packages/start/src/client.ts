@@ -13,6 +13,7 @@ import type { Router, RouterHistory } from '@benosjs/router'
 import { fromWireValue } from './codec.js'
 import { applyHeadTags } from './head.js'
 import { createMatcher, type Matcher, type PageEntry } from './match.js'
+import { startDevtools } from './devtools.js'
 import { replayEvents } from './replay.js'
 import {
   DEFAULT_HEAD,
@@ -45,6 +46,12 @@ type LoaderRecord = PagePayload['entries'][string]
 interface ClientContext {
   destination(): string
 }
+
+// Development-only devtools reporting (the Start panel, DX-15b). Each use is
+// a standalone `if (devtoolsBuild && devtools)` statement; production builds
+// fold `devtoolsBuild` to false and drop `./devtools.js`.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+const devtools = devtoolsBuild ? startDevtools() : undefined
 
 let initial: PagePayload | null = null
 const consumed = new Set<string>()
@@ -135,6 +142,7 @@ function fetchData(href: string): Promise<DataResponse> {
       },
     )
     inflight.set(key, request)
+    if (devtoolsBuild && devtools) devtools.data(key, request)
     const clear = () => {
       // Loaders of one navigation share the request; the next navigation
       // fetches again.
@@ -244,6 +252,7 @@ export function whenHydrated(callback: Hydrated): void {
 function markHydrated(): void {
   if (hydrated) return
   hydrated = true
+  if (devtoolsBuild && devtools) devtools.hydrated()
   for (const callback of hydratedCallbacks.splice(0)) callback()
 }
 
@@ -264,6 +273,12 @@ export function startClient(app: ClientApp): () => void {
   hydrated = false
   initial = pagePayload()
   consumed.clear()
+  if (devtoolsBuild && devtools)
+    devtools.page(
+      initial,
+      isServerRendered(host) ? 'server rendered' : 'client rendered',
+      consumed,
+    )
   const history = navigable(browserHistory())
   // `router` is read only once loaders run, after it is created below.
   const context: ClientContext = {

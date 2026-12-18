@@ -2,11 +2,19 @@ import { batch, onCleanup, signal, type Signal } from '@benosjs/core'
 import { For, Show } from '@benosjs/dom'
 import {
   chain,
+  flame as localFlame,
   flushDetails as localFlushDetails,
   parseRecording,
+  profile as localProfile,
   report as localReport,
+  stateAt as localStateAt,
   summarize,
+  travelPoints as localTravelPoints,
   type ChainStep,
+  type ComputationProfile,
+  type Flame,
+  type TravelEntry,
+  type TravelPoint,
   type FlushDetails,
   type FlushSummary,
   type RecordedNode,
@@ -14,10 +22,14 @@ import {
   type StackFrame,
 } from '@benosjs/devtools'
 import type { PanelConnection } from '../connection.js'
-import { cx, errorMessage } from './format.js'
+import { cx, errorMessage, previewClass, shortText } from './format.js'
 import type { Inspector } from './inspector.js'
 import * as data from './recorder-data.js'
-import type { FullReport, RecorderStatus } from './recorder-data.js'
+import type {
+  FullReport,
+  RecorderStatus,
+  TravelStatus,
+} from './recorder-data.js'
 
 /** Flush summaries kept in the panel's table (the agent keeps more). */
 export const TABLE_LIMIT = 5000
@@ -37,8 +49,19 @@ export interface RecorderModel {
   readonly selected: Signal<number | null>
   readonly details: Signal<FlushDetails | null>
   readonly why: Signal<{ seq: number; step: ChainStep } | null>
+  /** The selected flush's flame chart. */
+  readonly flame: Signal<Flame | null>
+  /** Every run of one computation, opened from the report. */
+  readonly profile: Signal<ComputationProfile | null>
   readonly report: Signal<FullReport | null>
   readonly showReport: Signal<boolean>
+  /** Time travel: the recorded writes, the chosen point, its state. */
+  readonly showTravel: Signal<boolean>
+  readonly points: Signal<readonly TravelPoint[]>
+  /** Index into the points: 0 is before the first write, i after write i. */
+  readonly point: Signal<number>
+  readonly state: Signal<readonly TravelEntry[]>
+  readonly travel: Signal<TravelStatus>
   /** A recording opened from a file; the views read it instead of the page. */
   readonly imported: Signal<Recording | null>
   readonly error: Signal<string | null>
@@ -49,6 +72,13 @@ export interface RecorderModel {
   select(id: number): Promise<void>
   explain(seq: number): Promise<void>
   loadReport(): Promise<void>
+  loadProfile(node: string): Promise<void>
+  openTravel(): Promise<void>
+  choose(index: number): Promise<void>
+  /** Explicit action: puts the page at the chosen point. */
+  applyTravel(): Promise<void>
+  /** Explicit action: writes the present values back. */
+  present(): Promise<void>
   exportRecording(): Promise<Recording | null>
   open(text: string): boolean
   closeImport(): void
@@ -71,9 +101,18 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
   const selected = signal<number | null>(null)
   const details = signal<FlushDetails | null>(null)
   const why = signal<{ seq: number; step: ChainStep } | null>(null)
+  const flame = signal<Flame | null>(null)
+  const profile = signal<ComputationProfile | null>(null)
   const report = signal<FullReport | null>(null)
   const showReport = signal(false)
   const imported = signal<Recording | null>(null)
+  const showTravel = signal(false)
+  const points = signal<readonly TravelPoint[]>([])
+  const point = signal(0)
+  const state = signal<readonly TravelEntry[]>([])
+  const travel = signal<TravelStatus>({ travelling: false, at: null })
+  const seqAt = (index: number): number =>
+    index <= 0 ? 0 : (points()[index - 1]?.seq ?? 0)
   const error = signal<string | null>(null)
   const dropped = signal(0)
   const frames = new Map<string, Signal<ResolvedLine>>()
@@ -104,10 +143,15 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
       const event = data.flushEvent(payload)
       append(event.flushes, event.dropped)
     } else if (name === 'record.state') status.set(data.status(payload))
+    else if (name === 'travel.state') travel.set(data.travelStatus(payload))
   })
 
   void guard(async () => {
     status.set(data.status(await connection.request('record.status')))
+    connection
+      .request('travel.status')
+      .then((value) => travel.set(data.travelStatus(value)))
+      .catch(() => undefined)
     const page = data.flushPage(
       await connection.request('record.flushes', {
         offset: 0,
@@ -126,6 +170,8 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
       selected.set(null)
       details.set(null)
       why.set(null)
+      flame.set(null)
+      profile.set(null)
       report.set(null)
       dropped.set(0)
       started.set(null)
@@ -141,8 +187,15 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
     selected,
     details,
     why,
+    flame,
+    profile,
     report,
     showReport,
+    showTravel,
+    points,
+    point,
+    state,
+    travel,
     imported,
     error,
     dropped,
@@ -176,7 +229,9 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
         batch(() => {
           selected.set(id)
           why.set(null)
+          flame.set(null)
           showReport.set(false)
+          showTravel.set(false)
         })
         const local = imported()
         const result = local
@@ -185,6 +240,12 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
               await connection.request('record.flush', { flush: id }),
             )
         if (ticket === seq) details.set(result)
+        const chart = local
+          ? localFlame(local, id)
+          : data.flameChart(
+              await connection.request('record.flame', { flush: id }),
+            )
+        if (ticket === seq) flame.set(chart)
       }),
     explain: (runSeq) =>
       guard(async () => {
@@ -200,12 +261,67 @@ export function createRecorder(connection: PanelConnection): RecorderModel {
       }),
     loadReport: () =>
       guard(async () => {
-        showReport.set(true)
+        batch(() => {
+          showReport.set(true)
+          showTravel.set(false)
+        })
         const local = imported()
         report.set(
           local
             ? { ...localReport(local), leaks: [] }
             : data.fullReport(await connection.request('record.report')),
+        )
+      }),
+    openTravel: () =>
+      guard(async () => {
+        batch(() => {
+          showTravel.set(true)
+          showReport.set(false)
+        })
+        const local = imported()
+        const next = local
+          ? localTravelPoints(local).points
+          : data.travelPoints(await connection.request('travel.points'))
+        points.set(next)
+        const at = travel().at
+        const index =
+          at === null ? next.length : next.findIndex((p) => p.seq === at) + 1
+        await model.choose(Math.max(0, index))
+      }),
+    choose: (index) =>
+      guard(async () => {
+        const clamped = Math.max(0, Math.min(points().length, index))
+        point.set(clamped)
+        const seq = seqAt(clamped)
+        const local = imported()
+        const entries = local
+          ? localStateAt(local, seq)
+          : data.travelEntries(
+              await connection.request('travel.state', { seq }),
+            )
+        if (point() === clamped) state.set(entries)
+      }),
+    applyTravel: () =>
+      guard(async () => {
+        if (imported()) return
+        await connection.request('travel.apply', { seq: seqAt(point()) })
+        travel.set(data.travelStatus(await connection.request('travel.status')))
+        status.set(data.status(await connection.request('record.status')))
+      }),
+    present: () =>
+      guard(async () => {
+        await connection.request('travel.present')
+        travel.set(data.travelStatus(await connection.request('travel.status')))
+      }),
+    loadProfile: (node) =>
+      guard(async () => {
+        const local = imported()
+        profile.set(
+          local
+            ? localProfile(local, node)
+            : data.computationProfile(
+                await connection.request('record.profile', { node }),
+              ),
         )
       }),
     async exportRecording() {
@@ -422,6 +538,13 @@ export function RecorderView(props: {
         >
           Report
         </button>
+        <button
+          type="button"
+          class={cx('action', 'small', model.showTravel() && 'on')}
+          onClick={() => void model.openTravel()}
+        >
+          Time travel
+        </button>
         <span class="spacer" />
         <span class="meta" role="status">
           {model.status().recording ? '● recording · ' : ''}
@@ -429,6 +552,20 @@ export function RecorderView(props: {
           {model.dropped() ? ` · ${model.dropped()} dropped` : ''}
         </span>
       </div>
+      <Show when={model.travel().travelling}>
+        <div class="notice travel-notice" role="status">
+          <span>
+            The page shows the state after write #{model.travel().at ?? 0}.
+          </span>
+          <button
+            type="button"
+            class="action small"
+            onClick={() => void model.present()}
+          >
+            Back to present
+          </button>
+        </div>
+      </Show>
       <Show when={model.imported()}>
         <div class="notice" role="status">
           <span>Showing a saved recording.</span>
@@ -505,10 +642,13 @@ export function RecorderView(props: {
           </Show>
         </div>
         <div class="pane recorder-details">
-          <Show
-            when={!model.showReport()}
-            fallback={<ReportView model={model} inspector={props.inspector} />}
-          >
+          <Show when={model.showTravel()}>
+            <TravelView model={model} inspector={props.inspector} />
+          </Show>
+          <Show when={model.showReport() && !model.showTravel()}>
+            <ReportView model={model} inspector={props.inspector} />
+          </Show>
+          <Show when={!model.showReport() && !model.showTravel()}>
             <Show
               when={model.details()}
               fallback={<p class="empty">Select a flush.</p>}
@@ -606,6 +746,9 @@ function FlushView(props: {
           </For>
         </ul>
       </Show>
+      <Show when={props.model.flame()}>
+        {(chart) => <FlameView flame={chart()} model={props.model} />}
+      </Show>
       <section>
         <h3 class="section-title">
           DOM updates {props.details.updates.length}
@@ -701,6 +844,68 @@ function FlushView(props: {
   )
 }
 
+/** Bar height in the flame chart, in pixels. */
+const FLAME_ROW = 18
+
+/**
+ * A flush's runs as a flame chart: one row per nesting depth, each bar at its
+ * start and as wide as its duration. A click explains the run.
+ */
+export function FlameView(props: { flame: Flame; model: RecorderModel }) {
+  const depth = () =>
+    props.flame.bars.reduce((max, bar) => Math.max(max, bar.depth), 0)
+  const span = () =>
+    Math.max(
+      props.flame.span,
+      ...props.flame.bars.map((bar) => bar.at + bar.duration),
+      0.001,
+    )
+  const percent = (value: number): string =>
+    `${Math.min(100, (value / span()) * 100).toFixed(3)}%`
+  return (
+    <section class="flame-section" aria-label="Flame chart">
+      <h3 class="section-title">
+        Flame chart{' '}
+        <span class="meta">
+          {props.flame.bars.length} runs over {ms(span())}
+          {props.flame.omitted
+            ? ` · ${props.flame.omitted} shortest runs not drawn`
+            : ''}
+        </span>
+      </h3>
+      <div
+        class="flame"
+        role="list"
+        style={{ height: `${(depth() + 1) * FLAME_ROW}px` }}
+      >
+        <For each={props.flame.bars} by={(bar) => bar.seq}>
+          {(bar) => (
+            <button
+              type="button"
+              role="listitem"
+              class={cx(
+                'flame-bar',
+                bar().update && 'update',
+                `k-${bar().node.kind}`,
+                props.model.why()?.seq === bar().seq && 'selected',
+              )}
+              style={{
+                left: percent(bar().at),
+                width: `max(2px, ${percent(bar().duration)})`,
+                top: `${bar().depth * FLAME_ROW}px`,
+              }}
+              title={`${bar().node.name} · ${ms(bar().duration)} (self ${ms(bar().self)})`}
+              onClick={() => void props.model.explain(bar().seq)}
+            >
+              {bar().node.name}
+            </button>
+          )}
+        </For>
+      </div>
+    </section>
+  )
+}
+
 /** The chain as an indented tree, newest first. */
 export function ChainView(props: {
   step: ChainStep
@@ -769,6 +974,7 @@ type SortKey = 'total' | 'runs' | 'average' | 'self' | 'max'
 
 function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
   const sort = signal<SortKey>('total')
+  const grouping = signal<'computations' | 'components'>('computations')
   const sorted = () =>
     [...(props.model.report()?.computations ?? [])].sort(
       (a, b) => b[sort()] - a[sort()],
@@ -855,7 +1061,72 @@ function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
               )}
             </For>
           </section>
-          <section>
+          <div class="segmented" role="group" aria-label="Group time by">
+            <button
+              type="button"
+              class={cx(
+                'action',
+                'small',
+                grouping() === 'computations' && 'on',
+              )}
+              aria-pressed={grouping() === 'computations'}
+              onClick={() => grouping.set('computations')}
+            >
+              By computation
+            </button>
+            <button
+              type="button"
+              class={cx('action', 'small', grouping() === 'components' && 'on')}
+              aria-pressed={grouping() === 'components'}
+              onClick={() => grouping.set('components')}
+            >
+              By component
+            </button>
+          </div>
+          <Show when={grouping() === 'components'}>
+            <section aria-label="Time by component">
+              <h3 class="section-title">Components</h3>
+              <table class="stats-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>Instances</th>
+                    <th>Computations</th>
+                    <th>Runs</th>
+                    <th>Total</th>
+                    <th>Self</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <For
+                    each={current().components}
+                    by={(entry) => `${entry.name} ${entry.loc ?? ''}`}
+                  >
+                    {(entry) => (
+                      <tr>
+                        <td title={entry().loc ?? ''}>{entry().name}</td>
+                        <td class="num">{entry().instances}</td>
+                        <td class="num">{entry().computations}</td>
+                        <td class="num">{entry().runs}</td>
+                        <td class="num">{ms(entry().total)}</td>
+                        <td class="num">{ms(entry().self)}</td>
+                      </tr>
+                    )}
+                  </For>
+                </tbody>
+              </table>
+            </section>
+          </Show>
+          <Show when={props.model.profile()}>
+            {(current) => (
+              <ProfileView
+                profile={current()}
+                model={props.model}
+                inspector={props.inspector}
+              />
+            )}
+          </Show>
+          <section class={cx(grouping() !== 'computations' && 'hidden')}>
             <h3 class="section-title">Computations</h3>
             <table class="stats-table">
               <thead>
@@ -866,6 +1137,9 @@ function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
                   {header('self', 'Self')}
                   {header('average', 'Average')}
                   {header('max', 'Max')}
+                  <th>
+                    <span class="hidden">Runs</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -884,6 +1158,18 @@ function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
                       <td class="num">{ms(entry().self)}</td>
                       <td class="num">{ms(entry().average)}</td>
                       <td class="num">{ms(entry().max)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          class="link small"
+                          aria-label={`Every run of ${entry().node.name}`}
+                          onClick={() =>
+                            void props.model.loadProfile(entry().node.id)
+                          }
+                        >
+                          runs
+                        </button>
+                      </td>
                     </tr>
                   )}
                 </For>
@@ -893,5 +1179,220 @@ function ReportView(props: { model: RecorderModel; inspector: Inspector }) {
         </div>
       )}
     </Show>
+  )
+}
+
+/** Every run of one computation across the recording. */
+function ProfileView(props: {
+  profile: ComputationProfile
+  model: RecorderModel
+  inspector: Inspector
+}) {
+  return (
+    <section class="profile" aria-label="Runs of one computation">
+      <h3 class="section-title">
+        Runs of{' '}
+        <NodeName
+          node={props.profile.node}
+          model={props.model}
+          inspector={props.inspector}
+        />{' '}
+        <span class="meta">
+          {props.profile.runs.length} runs · total {ms(props.profile.total)} ·
+          self {ms(props.profile.self)} · max {ms(props.profile.max)}
+        </span>
+        <button
+          type="button"
+          class="close"
+          aria-label="Close"
+          onClick={() => props.model.profile.set(null)}
+        >
+          ×
+        </button>
+      </h3>
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>Flush</th>
+            <th>Duration</th>
+            <th>Self</th>
+            <th>Changed sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={props.profile.runs} by={(run) => run.seq}>
+            {(run) => (
+              <tr>
+                <td>
+                  <button
+                    type="button"
+                    class="link"
+                    onClick={() => void props.model.select(run().flush)}
+                  >
+                    #{run().flush}
+                  </button>
+                  {run().failed ? ' ⚠ threw' : ''}
+                </td>
+                <td class="num">{ms(run().duration)}</td>
+                <td class="num">{ms(run().self)}</td>
+                <td class="num">{run().changed}</td>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+/**
+ * Time travel: a point in the recorded writes, every written signal's value
+ * there, and (on a live page) the explicit action that puts the page there.
+ */
+function TravelView(props: { model: RecorderModel; inspector: Inspector }) {
+  const confirming = signal(false)
+  const total = () => props.model.points().length
+  const current = () => props.model.points()[props.model.point() - 1]
+  const label = (): string => {
+    const at = current()
+    if (!at) return 'Before the first write'
+    return `After write ${props.model.point()} of ${total()}: ${at.node.name}${
+      at.value ? ` = ${shortText(at.value)}` : ''
+    }, flush #${at.flush}`
+  }
+  const step = (delta: number): void => {
+    confirming.set(false)
+    void props.model.choose(props.model.point() + delta)
+  }
+  return (
+    <div class="travel" aria-label="Time travel">
+      <Show
+        when={total() > 0}
+        fallback={<p class="empty">No writes recorded yet.</p>}
+      >
+        <div class="travel-bar">
+          <button
+            type="button"
+            class="tool"
+            aria-label="Previous write"
+            disabled={props.model.point() === 0}
+            onClick={() => step(-1)}
+          >
+            ◀
+          </button>
+          <input
+            type="range"
+            min="0"
+            max={String(total())}
+            value={String(props.model.point())}
+            aria-label="Point in the recording"
+            onInput={(event) => {
+              confirming.set(false)
+              void props.model.choose(Number(event.currentTarget.value))
+            }}
+          />
+          <button
+            type="button"
+            class="tool"
+            aria-label="Next write"
+            disabled={props.model.point() >= total()}
+            onClick={() => step(1)}
+          >
+            ▶
+          </button>
+        </div>
+        <p class="travel-label" role="status">
+          {label()}
+        </p>
+        <Show when={!props.model.imported()}>
+          <div class="travel-actions">
+            <Show
+              when={confirming()}
+              fallback={
+                <button
+                  type="button"
+                  class="action"
+                  onClick={() => confirming.set(true)}
+                >
+                  Put the page here
+                </button>
+              }
+            >
+              <span>
+                Write {props.model.state().length} signals in the page?
+              </span>
+              <button
+                type="button"
+                class="action primary"
+                onClick={() => {
+                  confirming.set(false)
+                  void props.model.applyTravel()
+                }}
+              >
+                Write
+              </button>
+              <button
+                type="button"
+                class="action"
+                onClick={() => confirming.set(false)}
+              >
+                Cancel
+              </button>
+            </Show>
+            <Show when={props.model.travel().travelling}>
+              <button
+                type="button"
+                class="action"
+                onClick={() => void props.model.present()}
+              >
+                Back to present
+              </button>
+            </Show>
+          </div>
+          <p class="hint">
+            Travel stops the recording and writes signals only: input values,
+            timers, and server state stay as they are, and effects run as they
+            do for any write.
+          </p>
+        </Show>
+        <table class="stats-table" aria-label="State at this point">
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th>Value</th>
+              <th>Writes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={[...props.model.state()]} by={(entry) => entry.node.id}>
+              {(entry) => (
+                <tr class={cx(entry().seq === current()?.seq && 'selected')}>
+                  <td>
+                    <NodeName
+                      node={entry().node}
+                      model={props.model}
+                      inspector={props.inspector}
+                    />
+                  </td>
+                  <td>
+                    <Show
+                      when={entry().value}
+                      fallback={<span class="meta">unknown</span>}
+                    >
+                      {(value) => (
+                        <span class={previewClass(value())}>
+                          {shortText(value(), 80)}
+                        </span>
+                      )}
+                    </Show>
+                  </td>
+                  <td class="num">{entry().writes}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </Show>
+    </div>
   )
 }

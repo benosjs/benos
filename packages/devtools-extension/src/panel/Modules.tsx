@@ -30,6 +30,11 @@ export const MODULES = {
     empty:
       'This page was not hydrated from server-rendered HTML (no hydrate() call).',
   },
+  start: {
+    module: 'start',
+    empty:
+      'No Benos Start app on this page (or a Start version older than 0.8.2).',
+  },
 } as const
 
 export type ModuleTab = keyof typeof MODULES
