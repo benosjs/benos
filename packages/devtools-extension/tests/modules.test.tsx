@@ -91,6 +91,14 @@ async function openTab(name: string) {
 }
 
 describe('module panels', () => {
+  it('has a Start tab for the start module', async () => {
+    const { root, connection } = await openTab('Start')
+    expect(connection.paramsOf('module.snapshot')).toEqual([{ name: 'start' }])
+    expect(root.querySelector('[data-module="start"]')?.textContent).toContain(
+      'No Benos Start app on this page',
+    )
+  })
+
   it('shows a module’s instances as a tree with values and badges', async () => {
     const { root, connection } = await openTab('Query')
     expect(connection.paramsOf('module.watch')).toEqual([{ names: ['query'] }])

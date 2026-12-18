@@ -27,6 +27,13 @@ import {
   type MetaTag,
   type ScriptTag,
 } from './shared.js'
+import { startDevtools } from './devtools.js'
+
+// Development-only devtools reporting (the Start panel, DX-15b). Each use is
+// a standalone `if (devtoolsBuild && devtools)` statement; production builds
+// fold `devtoolsBuild` to false and drop `./devtools.js`.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+const devtools = devtoolsBuild ? startDevtools() : undefined
 
 export {
   errorStatus,
@@ -258,14 +265,19 @@ function actionUrl(path: string, name: string): string {
 }
 
 async function postAction(url: string, body: FormData): Promise<ActionResult> {
+  if (devtoolsBuild && devtools) devtools.begin('action', url, body)
   const response = await fetch(url, {
     method: 'POST',
     body,
     headers: { 'x-benos-action': '1', [CSRF_HEADER]: csrfToken() },
   })
+  if (devtoolsBuild && devtools) devtools.status(body, response.status)
   const type = response.headers.get('content-type') ?? ''
-  if (!type.includes('application/json'))
+  if (!type.includes('application/json')) {
+    if (devtoolsBuild && devtools)
+      devtools.end(body, 'error', `answered ${response.status}`)
     throw new StartError(response.status, `Action answered ${response.status}`)
+  }
   const result = (await response.json()) as {
     type: ActionResult['type']
     status?: number
@@ -273,6 +285,12 @@ async function postAction(url: string, body: FormData): Promise<ActionResult> {
     location?: string
     error?: { status: number; message: string }
   }
+  if (devtoolsBuild && devtools)
+    devtools.end(
+      body,
+      result.error ? 'error' : result.type,
+      result.error?.message ?? result.location ?? result.data,
+    )
   if (result.error)
     throw new StartError(result.error.status, result.error.message)
   if (result.type === 'redirect')
@@ -432,6 +450,7 @@ export function Form<R extends AnyRoute, A extends ActionName<R>>(
       } catch {
         // The fetch failed (offline, server error page): let the browser
         // post, so the user sees what the server answers.
+        if (devtoolsBuild && devtools) devtools.end(body, 'error')
         HTMLFormElement.prototype.submit.call(element)
         return
       }
@@ -463,6 +482,7 @@ export function serverFunction<F extends (...args: never[]) => unknown>(
   id: string,
 ): (...args: Parameters<F>) => Promise<Awaited<ReturnType<F>>> {
   return (async (...args: Parameters<F>) => {
+    if (devtoolsBuild && devtools) devtools.begin('function', id, args)
     const response = await fetch(`/_benos/fn/${id}`, {
       method: 'POST',
       body: encode(args),
@@ -471,17 +491,27 @@ export function serverFunction<F extends (...args: never[]) => unknown>(
         [CSRF_HEADER]: csrfToken(),
       },
     })
+    if (devtoolsBuild && devtools) devtools.status(args, response.status)
     const type = response.headers.get('content-type') ?? ''
-    if (!type.includes('application/json'))
+    if (!type.includes('application/json')) {
+      if (devtoolsBuild && devtools)
+        devtools.end(args, 'error', `answered ${response.status}`)
       throw new StartError(
         response.status,
         `Server function answered ${response.status}`,
       )
+    }
     const result = decode<{
       r?: unknown
       e?: { status: number; message: string }
       redirect?: string
     }>(await response.text())
+    if (devtoolsBuild && devtools)
+      devtools.end(
+        args,
+        result.redirect !== undefined ? 'redirect' : result.e ? 'error' : 'ok',
+        result.e?.message ?? result.redirect ?? result.r,
+      )
     if (result.redirect !== undefined) {
       const hook = clientHook()
       if (hook) hook.navigate(result.redirect)

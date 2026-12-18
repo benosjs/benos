@@ -96,6 +96,8 @@ interface HydrationRecord {
   boundaries: Map<string, HydrationBoundaryRecord>
   snapshotKeys: string[]
   warnings: string[]
+  /** The hydration's snapshot maps: keys still in them were not read. */
+  snapshots: Array<[string, Map<string, unknown>]>
 }
 const devtools: HydrationDevtoolsReporter | undefined = devtoolsBuild
   ? (
@@ -150,6 +152,16 @@ function hydrationDevtoolsAdapter(): object {
               : devtoolsMs(record.end - record.start),
           ],
           ['snapshot keys consumed', [...record.snapshotKeys]],
+          // Data the server sent that nothing has read: wasted bytes once
+          // every boundary has hydrated (DX-15b).
+          [
+            'snapshot keys not read',
+            record.snapshots.flatMap(([kind, map]) =>
+              [...map.keys()].map(
+                (key) => `${kind} ${key.replace('\u0000', ':')}`,
+              ),
+            ),
+          ],
           ['warnings', [...record.warnings]],
         ],
         children: [...record.boundaries.values()].map((boundary) => ({
@@ -187,6 +199,7 @@ function devtoolsStart(host: Node, rootId: string): void {
     boundaries: new Map(),
     snapshotKeys: [],
     warnings: [],
+    snapshots: [],
   }
   const others = (devtoolsRecords.get(host) ?? []).filter(
     (other) => other.rootId !== rootId,
@@ -262,6 +275,10 @@ function devtoolsSnapshots(
 ): void {
   const record = devtoolsRecordOf(host, rootId)
   if (!record) return
+  record.snapshots = [
+    ['resource', resources],
+    ['query', queries],
+  ]
   for (const [kind, map] of [
     ['resource', resources],
     ['query', queries],
