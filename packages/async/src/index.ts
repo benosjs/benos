@@ -70,6 +70,250 @@ interface BoundaryController extends Boundary {
 const boundaryContext = createContext<Boundary | null>(null)
 const controllers = new Set<BoundaryController>()
 
+// Development-only devtools reporting (docs/architecture/devtools.md, 6.4).
+// Each use is a standalone `if (devtoolsBuild && devtools)` statement; the
+// production build folds `devtoolsBuild` to false and drops all of it, with
+// the functions below that only those statements reference.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+interface AsyncModuleNode {
+  title: string
+  badge?: string
+  fields?: Array<[string, unknown]>
+  children?: AsyncModuleNode[]
+}
+interface AsyncDevtoolsReporter {
+  instance(object: object): void
+  changed(): void
+}
+interface ResourceRecord {
+  id: number
+  label: string
+  value: () => unknown
+  inspect(): { key: unknown; fetcher: unknown }
+}
+interface BoundaryRecord {
+  id: number
+  ref: WeakRef<BoundaryController>
+  inspect(): {
+    pending: number
+    fallback: boolean
+    visible: boolean
+    transitioning: boolean
+  }
+  transition: TransitionRecord | null
+}
+interface TransitionRecord {
+  id: number
+  started: number
+  targets: Array<WeakRef<BoundaryController>>
+}
+interface AsyncRegistry {
+  next: number
+  /** Keyed by each resource's state signal, held weakly. */
+  resources: Set<WeakRef<() => ResourceState>>
+  resourceRecords: WeakMap<object, ResourceRecord>
+  boundaries: Set<WeakRef<BoundaryController>>
+  boundaryRecords: WeakMap<object, BoundaryRecord>
+  transitions: Set<TransitionRecord>
+}
+const registry: AsyncRegistry | undefined = devtoolsBuild
+  ? {
+      next: 0,
+      resources: new Set(),
+      resourceRecords: new WeakMap(),
+      boundaries: new Set(),
+      boundaryRecords: new WeakMap(),
+      transitions: new Set(),
+    }
+  : undefined
+const devtools: AsyncDevtoolsReporter | undefined = devtoolsBuild
+  ? (
+      globalThis as typeof globalThis & {
+        __BENOS_DEVTOOLS_HOOK__?: {
+          module?: (adapter: {
+            protocol: number
+            name: string
+            describe(instance: object): AsyncModuleNode
+          }) => AsyncDevtoolsReporter | undefined
+        }
+      }
+    ).__BENOS_DEVTOOLS_HOOK__?.module?.(asyncDevtoolsAdapter())
+  : undefined
+if (devtoolsBuild && devtools && registry) devtools.instance(registry)
+
+function asyncDevtoolsAdapter(): {
+  protocol: number
+  name: string
+  describe(instance: object): AsyncModuleNode
+} {
+  return { protocol: 1, name: 'async', describe: describeAsync }
+}
+
+function liveTransition(
+  records: AsyncRegistry,
+  transition: TransitionRecord,
+): number {
+  let pending = 0
+  for (const ref of transition.targets) {
+    const boundary = ref.deref()
+    const record = boundary && records.boundaryRecords.get(boundary)
+    if (record?.transition === transition && record.inspect().transitioning)
+      pending++
+  }
+  return pending
+}
+
+/** Reads registry state only: no fetcher, no user code, no tracking. */
+function describeAsync(instance: object): AsyncModuleNode {
+  const records = instance as AsyncRegistry
+  return untrack(() => {
+    const resources: AsyncModuleNode[] = []
+    for (const ref of records.resources) {
+      const state = ref.deref()
+      const record = state && records.resourceRecords.get(state)
+      if (!state || !record) {
+        records.resources.delete(ref)
+        continue
+      }
+      const current = state()
+      const { key, fetcher } = record.inspect()
+      const fields: Array<[string, unknown]> = [
+        ['state', state],
+        ['value', record.value],
+      ]
+      if (current.status === 'failed') fields.push(['error', current.error])
+      fields.push(['key', key], ['fetcher', fetcher])
+      resources.push({ title: record.label, badge: current.status, fields })
+    }
+    const boundaries: AsyncModuleNode[] = []
+    for (const ref of records.boundaries) {
+      const boundary = ref.deref()
+      const record = boundary && records.boundaryRecords.get(boundary)
+      if (!boundary || !record) {
+        records.boundaries.delete(ref)
+        continue
+      }
+      const state = record.inspect()
+      boundaries.push({
+        title: `Suspense#${record.id}`,
+        badge: state.transitioning
+          ? 'transition'
+          : state.fallback
+            ? 'fallback'
+            : state.visible
+              ? 'content'
+              : 'waiting',
+        fields: [
+          ['pending', state.pending],
+          ['fallback showing', state.fallback],
+          ['content showing', state.visible],
+          ['transitioning', state.transitioning],
+          ['nested', boundary.parent !== null],
+        ],
+      })
+    }
+    const transitions: AsyncModuleNode[] = []
+    for (const transition of records.transitions) {
+      const pending = liveTransition(records, transition)
+      if (!pending) {
+        records.transitions.delete(transition)
+        continue
+      }
+      transitions.push({
+        title: `transition#${transition.id}`,
+        badge: 'pending',
+        fields: [
+          ['boundaries', pending],
+          ['started', transition.started],
+        ],
+      })
+    }
+    return {
+      title: 'Async',
+      children: [
+        {
+          title: 'Resources',
+          badge: String(resources.length),
+          children: resources,
+        },
+        {
+          title: 'Suspense boundaries',
+          badge: String(boundaries.length),
+          children: boundaries,
+        },
+        {
+          title: 'Transitions',
+          badge: String(transitions.length),
+          children: transitions,
+        },
+      ],
+    }
+  })
+}
+
+function trackResource(
+  state: () => ResourceState,
+  value: () => unknown,
+  label: string | undefined,
+  inspect: ResourceRecord['inspect'],
+): void {
+  if (!registry) return
+  const id = ++registry.next
+  registry.resources.add(new WeakRef(state))
+  registry.resourceRecords.set(state, {
+    id,
+    label: label || `resource#${id}`,
+    value,
+    inspect,
+  })
+  devtools?.changed()
+}
+
+function forgetResource(state: () => ResourceState): void {
+  if (!registry) return
+  registry.resourceRecords.delete(state)
+  devtools?.changed()
+}
+
+function trackBoundary(
+  boundary: BoundaryController,
+  inspect: BoundaryRecord['inspect'],
+): void {
+  if (!registry) return
+  const ref = new WeakRef(boundary)
+  registry.boundaries.add(ref)
+  registry.boundaryRecords.set(boundary, {
+    id: ++registry.next,
+    ref,
+    inspect,
+    transition: null,
+  })
+  devtools?.changed()
+}
+
+function forgetBoundary(boundary: BoundaryController): void {
+  if (!registry) return
+  registry.boundaryRecords.delete(boundary)
+  devtools?.changed()
+}
+
+function trackTransition(targets: BoundaryController[]): void {
+  if (!registry) return
+  const transition: TransitionRecord = {
+    id: ++registry.next,
+    started: Math.round(performance.now()),
+    targets: [],
+  }
+  for (const boundary of targets) {
+    const record = registry.boundaryRecords.get(boundary)
+    if (!record?.inspect().transitioning) continue
+    record.transition = transition
+    transition.targets.push(record.ref)
+  }
+  if (transition.targets.length) registry.transitions.add(transition)
+  devtools?.changed()
+}
+
 export function resource<S, T>(
   source: () => S | false | null | undefined,
   fetcher: (key: S, context: { signal: AbortSignal }) => T | Promise<T>,
@@ -256,7 +500,13 @@ export function resource<S, T>(
   onCleanup(() => {
     disposed = true
     invalidate()
+    if (devtoolsBuild && devtools) forgetResource(currentState)
   })
+  if (devtoolsBuild && devtools)
+    trackResource(currentState, currentValue, ssr?.id ?? fetcher.name, () => ({
+      key: observedKey,
+      fetcher,
+    }))
   update(untrack(source))
   createRenderEffect(() => update(source()))
 
@@ -326,6 +576,7 @@ registerInternalControl(Suspense, (props, parent, before, owner, host) => {
   }
   const reveal = (): void => {
     if (disposed) return
+    if (devtoolsBuild && devtools) devtools.changed()
     if (tokens.size) {
       // Hydrated content was claimed in place; it must not show while pending.
       if (content && !visible) content.hold?.()
@@ -351,6 +602,7 @@ registerInternalControl(Suspense, (props, parent, before, owner, host) => {
   const boundary: BoundaryController = {
     parent: outer,
     observe(token) {
+      if (devtoolsBuild && devtools) devtools.changed()
       const observedEpoch = epoch
       let entry = tokens.get(token)
       if (entry) entry.count++
@@ -412,6 +664,7 @@ registerInternalControl(Suspense, (props, parent, before, owner, host) => {
       setInternalOwnerGate(content.owner, 2)
     },
     abort() {
+      if (devtoolsBuild && devtools) devtools.changed()
       candidate?.dispose()
       candidate = null
       transitioning = false
@@ -420,6 +673,7 @@ registerInternalControl(Suspense, (props, parent, before, owner, host) => {
       done = null
     },
     finish() {
+      if (devtoolsBuild && devtools) devtools.changed()
       if (!visible || !content) return Promise.resolve()
       if (!hasInternalGatedRender(content.owner)) {
         setInternalOwnerGate(content.owner, 0)
@@ -445,6 +699,7 @@ registerInternalControl(Suspense, (props, parent, before, owner, host) => {
         done = resolve
         queueMicrotask(() => {
           if (disposed || !candidate || tokens.size) return
+          if (devtoolsBuild && devtools) devtools.changed()
           candidate.dispose()
           candidate = null
           if (content) setInternalOwnerGate(content.owner, 0)
@@ -456,9 +711,17 @@ registerInternalControl(Suspense, (props, parent, before, owner, host) => {
     },
   }
   controllers.add(boundary)
+  if (devtoolsBuild && devtools)
+    trackBoundary(boundary, () => ({
+      pending: tokens.size,
+      fallback: !visible && fallback !== null,
+      visible,
+      transitioning,
+    }))
   onCleanup(() => {
     disposed = true
     controllers.delete(boundary)
+    if (devtoolsBuild && devtools) forgetBoundary(boundary)
     clearTokens()
     done?.()
     done = null
@@ -497,6 +760,7 @@ registerInternalControl(Suspense, (props, parent, before, owner, host) => {
 export function startTransition(fn: () => void): Promise<void> {
   const targets = [...controllers].filter((boundary) => !boundary.parent)
   for (const boundary of targets) boundary.begin()
+  if (devtoolsBuild && devtools) trackTransition(targets)
   try {
     fn()
   } catch (error) {

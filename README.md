@@ -27,6 +27,8 @@ Vite, Vitest, ESLint, Prettier, signals, components, `<Show>`, and `<For>`.
 - [Query guide](docs/query.md)
 - [Forms guide](docs/forms.md)
 - [Server rendering guide](docs/ssr.md)
+- [Testing guide](docs/testing.md)
+- [Editor support](docs/editor.md)
 - [React migration guide](docs/react-migration.md)
 - [Vue migration guide](docs/vue-migration.md)
 - [Svelte migration guide](docs/svelte-migration.md)

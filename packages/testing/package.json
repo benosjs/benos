@@ -1,0 +1,42 @@
+{
+  "name": "@benosjs/testing",
+  "version": "0.8.1",
+  "description": "Testing utilities for Benos: render, accessible queries, events, user interactions, and controllable loaders.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benosjs/benos.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "benos",
+    "testing",
+    "testing-library"
+  ],
+  "homepage": "https://github.com/benosjs/benos#readme",
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "files": [
+    "dist/js",
+    "dist/types"
+  ],
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "development": "./dist/js/index.development.js",
+      "default": "./dist/js/index.production.js"
+    }
+  },
+  "dependencies": {
+    "@benosjs/core": "workspace:*",
+    "@benosjs/dom": "workspace:*"
+  },
+  "bugs": {
+    "url": "https://github.com/benosjs/benos/issues"
+  },
+  "devDependencies": {
+    "@benosjs/async": "workspace:*"
+  }
+}

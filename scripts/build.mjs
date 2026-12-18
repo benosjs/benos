@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { build } from 'vite'
 
@@ -17,6 +18,8 @@ const packages = [
   'react',
   'elements',
   'codemod',
+  'testing',
+  'typescript-plugin',
 ]
 
 for (const name of packages) {
@@ -44,7 +47,14 @@ for (const name of packages) {
             ? ['index', 'png']
             : name === 'codemod'
               ? ['index', 'cli']
-              : ['index']
+              : name === 'vite'
+                ? ['index', 'hmr']
+                : ['index']
+
+  // The devtools adapter reports its package version (development builds only).
+  const { version } = JSON.parse(
+    readFileSync(resolve(root, 'package.json'), 'utf8'),
+  )
 
   for (const mode of ['development', 'production']) {
     for (const entry of entries) {
@@ -52,7 +62,10 @@ for (const name of packages) {
         configFile: false,
         root,
         mode,
-        define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
+        define: {
+          'process.env.NODE_ENV': JSON.stringify(mode),
+          'process.env.BENOS_VERSION': JSON.stringify(version),
+        },
         build: {
           target: 'es2022',
           outDir: 'dist/js',
@@ -61,10 +74,16 @@ for (const name of packages) {
           sourcemap: mode === 'development',
           lib: {
             entry: resolve(root, `src/${entry}.ts`),
-            formats: ['es'],
-            fileName: () => `${entry}.${mode}.js`,
+            // tsserver loads plugins with require().
+            formats: name === 'typescript-plugin' ? ['cjs'] : ['es'],
+            fileName: () =>
+              name === 'typescript-plugin'
+                ? `${entry}.cjs`
+                : `${entry}.${mode}.js`,
           },
           rollupOptions: {
+            output:
+              name === 'typescript-plugin' ? { exports: 'default' } : undefined,
             external: (id) =>
               id.startsWith('@benosjs/') ||
               id.startsWith('@zag-js/') ||
@@ -73,7 +92,8 @@ for (const name of packages) {
               id.startsWith('react/') ||
               id === 'react-dom' ||
               id.startsWith('react-dom/') ||
-              id.startsWith('node:'),
+              id.startsWith('node:') ||
+              id === 'typescript',
           },
         },
       })

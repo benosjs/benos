@@ -6,6 +6,8 @@
     { "path": "./packages/async" },
     { "path": "./packages/query" },
     { "path": "./packages/forms" },
+    { "path": "./packages/testing" },
+    { "path": "./packages/typescript-plugin" },
     { "path": "./packages/router" },
     { "path": "./packages/server" },
     { "path": "./packages/compiler" },
@@ -15,6 +17,7 @@
     { "path": "./packages/pixel" },
     { "path": "./packages/react" },
     { "path": "./packages/elements" },
-    { "path": "./packages/codemod" }
+    { "path": "./packages/codemod" },
+    { "path": "./packages/devtools" }
   ]
 }

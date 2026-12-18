@@ -34,7 +34,7 @@
     "bench:ssr": "pnpm --dir benchmarks/js-framework-benchmark install --frozen-lockfile --ignore-workspace && pnpm --dir benchmarks/js-framework-benchmark/solid2 install --frozen-lockfile --ignore-workspace && node --expose-gc benchmarks/ssr.mjs",
     "bench:stream": "node benchmarks/stream.mjs",
     "lint": "eslint . && prettier --check .",
-    "typecheck:types": "tsc -p tests/tsconfig.types.json --noEmit",
+    "typecheck:types": "tsc -p tests/tsconfig.types.json --noEmit && tsc -p packages/devtools-extension --noEmit",
     "check:public-imports": "node scripts/check-public-imports.mjs",
     "check:packed": "node scripts/check-packed-metadata.mjs",
     "check:engines": "node scripts/check-engines.mjs",
@@ -52,6 +52,7 @@
     "test:create-benos:npm": "node scripts/test-create-benos-npm-install.mjs",
     "check:jsx-types": "node scripts/generate-jsx-types.mjs --check",
     "check:doc-examples": "node scripts/check-doc-examples.mjs",
+    "check:llms": "node scripts/build-llms.mjs --check",
     "check:flagship": "pnpm --filter @benosjs/flagship typecheck && node examples/flagship/scripts/count-lines.mjs",
     "size": "node scripts/check-size.mjs",
     "test:browser": "node scripts/test-browser.mjs"

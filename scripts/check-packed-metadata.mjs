@@ -25,6 +25,8 @@ const publishable = [
   'react',
   'elements',
   'codemod',
+  'testing',
+  'typescript-plugin',
   'benos',
   'create-benos',
 ]

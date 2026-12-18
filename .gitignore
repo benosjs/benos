@@ -14,3 +14,4 @@ npm-debug.log*
 pnpm-debug.log*
 
 .benos/
+packages/vite/tests/hmr-fixture-*

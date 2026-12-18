@@ -173,7 +173,7 @@ One approved change at a time, each followed by the full measurement set, its by
 
 Full verification on three browsers and three operating systems, `benchmarks/README.md` updated with the final comparison against Solid, Svelte, Vue, and React, CHANGELOG, and a pull request. Stop before merging.
 
-## Phase 8 — Benos devtools — planned
+## Phase 8 — Benos devtools — complete
 
 A browser extension that shows what a running Benos app is doing: the reactive graph, live values, and why a DOM node updated. React DevTools cannot do this for Benos, because it inspects components that re-render, while Benos components run once and individual signals update individual nodes. The brief will be `docs/devtools-plan.md`, with checkpoints `docs/checkpoints/dt-<step>.md`.
 
@@ -207,6 +207,8 @@ Router (current route, params, loaders), query (cache entries, staleness, in-fli
 ### 8f — Validation and release preparation
 
 Use the devtools on the dashboard and record what they found in `docs/devtools-findings.md`, documentation, CHANGELOG, a pull request, and the extension packages ready for store submission. Stop before merging.
+
+**Outcome (DT-8f, 2026-12-17).** Built in DT-8a–8f on the `devtools` branch ([devtools-plan.md](./devtools-plan.md), checkpoints [DT-8c](./checkpoints/dt-8c.md), [DT-8d](./checkpoints/dt-8d.md), [DT-8e](./checkpoints/dt-8e.md), [DT-8f](./checkpoints/dt-8f.md)): the hook, the agent, and the extension with the Inspector, the Recorder, and the Router, Query, Forms, Async, and Server panels; production bundles byte-identical. What the devtools found on the dashboard is in [devtools-findings.md](./devtools-findings.md); the user guide is [devtools.md](./devtools.md). Publishing the store packages needs the maintainer's developer accounts.
 
 ## Phase 10 — Server rendering at Solid's speed — complete
 
@@ -242,7 +244,7 @@ Versions 0.2.0 through 0.8.0 are published. The optional UI system is complete a
 
 0.7.1 pinned the starter's Vitest so `npm create benos` installs under npm 10. 0.7.2 shipped Phase 7, faster row creation, replace, and clear ([row-perf-plan.md](./row-perf-plan.md)), together with three fixes found during it. 0.7.3 gave the starter's Vitest a caret range instead of an exact pin, which broke under npm 10 each time a newer Vitest was published. 0.8.0 added the pixel set, 128 items, to the UI registry.
 
-Next is Phase 8, the devtools. Blocks and eager server serialization remain upcoming after it.
+Phase 8, the devtools, is complete (DT-8f); the extension's store submission is the maintainer's step. Blocks and eager server serialization remain upcoming.
 
 **Road to 1.0.** [Benos-final-version.md](./Benos-final-version.md) sets out a scorecard of measurable targets for 1.0, with Phases 9–18 to reach them. The direction was approved on 2026-11-29 ("lets start with the phases"). Each phase still gets its own brief and approval.
 
@@ -254,4 +256,4 @@ Measure every scorecard row against the current version of each competitor, incl
 
 ## Scope boundary
 
-Shipped scope includes the core, DOM renderer, compiler, Vite integration, diagnostics, benchmark and dashboard validation, documentation, and the optional UI system listed above. The router, async resources, Suspense, and transitions shipped in 0.4.0; query, forms, and the flagship integration shipped in 0.5.0; string server rendering and hydration shipped in 0.6.0; streaming shipped in 0.7.0. Phase 7, row creation performance, shipped in 0.7.2; Phase 8, the devtools, is planned. Blocks and eager server serialization remain upcoming unless a later approved plan changes this document; React interop, custom elements and the codemods are Phase 16, in review.
+Shipped scope includes the core, DOM renderer, compiler, Vite integration, diagnostics, benchmark and dashboard validation, documentation, and the optional UI system listed above. The router, async resources, Suspense, and transitions shipped in 0.4.0; query, forms, and the flagship integration shipped in 0.5.0; string server rendering and hydration shipped in 0.6.0; streaming shipped in 0.7.0. Phase 7, row creation performance, shipped in 0.7.2; Phase 8, the devtools, is built (development builds only; the extension is distributed through the browser stores). React interop, custom elements and the codemods are Phase 16, in review. Blocks and eager server serialization remain upcoming unless a later approved plan changes this document.
