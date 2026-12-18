@@ -617,6 +617,14 @@ const booleanAttributes = new Set([
   'selected',
 ])
 const propertyNames = new Set(['value', 'checked', 'selected', 'selectedIndex'])
+const urlAttributes = new Set([
+  'href',
+  'src',
+  'action',
+  'formaction',
+  'poster',
+  'xlink:href',
+])
 const delegatedEvents = new Set([
   'click',
   'input',
@@ -636,8 +644,20 @@ type EventSlot = EventHandlerGetter | EventHandlerGetter[]
 interface EventHub {
   root: Document | ShadowRoot
   byType: Map<string, Map<Element, EventSlot>>
+  /** Direct-template handlers per type, which live on their elements. */
+  direct: Map<string, number>
   listeners: Map<string, EventListener>
 }
+
+/**
+ * A direct template's delegated handler is not recorded in the hub: its
+ * element carries the template instance under this key, and dispatch reads
+ * the handler from the instance's bindings.
+ */
+const directKeys: Record<string, string> = {}
+const directKey = (name: string): string =>
+  (directKeys[name] ??= `$$benos:${name}`)
+type DirectCarrier = Element & Record<string, DirectInstance | undefined>
 const hubs = new WeakMap<Document | ShadowRoot, EventHub>()
 
 function eventName(
@@ -682,9 +702,85 @@ function invokeHandler(
 function getHub(root: Document | ShadowRoot): EventHub {
   const existing = hubs.get(root)
   if (existing) return existing
-  const hub: EventHub = { root, byType: new Map(), listeners: new Map() }
+  const hub: EventHub = {
+    root,
+    byType: new Map(),
+    direct: new Map(),
+    listeners: new Map(),
+  }
   hubs.set(root, hub)
   return hub
+}
+
+/** Handlers on `item` for `name`: a direct template's first, in binding order. */
+function handlersAt(
+  item: Element,
+  name: string,
+  hub: EventHub,
+): EventHandlerGetter[] | null {
+  const instance = (item as DirectCarrier)[directKey(name)]
+  const group = hub.byType.get(name)?.get(item)
+  if (!instance && !group) return null
+  const handlers: EventHandlerGetter[] = []
+  if (instance)
+    instance.bindings.forEach((binding, index) => {
+      if (
+        binding.kind === 'event' &&
+        binding.name === name &&
+        !binding.capture &&
+        instance.targets[index] === item
+      )
+        handlers.push(() =>
+          readDirect(instance.values, instance.bindings, index),
+        )
+    })
+  if (group) handlers.push(...(Array.isArray(group) ? group : [group]))
+  return handlers
+}
+
+function listen(hub: EventHub, name: string): void {
+  if (hub.listeners.has(name)) return
+  const root = hub.root
+  const listener: EventListener = (event) => {
+    for (const item of event.composedPath()) {
+      if (item === root) break
+      if (!(item instanceof Element)) continue
+      const handlers = handlersAt(item, name, hub)
+      if (!handlers) continue
+      for (const handler of handlers) {
+        if (event.cancelBubble && item !== event.target) return
+        const previousCurrentTarget = Object.getOwnPropertyDescriptor(
+          event,
+          'currentTarget',
+        )
+        try {
+          Object.defineProperty(event, 'currentTarget', {
+            configurable: true,
+            value: item,
+          })
+        } catch {
+          continue
+        }
+        invokeHandler(item, handler, event)
+        if (previousCurrentTarget)
+          Object.defineProperty(event, 'currentTarget', previousCurrentTarget)
+        else
+          delete (event as unknown as { currentTarget?: unknown })
+            .currentTarget
+        if (event.cancelBubble) return
+      }
+    }
+  }
+  hub.listeners.set(name, listener)
+  root.addEventListener(name, listener)
+}
+
+/** Removes the root listener once no handler of that type is left. */
+function unlisten(hub: EventHub, name: string): void {
+  if (hub.byType.has(name) || hub.direct.get(name)) return
+  const listener = hub.listeners.get(name)
+  if (listener) hub.root.removeEventListener(name, listener)
+  hub.listeners.delete(name)
 }
 
 function installDelegated(
@@ -703,46 +799,7 @@ function installDelegated(
   if (previous === undefined) byElement.set(element, getHandler)
   else if (Array.isArray(previous)) previous.push(getHandler)
   else byElement.set(element, [previous, getHandler])
-  if (!hub.listeners.has(name)) {
-    const listener: EventListener = (event) => {
-      for (const item of event.composedPath()) {
-        if (item === root) break
-        if (!(item instanceof Element)) continue
-        const group = hub.byType.get(name)?.get(item)
-        if (group) {
-          const handlers = Array.isArray(group) ? [...group] : [group]
-          for (const handler of handlers) {
-            if (event.cancelBubble && item !== event.target) return
-            const previousCurrentTarget = Object.getOwnPropertyDescriptor(
-              event,
-              'currentTarget',
-            )
-            try {
-              Object.defineProperty(event, 'currentTarget', {
-                configurable: true,
-                value: item,
-              })
-            } catch {
-              continue
-            }
-            invokeHandler(item, handler, event)
-            if (previousCurrentTarget)
-              Object.defineProperty(
-                event,
-                'currentTarget',
-                previousCurrentTarget,
-              )
-            else
-              delete (event as unknown as { currentTarget?: unknown })
-                .currentTarget
-            if (event.cancelBubble) return
-          }
-        }
-      }
-    }
-    hub.listeners.set(name, listener)
-    root.addEventListener(name, listener)
-  }
+  listen(hub, name)
   return () => {
     const handlers = byElement?.get(element)
     if (handlers === getHandler) byElement?.delete(element)
@@ -754,11 +811,7 @@ function installDelegated(
         byElement?.set(element, handlers[0] as EventHandlerGetter)
     }
     if (byElement?.size === 0) hub.byType.delete(name)
-    if (!hub.byType.has(name)) {
-      const listener = hub.listeners.get(name)
-      if (listener) root.removeEventListener(name, listener)
-      hub.listeners.delete(name)
-    }
+    unlisten(hub, name)
   }
 }
 
@@ -830,23 +883,12 @@ function setAttributeValue(
     }
     return
   }
-  if (
-    ['href', 'src', 'action', 'formaction', 'poster', 'xlink:href'].includes(
-      lower,
-    ) &&
-    typeof value === 'string' &&
-    isDangerousUrl(value)
-  ) {
+  const url = urlAttributes.has(lower) && typeof value === 'string'
+  if (url && isDangerousUrl(value as string)) {
     element.removeAttribute(name)
     return
   }
-  if (
-    ['href', 'src', 'action', 'formaction', 'poster', 'xlink:href'].includes(
-      lower,
-    ) &&
-    typeof value === 'string' &&
-    value.trim().toLowerCase().startsWith('data:')
-  ) {
+  if (url && (value as string).trim().toLowerCase().startsWith('data:')) {
     const imageData =
       lower === 'src' &&
       element.localName === 'img' &&
@@ -1743,6 +1785,8 @@ interface DirectInstance extends DomRange {
    * became for any other value.
    */
   readonly targets: (Node | Slot)[]
+  /** Set when a delegated handler was installed: the hub that counts it. */
+  hub: EventHub | null
 }
 
 /** `this` of a binding's render effect; see `createRenderEffect`. */
@@ -1863,6 +1907,7 @@ function mountDirectTemplate(
     values: descriptor.values,
     bindings,
     targets,
+    hub: null,
   }
   runWithOwner(owner, () => {
     onCleanup(removal(instance))
@@ -1882,16 +1927,46 @@ function mountDirectTemplate(
         if (claimed)
           targets[index] = new Slot(target.parentNode, target, owner, ordinal)
         createRenderEffect(runChildBinding, instance, index)
-      } else if (binding.kind === 'event' && target instanceof Element)
-        bindDirectEvent(target, binding, instance, index)
+      } else if (binding.kind === 'event' && target instanceof Element) {
+        // A delegated handler needs no closure: dispatch reads it from the
+        // instance the element carries.
+        if (
+          !(devtoolsBuild && devtools?.recording) &&
+          !binding.capture &&
+          delegatedEvents.has(binding.name ?? '')
+        )
+          delegateDirect(target, binding.name ?? '', instance)
+        else bindDirectEvent(target, binding, instance, index)
+      }
     }
   })
   return instance
 }
 
-/** A range's removal, closing over the range alone. */
-function removal(range: DomRange): () => void {
-  return () => removeRange(range)
+/**
+ * An instance's teardown, closing over the instance alone: its delegated
+ * handlers leave their elements and their hub's count, then its nodes leave
+ * the DOM.
+ */
+function removal(instance: DirectInstance): () => void {
+  return () => {
+    const hub = instance.hub
+    if (hub)
+      instance.bindings.forEach((binding, index) => {
+        const name = binding.name ?? ''
+        if (
+          binding.kind !== 'event' ||
+          binding.capture ||
+          !delegatedEvents.has(name)
+        )
+          return
+        ;(instance.targets[index] as DirectCarrier)[directKey(name)] =
+          undefined
+        hub.direct.set(name, (hub.direct.get(name) as number) - 1)
+        unlisten(hub, name)
+      })
+    removeRange(instance)
+  }
 }
 
 function bindDirectEvent(
@@ -1900,13 +1975,30 @@ function bindDirectEvent(
   instance: DirectInstance,
   index: number,
 ): void {
+  const name = binding.name ?? ''
   const read = (): unknown =>
     readDirect(instance.values, instance.bindings, index)
   if (devtoolsBuild && devtools?.recording)
     devtools.binding(target, 'event', binding.name, binding.loc, undefined, () =>
       untrack(read),
     )
-  installEventSlot(target, binding.name ?? '', read, binding.capture ?? false)
+  if (binding.capture || !delegatedEvents.has(name)) {
+    installEventSlot(target, name, read, binding.capture ?? false)
+    return
+  }
+  delegateDirect(target, name, instance)
+}
+
+function delegateDirect(
+  target: Element,
+  name: string,
+  instance: DirectInstance,
+): void {
+  // Delegated: the element carries the instance, and the hub counts it.
+  const hub = (instance.hub ??= getHub(rootFor(target)))
+  ;(target as DirectCarrier)[directKey(name)] = instance
+  hub.direct.set(name, (hub.direct.get(name) ?? 0) + 1)
+  listen(hub, name)
 }
 
 export interface TemplatePlan {
