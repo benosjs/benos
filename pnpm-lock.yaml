@@ -324,6 +324,30 @@ importers:
         specifier: ^7.0.6
         version: 7.0.6
 
+  packages/devtools:
+    devDependencies:
+      '@benosjs/core':
+        specifier: workspace:*
+        version: link:../core
+      '@benosjs/dom':
+        specifier: workspace:*
+        version: link:../dom
+
+  packages/devtools-extension:
+    devDependencies:
+      '@benosjs/core':
+        specifier: workspace:*
+        version: link:../core
+      '@benosjs/devtools':
+        specifier: workspace:*
+        version: link:../devtools
+      '@benosjs/dom':
+        specifier: workspace:*
+        version: link:../dom
+      '@benosjs/vite':
+        specifier: workspace:*
+        version: link:../vite
+
   packages/dom:
     dependencies:
       '@benosjs/core':

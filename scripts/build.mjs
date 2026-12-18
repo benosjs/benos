@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { build } from 'vite'
 
@@ -45,13 +46,21 @@ for (const name of packages) {
               ? ['index', 'hmr']
               : ['index']
 
+  // The devtools adapter reports its package version (development builds only).
+  const { version } = JSON.parse(
+    readFileSync(resolve(root, 'package.json'), 'utf8'),
+  )
+
   for (const mode of ['development', 'production']) {
     for (const entry of entries) {
       await build({
         configFile: false,
         root,
         mode,
-        define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
+        define: {
+          'process.env.NODE_ENV': JSON.stringify(mode),
+          'process.env.BENOS_VERSION': JSON.stringify(version),
+        },
         build: {
           target: 'es2022',
           outDir: 'dist/js',

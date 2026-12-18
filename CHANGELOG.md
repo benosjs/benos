@@ -15,6 +15,23 @@ All notable changes to Benos are documented here.
   the manager. Each has walk and idle animations in `SPRITE_ANIMATIONS`. The
   set grows from 62 to 68 sprites.
 - A `typescript: 'strip' | 'preserve'` option for `transformJsx`.
+- Benos Devtools, a browser extension for Chrome (121+) and Firefox (128+)
+  that inspects development builds: the owner tree, live signal and computed
+  values with their sources and subscribers, an element picker and an
+  Elements-panel pane that show each binding and the signals it reads, a
+  recorder that explains why any DOM node updated (back to the write and its
+  source line), update highlighting, per-computation timings, possible leaks
+  and repeated writes, and panels for the router, query caches, forms, async
+  resources and Suspense, and hydration. See `docs/devtools.md`. The
+  extension and the in-page agent (`@benosjs/devtools`) are not published to
+  npm; the store packages are built with
+  `node packages/devtools-extension/scripts/build.mjs`.
+- Development builds of core, DOM, async, query, forms, router, and
+  `dom/hydrate` report to the devtools hook (`__BENOS_DEVTOOLS_HOOK__`) when
+  the extension is present, and the compiler's development output records
+  source locations and the names of `signal`, `computed`, and the other Benos
+  factories. With no extension, development builds pay one flag check per
+  instrumented operation. Production bundles are byte-for-byte unchanged.
 
 ### Improved
 

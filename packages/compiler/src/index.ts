@@ -1,4 +1,9 @@
-import { transformFromAstSync } from '@babel/core'
+import {
+  transformFromAstSync,
+  type NodePath,
+  type PluginItem,
+  type PluginObject,
+} from '@babel/core'
 import generate from '@babel/generator'
 import { parse } from '@babel/parser'
 import transformTypeScript from '@babel/plugin-transform-typescript'
@@ -79,6 +84,143 @@ function sourceLocation(node: t.Node): SourceLocation {
   return {
     line: node.loc?.start.line ?? 1,
     column: node.loc?.start.column ?? 0,
+  }
+}
+
+/**
+ * Development-only source locations for the devtools. Production output never
+ * receives one, so its code and source maps stay exactly as they were. Every
+ * node the compiler adds for a location has no `loc` of its own, so source
+ * maps keep pointing at the user's code.
+ */
+interface DevLocations {
+  filename: string
+  /** The JSX node each replacement call stands for; the call has no `loc`. */
+  replaced: WeakMap<t.Node, t.Node>
+  /** Whether a `__benos_loc` wrapper was emitted, so the helper is declared. */
+  wrapped: boolean
+}
+
+const locHelper = '__benos_loc'
+const devtoolsHook = '__BENOS_DEVTOOLS_HOOK__'
+
+/** `"<filename>:<line>:<column>"` with Babel's 1-based line and a 1-based column. */
+function locationOf(locations: DevLocations, node: t.Node): string | undefined {
+  const start = (node.loc ?? locations.replaced.get(node)?.loc)?.start
+  return start
+    ? `${locations.filename}:${start.line}:${start.column + 1}`
+    : undefined
+}
+
+function locProperty(
+  locations: DevLocations | undefined,
+  node: t.Node,
+): t.ObjectProperty[] {
+  const loc = locations && locationOf(locations, node)
+  return loc
+    ? [t.objectProperty(t.identifier('loc'), t.stringLiteral(loc))]
+    : []
+}
+
+/** `globalThis.__BENOS_DEVTOOLS_HOOK__?.<method>?.(...args)` */
+function hookCall(method: string, args: t.Expression[]): t.Expression {
+  return t.optionalCallExpression(
+    t.optionalMemberExpression(
+      t.memberExpression(
+        t.identifier('globalThis'),
+        t.identifier(devtoolsHook),
+      ),
+      t.identifier(method),
+      false,
+      true,
+    ),
+    args,
+    true,
+  )
+}
+
+/** `const __benos_loc = (value, loc) => (hook?.loc?.(value, loc), value)` */
+function locHelperDeclaration(): t.VariableDeclaration {
+  return t.variableDeclaration('const', [
+    t.variableDeclarator(
+      t.identifier(locHelper),
+      t.arrowFunctionExpression(
+        [t.identifier('value'), t.identifier('loc')],
+        t.sequenceExpression([
+          hookCall('loc', [t.identifier('value'), t.identifier('loc')]),
+          t.identifier('value'),
+        ]),
+      ),
+    ),
+  ])
+}
+
+/** The Benos factories whose results the devtools label with their variable. */
+const labelledFactories: Readonly<Record<string, readonly string[]>> = {
+  '@benosjs/core': ['signal', 'computed'],
+  '@benosjs/query': ['query', 'mutation'],
+  '@benosjs/async': ['resource'],
+  '@benosjs/forms': ['formModel'],
+  '@benosjs/router': ['createRouter'],
+}
+
+function isLabelledFactory(path: NodePath | undefined): boolean {
+  if (!path?.isImportSpecifier() || path.node.importKind === 'type')
+    return false
+  const declaration = path.parent
+  if (!t.isImportDeclaration(declaration) || declaration.importKind === 'type')
+    return false
+  const imported = path.node.imported
+  const name = t.isIdentifier(imported) ? imported.name : imported.value
+  return labelledFactories[declaration.source.value]?.includes(name) ?? false
+}
+
+/**
+ * Development only: after `const count = signal(0)` in a statement list, adds
+ * `globalThis.__BENOS_DEVTOOLS_HOOK__?.label?.(count, "count", "<loc>")`, so
+ * the devtools can show the variable's name.
+ */
+function labelsPlugin(filename: string): PluginObject {
+  return {
+    name: 'benos-devtools-labels',
+    visitor: {
+      VariableDeclaration(path) {
+        if (path.node.declare) return
+        const statement = path.parentPath.isExportNamedDeclaration()
+          ? path.parentPath
+          : path
+        const list = statement.parentPath
+        if (
+          statement.listKey !== 'body' ||
+          !list ||
+          !(list.isProgram() || list.isBlockStatement() || list.isStaticBlock())
+        )
+          return
+        const labels: t.Statement[] = []
+        for (const declarator of path.node.declarations) {
+          const { id, init } = declarator
+          if (
+            !t.isIdentifier(id) ||
+            !id.loc ||
+            !t.isCallExpression(init) ||
+            !t.isIdentifier(init.callee) ||
+            !isLabelledFactory(path.scope.getBinding(init.callee.name)?.path)
+          )
+            continue
+          const { line, column } = id.loc.start
+          labels.push(
+            t.expressionStatement(
+              hookCall('label', [
+                t.identifier(id.name),
+                t.stringLiteral(id.name),
+                t.stringLiteral(`${filename}:${line}:${column + 1}`),
+              ]),
+            ),
+          )
+        }
+        if (labels.length) statement.insertAfter(labels)
+      },
+    },
   }
 }
 
@@ -430,6 +572,7 @@ function buildProps(
 function buildDynamicJsx(
   node: t.JSXElement | t.JSXFragment,
   helpers: Set<keyof typeof helperExports>,
+  locations: DevLocations | undefined,
 ): t.CallExpression {
   helpers.add('jsx')
   const { props, key } = buildProps(node, helpers)
@@ -438,7 +581,19 @@ function buildDynamicJsx(
     : jsxNameExpression(node.openingElement.name)
   const args: t.Expression[] = [type, props]
   if (key) args.push(key)
-  return t.callExpression(t.identifier(helperExports.jsx), args)
+  const call = t.callExpression(t.identifier(helperExports.jsx), args)
+  // Development: `__benos_loc(__benos_jsx(...), "<loc>")` reports where a
+  // component or element descriptor was written. Fragments are not reported.
+  if (
+    !locations ||
+    t.isJSXFragment(node) ||
+    t.isIdentifier(type, { name: helperExports.fragment })
+  )
+    return call
+  const loc = locationOf(locations, node.openingElement)
+  if (!loc) return call
+  locations.wrapped = true
+  return t.callExpression(t.identifier(locHelper), [call, t.stringLiteral(loc)])
 }
 
 function eventName(name: string): string | null {
@@ -468,7 +623,10 @@ interface DynamicTemplate {
   setup: t.Statement[]
 }
 
-function buildDynamicTemplate(node: t.JSXElement): DynamicTemplate | null {
+function buildDynamicTemplate(
+  node: t.JSXElement,
+  locations: DevLocations | undefined,
+): DynamicTemplate | null {
   const name = node.openingElement.name
   if (!t.isJSXIdentifier(name) || /^[A-Z]/.test(name.name)) return null
   const attributes = node.openingElement.attributes
@@ -566,6 +724,7 @@ function buildDynamicTemplate(node: t.JSXElement): DynamicTemplate | null {
         t.objectExpression([
           t.objectProperty(t.identifier('op'), t.stringLiteral('anchor')),
           t.objectProperty(t.identifier('slot'), t.numericLiteral(slot)),
+          ...locProperty(locations, expression),
         ]),
       )
       setup.push(
@@ -583,6 +742,7 @@ function buildDynamicTemplate(node: t.JSXElement): DynamicTemplate | null {
         t.objectExpression([
           t.objectProperty(t.identifier('op'), t.stringLiteral('anchor')),
           t.objectProperty(t.identifier('slot'), t.numericLiteral(slot)),
+          ...locProperty(locations, child),
         ]),
       )
       setup.push(
@@ -599,6 +759,7 @@ function buildDynamicTemplate(node: t.JSXElement): DynamicTemplate | null {
       t.objectExpression([
         t.objectProperty(t.identifier('op'), t.stringLiteral('anchor')),
         t.objectProperty(t.identifier('slot'), t.numericLiteral(slot)),
+        ...locProperty(locations, childAttribute),
       ]),
     )
     setup.push(
@@ -615,6 +776,7 @@ function buildDynamicTemplate(node: t.JSXElement): DynamicTemplate | null {
         t.objectProperty(t.identifier('tag'), t.stringLiteral(name.name)),
         t.objectProperty(t.identifier('ns'), t.stringLiteral(namespace)),
         t.objectProperty(t.identifier('slot'), t.numericLiteral(0)),
+        ...locProperty(locations, node.openingElement),
         ...(staticAttrs.length
           ? [
               t.objectProperty(
@@ -815,6 +977,8 @@ interface DirectBinding {
   path: number[]
   namespace: 'html' | 'svg' | 'mathml'
   expression: t.Expression
+  /** Where the binding was written: the attribute, or the child expression. */
+  source: t.Node
   name?: string
   capture?: boolean
 }
@@ -1090,6 +1254,7 @@ function buildDirectTemplate(
     )
       return null
     let childrenProp: t.Expression | undefined
+    let childrenSource: t.Node | undefined
     for (const attribute of element.openingElement.attributes) {
       if (!t.isJSXAttribute(attribute)) return null
       const name = attributeName(attribute.name)
@@ -1103,6 +1268,9 @@ function buildDirectTemplate(
       if (name === 'children') {
         if (!expression) return null
         childrenProp = expression
+        childrenSource = t.isJSXExpressionContainer(value)
+          ? expression
+          : (value ?? attribute)
         continue
       }
       if (name === 'ref') {
@@ -1118,6 +1286,7 @@ function buildDirectTemplate(
           path,
           namespace,
           expression,
+          source: attribute,
           name: event.name,
           capture: event.capture,
         })
@@ -1135,7 +1304,14 @@ function buildDirectTemplate(
       }
       if (hasUnsupportedLexicalReference(expression)) return null
       collectLocalReferences(expression, locals, referenced)
-      bindings.push({ kind: 'attribute', path, namespace, expression, name })
+      bindings.push({
+        kind: 'attribute',
+        path,
+        namespace,
+        expression,
+        source: attribute,
+        name,
+      })
     }
 
     let html = `<${tag}>`
@@ -1171,6 +1347,7 @@ function buildDirectTemplate(
           path: [...path, childIndex],
           namespace,
           expression,
+          source: expression,
         })
         html += '<!---->'
         childIndex++
@@ -1199,6 +1376,7 @@ function buildDirectTemplate(
             path: [...path, childIndex],
             namespace,
             expression,
+            source: expression,
           })
           html += '<!---->'
           childIndex++
@@ -1214,6 +1392,7 @@ function buildDirectTemplate(
           path: [...path, childIndex],
           namespace,
           expression,
+          source: expression,
         })
         html += '<!---->'
         childIndex++
@@ -1248,6 +1427,7 @@ function buildDirectTemplate(
         path: [...path, childIndex],
         namespace,
         expression: childrenProp,
+        source: childrenSource ?? childrenProp,
       })
       html += '<!---->'
     }
@@ -1269,6 +1449,7 @@ function addDirectTemplate(
   development: boolean,
   locals: ReadonlySet<string>,
   optimization: Optimization,
+  locations: DevLocations | undefined,
 ): t.CallExpression {
   helpers.add('directDefinition')
   helpers.add('directTemplate')
@@ -1282,6 +1463,7 @@ function addDirectTemplate(
         development,
         locals,
         optimization,
+        locations,
       ) as t.Expression,
   )
   const captureNames = new Set(direct.captures)
@@ -1334,6 +1516,7 @@ function addDirectTemplate(
         ...(binding.capture
           ? [t.objectProperty(t.identifier('capture'), t.booleanLiteral(true))]
           : []),
+        ...locProperty(locations, binding.source),
         t.objectProperty(
           t.identifier('get'),
           t.arrowFunctionExpression([t.identifier('__benos_values')], captured),
@@ -1470,24 +1653,35 @@ function rewrite(
   development: boolean,
   locals: ReadonlySet<string>,
   optimization: Optimization,
+  locations: DevLocations | undefined,
 ): t.Node {
   if (t.isJSXElement(node) || t.isJSXFragment(node)) {
+    // Development: remember which JSX node each replacement call stands for,
+    // so a template slot holding it can still report the JSX location.
+    const replace = (call: t.CallExpression): t.CallExpression => {
+      locations?.replaced.set(call, node)
+      return call
+    }
     if (optimization === 'safe' && t.isJSXElement(node)) {
       const direct = buildDirectTemplate(node, locals)
       if (direct)
-        return addDirectTemplate(
-          templateId(filename, node),
-          direct,
-          helpers,
-          plans,
-          filename,
-          development,
-          locals,
-          optimization,
+        return replace(
+          addDirectTemplate(
+            templateId(filename, node),
+            direct,
+            helpers,
+            plans,
+            filename,
+            development,
+            locals,
+            optimization,
+            locations,
+          ),
         )
     }
     const plan = staticPlan(node, filename)
-    if (plan) return addTemplatePlan(plan, [], development, helpers, plans)
+    if (plan)
+      return replace(addTemplatePlan(plan, [], development, helpers, plans))
     const keys = t.VISITOR_KEYS[node.type] ?? []
     const value = record(node)
     for (const key of keys) {
@@ -1503,6 +1697,7 @@ function rewrite(
                 development,
                 locals,
                 optimization,
+                locations,
               )
             : item,
         )
@@ -1515,20 +1710,23 @@ function rewrite(
           development,
           locals,
           optimization,
+          locations,
         )
     }
     if (t.isJSXElement(node)) {
-      const template = buildDynamicTemplate(node)
+      const template = buildDynamicTemplate(node, locations)
       if (template)
-        return addTemplatePlan(
-          { id: templateId(filename, node), nodes: template.nodes },
-          template.setup,
-          development,
-          helpers,
-          plans,
+        return replace(
+          addTemplatePlan(
+            { id: templateId(filename, node), nodes: template.nodes },
+            template.setup,
+            development,
+            helpers,
+            plans,
+          ),
         )
     }
-    return buildDynamicJsx(node, helpers)
+    return replace(buildDynamicJsx(node, helpers, locations))
   }
   let scopedLocals = locals
   if (t.isFunction(node)) {
@@ -1551,6 +1749,7 @@ function rewrite(
               development,
               scopedLocals,
               optimization,
+              locations,
             )
           : item,
       )
@@ -1563,6 +1762,7 @@ function rewrite(
         development,
         scopedLocals,
         optimization,
+        locations,
       )
   }
   return node
@@ -1688,6 +1888,9 @@ export function transformJsx(
   const diagnostics = diagnosticsFor(ast as unknown as t.File, development)
   const helpers = new Set<keyof typeof helperExports>()
   const plans: t.Statement[] = []
+  const locations: DevLocations | undefined = development
+    ? { filename: options.filename, replaced: new WeakMap(), wrapped: false }
+    : undefined
   const rewritten = rewrite(
     ast.program as unknown as t.Program,
     options.filename,
@@ -1696,13 +1899,19 @@ export function transformJsx(
     development,
     new Set(),
     options.optimization ?? 'none',
+    locations,
   ) as t.Program
-  rewritten.body.unshift(...plans)
+  rewritten.body.unshift(
+    ...(locations?.wrapped ? [locHelperDeclaration()] : []),
+    ...plans,
+  )
   addRuntimeImport(rewritten, helpers)
   if (options.hmr && development) applyHmr(rewritten)
   compiling = null
+  // Development output always takes the Babel pass, since the labels are a
+  // Babel plugin; production output with `preserve` only needs printing.
   const generated =
-    options.typescript === 'preserve'
+    options.typescript === 'preserve' && !development
       ? generate(
           { ...(ast as unknown as t.File), program: rewritten },
           {
@@ -1720,7 +1929,12 @@ export function transformJsx(
           // The AST is built for this call and never read again.
           cloneInputAst: false,
           plugins: [
-            [transformTypeScript, { isTSX: true, allExtensions: true }],
+            ...(options.typescript === 'preserve'
+              ? []
+              : ([
+                  [transformTypeScript, { isTSX: true, allExtensions: true }],
+                ] as PluginItem[])),
+            ...(development ? [() => labelsPlugin(options.filename)] : []),
           ],
         })
   if (!generated?.code || !generated.map)
