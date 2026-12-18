@@ -1161,6 +1161,8 @@ function sameKey(a: unknown, b: unknown): boolean {
   return Object.is(a, b)
 }
 
+const removalRanges = new WeakMap<Document, Range>()
+
 // Removes a list's rows with one Range when they sit together right before
 // `end`. Anything it skips is still removed row by row after disposal.
 function removeRows(entries: ForEntry[], end: Node): void {
@@ -1173,14 +1175,30 @@ function removeRows(entries: ForEntry[], end: Node): void {
     last?.nextSibling !== end
   )
     return
-  // A list that fills its parent up to its marker clears the parent at once.
+  // A list that starts its parent and is followed only by markers (its own,
+  // and those of the slots around it) empties the parent at once and puts the
+  // markers back; no element of anyone else's leaves the document.
   const parent = end.parentNode as Node
-  if (parent.firstChild === first && parent.lastChild === end) {
-    parent.textContent = ''
-    parent.appendChild(end)
-    return
+  if (parent.firstChild === first) {
+    let markers = 0
+    let node: Node | null = end
+    for (; node && node.nodeType === 8 && markers < 4; node = node.nextSibling)
+      markers++
+    if (!node) {
+      const after: Node[] = []
+      for (let marker: Node | null = end; marker; marker = marker.nextSibling)
+        after.push(marker)
+      parent.textContent = ''
+      for (const marker of after) parent.appendChild(marker)
+      return
+    }
   }
-  const range = ownerDocumentOf(first).createRange()
+  // One Range per document, reused: the browser updates every live Range on
+  // each later DOM change, so a Range per removal slows every insertion after
+  // it until it is collected.
+  const document = ownerDocumentOf(first)
+  let range = removalRanges.get(document)
+  if (!range) removalRanges.set(document, (range = document.createRange()))
   range.setStartBefore(first)
   range.setEndAfter(last)
   range.deleteContents()
