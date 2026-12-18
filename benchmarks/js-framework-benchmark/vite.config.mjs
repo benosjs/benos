@@ -58,24 +58,36 @@ export default defineConfig({
   root,
   plugins,
   resolve: {
-    alias: [
-      {
-        find: '@benosjs/core/internal',
-        replacement: `${repoRoot}/packages/core/dist/js/internal.production.js`,
-      },
-      {
-        find: '@benosjs/core',
-        replacement: `${repoRoot}/packages/core/dist/js/index.production.js`,
-      },
-      {
-        find: '@benosjs/dom/internal',
-        replacement: `${repoRoot}/packages/dom/dist/js/internal.production.js`,
-      },
-      {
-        find: '@benosjs/dom',
-        replacement: `${repoRoot}/packages/dom/dist/js/index.production.js`,
-      },
-    ],
+    // JFB_SOURCE=1 (profiling only): Benos from its TypeScript sources, so
+    // function names survive in an unminified build.
+    alias: process.env.JFB_SOURCE
+      ? [
+          ['core/internal', 'core/src/internal.ts'],
+          ['core', 'core/src/index.ts'],
+          ['dom/internal', 'dom/src/internal.ts'],
+          ['dom', 'dom/src/index.ts'],
+        ].map(([id, file]) => ({
+          find: `@benosjs/${id}`,
+          replacement: `${repoRoot}/packages/${file}`,
+        }))
+      : [
+          {
+            find: '@benosjs/core/internal',
+            replacement: `${repoRoot}/packages/core/dist/js/internal.production.js`,
+          },
+          {
+            find: '@benosjs/core',
+            replacement: `${repoRoot}/packages/core/dist/js/index.production.js`,
+          },
+          {
+            find: '@benosjs/dom/internal',
+            replacement: `${repoRoot}/packages/dom/dist/js/internal.production.js`,
+          },
+          {
+            find: '@benosjs/dom',
+            replacement: `${repoRoot}/packages/dom/dist/js/index.production.js`,
+          },
+        ],
   },
   build: {
     outDir: `${root}dist/${variant}`,

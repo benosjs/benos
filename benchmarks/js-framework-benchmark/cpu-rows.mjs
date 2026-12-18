@@ -25,12 +25,20 @@ const build = spawnSync(
   {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, JFB_FRAMEWORK: `${adapter}@profile` },
+    env: {
+      ...process.env,
+      JFB_FRAMEWORK: `${adapter}@profile`,
+      JFB_SOURCE: '1',
+    },
   },
 )
 if (build.status !== 0) throw new Error(build.stderr + build.stdout)
 const root = resolve(benchmarkRoot, `dist/${adapter}@profile`)
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+}
 const server = createServer((request, response) => {
   const path = normalize(decodeURIComponent(request.url.split('?')[0]))
   const file = resolve(root, path === '/' ? 'index.html' : `.${path}`)
@@ -39,7 +47,9 @@ const server = createServer((request, response) => {
     response.end()
     return
   }
-  response.writeHead(200, { 'content-type': types[extname(file)] ?? 'text/plain' })
+  response.writeHead(200, {
+    'content-type': types[extname(file)] ?? 'text/plain',
+  })
   createReadStream(file).pipe(response)
 })
 await new Promise((done) => server.listen(4390, '127.0.0.1', done))
@@ -71,9 +81,13 @@ try {
   })
   const total = [...self.values()].reduce((a, b) => a + b, 0)
   const rows = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40)
-  console.log(`${adapter} ${button} x${cycles} (with clear): ${(total / cycles).toFixed(2)} ms sampled per cycle`)
+  console.log(
+    `${adapter} ${button} x${cycles} (with clear): ${(total / cycles).toFixed(2)} ms sampled per cycle`,
+  )
   for (const [key, ms] of rows)
-    console.log(`${(ms / cycles).toFixed(3).padStart(8)} ms ${((100 * ms) / total).toFixed(1).padStart(5)}%  ${key}`)
+    console.log(
+      `${(ms / cycles).toFixed(3).padStart(8)} ms ${((100 * ms) / total).toFixed(1).padStart(5)}%  ${key}`,
+    )
 } finally {
   await browser.close()
   server.close()

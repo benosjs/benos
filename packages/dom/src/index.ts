@@ -1747,26 +1747,169 @@ function mountTemplate(
   return range
 }
 
-const directTemplatePrototypes = new WeakMap<
-  Document,
-  Map<string, HTMLTemplateElement>
->()
+/**
+ * How a client mount finds one binding's node: keep the first `keep` nodes of
+ * the previous binding's route, then at that depth step `side` siblings on
+ * from the previous route's node (or, when `side` is -1, go to the `first`-th
+ * child of the node at depth `keep`), then descend through `down`, each the
+ * index of a child. `end` is the route's length.
+ */
+interface WalkStep {
+  readonly keep: number
+  readonly side: number
+  readonly first: number
+  readonly down: readonly number[]
+  readonly end: number
+}
 
-function directTemplatePrototype(
+/** A direct template's parsed skeleton, per document. */
+interface DirectPlan {
+  /** As the server sends it: hydration claims against it. */
+  readonly template: HTMLTemplateElement
+  /**
+   * What a client mount clones: the skeleton with its static attributes set
+   * (all but properties, which each mount writes), and an empty Text before
+   * each child placeholder, which a text value fills in place.
+   */
+  readonly content: DocumentFragment
+  /** Per binding, its route in `content`; a child binding's ends at its Text. */
+  readonly walk: readonly WalkStep[]
+  /**
+   * Static attributes a mount still writes, properties such as `value`, with
+   * their paths in `content`.
+   */
+  readonly properties: DirectTemplateDefinition['attributes']
+}
+
+const directPlans = new WeakMap<Document, Map<string, DirectPlan>>()
+
+function routeOf(root: Node, node: Node): number[] {
+  const route: number[] = []
+  for (let current = node; current !== root; ) {
+    let index = 0
+    for (let sibling = current.previousSibling; sibling; ) {
+      index++
+      sibling = sibling.previousSibling
+    }
+    route.unshift(index)
+    current = current.parentNode as Node
+  }
+  return route
+}
+
+function directPlan(
   document: Document,
   definition: DirectTemplateDefinition,
-): HTMLTemplateElement {
-  let byId = directTemplatePrototypes.get(document)
+): DirectPlan {
+  let byId = directPlans.get(document)
   if (!byId) {
     byId = new Map()
-    directTemplatePrototypes.set(document, byId)
+    directPlans.set(document, byId)
   }
   const cached = byId.get(definition.id)
   if (cached) return cached
   const template = document.createElement('template')
   template.innerHTML = definition.html
-  byId.set(definition.id, template)
-  return template
+  const content = template.content.cloneNode(true) as DocumentFragment
+  const root = content.firstChild
+  if (!(root instanceof Element) || content.lastChild !== root)
+    throw new Error(`Invalid direct template ${definition.id}`)
+  const properties: [DirectTemplateDefinition['attributes'][number], Node][] =
+    []
+  for (const attribute of definition.attributes) {
+    const target = walkPath(root, attribute.path)
+    if (propertyNames.has(attribute.name)) properties.push([attribute, target])
+    else if (target instanceof Element)
+      setAttributeValue(
+        target,
+        attribute.name,
+        attribute.value,
+        attribute.namespace,
+      )
+  }
+  // Every path is resolved before any Text is added, since one shifts the
+  // indices of its siblings.
+  const targets = definition.bindings
+    .map((binding) => walkPath(root, binding.path))
+    .map((target, index) => {
+      if (
+        definition.bindings[index]?.kind !== 'child' ||
+        !(target instanceof Comment)
+      )
+        return target
+      const text = document.createTextNode('')
+      target.before(text)
+      return text
+    })
+  let previous: number[] = []
+  const walk = targets.map((target): WalkStep => {
+    const route = routeOf(root, target)
+    let keep = 0
+    while (
+      keep < route.length &&
+      keep < previous.length &&
+      route[keep] === previous[keep]
+    )
+      keep++
+    const sideways =
+      keep < route.length &&
+      keep < previous.length &&
+      (route[keep] as number) > (previous[keep] as number)
+    const step = {
+      keep,
+      side: sideways
+        ? (route[keep] as number) - (previous[keep] as number)
+        : -1,
+      first: route[keep] ?? 0,
+      down: route.slice(keep + 1),
+      end: route.length,
+    }
+    previous = route
+    return step
+  })
+  const plan: DirectPlan = {
+    template,
+    content,
+    walk,
+    properties: properties.map(([attribute, target]) => ({
+      ...attribute,
+      path: routeOf(root, target),
+    })),
+  }
+  byId.set(definition.id, plan)
+  return plan
+}
+
+// The node at each depth of the route just walked; see `WalkStep`.
+const route: Node[] = []
+
+/** Finds every binding's node in a fresh clone, reusing shared routes. */
+function walkTargets(root: Node, walk: readonly WalkStep[]): Node[] {
+  const targets: Node[] = []
+  route[0] = root
+  for (const step of walk) {
+    let node = route[step.keep] as Node
+    if (step.end > step.keep) {
+      let count: number
+      if (step.side >= 0) {
+        node = route[step.keep + 1] as Node
+        count = step.side
+      } else {
+        node = node.firstChild as Node
+        count = step.first
+      }
+      while (count-- > 0) node = node.nextSibling as Node
+      let depth = step.keep + 1
+      route[depth] = node
+      for (const index of step.down) {
+        node = node.firstChild as Node
+        for (let i = 0; i < index; i++) node = node.nextSibling as Node
+        route[++depth] = node
+      }
+    }
+    targets.push(node)
+  }
+  return targets
 }
 
 /**
@@ -1821,28 +1964,21 @@ function runAttributeBinding(this: BindingEffect): void {
   )
 }
 
-// A string or number stays a bare Text node before the placeholder, with no
+// A string or number fills the Text node before the placeholder, with no
 // slot, branch, or cleanup; any other value removes the text and builds an
 // ordinary slot on the placeholder. Hydration claims server markers, so it
 // starts with the slot.
 function runChildBinding(this: BindingEffect): void {
   const { data, slot: index } = this
   const value = readDirect(data.values, data.bindings, index) as Child
-  let target = data.targets[index] as Node | Slot
+  let target = data.targets[index] as Text | Slot
   if (!(target instanceof Slot)) {
     if (typeof value === 'string' || typeof value === 'number') {
-      if (target.nodeType === 3) (target as Text).data = String(value)
-      else {
-        const text = ownerDocumentOf(target).createTextNode(String(value))
-        ;(target as ChildNode).before(text)
-        data.targets[index] = text
-      }
+      target.data = String(value)
       return
     }
-    const marker = (
-      target.nodeType === 3 ? target.nextSibling : target
-    ) as Comment
-    if (target.nodeType === 3) (target as Text).remove()
+    const marker = target.nextSibling as Comment
+    target.remove()
     // The slot's ordinal was claimed right before this effect was created.
     target = data.targets[index] = new Slot(
       marker.parentNode as Node,
@@ -1874,33 +2010,34 @@ function mountDirectTemplate(
   before: Node | null,
   owner: InternalOwner,
 ): DomRange {
-  const document = ownerDocumentOf(parent)
   const definition = descriptor.definition
-  const prototype = directTemplatePrototype(document, definition)
-  const claimed = claim?.('direct', parent, before, prototype.content) as
+  const plan = directPlan(ownerDocumentOf(parent), definition)
+  const claimed = claim?.('direct', parent, before, plan.template.content) as
     { root: Element; at: (path: readonly number[]) => Node } | undefined
-  const fragment = claimed
-    ? null
-    : (prototype.content.cloneNode(true) as DocumentFragment)
-  const root = claimed ? claimed.root : (fragment as DocumentFragment).firstChild
-  if (
-    !(root instanceof Element) ||
-    (fragment && fragment.lastChild !== root)
-  )
-    throw new Error(`Invalid direct template ${definition.id}`)
-  const at = (path: readonly number[]): Node =>
-    claimed ? claimed.at(path) : walkPath(root, path)
-  for (const attribute of definition.attributes) {
-    const target = at(attribute.path)
-    if (target instanceof Element)
-      applyOneProp(target, attribute.name, attribute.value, attribute.namespace)
-  }
-  // Every target is found before any binding runs: a text binding inserts a
-  // node, which would shift the paths after it.
   const bindings = definition.bindings
-  const targets: (Node | Slot)[] = []
-  for (const binding of bindings) targets.push(at(binding.path))
-  if (fragment) insert(parent, fragment, before)
+  let root: Element
+  let targets: (Node | Slot)[]
+  if (claimed) {
+    root = claimed.root
+    for (const attribute of definition.attributes) {
+      const target = claimed.at(attribute.path)
+      if (target instanceof Element)
+        applyOneProp(target, attribute.name, attribute.value, attribute.namespace)
+    }
+    targets = bindings.map((binding) => claimed.at(binding.path))
+  } else {
+    const fragment = plan.content.cloneNode(true) as DocumentFragment
+    root = fragment.firstChild as Element
+    for (const attribute of plan.properties)
+      applyOneProp(
+        walkPath(root, attribute.path) as Element,
+        attribute.name,
+        attribute.value,
+        attribute.namespace,
+      )
+    targets = walkTargets(root, plan.walk)
+    insert(parent, fragment, before)
+  }
   const instance: DirectInstance = {
     nodes: [root],
     owner,
@@ -1920,12 +2057,14 @@ function mountDirectTemplate(
           devtools.binding(target, 'attribute', binding.name, binding.loc)
         createRenderEffect(runAttributeBinding, instance, index)
       } else if (binding.kind === 'child') {
-        if (!(target instanceof Comment) || !target.parentNode) continue
+        // A client mount's target is the Text before the placeholder.
+        const marker = claimed ? target : target.nextSibling
+        if (!(marker instanceof Comment) || !marker.parentNode) continue
         if (devtoolsBuild && devtools?.recording)
-          devtools.binding(target, 'child', undefined, binding.loc)
+          devtools.binding(marker, 'child', undefined, binding.loc)
         const ordinal = claimInternalOrdinal()
         if (claimed)
-          targets[index] = new Slot(target.parentNode, target, owner, ordinal)
+          targets[index] = new Slot(marker.parentNode, marker, owner, ordinal)
         createRenderEffect(runChildBinding, instance, index)
       } else if (binding.kind === 'event' && target instanceof Element) {
         // A delegated handler needs no closure: dispatch reads it from the
