@@ -1,3 +1,4 @@
+/* global console */
 // Where creating rows spends its time: a CPU profile (Chromium's sampling
 // profiler through the DevTools protocol) of an unminified production build,
 // over repeated create/clear cycles, aggregated as self time per function.
@@ -6,7 +7,7 @@
 //   node cpu-rows.mjs [adapter] [button] [cycles]
 //
 // adapter: a row adapter (default `benos`), built here without minification
-// into dist/<adapter>-profile; button: `run` (default), `runlots`, `add`, ...
+// into dist/<adapter>@profile; button: `run` (default), `runlots`, `add`, ...
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, normalize, resolve } from 'node:path'
@@ -17,7 +18,6 @@ import { benchmarkRoot, buildLocation } from './frameworks.mjs'
 const adapter = process.argv[2] ?? 'benos'
 const button = process.argv[3] ?? 'run'
 const cycles = Number(process.argv[4] ?? 30)
-const output = `${adapter}-profile`
 const { cwd, config } = buildLocation(adapter)
 const build = spawnSync(
   'pnpm',
