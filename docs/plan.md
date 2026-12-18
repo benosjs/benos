@@ -210,6 +210,8 @@ Use the devtools on the dashboard and record what they found in `docs/devtools-f
 
 **Outcome (DT-8f, 2026-12-17).** Built in DT-8a–8f on the `devtools` branch ([devtools-plan.md](./devtools-plan.md), checkpoints [DT-8c](./checkpoints/dt-8c.md), [DT-8d](./checkpoints/dt-8d.md), [DT-8e](./checkpoints/dt-8e.md), [DT-8f](./checkpoints/dt-8f.md)): the hook, the agent, and the extension with the Inspector, the Recorder, and the Router, Query, Forms, Async, and Server panels; production bundles byte-identical. What the devtools found on the dashboard is in [devtools-findings.md](./devtools-findings.md); the user guide is [devtools.md](./devtools.md). Publishing the store packages needs the maintainer's developer accounts.
 
+**Phase 15, step 15b (2026-12-18).** The devtools recorder and profiler build on Phase 8 ([DX-15b design](./checkpoints/dx-15b-design.md), checkpoints [DX-15b-1](./checkpoints/dx-15b-1.md) to [DX-15b-6](./checkpoints/dx-15b-6.md)): cheaper recording, a profiler (flame charts, time by component, one computation's runs), time travel through recorded writes, a Leaks tab for roots that outlive their owners and retained components, and Start and SSR panel additions. Production bundles stay byte-identical; findings on the dashboard are in [dx-findings.md](./dx-findings.md).
+
 ## Phase 10 — Server rendering at Solid's speed — complete
 
 **Outcome (2026-12-11, [SR-10e](./checkpoints/sr-10e.md)):** 4–6× faster than 0.8.1 and HTML level with the smallest competitor (scorecard S8 met). `renderToString` is still 4.3× (1k rows) and 5.9× (5k) the fastest competitor, so S7 is missed; the compiler server output that would close it moves to Phase 11.
