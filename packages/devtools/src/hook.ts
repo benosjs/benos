@@ -63,6 +63,19 @@ export interface CoreAdapter {
   currentOwner(): KernelOwner | null
   write(node: KernelNode, value: unknown): void
   evaluate(node: KernelNode): unknown
+  // Optional, from Benos 0.8.2 (DX-15b). The agent falls back to `describe`
+  // and the lists above on runtimes without them.
+  /** The kernel id, without allocating. */
+  key?(node: KernelNode): number
+  version?(node: KernelNode): number | undefined
+  /** 0 state, 1 computed, 2 render effect, 3 user effect; +4 a cached error. */
+  flags?(node: KernelNode): number
+  /** Pushes each source, its version, and whether it changed since the last run. */
+  sourceVersions?(node: KernelNode, out: unknown[]): void
+  /** How many times an effect has run in the current flush. */
+  executions?(node: KernelNode): number
+  /** Runs `fn` as one batch (time travel's writes render once). */
+  batch?(fn: () => void): void
 }
 
 export interface DomAdapter {
@@ -72,6 +85,8 @@ export interface DomAdapter {
 
 /** Activity reported while a panel is connected. */
 export interface CoreSink {
+  /** Just before a write changes a signal's value (from 0.8.2). */
+  writing?(node: KernelNode): void
   write(node: KernelNode): void
   run(node: KernelNode): void
   ran(node: KernelNode): void

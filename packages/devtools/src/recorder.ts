@@ -1,6 +1,7 @@
-import type { CoreAdapter, KernelNode } from './hook.js'
+import type { CoreAdapter, KernelNode, Runtime } from './hook.js'
 import {
   DEFAULT_RECORD_OPTIONS,
+  MANY_RUNS,
   RECORDING_FORMAT,
   RECORDING_VERSION,
   parseStack,
@@ -30,34 +31,94 @@ import {
  * version changed while it ran.
  */
 export interface RecorderHost {
-  adapter(node: KernelNode): CoreAdapter
-  /** A stable id for the node (held weakly by the host). */
-  id(node: KernelNode): string
-  /** The node's description, if it is still alive. */
+  /**
+   * The node's devtools id. Cheap: the host may register the node for later
+   * lookup after the flush rather than now.
+   */
+  key(node: KernelNode, runtime: Runtime): string
+  /** Describes a node the recorder holds (and registers it now). */
+  describeNode(node: KernelNode, runtime: Runtime, id: string): RecordedNode
+  /** The node's description by id, if it is still alive. */
   describe(id: string): RecordedNode | undefined
   /** Whether the node is a render effect with a recorded binding. */
   writesDom(node: KernelNode): boolean
   /** Called when a flush ends, with its summary and the elements it updated. */
   flushed(summary: FlushSummary, updated: readonly Node[]): void
-  /** The element a render effect (by node id) writes, for highlighting. */
-  elementOf(id: string): Node | undefined
+  /** The element a render effect writes, for highlighting. */
+  elementOf(node: KernelNode): Node | undefined
   now(): number
 }
 
 interface Frame {
   node: KernelNode
+  runtime: Runtime
   id: string
   start: number
   overheadAt: number
   children: number
-  versions: Array<[KernelNode, number | undefined]>
-  changed: KernelNode[]
-  render: boolean
+  /** Triples: source, its version at run start, whether it had changed. */
+  sources: unknown[]
+  flags: number
+  depth: number
 }
 
 interface Bucket {
   writes: WriteRecord[]
   runs: RunRecord[]
+  /** The kernel node and runtime of each write and run, in order (pairs). */
+  writeNodes: unknown[]
+  runNodes: unknown[]
+  /**
+   * Effects that ran more than `MANY_RUNS` times, from the kernel's own
+   * count; null when a runtime cannot say, so the flush is counted at its end.
+   */
+  many: Map<string, number> | null
+  /** Runs that updated the DOM. */
+  updates: number
+}
+
+const emptyBucket = (): Bucket => ({
+  writes: [],
+  runs: [],
+  writeNodes: [],
+  runNodes: [],
+  many: new Map(),
+  updates: 0,
+})
+
+/** A pooled frame's node, so the pool holds no app object. */
+const RELEASED: KernelNode = Object.freeze({})
+
+/** Shared by every run with no changed source (most runs of new nodes). */
+const NONE: string[] = []
+
+/** Kind and tier as in `CoreAdapter.flags`. */
+const STATE = 0
+const COMPUTED = 1
+const RENDER = 2
+const ERROR = 4
+
+function flagsOf(core: CoreAdapter, node: KernelNode): number {
+  if (core.flags) return core.flags(node)
+  const description = core.describe(node)
+  if (description.kind === 'state') return STATE
+  if (description.kind === 'computed')
+    return core.value(node).kind === 'error' ? COMPUTED | ERROR : COMPUTED
+  return description.tier === 'render' ? RENDER : 3
+}
+
+function versionOf(core: CoreAdapter, node: KernelNode): number | undefined {
+  return core.version ? core.version(node) : core.describe(node).version
+}
+
+function sourcesOf(core: CoreAdapter, node: KernelNode, out: unknown[]): void {
+  if (core.sourceVersions) {
+    core.sourceVersions(node, out)
+    return
+  }
+  const changed = new Set(core.changedSources(node))
+  for (const source of core.sources(node))
+    out.push(source, core.describe(source).version, changed.has(source))
 }
 
 /** Flushes with at most this many runs have every node described at once. */
@@ -78,8 +139,8 @@ export class Recorder {
   #nextFlush = 1
   #kept = 0
   #overhead = 0
-  #current: (FlushRecord & { overheadAt: number }) | null = null
-  #pending: Bucket = { writes: [], runs: [] }
+  #current: (FlushRecord & { overheadAt: number; bucket: Bucket }) | null = null
+  #pending: Bucket = emptyBucket()
   #stack: Frame[] = []
   #trigger: Trigger | null = null
 
@@ -110,16 +171,16 @@ export class Recorder {
     this.recording.stopped = this.#host.now()
     this.#stack.length = 0
     this.#current = null
-    this.#pending = { writes: [], runs: [] }
+    this.#pending = emptyBucket()
   }
 
-  /** Nodes seen but not described yet: description is deferred to a query. */
-  #undescribed = new Set<string>()
+  /** Flushes up to this id have had every node described (or tried). */
+  #described = 0
+  /** Frames of finished runs, reused. */
+  #frames: Frame[] = []
 
-  #id(node: KernelNode): string {
-    const id = this.#host.id(node)
-    if (!(id in this.recording.nodes)) this.#undescribed.add(id)
-    return id
+  #id(node: KernelNode, runtime: Runtime): string {
+    return this.#host.key(node, runtime)
   }
 
   #nodes = 0
@@ -128,14 +189,22 @@ export class Recorder {
     return this.#nodes
   }
 
+  #store(id: string, node: RecordedNode): RecordedNode {
+    this.recording.nodes[id] = node
+    this.#nodes++
+    return node
+  }
+
   #describe(id: string): RecordedNode {
     const existing = this.recording.nodes[id]
     if (existing) return existing
-    const node = this.#host.describe(id) ?? unknownNode(id)
-    this.recording.nodes[id] = node
-    this.#nodes++
-    this.#undescribed.delete(id)
-    return node
+    return this.#store(id, this.#host.describe(id) ?? unknownNode(id))
+  }
+
+  /** Describes a node this flush still holds, without a lookup by id. */
+  #describeHeld(id: string, node: KernelNode, runtime: Runtime): void {
+    if (this.recording.nodes[id]) return
+    this.#store(id, this.#host.describeNode(node, runtime, id))
   }
 
   /**
@@ -144,13 +213,24 @@ export class Recorder {
    */
   materialize(): Recording {
     this.#prune()
-    for (const id of this.#undescribed) this.#describe(id)
-    this.#undescribed.clear()
+    const nodes = this.recording.nodes
+    const describe = (id: string): void => {
+      if (!(id in nodes)) this.#describe(id)
+    }
+    for (const flush of this.recording.flushes) {
+      if (flush.id <= this.#described) continue
+      for (const write of flush.writes) describe(write.node)
+      for (const run of flush.runs) {
+        describe(run.node)
+        for (const source of run.changed) describe(source)
+      }
+    }
+    this.#described = this.recording.flushes.at(-1)?.id ?? this.#described
     return this.recording
   }
 
   #bucket(): Bucket {
-    return this.#current ?? this.#pending
+    return this.#current?.bucket ?? this.#pending
   }
 
   /** An event the DOM is about to dispatch to a handler. */
@@ -169,15 +249,15 @@ export class Recorder {
     this.#overhead += this.#host.now() - start
   }
 
-  write(node: KernelNode): void {
+  write(node: KernelNode, runtime: Runtime): void {
     if (!this.#active) return
     const start = this.#host.now()
-    const adapter = this.#host.adapter(node)
+    const core = runtime.core
     const top = this.#stack.at(-1)
     const record: WriteRecord = {
       seq: ++this.#seq,
-      node: this.#id(node),
-      version: adapter.describe(node).version ?? 0,
+      node: this.#id(node, runtime),
+      version: versionOf(core, node) ?? 0,
       time: start,
       flush: this.#current?.id ?? 0,
     }
@@ -186,7 +266,8 @@ export class Recorder {
       // A render effect's write matters when something already reads the
       // signal; a signal nothing reads yet (one the run just created, such
       // as a query entry's state) cannot make finished work stale.
-      if (top.render && adapter.sinks(node).length > 0) record.byRender = true
+      if ((top.flags & 3) === RENDER && core.sinks(node).length > 0)
+        record.byRender = true
     }
     if (this.recording.options.stacks) {
       const frames = parseStack(new Error().stack)
@@ -194,50 +275,89 @@ export class Recorder {
       if (frame) record.frame = frame
       record.stack = frames.slice(0, 12)
     }
-    this.#bucket().writes.push(record)
+    const bucket = this.#bucket()
+    bucket.writes.push(record)
+    bucket.writeNodes.push(node, runtime)
     this.#overhead += this.#host.now() - start
   }
 
-  run(node: KernelNode): void {
+  /**
+   * The recorder's own time so far: measured for writes, dispatches, and
+   * flush boundaries; estimated for runs, from every 32nd run's measured cost
+   * (a clock read costs about as much as the bookkeeping it would measure).
+   */
+  #spent(): number {
+    return this.#overhead + this.#runCalls * this.#runCost
+  }
+
+  #runCalls = 0
+  /** Milliseconds per `run` or `ran` call, learned from samples. */
+  #runCost = 0.001
+
+  #learn(cost: number): void {
+    this.#runCost += (cost - this.#runCost) / 8
+  }
+
+  run(node: KernelNode, runtime: Runtime): void {
     if (!this.#active) return
-    const start = this.#host.now()
-    const adapter = this.#host.adapter(node)
-    const description = adapter.describe(node)
-    const versions: Array<[KernelNode, number | undefined]> = []
-    for (const source of adapter.sources(node))
-      versions.push([source, adapter.describe(source).version])
-    const frame: Frame = {
-      node,
-      id: this.#id(node),
-      start: 0,
-      overheadAt: 0,
-      children: 0,
-      versions,
-      changed: adapter.changedSources(node),
-      render: description.tier === 'render',
-    }
+    const sample = (++this.#runCalls & 31) === 0
+    const start = sample ? this.#host.now() : 0
+    const core = runtime.core
+    let frame = this.#frames.pop()
+    if (frame) {
+      frame.node = node
+      frame.runtime = runtime
+      frame.id = this.#id(node, runtime)
+      frame.children = 0
+      frame.flags = flagsOf(core, node)
+      frame.depth = this.#stack.length
+    } else
+      frame = {
+        node,
+        runtime,
+        id: this.#id(node, runtime),
+        start: 0,
+        overheadAt: 0,
+        children: 0,
+        sources: [],
+        flags: flagsOf(core, node),
+        depth: this.#stack.length,
+      }
+    sourcesOf(core, node, frame.sources)
     this.#stack.push(frame)
-    this.#overhead += this.#host.now() - start
-    frame.overheadAt = this.#overhead
+    frame.overheadAt = this.#spent()
     frame.start = this.#host.now()
+    if (sample) this.#learn(frame.start - start)
   }
 
-  ran(node: KernelNode): void {
+  ran(node: KernelNode, runtime: Runtime): void {
     if (!this.#active) return
     const end = this.#host.now()
     let frame = this.#stack.pop()
     // A run whose start was not seen (recording began inside it) is skipped.
     while (frame && frame.node !== node) frame = this.#stack.pop()
     if (!frame) return
-    const adapter = this.#host.adapter(node)
+    const core = runtime.core
     const duration = Math.max(
       0,
-      end - frame.start - (this.#overhead - frame.overheadAt),
+      end - frame.start - (this.#spent() - frame.overheadAt),
     )
-    const changed = new Set(frame.changed)
-    for (const [source, version] of frame.versions)
-      if (adapter.describe(source).version !== version) changed.add(source)
-    const description = adapter.describe(node)
+    const sample = (++this.#runCalls & 31) === 0
+    // Sources whose version moved before or during the run (an effect's
+    // computed sources refresh lazily inside it).
+    let changed = NONE
+    const sources = frame.sources
+    for (let index = 0; index < sources.length; index += 3) {
+      const source = sources[index] as KernelNode
+      if (
+        sources[index + 2] === true ||
+        versionOf(core, source) !== sources[index + 1]
+      ) {
+        if (changed === NONE) changed = []
+        changed.push(this.#id(source, runtime))
+      }
+    }
+    sources.length = 0
     const record: RunRecord = {
       seq: ++this.#seq,
       node: frame.id,
@@ -245,22 +365,36 @@ export class Recorder {
       start: frame.start,
       duration,
       self: Math.max(0, duration - frame.children),
-      changed: [...changed].map((source) => this.#id(source)),
+      changed,
     }
-    if (description.kind === 'effect') {
+    if (frame.depth > 0) record.depth = frame.depth
+    const kind = frame.flags & 3
+    const bucket = this.#bucket()
+    if (kind >= RENDER) {
       record.effect = true
-      if (description.tier === 'render' && this.#host.writesDom(node))
+      if (kind === RENDER && this.#host.writesDom(node)) {
         record.update = true
-    }
-    if (description.kind === 'computed') {
-      if (description.version !== undefined)
-        record.version = description.version
-      if (adapter.value(node).kind === 'error') record.failed = true
+        bucket.updates++
+      }
+      if (bucket.many) {
+        const count = core.executions?.(node)
+        if (count === undefined) bucket.many = null
+        else if (count > MANY_RUNS) bucket.many.set(frame.id, count)
+      }
+    } else if (kind === COMPUTED) {
+      const version = versionOf(core, node)
+      if (version !== undefined) record.version = version
+      if (flagsOf(core, node) & ERROR) record.failed = true
     }
     const parent = this.#stack.at(-1)
     if (parent) parent.children += duration
-    this.#bucket().runs.push(record)
-    this.#overhead += this.#host.now() - end
+    bucket.runs.push(record)
+    bucket.runNodes.push(node, runtime)
+    if (this.#frames.length < 64) {
+      frame.node = RELEASED
+      this.#frames.push(frame)
+    }
+    if (sample) this.#learn(this.#host.now() - end)
   }
 
   flush(start: boolean): void {
@@ -268,7 +402,7 @@ export class Recorder {
     const now = this.#host.now()
     if (start) {
       const pending = this.#pending
-      this.#pending = { writes: [], runs: [] }
+      this.#pending = emptyBucket()
       const id = this.#nextFlush++
       for (const record of pending.writes) record.flush = id
       for (const record of pending.runs) record.flush = id
@@ -278,7 +412,8 @@ export class Recorder {
         end: now,
         duration: 0,
         overhead: 0,
-        overheadAt: this.#overhead,
+        overheadAt: this.#spent(),
+        bucket: pending,
         trigger: this.#trigger ?? { kind: 'unknown', text: '' },
         writes: pending.writes,
         runs: pending.runs,
@@ -295,34 +430,68 @@ export class Recorder {
       this.#overhead += this.#host.now() - now
       return
     }
-    const overhead = this.#overhead - current.overheadAt
+    const overhead = this.#spent() - current.overheadAt
     const flush: FlushRecord = {
       id: current.id,
       start: current.start,
       end: now,
-      duration: 0,
-      overhead: 0,
+      duration: Math.max(0, now - current.start - overhead),
+      overhead,
       trigger: current.trigger,
       writes: current.writes,
       runs: current.runs,
       warnings: [],
     }
-    flush.end = now
-    flush.overhead = overhead
-    flush.duration = Math.max(0, now - flush.start - overhead)
-    if (flush.trigger.kind === 'unknown') flush.trigger = this.#triggerOf(flush)
-    flush.warnings = warningsOf(flush, this.recording.nodes)
+    this.#finish(flush, current.bucket)
+    this.#overhead += this.#host.now() - now
+  }
+
+  #finish(flush: FlushRecord, bucket: Bucket): void {
     // Describe what this flush's questions will be about while the nodes are
     // alive (a disposed row's effects may be collected before the report):
     // its writes and its slower runs, and every run of a small flush.
-    for (const write of flush.writes) this.#describe(write.node)
+    const { writeNodes, runNodes } = bucket
+    for (let index = 0; index < flush.writes.length; index++)
+      this.#describeHeld(
+        (flush.writes[index] as WriteRecord).node,
+        writeNodes[2 * index] as KernelNode,
+        writeNodes[2 * index + 1] as Runtime,
+      )
     const small = flush.runs.length <= EAGER_RUNS
-    for (const run of flush.runs)
-      if (small || run.duration >= EAGER_MS) this.#describe(run.node)
+    for (let index = 0; index < flush.runs.length; index++) {
+      const run = flush.runs[index] as RunRecord
+      if (small || run.duration >= EAGER_MS)
+        this.#describeHeld(
+          run.node,
+          runNodes[2 * index] as KernelNode,
+          runNodes[2 * index + 1] as Runtime,
+        )
+    }
+    if (flush.trigger.kind === 'unknown') flush.trigger = this.#triggerOf(flush)
+    flush.warnings = warningsOf(
+      flush,
+      this.recording.nodes,
+      bucket.many ?? undefined,
+    )
     // Warnings name their nodes; describe those now, while they are alive.
-    for (const warning of flush.warnings) {
-      if ('node' in warning) this.#describe(warning.node)
-      if ('by' in warning) this.#describe(warning.by)
+    if (flush.warnings.length) {
+      const held = new Map<string, number>()
+      for (let index = 0; index < flush.runs.length; index++)
+        held.set((flush.runs[index] as RunRecord).node, index)
+      const describe = (id: string): void => {
+        const index = held.get(id)
+        if (index === undefined) this.#describe(id)
+        else
+          this.#describeHeld(
+            id,
+            runNodes[2 * index] as KernelNode,
+            runNodes[2 * index + 1] as Runtime,
+          )
+      }
+      for (const warning of flush.warnings) {
+        if ('node' in warning) describe(warning.node)
+        if ('by' in warning) describe(warning.by)
+      }
     }
     this.recording.flushes.push(flush)
     this.#kept += flush.writes.length + flush.runs.length
@@ -330,13 +499,15 @@ export class Recorder {
     if (this.recording.options.measure) this.#measure(flush)
     const updated: Node[] = []
     if (this.recording.options.highlight)
-      for (const run of flush.runs) {
-        if (!run.update) continue
-        const element = this.#host.elementOf(run.node)
+      for (let index = 0; index < flush.runs.length; index++) {
+        if (!(flush.runs[index] as RunRecord).update) continue
+        const element = this.#host.elementOf(runNodes[2 * index] as KernelNode)
         if (element) updated.push(element)
       }
-    this.#host.flushed(summarize(this.recording, flush), updated)
-    this.#overhead += this.#host.now() - now
+    this.#host.flushed(
+      summarize(this.recording, flush, bucket.updates),
+      updated,
+    )
   }
 
   #triggerOf(flush: FlushRecord): Trigger {
@@ -345,7 +516,7 @@ export class Recorder {
       const node = this.#describe(first.node)
       const trigger: Trigger = {
         kind: 'write',
-        text: `${node?.name ?? first.node} written`,
+        text: `${node.name} written`,
       }
       if (first.frame) trigger.frame = first.frame
       return trigger
@@ -373,8 +544,6 @@ export class Recorder {
         Reflect.deleteProperty(this.recording.nodes, id)
         this.#nodes--
       }
-    for (const id of this.#undescribed)
-      if (!used.has(id)) this.#undescribed.delete(id)
   }
 
   #dropped = false
@@ -390,8 +559,7 @@ export class Recorder {
       this.#dropped = true
     }
     // Keep the node table near the records' size in long sessions.
-    if (this.#dropped && this.#undescribed.size + this.#nodeCount() > 2 * limit)
-      this.#prune()
+    if (this.#dropped && this.#nodeCount() > 2 * limit) this.#prune()
   }
 
   #measure(flush: FlushRecord): void {

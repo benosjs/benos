@@ -81,6 +81,20 @@ const CONTROL_NAMES: Record<string, string> = {
 
 type Params = Record<string, unknown>
 
+/** Runs `fn` when the page is idle (soon after, where there is no idle callback). */
+function idle(fn: () => void): void {
+  const request = (
+    globalThis as {
+      requestIdleCallback?: (
+        fn: () => void,
+        options?: { timeout: number },
+      ) => number
+    }
+  ).requestIdleCallback
+  if (typeof request === 'function') request(fn, { timeout: 1000 })
+  else setTimeout(fn, 50)
+}
+
 function defaultSchedule(fn: () => void): void {
   const hidden =
     typeof document !== 'undefined' && document.visibilityState === 'hidden'
@@ -298,6 +312,7 @@ export class Agent {
       this.#hook.onModuleChange = null
     this.#watchedModules.clear()
     this.stopRecording()
+    this.#registerPending()
     this.#disconnect?.()
     this.#disconnect = null
     this.#watched.clear()
@@ -448,16 +463,16 @@ export class Agent {
     this.#objects.set(id, new WeakRef(object))
     // Sweep collected entries when the table has doubled since the last
     // sweep, so handing out ids stays linear in a long recording.
-    if (this.#objects.size >= this.#sweepAt) {
-      for (const [key, ref] of this.#objects)
-        if (!ref.deref()) this.#objects.delete(key)
-      this.#sweepAt = Math.max(SWEEP_EVERY, this.#objects.size * 2)
-    }
+    if (this.#objects.size >= this.#sweepAt) this.#sweep()
     return id
   }
 
   object(id: string): object {
-    const object = this.#objects.get(id)?.deref()
+    let object = this.#objects.get(id)?.deref()
+    if (!object && this.#unregistered.length) {
+      this.#registerPending()
+      object = this.#objects.get(id)?.deref()
+    }
     if (!object) throw new Error(`gone: ${id}`)
     return object
   }
@@ -477,9 +492,75 @@ export class Agent {
     return this.id(owner, 'o')
   }
 
+  /**
+   * A node's id comes from its kernel id (`n12`, or `n2.12` in a second
+   * runtime), so the recorder can name a node without a table entry. The
+   * entry that finds the node again by id is added now here, and after the
+   * flush for nodes the recorder names (`#nodeKey`).
+   */
   #nodeId(node: KernelNode, runtime: Runtime): string {
-    this.#runtimeOf.set(node, runtime)
-    return this.id(node, 'n')
+    const id = this.#nodeKey(node, runtime)
+    if (!this.#objects.has(id)) this.#register(id, node, runtime)
+    return id
+  }
+
+  #nodeKey(node: KernelNode, runtime: Runtime): string {
+    const core = runtime.core
+    const key = core.key ? core.key(node) : core.describe(node).id
+    return runtime.id === 1 ? `n${key}` : `n${runtime.id}.${key}`
+  }
+
+  #register(id: string, object: object, runtime: Runtime): void {
+    this.#runtimeOf.set(object, runtime)
+    this.#ids.set(object, id)
+    this.#objects.set(id, new WeakRef(object))
+    if (this.#objects.size >= this.#sweepAt) this.#sweep()
+  }
+
+  #sweep(): void {
+    for (const [key, ref] of this.#objects)
+      if (!ref.deref()) this.#objects.delete(key)
+    this.#sweepAt = Math.max(SWEEP_EVERY, this.#objects.size * 2)
+  }
+
+  /**
+   * Nodes the recorder named during a flush, waiting for their table entry:
+   * id, node, runtime. Held strongly only until the next idle callback (or
+   * the next request), so a flush pays a push instead of a `WeakRef`.
+   */
+  #unregistered: unknown[] = []
+  #registerScheduled = false
+
+  /** The recorder's id for a node: no table entry until after the flush. */
+  #recordKey(node: KernelNode, runtime: Runtime): string {
+    const id = this.#nodeKey(node, runtime)
+    if (!this.#ids.has(node)) {
+      this.#unregistered.push(id, node, runtime)
+      if (this.#unregistered.length > 300_000) this.#registerPending()
+      else if (!this.#registerScheduled) {
+        this.#registerScheduled = true
+        idle(() => {
+          this.#registerScheduled = false
+          this.#registerPending()
+        })
+      }
+    }
+    return id
+  }
+
+  #registerPending(): void {
+    const pending = this.#unregistered
+    if (pending.length === 0) return
+    this.#unregistered = []
+    for (let index = 0; index < pending.length; index += 3) {
+      const id = pending[index] as string
+      if (!this.#objects.has(id))
+        this.#register(
+          id,
+          pending[index + 1] as KernelNode,
+          pending[index + 2] as Runtime,
+        )
+    }
   }
 
   #previewContext(runtime: Runtime | undefined): PreviewContext {
@@ -1235,11 +1316,11 @@ export class Agent {
     const noop = (): void => undefined
     return {
       write: (node) => {
-        this.#recorder?.write(node)
+        this.#recorder?.write(node, runtime)
         this.#tick()
       },
-      run: (node) => this.#recorder?.run(node),
-      ran: (node) => this.#recorder?.ran(node),
+      run: (node) => this.#recorder?.run(node, runtime),
+      ran: (node) => this.#recorder?.ran(node, runtime),
       mount: noop,
       flush: (start) => {
         this.#recorder?.flush(start)
@@ -1316,22 +1397,29 @@ export class Agent {
     if (typeof options.measure === 'boolean') picked.measure = options.measure
     if (typeof options.limit === 'number' && options.limit > 0)
       picked.limit = Math.floor(options.limit)
-    const now = (): number =>
-      typeof performance === 'undefined' ? Date.now() : performance.now()
+    const now: () => number =
+      typeof performance === 'undefined'
+        ? Date.now
+        : performance.now.bind(performance)
     const recorder = new Recorder(
       {
-        adapter: (node) => this.#adapter(node),
-        id: (node) => this.#nodeId(node, this.#runtime(node)),
+        key: (node, runtime) => this.#recordKey(node, runtime),
+        describeNode: (node, runtime, id) => {
+          if (!this.#objects.has(id)) this.#register(id, node, runtime)
+          return this.#recordedNode(node, runtime, id)
+        },
         describe: (id) => {
-          const node = this.#objects.get(id)?.deref()
-          return node
-            ? this.#recordedNode(node, this.#runtime(node), id)
-            : undefined
+          let node: object
+          try {
+            node = this.object(id)
+          } catch {
+            return undefined
+          }
+          return this.#recordedNode(node, this.#runtime(node), id)
         },
         writesDom: (node) => this.#hook.records.bindingOf.has(node),
-        elementOf: (id) => {
-          const node = this.#objects.get(id)?.deref()
-          const binding = node && this.#hook.records.bindingOf.get(node)
+        elementOf: (node) => {
+          const binding = this.#hook.records.bindingOf.get(node)
           if (!binding) return undefined
           return binding.element.nodeType === 1
             ? binding.element

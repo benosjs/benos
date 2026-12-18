@@ -101,6 +101,8 @@ export interface RunRecord {
   effect?: boolean
   /** A render effect that wrote the DOM through a recorded binding. */
   update?: boolean
+  /** Computations this run was nested in (a computed read by an effect: 1). */
+  depth?: number
 }
 
 export type Warning =
@@ -239,6 +241,8 @@ function nodeOf(recording: Recording, id: string): RecordedNode {
 
 export function isUpdate(recording: Recording, run: RunRecord): boolean {
   if (run.update) return true
+  // Only an effect can update the DOM; skip the node lookup for the rest.
+  if (run.update === false || !run.effect) return false
   const node = recording.nodes[run.node]
   return node?.tier === 'render' && node.binding !== undefined
 }
@@ -246,6 +250,8 @@ export function isUpdate(recording: Recording, run: RunRecord): boolean {
 export function summarize(
   recording: Recording,
   flush: FlushRecord,
+  /** The DOM updates, when the caller already counted them. */
+  updates?: number,
 ): FlushSummary {
   return {
     id: flush.id,
@@ -255,7 +261,8 @@ export function summarize(
     trigger: flush.trigger,
     writes: flush.writes.length,
     runs: flush.runs.length,
-    updates: flush.runs.filter((run) => isUpdate(recording, run)).length,
+    updates:
+      updates ?? flush.runs.filter((run) => isUpdate(recording, run)).length,
     warnings: flush.warnings.length,
   }
 }
@@ -326,6 +333,8 @@ export function flushDetails(recording: Recording, id: number): FlushDetails {
 export function warningsOf(
   flush: Pick<FlushRecord, 'writes' | 'runs' | 'duration'>,
   nodes: Record<string, RecordedNode>,
+  /** Effects that ran more than `MANY_RUNS` times, if already counted. */
+  many?: ReadonlyMap<string, number>,
 ): Warning[] {
   const warnings: Warning[] = []
   const writes = new Map<string, number>()
@@ -336,10 +345,14 @@ export function warningsOf(
   }
   for (const [node, count] of writes)
     if (count > 1) warnings.push({ kind: 'repeated-write', node, count })
-  const runs = new Map<string, number>()
-  for (const run of flush.runs)
-    if (run.effect || nodes[run.node]?.kind === 'effect')
-      runs.set(run.node, (runs.get(run.node) ?? 0) + 1)
+  let runs = many
+  if (!runs) {
+    const counts = new Map<string, number>()
+    for (const run of flush.runs)
+      if (run.effect || nodes[run.node]?.kind === 'effect')
+        counts.set(run.node, (counts.get(run.node) ?? 0) + 1)
+    runs = counts
+  }
   for (const [node, count] of runs)
     if (count > MANY_RUNS) warnings.push({ kind: 'many-runs', node, count })
   if (flush.duration > SLOW_FLUSH_MS)
@@ -695,6 +708,7 @@ export function parseRecording(value: unknown): Recording | null {
       if (r.failed === true) run.failed = true
       if (r.effect === true) run.effect = true
       if (r.update === true) run.update = true
+      if (typeof r.depth === 'number' && r.depth > 0) run.depth = r.depth
       runs.push(run)
     }
     const flush: FlushRecord = {

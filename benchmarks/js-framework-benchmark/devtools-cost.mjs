@@ -12,6 +12,8 @@
 //   connected       the hook and a connected agent (panel open, no panel requests)
 //   recording       connected, with the recorder running (DT-8d)
 //   recording-stacks  the same, capturing a stack for every write
+//   base-connected, base-recording  the base commit's agent and packages at
+//                   those levels (the recorder before and after a change)
 //
 // JFB_VARIANTS (comma-separated names, `base` always included) and JFB_CASES
 // (comma-separated case ids) run a subset.
@@ -52,6 +54,8 @@ const allVariants = [
   { name: 'connected', checkout: repoRoot, level: 'connected' },
   { name: 'recording', checkout: repoRoot, level: 'recording' },
   { name: 'recording-stacks', checkout: repoRoot, level: 'recording-stacks' },
+  { name: 'base-connected', checkout: base, level: 'connected' },
+  { name: 'base-recording', checkout: base, level: 'recording' },
 ]
 const selected = process.env.JFB_VARIANTS?.split(',')
 const variants = selected
@@ -72,7 +76,7 @@ const tables = [
   { columns: 5, rows: 5_000 },
 ]
 
-async function hookScript(level) {
+async function hookScript(level, checkout) {
   if (level === 'none') return null
   const result = await esbuild({
     stdin: {
@@ -80,7 +84,7 @@ async function hookScript(level) {
 const hook = installHook(${level === 'installed-load' ? "{ bindings: 'load' }" : ''})
 ${level === 'connected' || level.startsWith('recording') ? 'const agent = new Agent({ hook, send() {} }); agent.connect()' : ''}
 ${level.startsWith('recording') ? `agent.startRecording({ stacks: ${level === 'recording-stacks'} })` : ''}`,
-      resolveDir: repoRoot,
+      resolveDir: checkout,
       loader: 'ts',
     },
     bundle: true,
@@ -108,7 +112,7 @@ async function buildVariant(variant, app) {
     ).href
   )
   const plugin = benos({ optimization: 'none' })
-  const script = await hookScript(variant.level)
+  const script = await hookScript(variant.level, variant.checkout)
   const outDir = join(benchmarkRoot, 'dist', `devtools-${variant.name}-${app}`)
   await build({
     configFile: false,
