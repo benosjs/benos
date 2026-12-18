@@ -32,9 +32,22 @@
       "types": "./dist/types/index.d.ts",
       "development": "./dist/js/index.development.js",
       "default": "./dist/js/index.production.js"
+    },
+    "./hmr": {
+      "types": "./dist/types/hmr.d.ts",
+      "development": "./dist/js/hmr.development.js",
+      "default": "./dist/js/hmr.production.js"
     }
   },
   "bugs": {
     "url": "https://github.com/benosjs/benos/issues"
+  },
+  "peerDependencies": {
+    "@benosjs/core": "workspace:^",
+    "@benosjs/dom": "workspace:^"
+  },
+  "devDependencies": {
+    "@benosjs/core": "workspace:*",
+    "@benosjs/dom": "workspace:*"
   }
 }

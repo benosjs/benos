@@ -41,7 +41,9 @@ for (const name of packages) {
             ]
           : name === 'pixel'
             ? ['index', 'png']
-            : ['index']
+            : name === 'vite'
+              ? ['index', 'hmr']
+              : ['index']
 
   for (const mode of ['development', 'production']) {
     for (const entry of entries) {

@@ -6,6 +6,9 @@ All notable changes to Benos are documented here.
 
 ### Added
 
+- Hot module replacement in `@benosjs/vite`: editing a component in `vite dev`
+  re-renders its mounted instances in place, and signals created at the top
+  level of a module keep their values across edits. Guide: `docs/hmr.md`.
 - Six office staff in `@benosjs/pixel`'s sprite set: a software engineer, a
   tech lead, a QA engineer, a DevOps engineer, a product manager and an
   intern, built with the character builder so they match the designer and
