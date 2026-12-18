@@ -579,13 +579,19 @@ export class Agent {
     const pending = this.#unregistered
     if (pending.length === 0) return
     this.#unregistered = []
+    // Owners shared by many nodes (a row's bindings) are walked once.
+    const components = new Map<KernelOwner, RecordedNode['component'] | null>()
     for (let index = 0; index < pending.length; index += 3) {
       const id = pending[index] as string
-      if (!this.#objects.has(id))
-        this.#register(
-          id,
-          pending[index + 1] as KernelNode,
-          pending[index + 2] as Runtime,
+      if (this.#objects.has(id)) continue
+      const node = pending[index + 1] as KernelNode
+      const runtime = pending[index + 2] as Runtime
+      this.#register(id, node, runtime)
+      const description = runtime.core.describe(node)
+      if (description.kind !== 'state' && !this.#componentOf.has(node))
+        this.#componentOf.set(
+          node,
+          this.#ownerComponent(description.owner, runtime, components),
         )
     }
   }
@@ -1395,7 +1401,7 @@ export class Agent {
       ...this.#nodeName(node, description, runtime),
     }
     if (description.tier) result.tier = description.tier
-    const component = this.#componentFor(description, runtime)
+    const component = this.#componentFor(node, description, runtime)
     if (component) result.component = component
     const binding = this.#hook.records.bindingOf.get(node)
     if (binding) {
@@ -1419,26 +1425,52 @@ export class Agent {
    * first component. Signals never run, so they are not looked up.
    */
   #componentFor(
+    node: KernelNode,
     description: NodeDescription,
     runtime: Runtime,
+    cache?: Map<KernelOwner, RecordedNode['component'] | null>,
   ): RecordedNode['component'] {
-    const records = this.#hook.records
     if (description.kind === 'state') return undefined
-    let owner: KernelOwner | null | undefined = description.owner
-    while (owner) {
+    const known = this.#componentOf.get(node)
+    if (known !== undefined) return known ?? undefined
+    const component = this.#ownerComponent(description.owner, runtime, cache)
+    return component ?? undefined
+  }
+
+  /**
+   * A computation's component, found while its owner chain is intact. A
+   * disposed owner is unlinked from its parent, so nodes registered after a
+   * flush have theirs looked up then (in the idle callback), before the rows
+   * they belong to can be disposed.
+   */
+  #componentOf = new WeakMap<KernelNode, RecordedNode['component'] | null>()
+
+  #ownerComponent(
+    start: KernelOwner | undefined,
+    runtime: Runtime,
+    cache?: Map<KernelOwner, RecordedNode['component'] | null>,
+  ): RecordedNode['component'] | null {
+    const records = this.#hook.records
+    const visited: KernelOwner[] = []
+    let found: RecordedNode['component'] | null = null
+    for (let owner: KernelOwner | null | undefined = start; owner;) {
+      const cached = cache?.get(owner)
+      if (cached !== undefined) {
+        found = cached
+        break
+      }
+      visited.push(owner)
       const component = records.components.get(owner)
       if (component && !component.control) {
         const { name, loc } = this.#ownerName(owner, runtime)
-        const result: NonNullable<RecordedNode['component']> = {
-          id: this.#ownerId(owner, runtime),
-          name,
-        }
-        if (loc) result.loc = loc
-        return result
+        found = { id: this.#ownerId(owner, runtime), name }
+        if (loc) found.loc = loc
+        break
       }
       owner = runtime.core.owner(owner).parent
     }
-    return undefined
+    if (cache) for (const owner of visited) cache.set(owner, found)
+    return found
   }
 
   // leaks (DX-15b) -----------------------------------------------------------

@@ -328,20 +328,29 @@ export class Recorder {
    * (a clock read costs about as much as the bookkeeping it would measure).
    */
   #spent(): number {
-    return this.#overhead + this.#runCalls * this.#runCost
+    return this.#overhead + this.#estimated
   }
 
   #runCalls = 0
-  /** Milliseconds per `run` or `ran` call, learned from samples. */
+  /** The estimated cost of every `run` and `ran` call so far. */
+  #estimated = 0
+  /** Milliseconds per `run` or `ran` call: the mean of every sample so far. */
   #runCost = 0.001
+  #sampled = 0
+  #sampledTime = 0
 
   #learn(cost: number): void {
-    this.#runCost += (cost - this.#runCost) / 8
+    // A plain mean: browsers coarsen the clock (to 100 µs in Chrome without
+    // cross-origin isolation), so one sample of a microsecond call reads 0 or
+    // a whole step, and only many of them average to its cost.
+    this.#sampledTime += cost
+    this.#runCost = this.#sampledTime / ++this.#sampled
   }
 
   run(node: KernelNode, runtime: Runtime): void {
     if (!this.#active) return
     const sample = (++this.#runCalls & 31) === 0
+    this.#estimated += this.#runCost
     const start = sample ? this.#host.now() : 0
     const core = runtime.core
     let frame = this.#frames.pop()
@@ -384,6 +393,7 @@ export class Recorder {
       end - frame.start - (this.#spent() - frame.overheadAt),
     )
     const sample = (++this.#runCalls & 31) === 0
+    this.#estimated += this.#runCost
     // Sources whose version moved before or during the run (an effect's
     // computed sources refresh lazily inside it).
     let changed = NONE
