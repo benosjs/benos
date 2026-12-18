@@ -1,0 +1,83 @@
+.benos-resizable {
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-radius: var(--benos-radius-md, 0.5rem);
+  box-sizing: border-box;
+  color: var(--benos-color-text, #172033);
+  display: flex;
+  overflow: hidden;
+}
+
+.benos-resizable--horizontal {
+  flex-direction: row;
+}
+
+.benos-resizable--vertical {
+  flex-direction: column;
+}
+
+.benos-resizable__panel {
+  box-sizing: border-box;
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: auto;
+}
+
+.benos-resizable__handle {
+  align-items: center;
+  background: var(--benos-color-border, #d8deea);
+  display: flex;
+  flex: none;
+  justify-content: center;
+  position: relative;
+  touch-action: none;
+}
+
+.benos-resizable--horizontal > .benos-resizable__handle {
+  cursor: col-resize;
+  inline-size: 1px;
+}
+
+.benos-resizable--vertical > .benos-resizable__handle {
+  block-size: 1px;
+  cursor: row-resize;
+}
+
+/* A wider invisible hit area around the 1px line. */
+.benos-resizable__handle::before {
+  content: '';
+  inset: 0 -0.375rem;
+  position: absolute;
+}
+
+.benos-resizable--vertical > .benos-resizable__handle::before {
+  inset: -0.375rem 0;
+}
+
+.benos-resizable__grip {
+  background: var(--benos-color-surface, #fff);
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-radius: var(--benos-radius-sm, 0.25rem);
+  block-size: 1.25rem;
+  inline-size: 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.benos-resizable--vertical .benos-resizable__grip {
+  block-size: 0.5rem;
+  inline-size: 1.25rem;
+}
+
+.benos-resizable__handle:hover,
+.benos-resizable__handle[data-dragging] {
+  background: var(--benos-color-brand, #12306b);
+}
+
+.benos-resizable__handle:focus-visible {
+  background: var(--benos-color-focus, #2459b2);
+  outline: 3px solid var(--benos-color-focus, #2459b2);
+  outline-offset: 0;
+  z-index: 1;
+}

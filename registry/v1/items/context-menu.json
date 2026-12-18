@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "context-menu",
+  "type": "registry:component",
+  "title": "Context Menu",
+  "description": "A menu opened by right-click, long-press, Shift+F10 or the Menu key on an area.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@zag-js/menu",
+      "version": "1.44.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "overlay-host"
+  ],
+  "files": [
+    {
+      "path": "context-menu.tsx",
+      "target": "components/context-menu.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createUniqueId, untrack } from '@benosjs/core'\nimport { createMenu } from '@benosjs/primitives/menu'\nimport { mergeProps, Portal, Show, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\nimport type { MenuOptions } from '@benosjs/primitives/menu'\nimport { createOverlayHost } from './overlay-host.js'\n\nexport interface ContextMenuItem {\n  value: string\n  label: string\n  disabled?: boolean\n}\n\nexport type ContextMenuProps = Pick<\n  MenuOptions,\n  'closeOnSelect' | 'loopFocus' | 'typeahead' | 'dir' | 'onOpenChange' | 'onSelect'\n> & {\n  id?: string\n  class?: string\n  /** Accessible name of the focusable area that owns the menu. */\n  label: string\n  /** Screen reader hint describing how to open the menu from the keyboard. */\n  instructions?: string\n  items: readonly ContextMenuItem[]\n  /** Content of the right-click area. */\n  children: Child\n  ref?: (element: HTMLDivElement) => void\n}\n\n/**\n * A menu opened by right-click, long-press, Shift+F10 or the Menu key on a\n * focusable area. Escape and selection return focus to the area.\n */\nexport function ContextMenu(props: ContextMenuProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      closeOnSelect: true,\n      loopFocus: true,\n      typeahead: true,\n      instructions: 'Press Shift+F10 or the Menu key to open the context menu.',\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'label',\n    'instructions',\n    'items',\n    'children',\n    'closeOnSelect',\n    'loopFocus',\n    'typeahead',\n    'dir',\n    'onOpenChange',\n    'onSelect',\n  ] as const)\n  let rootElement: HTMLDivElement | undefined\n  let areaElement: HTMLDivElement | undefined\n  const hintId = (untrack(() => local.id) ?? createUniqueId()) + '-hint'\n  const target = createOverlayHost(\n    () => rootElement,\n    () => local.dir,\n  )\n  // Zag skips trigger focus restoration for context menus, so return focus to\n  // the area unless the user already moved it somewhere else.\n  const restoreFocus = () => {\n    requestAnimationFrame(() => {\n      const active = document.activeElement\n      if (!areaElement || (active && active !== document.body && active.isConnected)) return\n      areaElement.focus({ preventScroll: true })\n    })\n  }\n  const menu = createMenu(\n    () => ({\n      ...(local.id === undefined ? {} : { id: local.id }),\n      'aria-label': local.label,\n      closeOnSelect: local.closeOnSelect,\n      loopFocus: local.loopFocus,\n      typeahead: local.typeahead,\n      positioning: {\n        placement: 'bottom-start',\n        strategy: 'fixed',\n        flip: true,\n        // Open at the pointer, like a native context menu.\n        gutter: 0,\n        overflowPadding: 8,\n        fitViewport: true,\n      },\n      ...(local.dir === undefined ? {} : { dir: local.dir }),\n      onOpenChange(details) {\n        if (!details.open) restoreFocus()\n        local.onOpenChange?.(details)\n      },\n      ...(local.onSelect === undefined ? {} : { onSelect: local.onSelect }),\n    }),\n    () => rootElement,\n  )\n  const api = menu.api\n  const openFromKeyboard = () => {\n    if (!areaElement) return\n    const rect = areaElement.getBoundingClientRect()\n    const rtl = getComputedStyle(areaElement).direction === 'rtl'\n    menu.send({\n      type: 'CONTEXT_MENU',\n      point: { x: rtl ? rect.right : rect.left, y: rect.top },\n    })\n    const first = local.items.find((item) => !item.disabled)\n    if (first) api().setHighlightedValue(first.value)\n  }\n  const onAreaKeydown = (event: KeyboardEvent) => {\n    const contextKey = event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')\n    if (!contextKey) return\n    event.preventDefault()\n    openFromKeyboard()\n  }\n  const ref = (element: HTMLDivElement) => {\n    rootElement = element\n    local.ref?.(element)\n  }\n\n  return (\n    <div\n      {...native}\n      id={local.id}\n      class={['benos-context-menu', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      <div\n        class=\"benos-context-menu__area\"\n        {...api().getContextTriggerProps()}\n        role=\"group\"\n        tabIndex={0}\n        aria-label={local.label}\n        aria-describedby={hintId}\n        onKeydown={onAreaKeydown}\n        ref={(element) => {\n          areaElement = element\n        }}\n      >\n        {local.children}\n      </div>\n      <span id={hintId} class=\"benos-context-menu__hint\">\n        {local.instructions}\n      </span>\n      <Show when={api().open}>\n        <Portal mount={target()}>\n          <div class=\"benos-context-menu__positioner\" {...api().getPositionerProps()}>\n            <div class=\"benos-context-menu__content\" {...api().getContentProps()}>\n              {local.items.map((item) => (\n                <button\n                  class=\"benos-context-menu__item\"\n                  type=\"button\"\n                  {...api().getItemProps({\n                    value: item.value,\n                    disabled: item.disabled,\n                  })}\n                  dir=\"auto\"\n                >\n                  {item.label}\n                </button>\n              ))}\n            </div>\n          </div>\n        </Portal>\n      </Show>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:4213786c6eb573628403cb93930cb4c460008e832c37021b094a75d7bf6ccfc1"
+    },
+    {
+      "path": "context-menu.css",
+      "target": "css/context-menu.css",
+      "contentType": "text/css",
+      "content": ".benos-context-menu__area {\n  align-items: center;\n  border: 2px dashed var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  color: var(--benos-color-text-muted, #566176);\n  display: flex;\n  font-size: var(--benos-text-sm, 0.875rem);\n  justify-content: center;\n  min-block-size: 8rem;\n  padding: var(--benos-space-4, 1rem);\n  text-align: center;\n  -webkit-touch-callout: none;\n  user-select: none;\n  -webkit-user-select: none;\n}\n\n.benos-context-menu__area:focus-visible {\n  outline: 3px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-context-menu__area[data-state='open'] {\n  border-color: var(--benos-color-brand, #12306b);\n}\n\n.benos-context-menu__hint {\n  block-size: 1px;\n  clip-path: inset(50%);\n  inline-size: 1px;\n  overflow: hidden;\n  position: absolute;\n  white-space: nowrap;\n}\n\n.benos-context-menu__positioner {\n  max-block-size: calc(100dvh - 1rem);\n  max-inline-size: calc(100vw - 1rem);\n  z-index: var(--benos-z-dropdown, 10);\n}\n\n.benos-context-menu__positioner[hidden],\n.benos-context-menu__positioner[data-state='closed'] {\n  display: none;\n  pointer-events: none;\n  visibility: hidden;\n}\n\n.benos-context-menu__content {\n  animation: benos-context-menu-enter var(--benos-motion-fast, 120ms)\n    var(--benos-ease-standard, ease-out);\n  background: var(--benos-color-surface-raised, #fff);\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  box-shadow: var(--benos-shadow-overlay, 0 18px 48px rgb(8 16 32 / 24%));\n  color: var(--benos-color-text, #172033);\n  inline-size: max-content;\n  max-block-size: calc(100dvh - 2rem);\n  max-inline-size: calc(100vw - 1rem);\n  min-inline-size: 10rem;\n  overflow: auto;\n  padding: var(--benos-space-1, 0.25rem);\n}\n\n.benos-context-menu__content:focus-visible {\n  outline: 2px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-context-menu__item {\n  background: transparent;\n  border: 0;\n  border-radius: var(--benos-radius-sm, 0.25rem);\n  color: inherit;\n  cursor: pointer;\n  display: block;\n  font: inherit;\n  font-size: var(--benos-text-sm, 0.875rem);\n  inline-size: 100%;\n  padding: var(--benos-space-2, 0.5rem) var(--benos-space-3, 0.75rem);\n  text-align: start;\n}\n\n.benos-context-menu__item[data-highlighted] {\n  background: var(--benos-color-brand-soft, #e8eef9);\n  color: var(--benos-color-text, #172033);\n}\n\n.benos-context-menu__item[aria-disabled='true'] {\n  cursor: not-allowed;\n  opacity: 0.55;\n}\n\n@keyframes benos-context-menu-enter {\n  from {\n    opacity: 0;\n    transform: scale(0.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-context-menu__content {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:32cc5ae7bedcf49115e68041a25455c6a13c1c49245dc4af4c16ce9f4c59c289"
+    }
+  ]
+}

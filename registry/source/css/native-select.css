@@ -1,0 +1,76 @@
+.benos-native-select {
+  color: var(--benos-color-text, #172033);
+  display: inline-grid;
+  font-size: var(--benos-text-xs, 0.75rem);
+  inline-size: 100%;
+  min-inline-size: 0;
+  position: relative;
+}
+
+.benos-native-select__select {
+  appearance: none;
+  background: var(--benos-color-surface, #fff);
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-radius: var(--benos-radius-md, 0.5rem);
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  inline-size: 100%;
+  margin: 0;
+  min-inline-size: 0;
+  padding-inline-end: 2.25rem;
+}
+
+.benos-native-select--sm .benos-native-select__select {
+  block-size: 2rem;
+  padding-inline-start: var(--benos-space-2, 0.5rem);
+}
+
+.benos-native-select--md .benos-native-select__select {
+  block-size: 2.5rem;
+  padding-inline-start: var(--benos-space-3, 0.75rem);
+}
+
+.benos-native-select--lg .benos-native-select__select {
+  block-size: 3rem;
+  padding-inline-start: var(--benos-space-4, 1rem);
+}
+
+.benos-native-select__select option,
+.benos-native-select__select optgroup {
+  background: var(--benos-color-surface, #fff);
+  color: var(--benos-color-text, #172033);
+}
+
+.benos-native-select__chevron {
+  background: currentColor;
+  block-size: 0.5rem;
+  clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 34%, 50% 100%, 0 34%);
+  inline-size: 0.75rem;
+  inset-block-start: 50%;
+  inset-inline-end: var(--benos-space-3, 0.75rem);
+  pointer-events: none;
+  position: absolute;
+  translate: 0 -50%;
+}
+
+.benos-native-select__select:focus-visible {
+  border-color: var(--benos-color-focus, #2563eb);
+  outline: 3px solid var(--benos-color-focus, #2563eb);
+  outline-offset: 2px;
+}
+
+.benos-native-select[data-invalid] .benos-native-select__select {
+  border-color: var(--benos-color-danger, #b42318);
+}
+
+.benos-native-select__select:disabled {
+  background: var(--benos-color-canvas, #f6f8fc);
+  color: var(--benos-color-text-muted, #566176);
+  cursor: not-allowed;
+}
+
+.benos-native-select:has(.benos-native-select__select:disabled) .benos-native-select__chevron {
+  color: var(--benos-color-text-muted, #566176);
+}

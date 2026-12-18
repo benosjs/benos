@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "breadcrumb",
+  "type": "registry:component",
+  "title": "Breadcrumb",
+  "description": "A navigation landmark listing the path to the current page.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "breadcrumb.tsx",
+      "target": "components/breadcrumb.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\n\nexport interface BreadcrumbItem {\n  label: string\n  /** Omit on the current page. Links are rendered for every item with an href. */\n  href?: string\n}\n\nexport type BreadcrumbProps = Omit<\n  JSX.IntrinsicElements['nav'],\n  'class' | 'ref' | 'children' | 'aria-label' | 'items'\n> & {\n  id?: string\n  class?: string\n  items: readonly BreadcrumbItem[]\n  /** Accessible name of the navigation landmark. */\n  label?: string\n  /** Visual separator between items, hidden from assistive technology. */\n  separator?: Child\n  ref?: (element: HTMLElement) => void\n}\n\nexport function Breadcrumb(props: BreadcrumbProps): JSX.Element {\n  const merged = mergeProps({ label: 'Breadcrumb', separator: '/' as Child }, props)\n  const [local, native] = splitProps(merged, [\n    'items',\n    'label',\n    'separator',\n    'class',\n    'ref',\n  ] as const)\n  const ref = (element: HTMLElement) => local.ref?.(element)\n\n  return (\n    <nav\n      {...native}\n      aria-label={local.label}\n      class={['benos-breadcrumb', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      <ol class=\"benos-breadcrumb__list\">\n        {local.items.map((item, index) => {\n          const current = index === local.items.length - 1\n          return (\n            <li class=\"benos-breadcrumb__item\">\n              {item.href !== undefined && !current ? (\n                <a class=\"benos-breadcrumb__link\" href={item.href} dir=\"auto\">\n                  {item.label}\n                </a>\n              ) : (\n                <span\n                  class=\"benos-breadcrumb__page\"\n                  aria-current={current ? 'page' : undefined}\n                  dir=\"auto\"\n                >\n                  {item.label}\n                </span>\n              )}\n              {!current && (\n                <span class=\"benos-breadcrumb__separator\" aria-hidden=\"true\">\n                  {local.separator}\n                </span>\n              )}\n            </li>\n          )\n        })}\n      </ol>\n    </nav>\n  )\n}\n",
+      "checksum": "sha256:a512ff99a2869ae66742537a5229478f5792701351dad585f0d12a997d2c2c9b"
+    },
+    {
+      "path": "breadcrumb.css",
+      "target": "css/breadcrumb.css",
+      "contentType": "text/css",
+      "content": ".benos-breadcrumb {\n  font-size: var(--benos-text-sm, 0.875rem);\n}\n\n.benos-breadcrumb__list {\n  align-items: center;\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--benos-space-1, 0.25rem) var(--benos-space-2, 0.5rem);\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.benos-breadcrumb__item {\n  align-items: center;\n  display: inline-flex;\n  gap: var(--benos-space-2, 0.5rem);\n  min-inline-size: 0;\n}\n\n.benos-breadcrumb__link {\n  border-radius: var(--benos-radius-sm, 0.25rem);\n  color: var(--benos-color-text-muted, #566176);\n  text-decoration: underline;\n  text-decoration-color: transparent;\n  text-underline-offset: 0.2em;\n}\n\n.benos-breadcrumb__link:hover {\n  color: var(--benos-color-text, #172033);\n  text-decoration-color: currentColor;\n}\n\n.benos-breadcrumb__link:focus-visible {\n  outline: 3px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-breadcrumb__page {\n  color: var(--benos-color-text, #172033);\n  font-weight: 600;\n}\n\n.benos-breadcrumb__separator {\n  color: var(--benos-color-text-muted, #566176);\n}\n",
+      "checksum": "sha256:7983e56315ae239136c6d9cf412f01068a5147e397ca11d6e181e06dec420675"
+    }
+  ]
+}

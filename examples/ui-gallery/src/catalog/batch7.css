@@ -1,0 +1,14 @@
+@import '../../../../registry/source/css/button-group.css';
+@import '../../../../registry/source/css/combobox.css';
+@import '../../../../registry/source/css/input-group.css';
+@import '../../../../registry/source/css/input-otp.css';
+@import '../../../../registry/source/css/native-select.css';
+@import '../../../../registry/source/css/slider.css';
+@import '../../../../registry/source/css/toggle.css';
+@import '../../../../registry/source/css/toggle-group.css';
+
+.catalog7-label {
+  color: var(--benos-color-text);
+  font-size: var(--benos-text-xs);
+  font-weight: 600;
+}

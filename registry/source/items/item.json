@@ -1,0 +1,41 @@
+{
+  "name": "item",
+  "title": "Item",
+  "description": "A flexible row with media, title, description, and actions, groupable into a list.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "item.tsx",
+      "target": "components/item.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/item.tsx"
+    },
+    {
+      "path": "item.css",
+      "target": "css/item.css",
+      "contentType": "text/css",
+      "sourceFile": "css/item.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

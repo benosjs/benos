@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "collapsible",
+  "type": "registry:component",
+  "title": "Collapsible",
+  "description": "A disclosure button that shows and hides a content region.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "files": [
+    {
+      "path": "collapsible.tsx",
+      "target": "components/collapsible.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createUniqueId, signal, untrack } from '@benosjs/core'\nimport { mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\nimport type { ButtonProps } from './button.js'\n\nexport interface CollapsibleOpenChangeDetails {\n  open: boolean\n}\n\nexport type CollapsibleTriggerRenderProps = Omit<ButtonProps, 'children' | 'variant' | 'size'>\nexport type CollapsibleTrigger = Child | ((props: CollapsibleTriggerRenderProps) => JSX.Element)\n\nexport type CollapsibleProps = Omit<JSX.IntrinsicElements['div'], 'class' | 'ref' | 'children'> & {\n  id?: string\n  class?: string\n  /** Trigger label, or a render callback that spreads the props onto a custom button. */\n  trigger: CollapsibleTrigger\n  triggerClass?: string\n  /** Controlled open state. Pair with `onOpenChange`. */\n  open?: boolean\n  /** Initial open state when uncontrolled. */\n  defaultOpen?: boolean\n  disabled?: boolean\n  onOpenChange?: (details: CollapsibleOpenChangeDetails) => void\n  children: Child\n  ref?: (element: HTMLDivElement) => void\n}\n\n/**\n * Disclosure pattern: a button with `aria-expanded` and `aria-controls` shows\n * and hides a content region.\n */\nexport function Collapsible(props: CollapsibleProps): JSX.Element {\n  const merged = mergeProps({ disabled: false }, props)\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'trigger',\n    'triggerClass',\n    'open',\n    'defaultOpen',\n    'disabled',\n    'onOpenChange',\n    'children',\n  ] as const)\n  const baseId = untrack(() => local.id) ?? createUniqueId()\n  const triggerId = baseId + '-trigger'\n  const contentId = baseId + '-content'\n  const uncontrolled = signal(untrack(() => local.defaultOpen) ?? false)\n  const isOpen = () => local.open ?? uncontrolled()\n  const state = () => (isOpen() ? 'open' : 'closed')\n  const toggle = () => {\n    if (local.disabled) return\n    const next = !isOpen()\n    if (local.open === undefined) uncontrolled.set(next)\n    local.onOpenChange?.({ open: next })\n  }\n  const triggerProps = {\n    id: triggerId,\n    type: 'button',\n    get 'aria-expanded'() {\n      return isOpen()\n    },\n    'aria-controls': contentId,\n    get disabled() {\n      return local.disabled\n    },\n    get 'data-state'() {\n      return state()\n    },\n    onClick: toggle,\n  } as CollapsibleTriggerRenderProps\n  const trigger =\n    typeof local.trigger === 'function' ? (\n      local.trigger(triggerProps)\n    ) : (\n      <button\n        {...triggerProps}\n        class={['benos-collapsible__trigger', local.triggerClass].filter(Boolean).join(' ')}\n      >\n        <span class=\"benos-collapsible__label\" dir=\"auto\">\n          {local.trigger}\n        </span>\n        <svg class=\"benos-collapsible__chevron\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">\n          <polyline points=\"4 6 8 10 12 6\" />\n        </svg>\n      </button>\n    )\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n\n  return (\n    <div\n      {...native}\n      id={local.id}\n      class={['benos-collapsible', local.disabled ? 'benos-collapsible--disabled' : '', local.class]\n        .filter(Boolean)\n        .join(' ')}\n      data-state={state()}\n      ref={ref}\n    >\n      {trigger}\n      <div\n        id={contentId}\n        class=\"benos-collapsible__content\"\n        data-state={state()}\n        hidden={!isOpen()}\n        dir=\"auto\"\n      >\n        {local.children}\n      </div>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:6076826ac9f44416cf12eafb2fdb8020a23e723c64e64246529f5891b3a2e7c8"
+    },
+    {
+      "path": "collapsible.css",
+      "target": "css/collapsible.css",
+      "contentType": "text/css",
+      "content": ".benos-collapsible {\n  color: var(--benos-color-text, #172033);\n  font-size: var(--benos-text-sm, 0.875rem);\n}\n\n.benos-collapsible__trigger {\n  align-items: center;\n  background: transparent;\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  color: inherit;\n  cursor: pointer;\n  display: flex;\n  font: inherit;\n  font-weight: 600;\n  gap: var(--benos-space-2, 0.5rem);\n  inline-size: 100%;\n  justify-content: space-between;\n  min-block-size: 2.5rem;\n  padding-block: var(--benos-space-2, 0.5rem);\n  padding-inline: var(--benos-space-3, 0.75rem);\n  text-align: start;\n}\n\n.benos-collapsible__trigger:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--benos-color-brand, #12306b) 6%, transparent);\n}\n\n.benos-collapsible__trigger:focus-visible {\n  outline: 3px solid var(--benos-color-focus, #2459b2);\n  outline-offset: 2px;\n}\n\n.benos-collapsible__trigger:disabled {\n  cursor: not-allowed;\n  opacity: 0.55;\n}\n\n.benos-collapsible__chevron {\n  block-size: 1rem;\n  fill: none;\n  flex: none;\n  inline-size: 1rem;\n  stroke: currentColor;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  stroke-width: 2;\n  transition: transform var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out);\n}\n\n.benos-collapsible__trigger[aria-expanded='true'] .benos-collapsible__chevron {\n  transform: rotate(180deg);\n}\n\n.benos-collapsible__content {\n  line-height: var(--benos-line-height-body, 1.5);\n  padding-block: var(--benos-space-3, 0.75rem);\n  padding-inline: var(--benos-space-3, 0.75rem);\n}\n\n.benos-collapsible__content[hidden] {\n  display: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-collapsible__chevron {\n    transition: none;\n  }\n}\n",
+      "checksum": "sha256:092b2df42a36e98857289efdf8042e20812cb0da724df7f51cccddd7d65e8782"
+    }
+  ]
+}

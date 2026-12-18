@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "native-select",
+  "type": "registry:component",
+  "title": "Native select",
+  "description": "A styled native select with sizes, option groups and an invalid state.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "native-select.tsx",
+      "target": "components/native-select.tsx",
+      "contentType": "text/tsx",
+      "content": "import { effect, onMount, signal } from '@benosjs/core'\nimport { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type NativeSelectSize = 'sm' | 'md' | 'lg'\n\nexport interface NativeSelectOption {\n  value: string\n  label: string\n  disabled?: boolean\n}\n\nexport interface NativeSelectOptionGroup {\n  label: string\n  options: readonly NativeSelectOption[]\n  disabled?: boolean\n}\n\nexport type NativeSelectProps = Omit<\n  JSX.IntrinsicElements['select'],\n  'class' | 'ref' | 'size' | 'value' | 'multiple' | 'options'\n> & {\n  /** The id of the select. */\n  id?: string\n  /** Class for the wrapper that draws the chevron. */\n  class?: string\n  size?: NativeSelectSize\n  /** Options and option groups. Pass `<option>` children instead for full control. */\n  options?: readonly (NativeSelectOption | NativeSelectOptionGroup)[]\n  /** Controlled value. */\n  value?: string\n  /** Initial value when uncontrolled. */\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  invalid?: boolean\n  /** Receives the select. */\n  ref?: (element: HTMLSelectElement) => void\n}\n\nfunction isGroup(\n  entry: NativeSelectOption | NativeSelectOptionGroup,\n): entry is NativeSelectOptionGroup {\n  return 'options' in entry\n}\n\nexport function NativeSelect(props: NativeSelectProps): JSX.Element {\n  const merged = mergeProps({ size: 'md' as NativeSelectSize, invalid: false }, props)\n  const [local, native] = splitProps(merged, [\n    'class',\n    'ref',\n    'children',\n    'size',\n    'options',\n    'value',\n    'defaultValue',\n    'onValueChange',\n    'invalid',\n    'aria-invalid',\n    'onChange',\n  ] as const)\n  const ariaInvalid = () =>\n    local.invalid || local['aria-invalid'] === true || local['aria-invalid'] === 'true'\n      ? 'true'\n      : undefined\n  let select: HTMLSelectElement | undefined\n  const mounted = signal(false)\n\n  // Options exist only after the select is built, so values are applied once it is mounted.\n  onMount(() => {\n    const initial = local.defaultValue\n    if (select && initial !== undefined) {\n      for (const entry of Array.from(select.options))\n        entry.defaultSelected = entry.value === initial\n      select.value = initial\n    }\n    mounted.set(true)\n  })\n  effect(() => {\n    const value = local.value\n    if (mounted() && select && value !== undefined && select.value !== value) select.value = value\n  })\n\n  const option = (entry: NativeSelectOption) => (\n    <option value={entry.value} disabled={entry.disabled} dir=\"auto\">\n      {entry.label}\n    </option>\n  )\n\n  const ref = (element: HTMLSelectElement) => {\n    select = element\n    local.ref?.(element)\n  }\n\n  return (\n    <span\n      class={['benos-native-select', 'benos-native-select--' + local.size, local.class]\n        .filter(Boolean)\n        .join(' ')}\n      data-invalid={ariaInvalid() ? 'true' : undefined}\n    >\n      <select\n        {...native}\n        class=\"benos-native-select__select\"\n        aria-invalid={ariaInvalid()}\n        onChange={(event) => {\n          local.onChange?.(event)\n          local.onValueChange?.(event.currentTarget.value)\n          const value = local.value\n          if (value !== undefined && event.currentTarget.value !== value)\n            event.currentTarget.value = value\n        }}\n        ref={ref}\n      >\n        {local.options\n          ? local.options.map((entry) =>\n              isGroup(entry) ? (\n                <optgroup label={entry.label} disabled={entry.disabled}>\n                  {entry.options.map(option)}\n                </optgroup>\n              ) : (\n                option(entry)\n              ),\n            )\n          : local.children}\n      </select>\n      <span class=\"benos-native-select__chevron\" aria-hidden=\"true\" />\n    </span>\n  )\n}\n",
+      "checksum": "sha256:022e75727377fc4a19ccf40626eacab75d8e0d3ffa45924141da9f33f6b41bb4"
+    },
+    {
+      "path": "native-select.css",
+      "target": "css/native-select.css",
+      "contentType": "text/css",
+      "content": ".benos-native-select {\n  color: var(--benos-color-text, #172033);\n  display: inline-grid;\n  font-size: var(--benos-text-xs, 0.75rem);\n  inline-size: 100%;\n  min-inline-size: 0;\n  position: relative;\n}\n\n.benos-native-select__select {\n  appearance: none;\n  background: var(--benos-color-surface, #fff);\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  box-sizing: border-box;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n  inline-size: 100%;\n  margin: 0;\n  min-inline-size: 0;\n  padding-inline-end: 2.25rem;\n}\n\n.benos-native-select--sm .benos-native-select__select {\n  block-size: 2rem;\n  padding-inline-start: var(--benos-space-2, 0.5rem);\n}\n\n.benos-native-select--md .benos-native-select__select {\n  block-size: 2.5rem;\n  padding-inline-start: var(--benos-space-3, 0.75rem);\n}\n\n.benos-native-select--lg .benos-native-select__select {\n  block-size: 3rem;\n  padding-inline-start: var(--benos-space-4, 1rem);\n}\n\n.benos-native-select__select option,\n.benos-native-select__select optgroup {\n  background: var(--benos-color-surface, #fff);\n  color: var(--benos-color-text, #172033);\n}\n\n.benos-native-select__chevron {\n  background: currentColor;\n  block-size: 0.5rem;\n  clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 34%, 50% 100%, 0 34%);\n  inline-size: 0.75rem;\n  inset-block-start: 50%;\n  inset-inline-end: var(--benos-space-3, 0.75rem);\n  pointer-events: none;\n  position: absolute;\n  translate: 0 -50%;\n}\n\n.benos-native-select__select:focus-visible {\n  border-color: var(--benos-color-focus, #2563eb);\n  outline: 3px solid var(--benos-color-focus, #2563eb);\n  outline-offset: 2px;\n}\n\n.benos-native-select[data-invalid] .benos-native-select__select {\n  border-color: var(--benos-color-danger, #b42318);\n}\n\n.benos-native-select__select:disabled {\n  background: var(--benos-color-canvas, #f6f8fc);\n  color: var(--benos-color-text-muted, #566176);\n  cursor: not-allowed;\n}\n\n.benos-native-select:has(.benos-native-select__select:disabled) .benos-native-select__chevron {\n  color: var(--benos-color-text-muted, #566176);\n}\n",
+      "checksum": "sha256:0da18a8a8d9a2cb0ae2c7a9aefb353397b514ca11f0930022c5a4a7162077b9e"
+    }
+  ]
+}

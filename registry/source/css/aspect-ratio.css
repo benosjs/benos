@@ -1,0 +1,14 @@
+.benos-aspect-ratio {
+  inline-size: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.benos-aspect-ratio > img,
+.benos-aspect-ratio > video,
+.benos-aspect-ratio > iframe {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+}

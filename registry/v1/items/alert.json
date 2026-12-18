@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "alert",
+  "type": "registry:component",
+  "title": "Alert",
+  "description": "A callout for information, success, warning, and error messages, optionally announced.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "alert.tsx",
+      "target": "components/alert.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\n\nexport type AlertTone = 'info' | 'success' | 'warning' | 'danger'\n\nexport type AlertProps = Omit<JSX.IntrinsicElements['div'], 'class' | 'ref' | 'role' | 'title'> & {\n  id?: string\n  class?: string\n  tone?: AlertTone\n  title?: Child\n  icon?: Child\n  /**\n   * Announce the alert when it appears. `false` (default) renders a static\n   * callout; `true` uses `role=\"alert\"` for danger and warning and\n   * `role=\"status\"` for the other tones.\n   */\n  live?: boolean\n  ref?: (element: HTMLDivElement) => void\n}\n\nexport function Alert(props: AlertProps): JSX.Element {\n  const merged = mergeProps({ tone: 'info' as AlertTone, live: false }, props)\n  const [local, native] = splitProps(merged, [\n    'tone',\n    'title',\n    'icon',\n    'live',\n    'class',\n    'ref',\n    'children',\n  ] as const)\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n  const role = () =>\n    local.live\n      ? local.tone === 'danger' || local.tone === 'warning'\n        ? 'alert'\n        : 'status'\n      : undefined\n\n  return (\n    <div\n      {...native}\n      role={role()}\n      class={['benos-alert', 'benos-alert--' + local.tone, local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      {local.icon !== undefined && (\n        <span class=\"benos-alert__icon\" aria-hidden=\"true\">\n          {local.icon}\n        </span>\n      )}\n      <div class=\"benos-alert__content\">\n        {local.title !== undefined && (\n          <p class=\"benos-alert__title\" dir=\"auto\">\n            {local.title}\n          </p>\n        )}\n        <div class=\"benos-alert__description\" dir=\"auto\">\n          {local.children}\n        </div>\n      </div>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:d9df320e92e7aa9ec042dd0ad32016a5473c9ca0714fb4e04f85d181ae09d593"
+    },
+    {
+      "path": "alert.css",
+      "target": "css/alert.css",
+      "contentType": "text/css",
+      "content": ".benos-alert {\n  --benos-alert-accent: var(--benos-color-brand, #12306b);\n  background: color-mix(in srgb, var(--benos-alert-accent) 8%, var(--benos-color-surface, #fff));\n  border: 1px solid\n    color-mix(in srgb, var(--benos-alert-accent) 35%, var(--benos-color-border, #d8deea));\n  border-inline-start-width: 4px;\n  border-radius: var(--benos-radius-md, 0.5rem);\n  color: var(--benos-color-text, #172033);\n  display: flex;\n  font-size: var(--benos-text-sm, 0.875rem);\n  gap: var(--benos-space-3, 0.75rem);\n  line-height: var(--benos-line-height-body, 1.5);\n  padding: var(--benos-space-3, 0.75rem) var(--benos-space-4, 1rem);\n}\n\n.benos-alert--success {\n  --benos-alert-accent: var(--benos-color-success, #16794b);\n}\n\n.benos-alert--warning {\n  --benos-alert-accent: var(--benos-color-warning, #8a4b08);\n}\n\n.benos-alert--danger {\n  --benos-alert-accent: var(--benos-color-danger, #b42318);\n}\n\n.benos-alert__icon {\n  color: var(--benos-alert-accent);\n  display: inline-flex;\n  flex: none;\n  line-height: 1.5;\n}\n\n.benos-alert__content {\n  min-inline-size: 0;\n}\n\n.benos-alert__title {\n  font-weight: 650;\n  margin: 0 0 var(--benos-space-1, 0.25rem);\n}\n\n.benos-alert__description > :first-child {\n  margin-block-start: 0;\n}\n\n.benos-alert__description > :last-child {\n  margin-block-end: 0;\n}\n",
+      "checksum": "sha256:2272298b8e2ebd92cef934d1d3ccdc2f04e2bca5236aa8a4bcfa9ed6a513248a"
+    }
+  ]
+}

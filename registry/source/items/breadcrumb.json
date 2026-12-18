@@ -1,0 +1,33 @@
+{
+  "name": "breadcrumb",
+  "title": "Breadcrumb",
+  "description": "A navigation landmark listing the path to the current page.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "breadcrumb.tsx",
+      "target": "components/breadcrumb.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/breadcrumb.tsx"
+    },
+    {
+      "path": "breadcrumb.css",
+      "target": "css/breadcrumb.css",
+      "contentType": "text/css",
+      "sourceFile": "css/breadcrumb.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

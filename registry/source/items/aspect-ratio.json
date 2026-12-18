@@ -1,0 +1,33 @@
+{
+  "name": "aspect-ratio",
+  "title": "Aspect ratio",
+  "description": "A box that keeps media at a fixed width-to-height ratio.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "aspect-ratio.tsx",
+      "target": "components/aspect-ratio.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/aspect-ratio.tsx"
+    },
+    {
+      "path": "aspect-ratio.css",
+      "target": "css/aspect-ratio.css",
+      "contentType": "text/css",
+      "sourceFile": "css/aspect-ratio.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

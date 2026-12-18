@@ -1,0 +1,107 @@
+.benos-pagination {
+  display: flex;
+  justify-content: center;
+}
+
+.benos-pagination__list {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--benos-space-1, 0.25rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.benos-pagination__item {
+  display: flex;
+}
+
+.benos-pagination__link {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--benos-radius-md, 0.5rem);
+  color: var(--benos-color-text, #172033);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: var(--benos-text-sm, 0.875rem);
+  font-weight: 500;
+  gap: var(--benos-space-1, 0.25rem);
+  justify-content: center;
+  min-block-size: 2.25rem;
+  min-inline-size: 2.25rem;
+  padding-inline: var(--benos-space-2, 0.5rem);
+  text-decoration: none;
+  transition:
+    background-color var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out),
+    border-color var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out);
+}
+
+.benos-pagination__link--previous {
+  padding-inline-end: var(--benos-space-3, 0.75rem);
+}
+
+.benos-pagination__link--next {
+  padding-inline-start: var(--benos-space-3, 0.75rem);
+}
+
+.benos-pagination__link:hover:not([aria-disabled='true']) {
+  background: color-mix(in srgb, var(--benos-color-text, #172033) 7%, transparent);
+}
+
+.benos-pagination__link:focus-visible {
+  outline: 3px solid var(--benos-color-focus, #2459b2);
+  outline-offset: 2px;
+}
+
+.benos-pagination__link[aria-current='page'] {
+  background: var(--benos-color-surface, #fff);
+  border-color: var(--benos-color-border, #d8deea);
+  box-shadow: 0 1px 2px rgb(8 16 32 / 8%);
+}
+
+.benos-pagination__link[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.benos-pagination__icon {
+  block-size: 1rem;
+  fill: none;
+  flex: none;
+  inline-size: 1rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+[dir='rtl'] .benos-pagination__icon {
+  transform: scaleX(-1);
+}
+
+.benos-pagination__ellipsis {
+  align-items: center;
+  color: var(--benos-color-text-muted, #566176);
+  display: inline-flex;
+  justify-content: center;
+  min-block-size: 2.25rem;
+  min-inline-size: 2.25rem;
+}
+
+.benos-pagination__sr-only {
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-pagination__link {
+    transition: none;
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "button-group",
+  "title": "Button group",
+  "description": "A labelled group that joins adjacent buttons horizontally or vertically.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": ["button"],
+  "files": [
+    {
+      "path": "button-group.tsx",
+      "target": "components/button-group.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/button-group.tsx"
+    },
+    {
+      "path": "button-group.css",
+      "target": "css/button-group.css",
+      "contentType": "text/css",
+      "sourceFile": "css/button-group.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}
