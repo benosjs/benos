@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "alert-dialog",
+  "type": "registry:component",
+  "title": "Alert Dialog",
+  "description": "A modal confirmation with Cancel and Action buttons that interrupts the user.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@zag-js/dialog",
+      "version": "1.44.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/primitives",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "button",
+    "overlay-host"
+  ],
+  "files": [
+    {
+      "path": "alert-dialog.tsx",
+      "target": "components/alert-dialog.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createDialog } from '@benosjs/primitives/dialog'\nimport { mergeProps, Portal, Show, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\nimport type { DialogOptions } from '@benosjs/primitives/dialog'\nimport { createOverlayHost } from './overlay-host.js'\nimport type { ButtonProps, ButtonVariant } from './button.js'\n\nexport type AlertDialogTriggerRenderProps = Omit<ButtonProps, 'children' | 'variant' | 'size'>\nexport type AlertDialogTrigger = Child | ((props: AlertDialogTriggerRenderProps) => JSX.Element)\n\nexport type AlertDialogProps = Pick<\n  DialogOptions,\n  'open' | 'defaultOpen' | 'closeOnEscape' | 'dir' | 'onOpenChange'\n> & {\n  id?: string\n  class?: string\n  title: Child\n  /** Required: an alert dialog must describe the consequence of the action. */\n  description: Child\n  trigger: AlertDialogTrigger\n  triggerVariant?: ButtonVariant\n  triggerSize?: 'sm' | 'md' | 'lg'\n  triggerClass?: string\n  actionLabel?: string\n  cancelLabel?: string\n  actionVariant?: ButtonVariant\n  /** Runs when the action button is pressed; the dialog then closes. */\n  onAction?: () => void\n  /** Optional extra content between the description and the buttons. */\n  children?: Child\n  ref?: (element: HTMLDivElement) => void\n}\n\n/**\n * Modal confirmation that interrupts the user. Outside clicks do not dismiss\n * it; Escape and Cancel close it without running the action. Focus starts on\n * Cancel, the least destructive choice, and returns to the trigger.\n */\nexport function AlertDialog(props: AlertDialogProps): JSX.Element {\n  const merged = mergeProps(\n    {\n      closeOnEscape: true,\n      actionLabel: 'Continue',\n      cancelLabel: 'Cancel',\n      actionVariant: 'primary' as ButtonVariant,\n      triggerVariant: 'secondary' as ButtonVariant,\n      triggerSize: 'md' as const,\n    },\n    props,\n  )\n  const [local, native] = splitProps(merged, [\n    'id',\n    'class',\n    'ref',\n    'title',\n    'description',\n    'trigger',\n    'triggerVariant',\n    'triggerSize',\n    'triggerClass',\n    'actionLabel',\n    'cancelLabel',\n    'actionVariant',\n    'onAction',\n    'children',\n    'open',\n    'defaultOpen',\n    'closeOnEscape',\n    'dir',\n    'onOpenChange',\n  ] as const)\n  let rootElement: HTMLDivElement | undefined\n  let cancelElement: HTMLButtonElement | undefined\n  const target = createOverlayHost(\n    () => rootElement,\n    () => local.dir,\n  )\n  const machine = createDialog(\n    () => ({\n      ...(local.id === undefined ? {} : { id: local.id }),\n      ...(local.open === undefined ? {} : { open: local.open }),\n      ...(local.defaultOpen === undefined ? {} : { defaultOpen: local.defaultOpen }),\n      role: 'alertdialog' as const,\n      modal: true,\n      trapFocus: true,\n      preventScroll: true,\n      restoreFocus: true,\n      closeOnEscape: local.closeOnEscape,\n      closeOnInteractOutside: false,\n      initialFocusEl: () => cancelElement ?? null,\n      ...(local.dir === undefined ? {} : { dir: local.dir }),\n      ...(local.onOpenChange === undefined ? {} : { onOpenChange: local.onOpenChange }),\n    }),\n    () => rootElement,\n  )\n  const api = machine.api\n  const machineTriggerProps = api().getTriggerProps()\n  const machineTriggerRef = machineTriggerProps.ref as\n    ((element: HTMLButtonElement) => void) | undefined\n  const triggerProps = {\n    ...machineTriggerProps,\n    type: 'button',\n    tabIndex: 0,\n    dir: 'auto',\n    ref: (element: HTMLButtonElement) => machineTriggerRef?.(element),\n  } as AlertDialogTriggerRenderProps\n  const trigger =\n    typeof local.trigger === 'function' ? (\n      local.trigger(triggerProps)\n    ) : (\n      <button\n        {...triggerProps}\n        class={[\n          'benos-button',\n          'benos-button--' + local.triggerVariant,\n          'benos-button--' + local.triggerSize,\n          local.triggerClass,\n        ]\n          .filter(Boolean)\n          .join(' ')}\n      >\n        {local.trigger}\n      </button>\n    )\n  const runAction = () => {\n    local.onAction?.()\n    api().setOpen(false)\n  }\n  const ref = (element: HTMLDivElement) => {\n    rootElement = element\n    local.ref?.(element)\n  }\n\n  return (\n    <div\n      {...native}\n      id={local.id}\n      class={['benos-alert-dialog', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      {trigger}\n      <Show when={api().open}>\n        <Portal mount={target()}>\n          <div class=\"benos-alert-dialog__positioner\" {...api().getPositionerProps()}>\n            <div class=\"benos-alert-dialog__backdrop\" {...api().getBackdropProps()} />\n            <section class=\"benos-alert-dialog__content\" {...api().getContentProps()}>\n              <h2 class=\"benos-alert-dialog__title\" {...api().getTitleProps()} dir=\"auto\">\n                {local.title}\n              </h2>\n              <p\n                class=\"benos-alert-dialog__description\"\n                {...api().getDescriptionProps()}\n                dir=\"auto\"\n              >\n                {local.description}\n              </p>\n              {local.children !== undefined && (\n                <div class=\"benos-alert-dialog__body\" dir=\"auto\">\n                  {local.children}\n                </div>\n              )}\n              <div class=\"benos-alert-dialog__footer\">\n                <button\n                  class=\"benos-button benos-button--outline benos-button--md benos-alert-dialog__cancel\"\n                  type=\"button\"\n                  tabIndex={0}\n                  dir=\"auto\"\n                  onClick={() => api().setOpen(false)}\n                  ref={(element) => {\n                    cancelElement = element\n                  }}\n                >\n                  {local.cancelLabel}\n                </button>\n                <button\n                  class={\n                    'benos-button benos-button--' +\n                    local.actionVariant +\n                    ' benos-button--md benos-alert-dialog__action'\n                  }\n                  type=\"button\"\n                  tabIndex={0}\n                  dir=\"auto\"\n                  onClick={runAction}\n                >\n                  {local.actionLabel}\n                </button>\n              </div>\n            </section>\n          </div>\n        </Portal>\n      </Show>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:d94bf504e226292a5adeeaec1ece6db71fbb06947cb3f587ac39dd41bac8a83f"
+    },
+    {
+      "path": "alert-dialog.css",
+      "target": "css/alert-dialog.css",
+      "contentType": "text/css",
+      "content": "@import './button.css';\n\n.benos-alert-dialog__positioner {\n  align-items: center;\n  display: grid;\n  inset: 0;\n  justify-items: center;\n  overflow: auto;\n  padding: var(--benos-space-4, 1rem);\n  position: fixed;\n  z-index: var(--benos-z-dialog, 30);\n}\n\n.benos-alert-dialog__positioner[hidden],\n.benos-alert-dialog__positioner[data-state='closed'] {\n  display: none;\n  pointer-events: none;\n  visibility: hidden;\n}\n\n.benos-alert-dialog__backdrop {\n  background: rgb(8 16 32 / 58%);\n  inset: 0;\n  position: fixed;\n}\n\n.benos-alert-dialog__content {\n  animation: benos-alert-dialog-enter var(--benos-motion-normal, 180ms)\n    var(--benos-ease-standard, ease-out);\n  background: var(--benos-color-surface-raised, #fff);\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-lg, 0.75rem);\n  box-shadow: var(--benos-shadow-overlay, 0 18px 48px rgb(8 16 32 / 24%));\n  color: var(--benos-color-text, #172033);\n  inline-size: min(30rem, calc(100vw - 2rem));\n  max-block-size: calc(100dvh - 2rem);\n  overflow: auto;\n  padding: var(--benos-space-5, 1.5rem);\n  position: relative;\n  z-index: 1;\n}\n\n.benos-alert-dialog__title {\n  font-size: var(--benos-text-lg, 1.125rem);\n  line-height: 1.25;\n  margin: 0;\n}\n\n.benos-alert-dialog__description {\n  color: var(--benos-color-text-muted, #566176);\n  font-size: var(--benos-text-sm, 0.875rem);\n  line-height: var(--benos-line-height-body, 1.5);\n  margin: var(--benos-space-2, 0.5rem) 0 0;\n}\n\n.benos-alert-dialog__body {\n  font-size: var(--benos-text-sm, 0.875rem);\n  line-height: var(--benos-line-height-body, 1.5);\n  padding-block-start: var(--benos-space-3, 0.75rem);\n}\n\n.benos-alert-dialog__footer {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--benos-space-2, 0.5rem);\n  justify-content: flex-end;\n  margin-block-start: var(--benos-space-5, 1.5rem);\n}\n\n@keyframes benos-alert-dialog-enter {\n  from {\n    opacity: 0;\n    transform: scale(0.96);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-alert-dialog__content {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:079246c601470f79ca676cd95e10676b2828b0610b313236c5ffb1382fcba4e7"
+    }
+  ]
+}

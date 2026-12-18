@@ -1,0 +1,41 @@
+{
+  "name": "data-grid",
+  "title": "Data grid",
+  "description": "A virtualized grid with a sticky header, sorting, row selection and windowed rows for large data sets.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "data-grid.tsx",
+      "target": "components/data-grid.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/data-grid.tsx"
+    },
+    {
+      "path": "data-grid.css",
+      "target": "css/data-grid.css",
+      "contentType": "text/css",
+      "sourceFile": "css/data-grid.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

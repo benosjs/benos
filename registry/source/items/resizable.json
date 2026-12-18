@@ -1,0 +1,41 @@
+{
+  "name": "resizable",
+  "title": "Resizable",
+  "description": "Side-by-side or stacked panels split by keyboard- and pointer-draggable separators.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "resizable.tsx",
+      "target": "components/resizable.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/resizable.tsx"
+    },
+    {
+      "path": "resizable.css",
+      "target": "css/resizable.css",
+      "contentType": "text/css",
+      "sourceFile": "css/resizable.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

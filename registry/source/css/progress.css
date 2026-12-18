@@ -1,0 +1,92 @@
+.benos-progress {
+  --benos-progress-color: var(--benos-color-brand, #12306b);
+  display: grid;
+  font-size: var(--benos-text-sm, 0.875rem);
+  gap: var(--benos-space-2, 0.5rem);
+}
+
+.benos-progress--success {
+  --benos-progress-color: var(--benos-color-success, #16794b);
+}
+
+.benos-progress--warning {
+  --benos-progress-color: var(--benos-color-warning, #8a4b08);
+}
+
+.benos-progress--danger {
+  --benos-progress-color: var(--benos-color-danger, #b42318);
+}
+
+.benos-progress__header {
+  align-items: baseline;
+  display: flex;
+  gap: var(--benos-space-3, 0.75rem);
+  justify-content: space-between;
+}
+
+.benos-progress__label {
+  color: var(--benos-color-text, #172033);
+  font-weight: 600;
+}
+
+.benos-progress__value {
+  color: var(--benos-color-text-muted, #566176);
+  font-variant-numeric: tabular-nums;
+}
+
+.benos-progress__track {
+  background: var(--benos-color-brand-soft, #e8eef9);
+  block-size: 0.5rem;
+  border-radius: var(--benos-radius-pill, 999px);
+  overflow: hidden;
+  position: relative;
+}
+
+.benos-progress__indicator {
+  background: var(--benos-progress-color);
+  block-size: 100%;
+  border-radius: inherit;
+  inline-size: 0;
+  transition: inline-size var(--benos-motion-normal, 180ms) var(--benos-ease-standard, ease-out);
+}
+
+.benos-progress--indeterminate .benos-progress__indicator {
+  animation: benos-progress-slide 1.4s var(--benos-ease-standard, ease-in-out) infinite;
+  inline-size: 40%;
+  inset-inline-start: 0;
+  position: absolute;
+}
+
+[dir='rtl'] .benos-progress--indeterminate .benos-progress__indicator {
+  animation-name: benos-progress-slide-rtl;
+}
+
+@keyframes benos-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes benos-progress-slide-rtl {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-progress__indicator {
+    transition: none;
+  }
+
+  .benos-progress--indeterminate .benos-progress__indicator {
+    animation: none;
+    inline-size: 100%;
+    opacity: 0.45;
+  }
+}

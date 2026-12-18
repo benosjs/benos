@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "empty",
+  "type": "registry:component",
+  "title": "Empty",
+  "description": "A centred placeholder for empty lists and searches, with a heading, text and actions.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "empty.tsx",
+      "target": "components/empty.tsx",
+      "contentType": "text/tsx",
+      "content": "import { Dynamic, mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\n\nexport type EmptyHeadingLevel = 2 | 3 | 4 | 5 | 6\n\nexport type EmptyProps = Omit<\n  JSX.IntrinsicElements['div'],\n  'class' | 'ref' | 'title' | 'role' | 'children' | 'description'\n> & {\n  id?: string\n  class?: string\n  title: Child\n  /** Heading level of the title. Default 3. */\n  headingLevel?: EmptyHeadingLevel\n  description?: Child\n  /** Decorative icon or illustration, hidden from assistive technology. */\n  icon?: Child\n  /** Buttons or links that help the user fill the empty state. */\n  actions?: Child\n  children?: Child\n  ref?: (element: HTMLDivElement) => void\n}\n\n/** A centred empty state with a title, description and optional actions. */\nexport function Empty(props: EmptyProps): JSX.Element {\n  const merged = mergeProps({ headingLevel: 3 as EmptyHeadingLevel }, props)\n  const [local, native] = splitProps(merged, [\n    'class',\n    'title',\n    'headingLevel',\n    'description',\n    'icon',\n    'actions',\n    'children',\n    'ref',\n  ] as const)\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n\n  return (\n    <div\n      {...native}\n      role=\"none\"\n      class={['benos-empty', local.class].filter(Boolean).join(' ')}\n      ref={ref}\n    >\n      {local.icon !== undefined && (\n        <div class=\"benos-empty__icon\" aria-hidden=\"true\">\n          {local.icon}\n        </div>\n      )}\n      <Dynamic component={'h' + local.headingLevel} class=\"benos-empty__title\" dir=\"auto\">\n        {local.title}\n      </Dynamic>\n      {local.description !== undefined && (\n        <p class=\"benos-empty__description\" dir=\"auto\">\n          {local.description}\n        </p>\n      )}\n      {local.children}\n      {local.actions !== undefined && <div class=\"benos-empty__actions\">{local.actions}</div>}\n    </div>\n  )\n}\n",
+      "checksum": "sha256:ad94d2281d3e2c3bd5addcee2e73cd97be6cb1b2c439b2092dd4290be02d2027"
+    },
+    {
+      "path": "empty.css",
+      "target": "css/empty.css",
+      "contentType": "text/css",
+      "content": ".benos-empty {\n  align-items: center;\n  border: 1px dashed var(--benos-color-border, #d8deea);\n  border-radius: var(--benos-radius-lg, 0.75rem);\n  color: var(--benos-color-text, #172033);\n  display: flex;\n  flex-direction: column;\n  gap: var(--benos-space-2, 0.5rem);\n  justify-content: center;\n  padding: var(--benos-space-6, 2rem) var(--benos-space-4, 1rem);\n  text-align: center;\n}\n\n.benos-empty__icon {\n  align-items: center;\n  background: color-mix(in srgb, var(--benos-color-text, #172033) 6%, transparent);\n  border-radius: var(--benos-radius-md, 0.5rem);\n  color: var(--benos-color-text, #172033);\n  display: inline-flex;\n  font-size: 1.25rem;\n  justify-content: center;\n  margin-block-end: var(--benos-space-2, 0.5rem);\n  min-block-size: 2.5rem;\n  min-inline-size: 2.5rem;\n}\n\n.benos-empty__title {\n  font-size: var(--benos-text-lg, 1.125rem);\n  font-weight: 600;\n  line-height: 1.3;\n  margin: 0;\n}\n\n.benos-empty__description {\n  color: var(--benos-color-text-muted, #566176);\n  font-size: var(--benos-text-sm, 0.875rem);\n  line-height: var(--benos-line-height-body, 1.5);\n  margin: 0;\n  max-inline-size: 24rem;\n}\n\n.benos-empty__actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--benos-space-2, 0.5rem);\n  justify-content: center;\n  margin-block-start: var(--benos-space-2, 0.5rem);\n}\n",
+      "checksum": "sha256:e62aa020bfd3ddd3678bd42946e3b666cd8e8a3c801feac52fbb2d148da271b1"
+    }
+  ]
+}

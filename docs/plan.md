@@ -252,13 +252,27 @@ brief is [start-plan.md](./start-plan.md), the design
 [architecture/start.md](./architecture/start.md), with checkpoints
 `docs/checkpoints/st-13<step>.md`.
 
+## Phase 14 — Blocks and UI — complete, pending review
+
+**Outcome (2026-12-17, [UI-14e](./checkpoints/ui-14e.md)):** the default registry style covers all 59 entries of shadcn/ui's catalog (21 before), with 37 new components, a virtualized `data-grid`, a `chart` with a data-table fallback, and six blocks (authentication, dashboard, settings, data table, marketing, checkout). Every item has a docs page, a gallery tile in light, dark and RTL, and axe and keyboard tests in Chromium, Firefox and WebKit. The data grid beats TanStack Table + Virtual at mounting, sorting and scroll jumps but is 1.06× on small scroll steps, so the “beats TanStack” target is met on 4 of 5 workloads; the framework follow-ups that would close it are in [UI-14c](./checkpoints/ui-14c.md). Blocks are built on `@benosjs/forms` and plain links with optional router hooks, because Benos Start (Phase 13) does not exist yet.
+
+The brief is [ui-catalog-plan.md](./ui-catalog-plan.md) and the gap list [ui/catalog-gap.md](./ui/catalog-gap.md), with checkpoints `docs/checkpoints/ui-14<step>.md`.
+
+**Steps.**
+
+- **14a:** gap list against shadcn/ui and community kits.
+- **14b:** components in batches 5–9.
+- **14c:** the data grid and its benchmark against TanStack.
+- **14d:** blocks.
+- **14e:** gallery, documentation, registry release 0.8.1 and changelog.
+
 ## Current release and next scope
 
 Versions 0.2.0 through 0.8.0 are published. The optional UI system is complete and shipped: primitives, the source-owned component registry, `benos init/add/list/diff/update`, and theming are part of the released product. 0.4.0 shipped async resources and the router ([router-async-plan.md](./router-async-plan.md)); 0.5.0 shipped query, forms, and the flagship integration as executable code ([query-plan.md](./query-plan.md), [forms-plan.md](./forms-plan.md)); 0.5.1 made the `benos` CLI read its registry index from its own release tag ([registry-pin-plan.md](./registry-pin-plan.md)); 0.6.0 shipped server rendering and hydration ([ssr-plan.md](./ssr-plan.md)); 0.7.0 shipped streaming, progressive hydration, and the server fast path ([streaming-plan.md](./streaming-plan.md)).
 
 0.7.1 pinned the starter's Vitest so `npm create benos` installs under npm 10. 0.7.2 shipped Phase 7, faster row creation, replace, and clear ([row-perf-plan.md](./row-perf-plan.md)), together with three fixes found during it. 0.7.3 gave the starter's Vitest a caret range instead of an exact pin, which broke under npm 10 each time a newer Vitest was published. 0.8.0 added the pixel set, 128 items, to the UI registry.
 
-Phase 8, the devtools, is complete (DT-8f); the extension's store submission is the maintainer's step. Blocks and eager server serialization remain upcoming.
+Phase 8, the devtools, is complete (DT-8f); the extension's store submission is the maintainer's step. Eager server serialization remains upcoming; blocks are built in Phase 14.
 
 **Road to 1.0.** [Benos-final-version.md](./Benos-final-version.md) sets out a scorecard of measurable targets for 1.0, with Phases 9–18 to reach them. The direction was approved on 2026-11-29 ("lets start with the phases"). Each phase still gets its own brief and approval.
 
@@ -281,4 +295,4 @@ Measure every scorecard row against the current version of each competitor, incl
 
 ## Scope boundary
 
-Shipped scope includes the core, DOM renderer, compiler, Vite integration, diagnostics, benchmark and dashboard validation, documentation, and the optional UI system listed above. The router, async resources, Suspense, and transitions shipped in 0.4.0; query, forms, and the flagship integration shipped in 0.5.0; string server rendering and hydration shipped in 0.6.0; streaming shipped in 0.7.0. Phase 7, row creation performance, shipped in 0.7.2; Phase 8, the devtools, is built (development builds only; the extension is distributed through the browser stores). React interop, custom elements and the codemods are Phase 16, in review. Blocks and eager server serialization remain upcoming unless a later approved plan changes this document.
+Shipped scope includes the core, DOM renderer, compiler, Vite integration, diagnostics, benchmark and dashboard validation, documentation, and the optional UI system listed above. The router, async resources, Suspense, and transitions shipped in 0.4.0; query, forms, and the flagship integration shipped in 0.5.0; string server rendering and hydration shipped in 0.6.0; streaming shipped in 0.7.0. Phase 7, row creation performance, shipped in 0.7.2; Phase 8, the devtools, is built (development builds only; the extension is distributed through the browser stores). React interop, custom elements and the codemods are Phase 16, in review. Phase 14 adds the full component catalog, the data grid, and blocks to the registry. Eager server serialization remains upcoming unless a later approved plan changes this document.

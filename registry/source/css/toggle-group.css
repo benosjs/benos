@@ -1,0 +1,15 @@
+@import './toggle.css';
+
+.benos-toggle-group {
+  align-items: stretch;
+  display: inline-flex;
+  gap: var(--benos-space-1, 0.25rem);
+}
+
+.benos-toggle-group--vertical {
+  flex-direction: column;
+}
+
+.benos-toggle-group--vertical .benos-toggle-group__item {
+  justify-content: flex-start;
+}

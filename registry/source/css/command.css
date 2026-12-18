@@ -1,0 +1,190 @@
+@import './button.css';
+
+.benos-command {
+  background: var(--benos-color-surface-raised, #fff);
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-radius: var(--benos-radius-lg, 0.75rem);
+  color: var(--benos-color-text, #172033);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--benos-text-sm, 0.875rem);
+  overflow: hidden;
+}
+
+.benos-command__search {
+  align-items: center;
+  border-block-end: 1px solid var(--benos-color-border, #d8deea);
+  display: flex;
+  gap: var(--benos-space-2, 0.5rem);
+  padding-inline: var(--benos-space-3, 0.75rem);
+}
+
+.benos-command__search:focus-within {
+  box-shadow: inset 0 -2px 0 var(--benos-color-focus, #2459b2);
+}
+
+.benos-command__search-icon {
+  block-size: 1rem;
+  color: var(--benos-color-text-muted, #566176);
+  fill: none;
+  flex: none;
+  inline-size: 1rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.benos-command__input {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  flex: 1;
+  font: inherit;
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+  outline: none;
+}
+
+.benos-command__input::placeholder {
+  color: var(--benos-color-text-muted, #566176);
+}
+
+.benos-command__list {
+  max-block-size: 18rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--benos-space-1, 0.25rem);
+  scroll-padding-block: var(--benos-space-1, 0.25rem);
+}
+
+.benos-command__list:empty {
+  display: none;
+}
+
+.benos-command__group + .benos-command__group {
+  border-block-start: 1px solid var(--benos-color-border, #d8deea);
+  margin-block-start: var(--benos-space-1, 0.25rem);
+  padding-block-start: var(--benos-space-1, 0.25rem);
+}
+
+.benos-command__group-heading {
+  color: var(--benos-color-text-muted, #566176);
+  font-size: var(--benos-text-xs, 0.75rem);
+  font-weight: 600;
+  padding: var(--benos-space-2, 0.5rem) var(--benos-space-2, 0.5rem) var(--benos-space-1, 0.25rem);
+}
+
+.benos-command__item {
+  align-items: center;
+  border-radius: var(--benos-radius-sm, 0.25rem);
+  cursor: pointer;
+  display: flex;
+  gap: var(--benos-space-2, 0.5rem);
+  min-block-size: 2.25rem;
+  padding-inline: var(--benos-space-2, 0.5rem);
+  user-select: none;
+}
+
+.benos-command__item[data-active] {
+  background: var(--benos-color-brand-soft, #e7edf8);
+  box-shadow: inset 3px 0 0 var(--benos-color-focus, #2459b2);
+}
+
+[dir='rtl'] .benos-command__item[data-active] {
+  box-shadow: inset -3px 0 0 var(--benos-color-focus, #2459b2);
+}
+
+.benos-command__item[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.benos-command__label {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.benos-command__shortcut {
+  color: var(--benos-color-text-muted, #566176);
+  font-family: inherit;
+  font-size: var(--benos-text-xs, 0.75rem);
+  letter-spacing: 0.05em;
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+.benos-command__empty {
+  color: var(--benos-color-text-muted, #566176);
+  padding: var(--benos-space-5, 1.5rem) var(--benos-space-3, 0.75rem);
+  text-align: center;
+}
+
+.benos-command__empty--hidden {
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.benos-command-dialog__positioner {
+  display: grid;
+  inset: 0;
+  justify-items: center;
+  align-items: start;
+  padding: 12vh var(--benos-space-4, 1rem) var(--benos-space-4, 1rem);
+  position: fixed;
+  z-index: var(--benos-z-dialog, 30);
+}
+
+.benos-command-dialog__positioner[hidden],
+.benos-command-dialog__positioner[data-state='closed'] {
+  display: none;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.benos-command-dialog__backdrop {
+  background: rgb(8 16 32 / 58%);
+  inset: 0;
+  position: fixed;
+}
+
+.benos-command-dialog__content {
+  animation: benos-command-enter var(--benos-motion-fast, 120ms)
+    var(--benos-ease-standard, ease-out);
+  border-radius: var(--benos-radius-lg, 0.75rem);
+  box-shadow: var(--benos-shadow-overlay, 0 18px 48px rgb(8 16 32 / 24%));
+  inline-size: min(36rem, calc(100vw - 2rem));
+  position: relative;
+  z-index: 1;
+}
+
+.benos-command-dialog__title {
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+@keyframes benos-command-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-command-dialog__content {
+    animation: none;
+  }
+}

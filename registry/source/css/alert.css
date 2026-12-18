@@ -1,0 +1,50 @@
+.benos-alert {
+  --benos-alert-accent: var(--benos-color-brand, #12306b);
+  background: color-mix(in srgb, var(--benos-alert-accent) 8%, var(--benos-color-surface, #fff));
+  border: 1px solid
+    color-mix(in srgb, var(--benos-alert-accent) 35%, var(--benos-color-border, #d8deea));
+  border-inline-start-width: 4px;
+  border-radius: var(--benos-radius-md, 0.5rem);
+  color: var(--benos-color-text, #172033);
+  display: flex;
+  font-size: var(--benos-text-sm, 0.875rem);
+  gap: var(--benos-space-3, 0.75rem);
+  line-height: var(--benos-line-height-body, 1.5);
+  padding: var(--benos-space-3, 0.75rem) var(--benos-space-4, 1rem);
+}
+
+.benos-alert--success {
+  --benos-alert-accent: var(--benos-color-success, #16794b);
+}
+
+.benos-alert--warning {
+  --benos-alert-accent: var(--benos-color-warning, #8a4b08);
+}
+
+.benos-alert--danger {
+  --benos-alert-accent: var(--benos-color-danger, #b42318);
+}
+
+.benos-alert__icon {
+  color: var(--benos-alert-accent);
+  display: inline-flex;
+  flex: none;
+  line-height: 1.5;
+}
+
+.benos-alert__content {
+  min-inline-size: 0;
+}
+
+.benos-alert__title {
+  font-weight: 650;
+  margin: 0 0 var(--benos-space-1, 0.25rem);
+}
+
+.benos-alert__description > :first-child {
+  margin-block-start: 0;
+}
+
+.benos-alert__description > :last-child {
+  margin-block-end: 0;
+}

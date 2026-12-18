@@ -1,0 +1,33 @@
+{
+  "name": "empty",
+  "title": "Empty",
+  "description": "A centred placeholder for empty lists and searches, with a heading, text and actions.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "empty.tsx",
+      "target": "components/empty.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/empty.tsx"
+    },
+    {
+      "path": "empty.css",
+      "target": "css/empty.css",
+      "contentType": "text/css",
+      "sourceFile": "css/empty.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

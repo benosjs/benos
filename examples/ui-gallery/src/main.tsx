@@ -21,6 +21,13 @@ import { Toast } from '../../../registry/source/components/toast.js'
 import { Tooltip } from '../../../registry/source/components/tooltip.js'
 import { SortableTable } from '../../../registry/source/components/sortable-table.js'
 import type { SortableTableColumn } from '../../../registry/source/components/sortable-table.js'
+import { Batch5Samples } from './catalog/batch5.js'
+import { Batch6Samples } from './catalog/batch6.js'
+import { Batch7Samples } from './catalog/batch7.js'
+import { Batch8Samples } from './catalog/batch8.js'
+import { Batch9Samples } from './catalog/batch9.js'
+import { DataGridSamples } from './catalog/data-grid.js'
+import { BlocksSamples } from './catalog/blocks.js'
 import './ui.css'
 import './gallery.css'
 
@@ -501,6 +508,14 @@ function ComponentSamples(props: { mode: ThemeMode }): JSX.Element {
           </div>
         </div>
       </section>
+
+      <Batch5Samples mode={props.mode} />
+      <Batch6Samples mode={props.mode} />
+      <Batch7Samples mode={props.mode} />
+      <Batch8Samples mode={props.mode} />
+      <Batch9Samples mode={props.mode} />
+      <DataGridSamples mode={props.mode} />
+      <BlocksSamples mode={props.mode} />
     </section>
   )
 }

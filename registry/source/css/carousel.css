@@ -1,0 +1,125 @@
+.benos-carousel {
+  color: var(--benos-color-text, #172033);
+  display: flex;
+  flex-direction: column;
+  gap: var(--benos-space-3, 0.75rem);
+  min-inline-size: 0;
+}
+
+.benos-carousel__viewport {
+  border-radius: var(--benos-radius-md, 0.5rem);
+  overflow: hidden;
+}
+
+.benos-carousel__track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.benos-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.benos-carousel__slide {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.benos-carousel__controls {
+  align-items: center;
+  display: flex;
+  gap: var(--benos-space-2, 0.5rem);
+  justify-content: center;
+}
+
+.benos-carousel__button,
+.benos-carousel__dot {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.benos-carousel__button {
+  align-items: center;
+  background: var(--benos-color-surface, #fff);
+  block-size: 2.25rem;
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-radius: var(--benos-radius-pill, 999px);
+  color: var(--benos-color-text, #172033);
+  display: inline-flex;
+  font-size: 1.25rem;
+  inline-size: 2.25rem;
+  justify-content: center;
+  line-height: 1;
+}
+
+.benos-carousel__button:hover {
+  background: var(--benos-color-brand-soft, #e8eef9);
+}
+
+.benos-carousel__button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.benos-carousel__button[aria-disabled='true']:hover {
+  background: var(--benos-color-surface, #fff);
+}
+
+.benos-carousel__arrow {
+  display: inline-block;
+}
+
+[dir='rtl'] .benos-carousel__arrow {
+  transform: scaleX(-1);
+}
+
+.benos-carousel__dots {
+  align-items: center;
+  display: flex;
+  gap: var(--benos-space-1, 0.25rem);
+}
+
+.benos-carousel__dot {
+  background: transparent;
+  block-size: 1.5rem;
+  border: 0;
+  border-radius: var(--benos-radius-pill, 999px);
+  inline-size: 1.5rem;
+  padding: 0;
+  position: relative;
+}
+
+.benos-carousel__dot::before {
+  background: var(--benos-color-text-muted, #566176);
+  block-size: 0.5rem;
+  border-radius: var(--benos-radius-pill, 999px);
+  content: '';
+  inline-size: 0.5rem;
+  inset: 0;
+  margin: auto;
+  position: absolute;
+}
+
+.benos-carousel__dot[aria-current='true']::before {
+  background: var(--benos-color-brand, #12306b);
+  inline-size: 1rem;
+}
+
+.benos-carousel__button:focus-visible,
+.benos-carousel__dot:focus-visible {
+  outline: 3px solid var(--benos-color-focus, #2459b2);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-carousel__track {
+    scroll-behavior: auto;
+  }
+}

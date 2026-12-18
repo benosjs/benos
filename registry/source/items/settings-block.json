@@ -1,0 +1,68 @@
+{
+  "name": "settings-block",
+  "title": "Settings Block",
+  "description": "A tabbed settings page: profile form, notification switches, and a danger zone confirmed in an alert dialog.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/forms",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/query",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "alert",
+    "alert-dialog",
+    "button",
+    "card",
+    "field",
+    "input",
+    "separator",
+    "switch",
+    "tabs",
+    "textarea"
+  ],
+  "files": [
+    {
+      "path": "settings-block.tsx",
+      "target": "components/settings-block.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/settings-block.tsx"
+    },
+    {
+      "path": "settings-block.css",
+      "target": "css/settings-block.css",
+      "contentType": "text/css",
+      "sourceFile": "css/settings-block.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/forms",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/query",
+      "version": "0.8.0"
+    }
+  ]
+}

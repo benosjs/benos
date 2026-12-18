@@ -1,0 +1,44 @@
+@import '../../../../registry/source/css/sidebar.css';
+@import '../../../../registry/source/css/resizable.css';
+@import '../../../../registry/source/css/carousel.css';
+@import '../../../../registry/source/css/menubar.css';
+@import '../../../../registry/source/css/navigation-menu.css';
+@import '../../../../registry/source/css/chart.css';
+@import '../../../../registry/source/css/item.css';
+@import '../../../../registry/source/css/typography.css';
+
+.catalog9-shell {
+  block-size: 18rem;
+  border: 1px solid var(--benos-color-border);
+  border-radius: var(--benos-radius-md);
+  display: flex;
+  overflow: hidden;
+}
+
+.catalog9-shell__main {
+  flex: 1;
+  padding: var(--benos-space-4);
+}
+
+.catalog9-resizable {
+  block-size: 10rem;
+}
+
+.catalog9-pane {
+  padding: var(--benos-space-3);
+}
+
+.catalog9-slide {
+  align-items: center;
+  background: var(--benos-color-brand-soft);
+  block-size: 8rem;
+  display: flex;
+  font-weight: 600;
+  justify-content: center;
+}
+
+.catalog9-charts {
+  display: grid;
+  gap: var(--benos-space-5);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}

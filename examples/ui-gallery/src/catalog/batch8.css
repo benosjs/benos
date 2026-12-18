@@ -1,0 +1,29 @@
+@import '../../../../registry/source/css/table.css';
+@import '../../../../registry/source/css/pagination.css';
+@import '../../../../registry/source/css/scroll-area.css';
+@import '../../../../registry/source/css/empty.css';
+@import '../../../../registry/source/css/calendar.css';
+@import '../../../../registry/source/css/date-picker.css';
+@import '../../../../registry/source/css/command.css';
+
+.catalog8-scroll {
+  border: 1px solid var(--benos-color-border);
+}
+
+.catalog8-tags {
+  font-size: var(--benos-text-sm);
+  list-style: none;
+  margin: 0;
+  padding: var(--benos-space-3);
+}
+
+.catalog8-tags li + li {
+  border-block-start: 1px solid var(--benos-color-border);
+  margin-block-start: var(--benos-space-2);
+  padding-block-start: var(--benos-space-2);
+}
+
+.catalog8-calendar {
+  border: 1px solid var(--benos-color-border);
+  border-radius: var(--benos-radius-md);
+}

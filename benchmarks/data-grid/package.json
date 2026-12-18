@@ -1,0 +1,27 @@
+{
+  "name": "benos-data-grid-benchmark",
+  "version": "0.1.0",
+  "description": "Benos data-grid registry item against TanStack Table and TanStack Virtual, same rows, same browser, same rounds.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benosjs/benos.git"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "bench": "node run.mjs"
+  },
+  "devDependencies": {
+    "@tanstack/table-core": "9.3.1",
+    "@tanstack/virtual-core": "3.22.1",
+    "vite": "8.4.0"
+  },
+  "bugs": {
+    "url": "https://github.com/benosjs/benos/issues"
+  }
+}

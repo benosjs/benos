@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "progress",
+  "type": "registry:component",
+  "title": "Progress",
+  "description": "A labelled determinate or indeterminate progress bar.",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "progress.tsx",
+      "target": "components/progress.tsx",
+      "contentType": "text/tsx",
+      "content": "import { createUniqueId } from '@benosjs/core'\nimport { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type ProgressTone = 'brand' | 'success' | 'warning' | 'danger'\n\nexport type ProgressProps = Omit<\n  JSX.IntrinsicElements['div'],\n  'class' | 'ref' | 'children' | 'role'\n> & {\n  id?: string\n  class?: string\n  /** Visible label and accessible name. */\n  label: string\n  /** Current value. `null` or omitted renders an indeterminate bar. */\n  value?: number | null\n  max?: number\n  tone?: ProgressTone\n  /** Show the percentage next to the label. */\n  showValue?: boolean\n  /** Spoken value, for example \"3 of 5 files\". Defaults to the percentage. */\n  valueText?: string\n  ref?: (element: HTMLDivElement) => void\n}\n\nexport function Progress(props: ProgressProps): JSX.Element {\n  const merged = mergeProps({ max: 100, tone: 'brand' as const, showValue: false }, props)\n  const [local, native] = splitProps(merged, [\n    'id',\n    'label',\n    'value',\n    'max',\n    'tone',\n    'showValue',\n    'valueText',\n    'class',\n    'ref',\n  ] as const)\n  const id = local.id ?? createUniqueId()\n  const determinate = () => typeof local.value === 'number' && Number.isFinite(local.value)\n  const clamped = () =>\n    determinate() ? Math.min(Math.max(local.value as number, 0), Math.max(local.max, 0)) : 0\n  const percent = () => (local.max > 0 ? Math.round((clamped() / local.max) * 100) : 0)\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n\n  return (\n    <div\n      {...native}\n      id={id}\n      class={[\n        'benos-progress',\n        'benos-progress--' + local.tone,\n        determinate() ? undefined : 'benos-progress--indeterminate',\n        local.class,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      ref={ref}\n    >\n      <div class=\"benos-progress__header\">\n        <span class=\"benos-progress__label\" id={id + '-label'} dir=\"auto\">\n          {local.label}\n        </span>\n        {local.showValue && determinate() && (\n          <span class=\"benos-progress__value\" aria-hidden=\"true\">\n            {percent() + '%'}\n          </span>\n        )}\n      </div>\n      <div\n        class=\"benos-progress__track\"\n        role=\"progressbar\"\n        aria-labelledby={id + '-label'}\n        aria-valuemin={0}\n        aria-valuemax={local.max}\n        aria-valuenow={determinate() ? clamped() : undefined}\n        aria-valuetext={determinate() ? (local.valueText ?? percent() + '%') : undefined}\n        aria-busy={determinate() ? undefined : 'true'}\n      >\n        <div\n          class=\"benos-progress__indicator\"\n          style={{ 'inline-size': determinate() ? percent() + '%' : undefined }}\n        />\n      </div>\n    </div>\n  )\n}\n",
+      "checksum": "sha256:478cedbcc1dc05ac6e9e5e0afa50655999576e1c39d9342c814c4aa8145fd296"
+    },
+    {
+      "path": "progress.css",
+      "target": "css/progress.css",
+      "contentType": "text/css",
+      "content": ".benos-progress {\n  --benos-progress-color: var(--benos-color-brand, #12306b);\n  display: grid;\n  font-size: var(--benos-text-sm, 0.875rem);\n  gap: var(--benos-space-2, 0.5rem);\n}\n\n.benos-progress--success {\n  --benos-progress-color: var(--benos-color-success, #16794b);\n}\n\n.benos-progress--warning {\n  --benos-progress-color: var(--benos-color-warning, #8a4b08);\n}\n\n.benos-progress--danger {\n  --benos-progress-color: var(--benos-color-danger, #b42318);\n}\n\n.benos-progress__header {\n  align-items: baseline;\n  display: flex;\n  gap: var(--benos-space-3, 0.75rem);\n  justify-content: space-between;\n}\n\n.benos-progress__label {\n  color: var(--benos-color-text, #172033);\n  font-weight: 600;\n}\n\n.benos-progress__value {\n  color: var(--benos-color-text-muted, #566176);\n  font-variant-numeric: tabular-nums;\n}\n\n.benos-progress__track {\n  background: var(--benos-color-brand-soft, #e8eef9);\n  block-size: 0.5rem;\n  border-radius: var(--benos-radius-pill, 999px);\n  overflow: hidden;\n  position: relative;\n}\n\n.benos-progress__indicator {\n  background: var(--benos-progress-color);\n  block-size: 100%;\n  border-radius: inherit;\n  inline-size: 0;\n  transition: inline-size var(--benos-motion-normal, 180ms) var(--benos-ease-standard, ease-out);\n}\n\n.benos-progress--indeterminate .benos-progress__indicator {\n  animation: benos-progress-slide 1.4s var(--benos-ease-standard, ease-in-out) infinite;\n  inline-size: 40%;\n  inset-inline-start: 0;\n  position: absolute;\n}\n\n[dir='rtl'] .benos-progress--indeterminate .benos-progress__indicator {\n  animation-name: benos-progress-slide-rtl;\n}\n\n@keyframes benos-progress-slide {\n  from {\n    transform: translateX(-100%);\n  }\n  to {\n    transform: translateX(250%);\n  }\n}\n\n@keyframes benos-progress-slide-rtl {\n  from {\n    transform: translateX(100%);\n  }\n  to {\n    transform: translateX(-250%);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-progress__indicator {\n    transition: none;\n  }\n\n  .benos-progress--indeterminate .benos-progress__indicator {\n    animation: none;\n    inline-size: 100%;\n    opacity: 0.45;\n  }\n}\n",
+      "checksum": "sha256:65d14bc2d85cf6c15e0a61049fb03ac33ee960a210d9fcdb6962988e92f7c3a4"
+    }
+  ]
+}

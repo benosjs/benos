@@ -1,0 +1,41 @@
+{
+  "name": "slider",
+  "title": "Slider",
+  "description": "A labelled range input with a filled track, optional value display and spoken value text.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "slider.tsx",
+      "target": "components/slider.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/slider.tsx"
+    },
+    {
+      "path": "slider.css",
+      "target": "css/slider.css",
+      "contentType": "text/css",
+      "sourceFile": "css/slider.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

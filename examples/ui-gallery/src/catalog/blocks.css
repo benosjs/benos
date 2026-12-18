@@ -1,0 +1,17 @@
+@import '../../../../registry/source/css/field.css';
+@import '../../../../registry/source/css/auth-block.css';
+@import '../../../../registry/source/css/dashboard-block.css';
+@import '../../../../registry/source/css/settings-block.css';
+@import '../../../../registry/source/css/data-table-block.css';
+@import '../../../../registry/source/css/marketing-block.css';
+@import '../../../../registry/source/css/checkout-block.css';
+
+.catalog-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--benos-space-5);
+}
+
+.catalog-blocks .benos-dashboard-block {
+  min-block-size: 30rem;
+}
