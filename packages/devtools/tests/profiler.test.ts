@@ -3,7 +3,7 @@ import { hook } from './install.js'
 import { must } from './support.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import { computed, createRoot, effect, signal } from '@benosjs/core'
-import { For, jsx, render } from '../../dom/src/index.js'
+import { For, jsx, render, Show } from '../../dom/src/index.js'
 import { connectInProcess, type TestConnection } from '../src/testing.js'
 import {
   flame,
@@ -188,6 +188,53 @@ describe('the profiler', () => {
       expect(table.computations).toBeGreaterThanOrEqual(600)
     },
   )
+
+  it('keeps the component when the whole table is disposed right after', () => {
+    const items = signal<number[]>([])
+    const shown = signal(true)
+    function Table() {
+      return jsx('ul', {
+        children: jsx(For, {
+          get each() {
+            return items()
+          },
+          children: (item: () => number) =>
+            jsx('li', {
+              get children() {
+                return String(item())
+              },
+            }),
+        }),
+      })
+    }
+    const host = document.createElement('div')
+    document.body.append(host)
+    cleanups.push(
+      render(
+        () =>
+          jsx(Show, {
+            get when() {
+              return shown()
+            },
+            children: jsx(Table, {}),
+          }),
+        host,
+      ),
+    )
+    connect()
+    const all = Array.from({ length: 600 }, (_, index) => index)
+    items.set(all)
+    // Narrowed and widened again, as a filter does, then gone.
+    items.set(all.filter((index) => index % 150 === 0))
+    items.set(all)
+    shown.set(false)
+    const result = must(connection).request<RecordingReport>('record.report')
+    const table = must(
+      result.components.find((entry) => entry.name === 'Table'),
+    )
+    // Every row binding, from both times the rows were made.
+    expect(table.computations).toBeGreaterThanOrEqual(1196)
+  })
 
   it('lists every run of one computation across flushes', () => {
     connect()
