@@ -13,6 +13,14 @@
  *   checkbox or radio, or a form's submit button, whose native effect
  *   already happened.
  */
+import { startDevtools } from './devtools.js'
+
+// Development-only devtools reporting (the Start panel, DX-15b). Each use is
+// a standalone `if (devtoolsBuild && devtools)` statement; production builds
+// fold `devtoolsBuild` to false and drop `./devtools.js`.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+const devtools = devtoolsBuild ? startDevtools() : undefined
+
 export const REPLAY_SCRIPT =
   '(function(){var q=[],t=["click","input","change","submit"],' +
   'h=function(e){var n=e.target;if(!n||n.nodeType!==1)return;' +
@@ -42,6 +50,7 @@ export function replayEvents(): void {
   const state = holder.__benos_replay
   if (!state) return
   delete holder.__benos_replay
+  if (devtoolsBuild && devtools) devtools.replayed(state.q.length)
   for (const type of state.t) document.removeEventListener(type, state.h, true)
   for (const item of state.q.splice(0)) {
     if (!item.n.isConnected) continue

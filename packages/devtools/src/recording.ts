@@ -5,6 +5,8 @@
  * questions without a page, so nothing here touches the DOM or the kernel.
  */
 
+import type { Preview } from './protocol.js'
+
 export const RECORDING_FORMAT = 'benos-recording'
 export const RECORDING_VERSION = 1
 
@@ -46,6 +48,8 @@ export interface RecordedNode {
   tier?: 'render' | 'user'
   name: string
   loc?: string
+  /** The component that owns it (control flow skipped), for the profiler. */
+  component?: { id: string; name: string; loc?: string }
   /** For a render effect that writes the DOM: what it writes. */
   binding?: {
     target: string
@@ -79,6 +83,10 @@ export interface WriteRecord {
   byRender?: boolean
   frame?: StackFrame
   stack?: StackFrame[]
+  /** The value written, shallowly (time travel; from DX-15b). */
+  value?: Preview
+  /** The value it replaced, when the runtime reports it. */
+  previous?: Preview
 }
 
 export interface RunRecord {
@@ -101,6 +109,8 @@ export interface RunRecord {
   effect?: boolean
   /** A render effect that wrote the DOM through a recorded binding. */
   update?: boolean
+  /** Computations this run was nested in (a computed read by an effect: 1). */
+  depth?: number
 }
 
 export type Warning =
@@ -207,6 +217,38 @@ export interface Leak {
   stack?: StackFrame[]
 }
 
+/** The leak scan (DX-15b): live pages only. */
+export interface LeakScan {
+  /** Roots still subscribed after the owner that made them was disposed. */
+  outlived: Array<{
+    /** The root, for the Inspector. */
+    owner: string
+    effects: number
+    /** The component (or owner) that made the root. */
+    creator: string
+    creatorOwner?: string
+    /** The first subscribed effect in the root. */
+    effect?: string
+  }>
+  /** Render roots whose host left the document without being disposed. */
+  hosts: Leak[]
+  /** Roots made during the recording, still subscribed (possible leaks). */
+  recording: Leak[]
+  /** Disposed components still in memory, while tracking is on. */
+  retention: {
+    tracking: boolean
+    since: number | null
+    components: Array<{
+      name: string
+      disposed: number
+      collected: number
+      alive: number
+      /** Milliseconds since the oldest one still in memory was disposed. */
+      oldest: number
+    }>
+  }
+}
+
 export interface ComputationStats {
   node: RecordedNode
   runs: number
@@ -216,6 +258,17 @@ export interface ComputationStats {
   max: number
 }
 
+/** Time by component: every computation it owns, all its instances. */
+export interface ComponentStats {
+  name: string
+  loc?: string
+  instances: number
+  computations: number
+  runs: number
+  total: number
+  self: number
+}
+
 export interface RecordingReport {
   flushes: number
   writes: number
@@ -223,6 +276,7 @@ export interface RecordingReport {
   updates: number
   dropped: number
   computations: ComputationStats[]
+  components: ComponentStats[]
   repeatedWrites: Array<{ flush: number; node: RecordedNode; count: number }>
   renderWrites: Array<{ flush: number; node: RecordedNode; by: RecordedNode }>
   manyRuns: Array<{ flush: number; node: RecordedNode; count: number }>
@@ -246,6 +300,8 @@ export function isUpdate(recording: Recording, run: RunRecord): boolean {
 export function summarize(
   recording: Recording,
   flush: FlushRecord,
+  /** The DOM updates, when the caller already counted them. */
+  updates?: number,
 ): FlushSummary {
   return {
     id: flush.id,
@@ -255,7 +311,8 @@ export function summarize(
     trigger: flush.trigger,
     writes: flush.writes.length,
     runs: flush.runs.length,
-    updates: flush.runs.filter((run) => isUpdate(recording, run)).length,
+    updates:
+      updates ?? flush.runs.filter((run) => isUpdate(recording, run)).length,
     warnings: flush.warnings.length,
   }
 }
@@ -326,6 +383,8 @@ export function flushDetails(recording: Recording, id: number): FlushDetails {
 export function warningsOf(
   flush: Pick<FlushRecord, 'writes' | 'runs' | 'duration'>,
   nodes: Record<string, RecordedNode>,
+  /** Effects that ran more than `MANY_RUNS` times, if already counted. */
+  many?: ReadonlyMap<string, number>,
 ): Warning[] {
   const warnings: Warning[] = []
   const writes = new Map<string, number>()
@@ -336,10 +395,14 @@ export function warningsOf(
   }
   for (const [node, count] of writes)
     if (count > 1) warnings.push({ kind: 'repeated-write', node, count })
-  const runs = new Map<string, number>()
-  for (const run of flush.runs)
-    if (run.effect || nodes[run.node]?.kind === 'effect')
-      runs.set(run.node, (runs.get(run.node) ?? 0) + 1)
+  let runs = many
+  if (!runs) {
+    const counts = new Map<string, number>()
+    for (const run of flush.runs)
+      if (run.effect || nodes[run.node]?.kind === 'effect')
+        counts.set(run.node, (counts.get(run.node) ?? 0) + 1)
+    runs = counts
+  }
   for (const [node, count] of runs)
     if (count > MANY_RUNS) warnings.push({ kind: 'many-runs', node, count })
   if (flush.duration > SLOW_FLUSH_MS)
@@ -519,6 +582,7 @@ export function report(recording: Recording, limit = 500): RecordingReport {
     updates: 0,
     dropped: recording.dropped,
     computations: [],
+    components: [],
     repeatedWrites: [],
     renderWrites: [],
     manyRuns: [],
@@ -572,6 +636,141 @@ export function report(recording: Recording, limit = 500): RecordingReport {
   result.computations = [...stats.values()]
     .sort((a, b) => b.total - a.total)
     .slice(0, limit)
+  const components = new Map<string, ComponentStats & { owners: Set<string> }>()
+  for (const entry of stats.values()) {
+    const component = entry.node.component
+    const name = component?.name ?? '(no component)'
+    const key = `${name}\u0000${component?.loc ?? ''}`
+    let group = components.get(key)
+    if (!group) {
+      group = {
+        name,
+        instances: 0,
+        computations: 0,
+        runs: 0,
+        total: 0,
+        self: 0,
+        owners: new Set(),
+      }
+      if (component?.loc) group.loc = component.loc
+      components.set(key, group)
+    }
+    if (component) group.owners.add(component.id)
+    group.computations++
+    group.runs += entry.runs
+    group.total += entry.total
+    group.self += entry.self
+  }
+  result.components = [...components.values()]
+    .map(({ owners, ...group }) => ({ ...group, instances: owners.size }))
+    .sort((a, b) => b.self - a.self)
+    .slice(0, limit)
+  return result
+}
+
+/** One bar of a flush's flame chart. */
+export interface FlameBar {
+  seq: number
+  node: RecordedNode
+  /** Milliseconds from the flush's start. */
+  at: number
+  duration: number
+  self: number
+  depth: number
+  update: boolean
+}
+
+export interface Flame {
+  flush: number
+  /** The flush's wall time, recorder included, which the bars span. */
+  span: number
+  bars: FlameBar[]
+  /** Runs left out (the shortest) to keep the chart drawable. */
+  omitted: number
+}
+
+/**
+ * A flush's runs as a flame chart: one row per nesting depth, each bar at
+ * its start and as long as its duration. Bars keep the recorder's own time
+ * in their positions (it ran between them) but not in their lengths.
+ */
+export function flame(
+  recording: Recording,
+  flushId: number,
+  limit = 2000,
+): Flame {
+  const flush = flushById(recording, flushId)
+  if (!flush) throw new Error(`gone: flush #${flushId}`)
+  let runs = flush.runs
+  let omitted = 0
+  if (runs.length > limit) {
+    const kept = new Set(
+      [...runs].sort((a, b) => b.duration - a.duration).slice(0, limit),
+    )
+    runs = runs.filter((run) => kept.has(run))
+    omitted = flush.runs.length - runs.length
+  }
+  return {
+    flush: flush.id,
+    span: Math.max(flush.end - flush.start, 0),
+    omitted,
+    bars: runs
+      .map((run) => ({
+        seq: run.seq,
+        node: nodeOf(recording, run.node),
+        at: Math.max(0, run.start - flush.start),
+        duration: run.duration,
+        self: run.self,
+        depth: run.depth ?? 0,
+        update: isUpdate(recording, run),
+      }))
+      .sort((a, b) => a.at - b.at),
+  }
+}
+
+/** Every run of one computation in the recording, oldest first. */
+export interface ComputationProfile {
+  node: RecordedNode
+  runs: Array<{
+    flush: number
+    seq: number
+    duration: number
+    self: number
+    changed: number
+    failed?: boolean
+  }>
+  total: number
+  self: number
+  max: number
+}
+
+export function profile(
+  recording: Recording,
+  nodeId: string,
+): ComputationProfile {
+  const result: ComputationProfile = {
+    node: nodeOf(recording, nodeId),
+    runs: [],
+    total: 0,
+    self: 0,
+    max: 0,
+  }
+  for (const flush of recording.flushes)
+    for (const run of flush.runs) {
+      if (run.node !== nodeId) continue
+      const entry: ComputationProfile['runs'][number] = {
+        flush: flush.id,
+        seq: run.seq,
+        duration: run.duration,
+        self: run.self,
+        changed: run.changed.length,
+      }
+      if (run.failed) entry.failed = true
+      result.runs.push(entry)
+      result.total += run.duration
+      result.self += run.self
+      if (run.duration > result.max) result.max = run.duration
+    }
   return result
 }
 
@@ -605,6 +804,14 @@ export function parseRecordedNode(raw: unknown): RecordedNode | null {
   if (raw.tier === 'render' || raw.tier === 'user') node.tier = raw.tier
   const loc = str(raw.loc)
   if (loc) node.loc = loc
+  if (isRecord(raw.component) && typeof raw.component.id === 'string') {
+    node.component = {
+      id: raw.component.id,
+      name: str(raw.component.name) ?? '?',
+    }
+    const componentLoc = str(raw.component.loc)
+    if (componentLoc) node.component.loc = componentLoc
+  }
   if (isRecord(raw.binding)) {
     const b = raw.binding
     const bindingKind =
@@ -675,6 +882,8 @@ export function parseRecording(value: unknown): Recording | null {
       if (w.byRender === true) write.byRender = true
       const writeFrame = parseFrame(w.frame)
       if (writeFrame) write.frame = writeFrame
+      if (w.value !== undefined) write.value = parsePreview(w.value)
+      if (w.previous !== undefined) write.previous = parsePreview(w.previous)
       writes.push(write)
     }
     const runs: RunRecord[] = []
@@ -695,6 +904,7 @@ export function parseRecording(value: unknown): Recording | null {
       if (r.failed === true) run.failed = true
       if (r.effect === true) run.effect = true
       if (r.update === true) run.update = true
+      if (typeof r.depth === 'number' && r.depth > 0) run.depth = r.depth
       runs.push(run)
     }
     const flush: FlushRecord = {
@@ -728,6 +938,115 @@ export function parseRecording(value: unknown): Recording | null {
   }
   if (typeof value.stopped === 'number') recording.stopped = value.stopped
   return recording
+}
+
+/**
+ * Checks a value preview from a file or the page. Recordings keep shallow
+ * previews (no entries); deeper ones are cut to that.
+ */
+export function parsePreview(value: unknown): Preview {
+  if (!isRecord(value) || typeof value.t !== 'string')
+    return { t: 'unreadable', reason: 'invalid preview' }
+  switch (value.t) {
+    case 'undefined':
+    case 'null':
+    case 'cycle':
+      return { t: value.t }
+    case 'boolean':
+      return { t: 'boolean', v: value.v === true }
+    case 'number':
+    case 'bigint':
+    case 'symbol':
+      return { t: value.t, v: String(value.v) }
+    case 'string': {
+      const result: Preview = { t: 'string', v: String(value.v) }
+      if (typeof value.length === 'number') result.length = value.length
+      return result
+    }
+    case 'function':
+      return {
+        t: 'function',
+        name: str(value.name) ?? '',
+        handle: str(value.handle) ?? '',
+      }
+    case 'object': {
+      const result: Preview = {
+        t: 'object',
+        class: str(value.class) ?? 'Object',
+        handle: str(value.handle) ?? '',
+      }
+      const summary = str(value.summary)
+      if (summary !== undefined) result.summary = summary
+      if (typeof value.size === 'number') result.size = value.size
+      return result
+    }
+    default:
+      return { t: 'unreadable', reason: str(value.reason) ?? 'unreadable' }
+  }
+}
+
+// Time travel ---------------------------------------------------------------
+
+/** One recorded write, as a point the page can be put back to. */
+export interface TravelPoint {
+  seq: number
+  flush: number
+  node: RecordedNode
+  value?: Preview
+}
+
+/** A signal's value at a point of the recording. */
+export interface TravelEntry {
+  node: RecordedNode
+  /** Unknown when the runtime did not report the value before a write. */
+  value?: Preview
+  /** The write that set it, at or before the point; none: as it was before. */
+  seq?: number
+  /** Writes to it up to the point. */
+  writes: number
+}
+
+/** Every write of the recording, oldest first (the last `limit`). */
+export function travelPoints(
+  recording: Recording,
+  limit = 5000,
+): { total: number; points: TravelPoint[] } {
+  const points: TravelPoint[] = []
+  for (const flush of recording.flushes)
+    for (const write of flush.writes) {
+      const point: TravelPoint = {
+        seq: write.seq,
+        flush: flush.id,
+        node: nodeOf(recording, write.node),
+      }
+      if (write.value) point.value = write.value
+      points.push(point)
+    }
+  return { total: points.length, points: points.slice(-limit) }
+}
+
+/**
+ * The value of every signal the recording wrote, right after write `seq`
+ * (0: before the first write): its last write at or before `seq`, or, if it
+ * was first written later, the value that first write replaced.
+ */
+export function stateAt(recording: Recording, seq: number): TravelEntry[] {
+  const entries = new Map<string, TravelEntry>()
+  for (const flush of recording.flushes)
+    for (const write of flush.writes) {
+      let entry = entries.get(write.node)
+      if (!entry) {
+        entry = { node: nodeOf(recording, write.node), writes: 0 }
+        if (write.seq > seq && write.previous) entry.value = write.previous
+        entries.set(write.node, entry)
+      }
+      if (write.seq > seq) continue
+      entry.writes++
+      entry.seq = write.seq
+      if (write.value) entry.value = write.value
+      else delete entry.value
+    }
+  return [...entries.values()]
 }
 
 // Stack frames --------------------------------------------------------------

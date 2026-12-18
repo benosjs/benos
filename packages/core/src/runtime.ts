@@ -197,6 +197,8 @@ const debugState = development
 // use is a standalone `if (development && devtools…)` statement, so production
 // builds drop all of it and stay byte-for-byte unchanged.
 interface DevtoolsSink {
+  /** Just before a write changes the value (time travel reads the old one). */
+  writing?(node: StateNode<unknown>): void
   write(node: StateNode<unknown>): void
   run(node: Computation): void
   ran(node: Computation): void
@@ -876,6 +878,8 @@ function writeState<T>(node: StateNode<T>, value: T): void {
     writeVersion === Number.MAX_SAFE_INTEGER
   )
     throw new Error('Signal version limit reached')
+  if (development && devtools?.sink)
+    devtools.sink.writing?.(node as StateNode<unknown>)
   node.value = value
   node.version++
   writeVersion++
@@ -1525,6 +1529,36 @@ function devtoolsAdapter(): object {
       ...(owner.contexts ?? []),
     ],
     currentOwner: (): Owner | null => currentOwner,
+    // The recorder's hot path (DX-15b): no objects or arrays per call.
+    key: (node: KernelNode): number => node.id,
+    version: (node: KernelNode): number | undefined =>
+      node.kind === 'effect' ? undefined : node.version,
+    /** 0 state, 1 computed, 2 render effect, 3 user effect; +4 a cached error. */
+    flags(node: KernelNode): number {
+      if (node.kind === 'state') return 0
+      if (node.kind === 'computed') return node.cacheKind === 2 ? 5 : 1
+      return node.tier === 'render' ? 2 : 3
+    },
+    /** Pushes each source, its version, and whether it changed since the last run. */
+    sourceVersions(node: KernelNode, out: unknown[]): void {
+      if (node.kind === 'state') return
+      for (let edge = node.firstSource; edge; edge = edge.nextSource)
+        out.push(
+          edge.source,
+          edge.source.version,
+          edge.seenVersion !== edge.source.version,
+        )
+    },
+    /** A computation's owner, without describing it. */
+    ownerOf: (node: KernelNode): Owner | undefined =>
+      node.kind === 'state' ? undefined : node.owner,
+    /** How many times an effect has run in the current flush. */
+    executions: (node: KernelNode): number =>
+      node.kind === 'effect' && node.flushVersion === flushVersion
+        ? node.executions
+        : 0,
+    /** Time travel writes several signals and renders once. */
+    batch: (fn: () => void): void => batch(fn),
     write(node: KernelNode, value: unknown): void {
       if (node.kind !== 'state') throw new Error('Only signals can be written')
       batch(() => writeState(node, value))

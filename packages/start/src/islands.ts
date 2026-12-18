@@ -7,7 +7,14 @@
 import { jsx, type Child } from '@benosjs/dom'
 import { hydrate } from '@benosjs/dom/hydrate'
 import { fromWireValue } from './codec.js'
+import { startDevtools } from './devtools.js'
 import { replayEvents } from './replay.js'
+
+// Development-only devtools reporting (the Start panel, DX-15b). Each use is
+// a standalone `if (devtoolsBuild && devtools)` statement; production builds
+// fold `devtoolsBuild` to false and drop `./devtools.js`.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+const devtools = devtoolsBuild ? startDevtools() : undefined
 
 const ISLANDS = Symbol.for('benos.start.islands')
 
@@ -42,6 +49,7 @@ export async function startIslands(
         console.error(`Benos Start: island ${id} did not register`)
         return () => undefined
       }
+      if (devtoolsBuild && devtools) devtools.island(id, root)
       const props = fromWireValue<object>(
         JSON.parse(element.dataset.props ?? '{}'),
       )

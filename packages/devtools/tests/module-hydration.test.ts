@@ -81,10 +81,13 @@ const codec = {
   deserialize: (raw: unknown) => raw as { name: string },
 }
 
-function userApp(settle?: (resolve: (user: { name: string }) => void) => void) {
+function userApp(
+  settle?: (resolve: (user: { name: string }) => void) => void,
+  id = 7,
+) {
   return (): Child => {
     const user = resource(
-      () => 7,
+      () => id,
       () =>
         new Promise<{ name: string }>((resolve) => {
           if (settle) settle(resolve)
@@ -134,6 +137,20 @@ const tick = (ms = 0): Promise<void> =>
   new Promise((done) => setTimeout(done, ms))
 
 describe('hydration module records', () => {
+  it('lists snapshot data the server sent that nothing read', async () => {
+    const host = await serve(userApp())
+    // The client asks for another user, so the server's user 7 goes unread.
+    roots.push(hydrate(userApp(undefined, 8), host))
+    await tick()
+    const node = latest()
+    expect(JSON.stringify(field(node, 'snapshot keys not read'))).toContain(
+      'resource user:7',
+    )
+    expect(JSON.stringify(field(node, 'snapshot keys consumed'))).not.toContain(
+      'user:7',
+    )
+  })
+
   it('lists a hydrated page with its start, end, and duration', async () => {
     const app = () => jsx('p', { children: 'hello' })
     const host = await serve(app)
@@ -162,6 +179,7 @@ describe('hydration module records', () => {
     expect(JSON.stringify(field(node, 'snapshot keys consumed'))).toContain(
       'resource user:7',
     )
+    expect(field(node, 'snapshot keys not read')).toMatchObject({ size: 0 })
     expect(node.children).toHaveLength(1)
     const boundary = node.children[0] as NodeView
     expect(boundary.title).toBe('inline 1')

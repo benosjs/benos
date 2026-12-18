@@ -63,6 +63,21 @@ export interface CoreAdapter {
   currentOwner(): KernelOwner | null
   write(node: KernelNode, value: unknown): void
   evaluate(node: KernelNode): unknown
+  // Optional, from Benos 0.8.2 (DX-15b). The agent falls back to `describe`
+  // and the lists above on runtimes without them.
+  /** The kernel id, without allocating. */
+  key?(node: KernelNode): number
+  version?(node: KernelNode): number | undefined
+  /** 0 state, 1 computed, 2 render effect, 3 user effect; +4 a cached error. */
+  flags?(node: KernelNode): number
+  /** Pushes each source, its version, and whether it changed since the last run. */
+  sourceVersions?(node: KernelNode, out: unknown[]): void
+  /** How many times an effect has run in the current flush. */
+  executions?(node: KernelNode): number
+  /** A computation's owner, without describing it. */
+  ownerOf?(node: KernelNode): KernelOwner | undefined
+  /** Runs `fn` as one batch (time travel's writes render once). */
+  batch?(fn: () => void): void
 }
 
 export interface DomAdapter {
@@ -72,6 +87,8 @@ export interface DomAdapter {
 
 /** Activity reported while a panel is connected. */
 export interface CoreSink {
+  /** Just before a write changes a signal's value (from 0.8.2). */
+  writing?(node: KernelNode): void
   write(node: KernelNode): void
   run(node: KernelNode): void
   ran(node: KernelNode): void
@@ -261,6 +278,15 @@ export interface BenosDevtoolsHook {
 
 export interface HookRecords {
   readonly rootKind: WeakMap<KernelOwner, 'root' | 'synthetic'>
+  /**
+   * For a root made while another owner was current (a `createRoot` inside a
+   * component or effect): that owner and up to three of its ancestors, held
+   * weakly. The leak scan names a root that outlived them (DX-15b).
+   */
+  readonly rootCreators: WeakMap<
+    KernelOwner,
+    ReadonlyArray<WeakRef<KernelOwner>>
+  >
   /** Signals by the owner current at their creation (reverse lookups are the agent's). */
   readonly states: WeakMap<KernelOwner, KernelNode[]>
   /** Signals created with no current owner (module level, event handlers). */
@@ -296,6 +322,7 @@ export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
   let ownerlessAdded = 0
   const records: HookRecords = {
     rootKind: new WeakMap(),
+    rootCreators: new WeakMap(),
     states: new WeakMap(),
     ownerlessStates: new Set(),
     bindingOf: new WeakMap(),
@@ -324,6 +351,20 @@ export function createHook(options: HookOptions = {}): BenosDevtoolsHook {
         root(owner, kind) {
           roots.add(new WeakRef(owner))
           records.rootKind.set(owner, kind)
+          // Roots are few (a `render`, a `createRoot`), so the creator's
+          // chain is kept for each; a component reports itself only after
+          // it mounts, so it is found later through this chain.
+          let creator = kind === 'root' ? adapter.currentOwner() : null
+          if (creator) {
+            const chain: Array<WeakRef<KernelOwner>> = []
+            for (
+              ;
+              creator && chain.length < 4;
+              creator = adapter.owner(creator).parent
+            )
+              chain.push(new WeakRef(creator))
+            records.rootCreators.set(owner, chain)
+          }
           rootObserver?.(owner, kind)
         },
         state(node, owner) {

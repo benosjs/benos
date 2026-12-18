@@ -4,7 +4,10 @@
 // unpacked extension in Chromium, opens the dashboard's dev server, connects
 // a panel port, records a session of ordinary interactions, then reads the
 // recorder's report, the slowest flushes with their chains, and every module
-// panel. The output is JSON for the findings document.
+// panel. Since DX-15b it also reads the profiler (flame chart, time by
+// component, one computation's runs), travels to a recorded write and back,
+// and scans for leaks with retention tracking on. The output is JSON for the
+// findings documents.
 //
 //   node packages/devtools-extension/scripts/build.mjs --no-zip
 //   pnpm --filter @benosjs/dashboard exec vite --host 127.0.0.1 --port 4174
@@ -24,7 +27,12 @@ const option = (name, fallback) => {
 }
 const base = option('--url', 'http://127.0.0.1:4174')
 const out = option('--out', undefined)
-const extension = join(root, 'packages/devtools-extension/dist/chrome')
+// `--extension` loads another build (a base commit's, to compare); its agent
+// may not know the DX-15b requests, which are then skipped.
+const extension = resolve(
+  option('--extension', join(root, 'packages/devtools-extension/dist/chrome')),
+)
+const retention = !args.includes('--no-retention')
 const userData = mkdtempSync(join(tmpdir(), 'benos-devtools-session-'))
 
 const context = await chromium.launchPersistentContext(userData, {
@@ -120,6 +128,15 @@ try {
   await page.getByRole('heading', { name: 'Good morning, Ada' }).waitFor()
   result.helloAfterReload = await request('hello')
 
+  const optional = async (method, params) => {
+    try {
+      return await request(method, params)
+    } catch (error) {
+      if (String(error).includes('Unknown method')) return undefined
+      throw error
+    }
+  }
+  if (retention) await optional('leaks.track', { on: true })
   await request('record.start', { stacks: true })
   const steps = []
   const step = async (name, action) => {
@@ -230,6 +247,93 @@ try {
       })),
     })
   }
+  // The profiler (DX-15b): the slowest flush as a flame chart, time by
+  // component, and every run of the costliest computation.
+  const slowestId = slowest[0]?.id
+  const chart =
+    slowestId === undefined
+      ? undefined
+      : await optional('record.flame', { flush: slowestId })
+  if (chart) {
+    result.flame = {
+      flush: chart.flush,
+      span: chart.span,
+      bars: chart.bars.length,
+      omitted: chart.omitted,
+      depths: Math.max(0, ...chart.bars.map((bar) => bar.depth)) + 1,
+      longest: [...chart.bars]
+        .sort((a, b) => b.duration - a.duration)
+        .slice(0, 5)
+        .map((bar) => ({
+          name: bar.node.name,
+          component: bar.node.component?.name,
+          depth: bar.depth,
+          ms: bar.duration,
+          self: bar.self,
+        })),
+    }
+  }
+  result.components = report.components?.slice(0, 10)
+  const costliest = report.computations[0]
+  const runs =
+    costliest && (await optional('record.profile', { node: costliest.node.id }))
+  if (runs) {
+    result.costliest = {
+      name: runs.node.name,
+      component: runs.node.component?.name,
+      runs: runs.runs.length,
+      total: runs.total,
+      max: runs.max,
+      flushes: runs.runs.map((run) => [run.flush, run.duration]),
+    }
+  }
+
+  // Time travel (DX-15b): back to the write that filtered the records, look
+  // at the page, then back to the present.
+  const points = (await optional('travel.points'))?.points ?? []
+  const filterPoint = [...points]
+    .reverse()
+    .find(
+      (point) =>
+        point.node.name === 'filter' &&
+        point.value?.t === 'string' &&
+        point.value.v === 'core',
+    )
+  result.travel = { points: points.length }
+  if (filterPoint) {
+    const pageState = async () => ({
+      url: page.url(),
+      heading: await page.locator('h1, h2').first().textContent(),
+      rows: await page.locator('tbody tr').count(),
+    })
+    result.travel.before = await pageState()
+    const state = await request('travel.state', { seq: filterPoint.seq })
+    result.travel.signals = state.length
+    result.travel.unknown = state.filter((entry) => !entry.value).length
+    const started = Date.now()
+    result.travel.apply = await request('travel.apply', {
+      seq: filterPoint.seq,
+    })
+    await page.waitForTimeout(300)
+    result.travel.applyMs = Date.now() - started
+    result.travel.during = await pageState()
+    result.travel.present = await request('travel.present')
+    await page.waitForTimeout(300)
+    result.travel.after = await pageState()
+  }
+
+  // Leaks (DX-15b), with retention tracked since before the recording. The
+  // collector is forced first (as the Memory panel's button does), so what
+  // is still in memory is retained by something.
+  await page.waitForTimeout(500)
+  const cdp = await context.newCDPSession(page)
+  for (let pass = 0; pass < 3; pass++) {
+    await cdp.send('HeapProfiler.collectGarbage')
+    await page.waitForTimeout(200)
+  }
+  await cdp.detach()
+  result.leaks = await optional('leaks.scan')
+
   result.modules = {}
   for (const module of await request('module.list'))
     result.modules[module.name] = await request('module.snapshot', {

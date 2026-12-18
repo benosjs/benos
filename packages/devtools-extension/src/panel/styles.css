@@ -1205,3 +1205,98 @@ p.inline-error {
   gap: 4px;
   min-width: 0;
 }
+
+/* The profiler (DX-15b): the flame chart and the grouping switch. */
+.flame {
+  position: relative;
+  margin: 4px 0;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  background: var(--bg-bar);
+}
+
+.flame-bar {
+  position: absolute;
+  height: 16px;
+  overflow: hidden;
+  padding: 0 3px;
+  border: 0;
+  border-right: 1px solid var(--bg);
+  background: var(--c-computed);
+  color: #fff;
+  font: 10.5px/16px var(--font-mono);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.flame-bar.k-effect {
+  background: var(--c-component);
+}
+
+.flame-bar.update {
+  background: var(--c-signal);
+}
+
+.flame-bar:hover,
+.flame-bar.selected {
+  opacity: 1;
+  outline: 2px solid var(--focus);
+  z-index: 1;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.profile {
+  padding: 4px 8px;
+  border-left: 2px solid var(--accent);
+}
+
+/* Time travel (DX-15b). */
+.travel-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.travel-bar input[type='range'] {
+  flex: 1;
+}
+
+.travel-label {
+  margin: 4px 0;
+  font-family: var(--font-mono);
+}
+
+.travel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.stats-table tr.selected {
+  background: var(--bg-selected);
+}
+
+/* The Leaks tab (DX-15b). */
+.leaks-body {
+  padding: 6px 10px;
+  overflow: auto;
+}
+
+.leaks-body section {
+  margin: 8px 0;
+}
+
+.stats-table tr.warning td {
+  color: var(--warn-text);
+}

@@ -1,6 +1,6 @@
 # Devtools design
 
-**Status:** Phase 8a design, approved on 2026-11-14 with its recommended decisions ([DT-8a](../checkpoints/dt-8a.md)). The development hook, the compiler's development output, and the in-page agent are built in DT-8b ([DT-8b](../checkpoints/dt-8b.md)); the extension, the Inspector panel, and the Elements sidebar in DT-8c ([DT-8c](../checkpoints/dt-8c.md)); the recorder (6.2) in DT-8d ([DT-8d](../checkpoints/dt-8d.md)); the module panels (6.4) in DT-8e ([DT-8e](../checkpoints/dt-8e.md)). The brief is [devtools-plan.md](../devtools-plan.md). Every type sketch below is internal and unversioned unless a section says otherwise.
+**Status:** Phase 8a design, approved on 2026-11-14 with its recommended decisions ([DT-8a](../checkpoints/dt-8a.md)). The development hook, the compiler's development output, and the in-page agent are built in DT-8b ([DT-8b](../checkpoints/dt-8b.md)); the extension, the Inspector panel, and the Elements sidebar in DT-8c ([DT-8c](../checkpoints/dt-8c.md)); the recorder (6.2) in DT-8d ([DT-8d](../checkpoints/dt-8d.md)); the module panels (6.4) in DT-8e ([DT-8e](../checkpoints/dt-8e.md)). Phase 15 step 15b adds the profiler, time travel, leak detection, and the Start panel, and makes recording cheaper (section 6.5; [DX-15b design](../checkpoints/dx-15b-design.md)). The brief is [devtools-plan.md](../devtools-plan.md). Every type sketch below is internal and unversioned unless a section says otherwise.
 
 ## Problem and goals
 
@@ -18,7 +18,7 @@ Goals:
 
 - Inspecting production builds. A production page is detected and reported as such; nothing in it is instrumented.
 - Inspecting the server. Server rendering runs in Node; the devtools show what the client received and hydrated.
-- State-preserving hot replacement, time travel, or replaying a recording against the app.
+- State-preserving hot replacement, or replaying a recording's events against the app. (Time travel through recorded writes was added in 15b, section 6.5.)
 - A public, supported API for third-party tools. The page-global hook is documented as internal in this track (decision 4 in [DT-8a](../checkpoints/dt-8a.md)).
 - Safari. Its Web Extension support differs enough to be a separate track.
 
@@ -466,6 +466,22 @@ Each module's development build registers an adapter that reads its own objects;
 
 Each package adds a build-time `devtoolsBuild` constant, the registration, and standalone `if (devtoolsBuild && devtools)` statements; production bundles are byte-identical. `describe` reads internal state without tracking (signals inside `untrack`, or through the core adapter's cached values) and never calls loaders, fetchers, validators, or getters of user objects.
 
+### 6.5 Profiler, time travel, leaks, and the Start panel (15b)
+
+Built in DX-15b-1 to DX-15b-5 ([design](../checkpoints/dx-15b-design.md)).
+
+**Cheaper recording (DX-15b-1).** A node's id is `n<kernel id>` (`n<runtime>.<kernel id>` in a second runtime), so the recorder names nodes without the agent's id table; their table entries (a `WeakRef` each) are added after the flush, in an idle callback, or at once when a request needs the object. Optional core-adapter methods give the hot path allocation-free reads: `key`, `version`, `flags`, `sourceVersions(node, out)`, and `executions` (the kernel's own count of an effect's runs in the current flush). Frames are reused, the clock is read twice per run (the recorder's own time per run is measured on every 32nd run and estimated for the rest), and the flush's DOM-update and many-runs counts are kept while recording. Agents fall back to `describe()` on 0.8.1 runtimes.
+
+**Profiler (DX-15b-2).** Runs record their nesting depth. `flame(recording, flush)` lays a flush out by start and duration, one row per depth (the 2,000 longest runs of a larger flush). A recorded computation keeps its user component (through control flow), and the report adds time per component. `profile(recording, node)` lists one computation's runs across flushes. All are pure functions of the recording.
+
+**Time travel (DX-15b-3).** Core calls `sink.writing?.(node)` just before a write changes a signal; the recorder keeps each write's old and new value in memory and a shallow preview of both in the recording. `stateAt(recording, seq)` gives every written signal's value after any write. `travel.apply {seq}` (explicit) stops the recording, remembers present values, and writes the targets through the adapter's optional `batch`; `travel.present` writes them back. Only `signal()` state is written.
+
+**Leaks (DX-15b-4).** The hook records, for each root made while another owner was current, that owner and three ancestors as `WeakRef`s. `leaks.scan` lists roots still subscribed after that creator was disposed, render roots whose host left the document, roots made while recording, and, while `leaks.track` is on, disposed components still in memory (a `FinalizationRegistry` holding one number per component).
+
+**SSR and Start panels (DX-15b-5).** Hydration records list snapshot keys nothing read. `@benosjs/start` registers a `start` module (one record per page on `globalThis`, shared by its separately bundled entries): mode, embedded loader data and which entries were read, data requests, actions, server functions, islands, and replayed events.
+
+**Protocol additions:** `record.flame`, `record.profile`, `travel.points`, `travel.state`, `travel.status`, `travel.apply`, `travel.present`, `leaks.scan`, `leaks.track`, and the event `travel.state`. The recording format stays version 1; its new fields (`depth`, a write's `value` and `previous`, a node's `component`) are optional.
+
 ## 7. Package layout
 
 | Path                          | Package                       | Published                         | Contents                                                                                                                                                                                                         |
@@ -482,6 +498,7 @@ Changes in existing packages, all development-only:
 | `@benosjs/async`, `query`, `router`, `forms` | Module adapters and instance reports                                                                                                  |                               0 |
 | `@benosjs/compiler`                          | Development output: `loc` on bindings and template slots, `__benos_loc` around component usages, and labels if decision 5 is approved | 0 (production output unchanged) |
 | `@benosjs/vite`, `@benosjs/server`           | None                                                                                                                                  |                               0 |
+| `@benosjs/start` (15b)                       | The `start` module record and its sites in the client, islands, and shared entries                                                    |                               0 |
 
 No public export changes in any published package. The package count published to npm stays 13 unless decision 4 chooses otherwise.
 

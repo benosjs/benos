@@ -1,15 +1,21 @@
 import {
+  parsePreview,
   parseFrame,
   parseRecordedNode,
   parseTrigger,
   type ChainStep,
+  type ComponentStats,
+  type ComputationProfile,
   type ComputationStats,
+  type Flame,
   type FlushDetails,
   type FlushSummary,
   type Leak,
   type RecordOptions,
   type RecordedNode,
   type RecordingReport,
+  type TravelEntry,
+  type TravelPoint,
 } from '@benosjs/devtools'
 
 /**
@@ -196,6 +202,64 @@ function stats(value: unknown): ComputationStats | null {
   }
 }
 
+function componentStats(value: unknown): ComponentStats | null {
+  if (!isRecord(value) || typeof value.name !== 'string') return null
+  const result: ComponentStats = {
+    name: value.name,
+    instances: num(value.instances),
+    computations: num(value.computations),
+    runs: num(value.runs),
+    total: num(value.total),
+    self: num(value.self),
+  }
+  if (typeof value.loc === 'string') result.loc = value.loc
+  return result
+}
+
+export function flameChart(value: unknown): Flame | null {
+  if (!isRecord(value) || typeof value.flush !== 'number') return null
+  return {
+    flush: value.flush,
+    span: num(value.span),
+    omitted: num(value.omitted),
+    bars: list(value.bars, (entry) =>
+      isRecord(entry) && typeof entry.seq === 'number' && isRecord(entry.node)
+        ? {
+            seq: num(entry.seq),
+            node: node(entry.node),
+            at: num(entry.at),
+            duration: num(entry.duration),
+            self: num(entry.self),
+            depth: Math.min(64, Math.max(0, Math.floor(num(entry.depth)))),
+            update: entry.update === true,
+          }
+        : null,
+    ),
+  }
+}
+
+export function computationProfile(value: unknown): ComputationProfile | null {
+  if (!isRecord(value)) return null
+  return {
+    node: node(value.node),
+    total: num(value.total),
+    self: num(value.self),
+    max: num(value.max),
+    runs: list(value.runs, (entry) => {
+      if (!isRecord(entry)) return null
+      const run: ComputationProfile['runs'][number] = {
+        flush: num(entry.flush),
+        seq: num(entry.seq),
+        duration: num(entry.duration),
+        self: num(entry.self),
+        changed: num(entry.changed),
+      }
+      if (entry.failed === true) run.failed = true
+      return run
+    }),
+  }
+}
+
 function leak(value: unknown): Leak | null {
   if (!isRecord(value) || typeof value.owner !== 'string') return null
   const result: Leak = {
@@ -220,6 +284,7 @@ export function fullReport(value: unknown): FullReport | null {
     updates: num(value.updates),
     dropped: num(value.dropped),
     computations: list(value.computations, stats),
+    components: list(value.components, componentStats),
     repeatedWrites: list(value.repeatedWrites, (entry) =>
       isRecord(entry)
         ? {
@@ -264,5 +329,45 @@ export function resolved(
     source: value.source,
     line: num(value.line),
     column: num(value.column),
+  }
+}
+
+export function travelPoints(value: unknown): TravelPoint[] {
+  if (!isRecord(value)) return []
+  return list(value.points, (entry) => {
+    if (!isRecord(entry) || typeof entry.seq !== 'number') return null
+    const point: TravelPoint = {
+      seq: entry.seq,
+      flush: num(entry.flush),
+      node: node(entry.node),
+    }
+    if (entry.value !== undefined) point.value = parsePreview(entry.value)
+    return point
+  })
+}
+
+export function travelEntries(value: unknown): TravelEntry[] {
+  return list(value, (entry) => {
+    if (!isRecord(entry) || !isRecord(entry.node)) return null
+    const result: TravelEntry = {
+      node: node(entry.node),
+      writes: num(entry.writes),
+    }
+    if (entry.value !== undefined) result.value = parsePreview(entry.value)
+    if (typeof entry.seq === 'number') result.seq = entry.seq
+    return result
+  })
+}
+
+export interface TravelStatus {
+  travelling: boolean
+  at: number | null
+}
+
+export function travelStatus(value: unknown): TravelStatus {
+  if (!isRecord(value)) return { travelling: false, at: null }
+  return {
+    travelling: value.travelling === true,
+    at: typeof value.at === 'number' ? value.at : null,
   }
 }
