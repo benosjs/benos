@@ -1,7 +1,7 @@
 // Shared by run.mjs and run-table.mjs: where each adapter is built, and the
 // metadata every result file records (versions, commit, machine load).
 import { execFileSync, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { loadavg } from 'node:os'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,6 +18,12 @@ export function buildLocation(framework) {
 }
 
 export function buildFramework(framework, { quiet = false } = {}) {
+  // A tagged variant (`benos@main`) is a saved build: never rebuilt here.
+  if (framework.includes('@')) {
+    if (!existsSync(resolve(benchmarkRoot, 'dist', framework)))
+      throw new Error(`No saved build at dist/${framework}`)
+    return
+  }
   const { cwd, config } = buildLocation(framework)
   const result = spawnSync(
     'pnpm',

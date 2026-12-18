@@ -6,7 +6,11 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import solid from 'vite-plugin-solid'
 import benos from '../../packages/vite/dist/js/index.production.js'
 
-const framework = process.env.JFB_FRAMEWORK ?? 'benos'
+// `<adapter>@<tag>` names a saved build of an adapter (for example
+// `benos@main`, built from another commit and copied to dist/benos@main):
+// the entry is the adapter's, the output directory the tagged name's.
+const variant = process.env.JFB_FRAMEWORK ?? 'benos'
+const framework = variant.split('@')[0]
 const root = fileURLToPath(new URL('.', import.meta.url))
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
 // Row apps are src/main-<framework>.*; every other app (table-*, hello-*)
@@ -74,7 +78,7 @@ export default defineConfig({
     ],
   },
   build: {
-    outDir: `${root}dist/${framework}`,
+    outDir: `${root}dist/${variant}`,
     emptyOutDir: true,
     target: 'es2022',
     minify: 'esbuild',
