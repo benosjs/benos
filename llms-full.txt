@@ -1967,6 +1967,123 @@ delegated at the document or shadow root; capture, custom, and non-bubbling
 events use native listeners. The exact order is summarized in the event table
 in [event-ordering.md](./event-ordering.md).
 
+## Moving one component at a time
+
+`@benosjs/react` runs both frameworks in one app, so a React app can move a
+component at a time (or a Benos app can keep a React library). The design
+and its guarantees are in [interop.md](./architecture/interop.md).
+
+Keep React components in their own files, compiled by React's JSX plugin,
+and give the Benos plugin the rest:
+
+```ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import benos from '@benosjs/vite'
+
+export default defineConfig({
+  esbuild: { jsx: 'preserve' },
+  plugins: [
+    benos({ exclude: /\.react\.tsx$/ }),
+    react({ include: /\.react\.tsx$/ }),
+  ],
+})
+```
+
+A React component inside Benos is wrapped once with `fromReact`. Its props
+are read by one Benos effect, so the React component re-renders when a
+signal it receives through a prop changes:
+
+```tsx
+import { signal } from '@benosjs/core'
+import { render } from '@benosjs/dom'
+import { fromReact } from '@benosjs/react'
+import type { FunctionComponent } from 'react'
+
+declare const ReactDatePicker: FunctionComponent<{
+  value: Date
+  onChange: (next: Date) => void
+}>
+
+const DatePicker = fromReact(ReactDatePicker)
+const day = signal(new Date())
+
+function Booking() {
+  return (
+    <form>
+      <DatePicker value={day()} onChange={(next) => day.set(next)} />
+      <output>{day().toDateString()}</output>
+    </form>
+  )
+}
+
+const host = document.querySelector('#app')
+if (!(host instanceof HTMLElement)) throw new Error('Missing #app')
+render(() => <Booking />, host)
+```
+
+A Benos component inside React is wrapped with `toReact` and used like any
+React component. It runs once per React mount; each React render updates
+one signal per prop:
+
+```tsx
+import { For } from '@benosjs/dom'
+import { toReact } from '@benosjs/react'
+
+function Chart(props: { points: readonly number[] }) {
+  return (
+    <svg viewBox="0 0 100 20">
+      <For each={props.points}>
+        {(point, index) => (
+          <rect x={index() * 10} y={20 - point()} width={8} height={point()} />
+        )}
+      </For>
+    </svg>
+  )
+}
+
+// In a .react.tsx file: <ReactChart points={points} />
+export const ReactChart = toReact(Chart)
+```
+
+- **Children.** Benos children passed to a React component keep the Benos
+  context of the place they were written. React children passed to a Benos
+  component render as portals of the outer React tree, so they keep React
+  context and state.
+- **Context.** Nested islands share context automatically: a React
+  component inside a Benos component inside React sees the outer React
+  providers, and the reverse holds for Benos context. At a single boundary,
+  `bridgeContext(benosContext, ReactContext)` passed as `bridges` carries a
+  value across. A changed React value remounts the bridged Benos tree, so
+  bridge a stable store or a signal. `useSignal(read)` subscribes React code
+  to a Benos signal.
+- **Events.** DOM events bubble across both boundaries. Inside a React tree,
+  React ancestors' handlers run before Benos's delegated handlers.
+- **Server rendering** is client only: each side renders an empty host on
+  the server.
+
+## The codemod
+
+`@benosjs/codemod` rewrites React components to Benos and reports which
+ones converted without manual edits:
+
+```sh
+npx @benosjs/codemod react src --dry-run
+npx @benosjs/codemod react src
+```
+
+It maps `useState`, `useMemo`, `useCallback`, `useEffect` (with cleanups),
+`useRef`, `useContext`, destructured props, values derived from state,
+`.map` lists, `&&` and ternary conditionals, early returns, `className`,
+style objects, `forwardRef`, `memo`, `defaultProps` and the `createRoot`
+entry. Components from React UI libraries are wrapped with `fromReact`.
+Everything else gets a `// TODO(benos-codemod): ...` comment naming the
+Benos replacement. On three open-source React apps it converted 37% of
+components without manual edits; custom hooks, routers, class components
+and component libraries make up most of the rest
+([measurement](./checkpoints/io-16d.md)). Run your formatter and the type
+checker afterwards.
+
 
 <!-- docs/ui/README.md -->
 
@@ -2563,6 +2680,45 @@ owner cleanup. `createToast` additionally requires the public Zag toast-group
 `parent` service in its options. Zag's public connected API and option types
 are preserved; factories do not expose Benos-internal imports.
 
+## `@benosjs/react` (optional package)
+
+Runs React and Benos in one app; the design is in
+[interop.md](./architecture/interop.md) and the guide in
+[react-migration.md](./react-migration.md#moving-one-component-at-a-time).
+`react` and `react-dom` 18 or later are peer dependencies.
+
+| Export                                  | Purpose                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `fromReact(Component, options?)`        | A Benos component that renders a React component; props are read by one Benos effect.      |
+| `toReact(Component, options?)`          | A React component that mounts a Benos component once per React mount; one signal per prop. |
+| `bridgeContext(benosContext, ReactCtx)` | A context bridge for `options.bridges`, carrying a value across one boundary.              |
+| `useSignal(read)`                       | A React hook that subscribes to a Benos signal or computed.                                |
+| `options.as`                            | Tag of the `display: contents` host element (`benos-react` or `benos-root`).               |
+| Types                                   | `BridgeOptions`, `ContextBridge`, `BenosPropsOf`, `ReactPropsOf`.                          |
+
+Rendering is client only: on the server each side renders its empty host.
+
+## `@benosjs/elements` (optional package)
+
+`defineElement(name, Component, { props, shadow, styles })` registers a
+custom element that renders a Benos component. Each entry in `props` has a
+`type` (`'string'`, `'number'`, `'boolean'`, `'json'` or `'any'`), an
+optional `attribute` name, `reflect`, and `default`. Properties set before
+the element is defined are picked up on upgrade; the component is disposed
+a microtask after the element leaves the document, so moving it keeps its
+state. `getElementHost()`, called in the component, returns the element, for
+dispatching DOM events. See the [package README](../packages/elements/README.md).
+
+## `@benosjs/codemod`
+
+`benos-codemod react|solid <paths> [--dry-run] [--json file]
+[--solid-version 1|2] [--quiet]` rewrites React or Solid components to Benos
+and reports, per component, whether it converted without manual edits. The
+same transforms are exported as `transformReact(source, options?)` and
+`transformSolid(source, options?)`. Spots it cannot convert get a
+`// TODO(benos-codemod): ...` comment. See the
+[package README](../packages/codemod/README.md).
+
 ## CLI packages
 
 ### `benos`
@@ -2739,6 +2895,7 @@ Phase 2 designs (designed now, built later):
 - [Query](./query.md): typed query cache, mutations, invalidation, retries, optimistic updates, and route loader integration. Implemented for 0.5.0.
 - [Forms](./forms.md): form models, identity-aware editable copies, Standard Schema validation, mutation binding, and accessible fields. Implemented for 0.5.0.
 - [SSR](./ssr.md): server rendering, serialization, hydration, and streaming. String rendering and hydration shipped in 0.6.0; `renderToStream`, progressive hydration, and the server fast path are the 0.7.0 contract.
+- [Interop](./interop.md): React inside Benos and Benos inside React (`@benosjs/react`), custom elements (`@benosjs/elements`), and the React and Solid codemods (`@benosjs/codemod`). Implemented in Phase 16.
 - [Risks](./risks.md): the ten principal technical and adoption risks with mitigation gates.
 
 The Phase 3 kernel and Phase 4 renderer/compiler are implemented and guarded by production-build comparisons in CI. Phase 4 design is documented in [components.md](./components.md), [renderer.md](./renderer.md), and [compiler.md](./compiler.md). Phase 5a development diagnostics and the `@benosjs/eslint-plugin` props rule are implemented; the Phase 2 features remain outside v0.1.
