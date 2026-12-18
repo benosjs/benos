@@ -140,6 +140,13 @@ interface EffectNode extends Sources {
   markVersion: number
   flushVersion: number
   executions: number
+  /**
+   * A renderer binding's record and index (see `createRenderEffect`): `run`
+   * is then a shared function that reads them through `this`, so a binding
+   * needs no closure of its own.
+   */
+  data: unknown
+  slot: number
 }
 
 interface MountJob {
@@ -1148,7 +1155,14 @@ function maybeFlush(): void {
   if (batchDepth === 0 && setupDepth === 0 && !flushing) flush()
 }
 
-function createEffect(fn: () => void, tier: 'render' | 'user'): () => void {
+const keepEffect = (): void => undefined
+
+function createEffect(
+  fn: () => void,
+  tier: 'render' | 'user',
+  data?: unknown,
+  slot = 0,
+): () => void {
   rejectComputedSideEffect('effect')
   const owner = ensureCurrentEffectRunOwner() ?? syntheticOwner('effect')
   const node: EffectNode = {
@@ -1173,11 +1187,16 @@ function createEffect(fn: () => void, tier: 'render' | 'user'): () => void {
     markVersion: -1,
     flushVersion: -1,
     executions: 0,
+    data,
+    slot,
   }
   own(owner, node)
   if (development && devtools) devtools.effect(node)
   enqueueEffect(node)
   maybeFlush()
+  // A binding lives as long as its owner, so the renderer never disposes it
+  // alone: no disposer is built for it.
+  if (data !== undefined) return keepEffect
   return () => {
     if (node.hasRun && node.sourceCount === 0) return
     const errors: Array<[unknown, Owner]> = []
@@ -1321,8 +1340,17 @@ export function setInternalErrorHandler(
   owner.hasResources = true
 }
 
-export function createRenderEffect(fn: () => void): () => void {
-  return createEffect(fn, 'render')
+/**
+ * With `data`, `fn` is shared by many bindings and is called as a method of
+ * the effect node (`this.data`, `this.slot`, and `this.ordinal`, the node's
+ * creation ordinal under its owner); the returned disposer then does nothing.
+ */
+export function createRenderEffect(
+  fn: () => void,
+  data?: unknown,
+  slot?: number,
+): () => void {
+  return createEffect(fn, 'render', data, slot)
 }
 
 export function notifyMount(owner: Owner): void {

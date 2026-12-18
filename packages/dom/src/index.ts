@@ -16,6 +16,7 @@ import {
 import type { InternalOwner } from '@benosjs/core/internal'
 import type { ReadonlySignal } from '@benosjs/core'
 import type {
+  DirectBindingDefinition,
   DirectTemplateDefinition,
   DirectTemplateDescriptor,
 } from './experimental-direct.js'
@@ -1725,6 +1726,91 @@ function directTemplatePrototype(
   return template
 }
 
+/**
+ * One mounted direct template: its range (the root element), and what its
+ * bindings share, so a binding is a render effect over this record and its
+ * index instead of a closure of its own.
+ */
+interface DirectInstance extends DomRange {
+  readonly nodes: Node[]
+  readonly owner: InternalOwner
+  readonly values: readonly unknown[]
+  readonly bindings: DirectTemplateDefinition['bindings']
+  /**
+   * Per binding: its element; for a child binding, its placeholder, then the
+   * Text node it shows (always right before the placeholder), or the Slot it
+   * became for any other value.
+   */
+  readonly targets: (Node | Slot)[]
+}
+
+/** `this` of a binding's render effect; see `createRenderEffect`. */
+interface BindingEffect {
+  readonly data: DirectInstance
+  readonly slot: number
+  readonly ordinal: number
+}
+
+function runAttributeBinding(this: BindingEffect): void {
+  const { data, slot } = this
+  const binding = data.bindings[slot] as DirectBindingDefinition
+  applyOneProp(
+    data.targets[slot] as Element,
+    binding.name ?? '',
+    binding.get(data.values),
+    binding.namespace,
+  )
+}
+
+// A string or number stays a bare Text node before the placeholder, with no
+// slot, branch, or cleanup; any other value removes the text and builds an
+// ordinary slot on the placeholder. Hydration claims server markers, so it
+// starts with the slot.
+function runChildBinding(this: BindingEffect): void {
+  const { data, slot: index } = this
+  const value = (data.bindings[index] as DirectBindingDefinition).get(
+    data.values,
+  ) as Child
+  let target = data.targets[index] as Node | Slot
+  if (!(target instanceof Slot)) {
+    if (typeof value === 'string' || typeof value === 'number') {
+      if (target.nodeType === 3) (target as Text).data = String(value)
+      else {
+        const text = ownerDocumentOf(target).createTextNode(String(value))
+        ;(target as ChildNode).before(text)
+        data.targets[index] = text
+      }
+      return
+    }
+    const marker = (
+      target.nodeType === 3 ? target.nextSibling : target
+    ) as Comment
+    if (target.nodeType === 3) (target as Text).remove()
+    // The slot's ordinal was claimed right before this effect was created.
+    target = data.targets[index] = new Slot(
+      marker.parentNode as Node,
+      marker,
+      data.owner,
+      this.ordinal - 1,
+    )
+  }
+  const slot = target
+  updateSlot(slot, value, data.owner, (branch, at) =>
+    createChildMount(value, slot.parent, at, branch),
+  )
+}
+
+/** The node at `path` under `root`, walked by sibling links (no NodeList). */
+function walkPath(root: Node, path: readonly number[]): Node {
+  let node: Node | null = root
+  for (const index of path) {
+    node = (node as Node).firstChild
+    for (let step = 0; step < index && node; step++) node = node.nextSibling
+    if (!node) throw new Error('Invalid Benos template slot path')
+  }
+  return node as Node
+}
+
 function mountDirectTemplate(
   descriptor: DirectTemplateDescriptor,
   parent: Node,
@@ -1732,95 +1818,84 @@ function mountDirectTemplate(
   owner: InternalOwner,
 ): DomRange {
   const document = ownerDocumentOf(parent)
-  const prototype = directTemplatePrototype(document, descriptor.definition)
+  const definition = descriptor.definition
+  const prototype = directTemplatePrototype(document, definition)
   const claimed = claim?.('direct', parent, before, prototype.content) as
     { root: Element; at: (path: readonly number[]) => Node } | undefined
   const fragment = claimed
     ? null
     : (prototype.content.cloneNode(true) as DocumentFragment)
-  const nodes: Node[] = claimed
-    ? [claimed.root]
-    : Array.from((fragment as DocumentFragment).childNodes)
-  const root = nodes[0]
-  if (!(root instanceof Element) || nodes.length !== 1)
-    throw new Error(`Invalid direct template ${descriptor.definition.id}`)
-  const at =
-    claimed?.at ?? ((path: readonly number[]) => nodeAtPath(root, path))
-  for (const attribute of descriptor.definition.attributes) {
+  const root = claimed ? claimed.root : (fragment as DocumentFragment).firstChild
+  if (
+    !(root instanceof Element) ||
+    (fragment && fragment.lastChild !== root)
+  )
+    throw new Error(`Invalid direct template ${definition.id}`)
+  const at = (path: readonly number[]): Node =>
+    claimed ? claimed.at(path) : walkPath(root, path)
+  for (const attribute of definition.attributes) {
     const target = at(attribute.path)
     if (target instanceof Element)
       applyOneProp(target, attribute.name, attribute.value, attribute.namespace)
   }
+  // Every target is found before any binding runs: a text binding inserts a
+  // node, which would shift the paths after it.
+  const bindings = definition.bindings
+  const targets: (Node | Slot)[] = []
+  for (const binding of bindings) targets.push(at(binding.path))
   if (fragment) insert(parent, fragment, before)
-  const range: DomRange = { nodes, owner }
+  const instance: DirectInstance = {
+    nodes: [root],
+    owner,
+    values: descriptor.values,
+    bindings,
+    targets,
+  }
   runWithOwner(owner, () => {
-    onCleanup(() => removeRange(range))
-    for (const binding of descriptor.definition.bindings) {
-      const target = at(binding.path)
+    onCleanup(removal(instance))
+    for (let index = 0; index < bindings.length; index++) {
+      const binding = bindings[index] as DirectBindingDefinition
+      const target = targets[index] as Node
       if (binding.kind === 'attribute') {
-        if (devtoolsBuild && devtools?.recording && target instanceof Element)
+        if (!(target instanceof Element)) continue
+        if (devtoolsBuild && devtools?.recording)
           devtools.binding(target, 'attribute', binding.name, binding.loc)
-        if (target instanceof Element)
-          createRenderEffect(() =>
-            applyOneProp(
-              target,
-              binding.name ?? '',
-              binding.get(descriptor.values),
-              binding.namespace,
-            ),
-          )
+        createRenderEffect(runAttributeBinding, instance, index)
       } else if (binding.kind === 'child') {
         if (!(target instanceof Comment) || !target.parentNode) continue
         if (devtoolsBuild && devtools?.recording)
           devtools.binding(target, 'child', undefined, binding.loc)
         const ordinal = claimInternalOrdinal()
-        // A string or number stays a bare Text node before the placeholder,
-        // with no slot, branch, or cleanup; any other value removes the text
-        // and builds an ordinary slot on the placeholder. Hydration claims
-        // server markers, so it starts with the slot.
-        let text: Text | null = null
-        let slot: Slot | null = null
-        const toSlot = (): Slot =>
-          new Slot(target.parentNode as Node, target, owner, ordinal)
-        if (claimed) slot = toSlot()
-        createRenderEffect(() => {
-          const value = binding.get(descriptor.values) as Child
-          if (!slot) {
-            if (typeof value === 'string' || typeof value === 'number') {
-              if (text) text.data = String(value)
-              else
-                target.before((text = document.createTextNode(String(value))))
-              return
-            }
-            text?.remove()
-            slot = toSlot()
-          }
-          const current = slot
-          updateSlot(current, value, owner, (branch, at) =>
-            createChildMount(value, current.parent, at, branch),
-          )
-        })
-      } else if (binding.kind === 'event') {
-        if (devtoolsBuild && devtools?.recording && target instanceof Element)
-          devtools.binding(
-            target,
-            'event',
-            binding.name,
-            binding.loc,
-            undefined,
-            () => untrack(() => binding.get(descriptor.values)),
-          )
-        if (target instanceof Element)
-          installEventSlot(
-            target,
-            binding.name ?? '',
-            () => binding.get(descriptor.values),
-            binding.capture ?? false,
-          )
-      }
+        if (claimed)
+          targets[index] = new Slot(target.parentNode, target, owner, ordinal)
+        createRenderEffect(runChildBinding, instance, index)
+      } else if (binding.kind === 'event' && target instanceof Element)
+        bindDirectEvent(target, binding, instance.values)
     }
   })
-  return range
+  return instance
+}
+
+/** A range's removal, closing over the range alone. */
+function removal(range: DomRange): () => void {
+  return () => removeRange(range)
+}
+
+function bindDirectEvent(
+  target: Element,
+  binding: DirectBindingDefinition,
+  values: readonly unknown[],
+): void {
+  if (devtoolsBuild && devtools?.recording)
+    devtools.binding(target, 'event', binding.name, binding.loc, undefined, () =>
+      untrack(() => binding.get(values)),
+    )
+  installEventSlot(
+    target,
+    binding.name ?? '',
+    () => binding.get(values),
+    binding.capture ?? false,
+  )
 }
 
 export interface TemplatePlan {
