@@ -42,6 +42,8 @@ function isSourceModule(id: string): boolean {
   return /\.(?:tsx|jsx)$/.test(clean)
 }
 
+const docs = 'https://github.com/benosjs/benos/blob/main/docs/diagnostics.md'
+
 export default function benos(options: BenosViteOptions = {}): Plugin {
   let config: ResolvedConfig | undefined
   return {
@@ -102,7 +104,7 @@ export default function benos(options: BenosViteOptions = {}): Plugin {
       }
       for (const diagnostic of result.diagnostics)
         this.warn({
-          message: diagnostic.message,
+          message: `${diagnostic.message} (${docs}#${diagnostic.code})`,
           id: clean,
           loc: {
             line: diagnostic.location.line,
