@@ -1173,6 +1173,13 @@ function removeRows(entries: ForEntry[], end: Node): void {
     last?.nextSibling !== end
   )
     return
+  // A list that fills its parent up to its marker clears the parent at once.
+  const parent = end.parentNode as Node
+  if (parent.firstChild === first && parent.lastChild === end) {
+    parent.textContent = ''
+    parent.appendChild(end)
+    return
+  }
   const range = ownerDocumentOf(first).createRange()
   range.setStartBefore(first)
   range.setEndAfter(last)
