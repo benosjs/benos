@@ -1797,21 +1797,6 @@ function mountTemplate(
   return range
 }
 
-/**
- * How a client mount finds one binding's node: keep the first `keep` nodes of
- * the previous binding's route, then at that depth step `side` siblings on
- * from the previous route's node (or, when `side` is -1, go to the `first`-th
- * child of the node at depth `keep`), then descend through `down`, each the
- * index of a child. `end` is the route's length.
- */
-interface WalkStep {
-  readonly keep: number
-  readonly side: number
-  readonly first: number
-  readonly down: readonly number[]
-  readonly end: number
-}
-
 /** A direct template's parsed skeleton, per document. */
 interface DirectPlan {
   /** As the server sends it: hydration claims against it. */
@@ -1822,8 +1807,8 @@ interface DirectPlan {
    * each child placeholder, which a text value fills in place.
    */
   readonly content: DocumentFragment
-  /** Per binding, its route in `content`; a child binding's ends at its Text. */
-  readonly walk: readonly WalkStep[]
+  /** Per binding, its path in `content`; a child binding's ends at its Text. */
+  readonly paths: readonly (readonly number[])[]
   /**
    * Static attributes a mount still writes, properties such as `value`, with
    * their paths in `content`.
@@ -1833,6 +1818,7 @@ interface DirectPlan {
 
 const directPlans = new WeakMap<Document, Map<string, DirectPlan>>()
 
+/** The path from `root` to `node`, as child indices. */
 function routeOf(root: Node, node: Node): number[] {
   const route: number[] = []
   for (let current = node; current !== root; ) {
@@ -1891,36 +1877,10 @@ function directPlan(
       target.before(text)
       return text
     })
-  let previous: number[] = []
-  const walk = targets.map((target): WalkStep => {
-    const route = routeOf(root, target)
-    let keep = 0
-    while (
-      keep < route.length &&
-      keep < previous.length &&
-      route[keep] === previous[keep]
-    )
-      keep++
-    const sideways =
-      keep < route.length &&
-      keep < previous.length &&
-      (route[keep] as number) > (previous[keep] as number)
-    const step = {
-      keep,
-      side: sideways
-        ? (route[keep] as number) - (previous[keep] as number)
-        : -1,
-      first: route[keep] ?? 0,
-      down: route.slice(keep + 1),
-      end: route.length,
-    }
-    previous = route
-    return step
-  })
   const plan: DirectPlan = {
     template,
     content,
-    walk,
+    paths: targets.map((target) => routeOf(root, target)),
     properties: properties.map(([attribute, target]) => ({
       ...attribute,
       path: routeOf(root, target),
@@ -1928,38 +1888,6 @@ function directPlan(
   }
   byId.set(definition.id, plan)
   return plan
-}
-
-// The node at each depth of the route just walked; see `WalkStep`.
-const route: Node[] = []
-
-/** Finds every binding's node in a fresh clone, reusing shared routes. */
-function walkTargets(root: Node, walk: readonly WalkStep[]): Node[] {
-  const targets: Node[] = []
-  route[0] = root
-  for (const step of walk) {
-    let node = route[step.keep] as Node
-    if (step.end > step.keep) {
-      let count: number
-      if (step.side >= 0) {
-        node = route[step.keep + 1] as Node
-        count = step.side
-      } else {
-        node = node.firstChild as Node
-        count = step.first
-      }
-      while (count-- > 0) node = node.nextSibling as Node
-      let depth = step.keep + 1
-      route[depth] = node
-      for (const index of step.down) {
-        node = node.firstChild as Node
-        for (let i = 0; i < index; i++) node = node.nextSibling as Node
-        route[++depth] = node
-      }
-    }
-    targets.push(node)
-  }
-  return targets
 }
 
 /**
@@ -2086,7 +2014,7 @@ function mountDirectTemplate(
         attribute.value,
         attribute.namespace,
       )
-    targets = walkTargets(root, plan.walk)
+    targets = plan.paths.map((path) => walkPath(root, path))
     insert(parent, root, before)
   }
   const instance: DirectInstance = {
