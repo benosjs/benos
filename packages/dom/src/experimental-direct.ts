@@ -1,3 +1,5 @@
+import { jsx, type Child } from '@benosjs/dom'
+
 export type DirectNamespace = 'html' | 'svg' | 'mathml'
 
 export interface DirectAttributeDefinition {
@@ -76,4 +78,21 @@ export function directTemplate(
   values: readonly unknown[],
 ): DirectTemplateDescriptor {
   return { kind: 'direct-template', definition, values }
+}
+
+/**
+ * A component call the compiler wrote: its props are an object literal that
+ * nothing else holds, so the descriptor takes it as is instead of copying it,
+ * which is what `jsx` does for props it cannot vouch for. Anything that is not
+ * a plain component call (a string tag behind a capitalized name, a key) goes
+ * through `jsx` unchanged.
+ */
+export function componentCall(
+  type: unknown,
+  props: Record<PropertyKey, unknown>,
+  key?: unknown,
+): Child {
+  return typeof type === 'function' && key === undefined
+    ? ({ kind: 'component', component: type, props } as unknown as Child)
+    : jsx(type as Parameters<typeof jsx>[0], props, key)
 }

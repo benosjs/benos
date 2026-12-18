@@ -9,6 +9,7 @@ export {
   template,
 } from '@benosjs/dom'
 export {
+  componentCall,
   directTemplate,
   directTemplateDefinition,
 } from './experimental-direct.js'

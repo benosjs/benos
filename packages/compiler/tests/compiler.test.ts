@@ -1058,7 +1058,7 @@ export function App() { return <Child value={read()} /> }
     })
     const module = evaluate(
       result.code,
-      domRuntime as Record<string, unknown>,
+      domInternalRuntime as Record<string, unknown>,
       {
         read: () => {
           reads++
@@ -1384,7 +1384,7 @@ export function App() {
       'src/List.tsx:8:7',
       'src/List.tsx:10:9',
     ])
-    expect(code).toContain('__benos_loc(__benos_jsx(Row, {')
+    expect(code).toContain('__benos_loc(__benos_component(Row, {')
     expect(code).toContain('__benos_loc(__benos_jsx("div", ')
     expect(code).toContain(
       'scope.child(3, () => __benos_jsx(__benos_fragment, {',
@@ -1777,7 +1777,7 @@ export function App(props) {
       filename: 'src/Mapped.tsx',
       development: true,
     })
-    expect(result.code).toContain('__benos_loc(__benos_jsx(Card, {')
+    expect(result.code).toContain('__benos_loc(__benos_component(Card, {')
     expect(result.code).toContain(
       'label?.(count, "count", "src/Mapped.tsx:2:14")',
     )

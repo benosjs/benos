@@ -74,6 +74,7 @@ const helperExports = {
   instantiate: '__benos_instantiate',
   directDefinition: '__benos_direct_definition',
   directTemplate: '__benos_direct_template',
+  componentCall: '__benos_component',
 } as const
 
 function record(node: t.Node): AstRecord {
@@ -574,14 +575,25 @@ function buildDynamicJsx(
   helpers: Set<keyof typeof helperExports>,
   locations: DevLocations | undefined,
 ): t.CallExpression {
-  helpers.add('jsx')
   const { props, key } = buildProps(node, helpers)
   const type = t.isJSXFragment(node)
     ? t.identifier(helperExports.fragment)
     : jsxNameExpression(node.openingElement.name)
   const args: t.Expression[] = [type, props]
   if (key) args.push(key)
-  const call = t.callExpression(t.identifier(helperExports.jsx), args)
+  // A component whose props are one object literal (no spread) owns them:
+  // the runtime need not copy them, which is what `jsx` does.
+  const helper =
+    !t.isJSXFragment(node) &&
+    !key &&
+    t.isObjectExpression(props) &&
+    !t.isIdentifier(type, { name: helperExports.fragment }) &&
+    (t.isMemberExpression(type) ||
+      (t.isIdentifier(type) && /^[A-Z]/.test(type.name)))
+      ? 'componentCall'
+      : 'jsx'
+  helpers.add(helper)
+  const call = t.callExpression(t.identifier(helperExports[helper]), args)
   // Development: `__benos_loc(__benos_jsx(...), "<loc>")` reports where a
   // component or element descriptor was written. Fragments are not reported.
   if (
@@ -1849,6 +1861,7 @@ function addRuntimeImport(
     instantiate: 'instantiate',
     directDefinition: 'directTemplateDefinition',
     directTemplate: 'directTemplate',
+    componentCall: 'componentCall',
   }
   const specifiers = [...helpers].map((helper) =>
     t.importSpecifier(
