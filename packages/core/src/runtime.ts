@@ -79,7 +79,9 @@ interface Owner {
   nextSibling: Owner | null
   cleanups: Array<() => void> | null
   contexts: Map<symbol, unknown> | null
-  computations: Set<Computation> | null
+  /** The computations it owns, in creation order (linked through them). */
+  firstOwned: Computation | null
+  lastOwned: Computation | null
   mountJobs: Set<MountJob> | null
   mountReady: (() => boolean) | null
   errorHandler: ((error: unknown) => void) | null
@@ -109,7 +111,13 @@ interface StateNode<T> extends Sinks {
   name: string | undefined
 }
 
-interface ComputedNode<T> extends Sources, Sinks {
+/** A computation's links in its owner's list. */
+interface Owned {
+  prevOwned: Computation | null
+  nextOwned: Computation | null
+}
+
+interface ComputedNode<T> extends Sources, Sinks, Owned {
   kind: 'computed'
   id: number
   evaluate: () => T
@@ -124,7 +132,7 @@ interface ComputedNode<T> extends Sources, Sinks {
   markVersion: number
 }
 
-interface EffectNode extends Sources {
+interface EffectNode extends Sources, Owned {
   ordinal: number
   kind: 'effect'
   id: number
@@ -247,7 +255,8 @@ function createOwner(
     nextSibling: null,
     cleanups: null,
     contexts: null,
-    computations: null,
+    firstOwned: null,
+    lastOwned: null,
     mountJobs: null,
     mountReady: null,
     errorHandler: null,
@@ -297,7 +306,20 @@ function unlinkOwner(owner: Owner): void {
 
 function own(owner: Owner, node: Computation): void {
   owner.hasResources = true
-  ;(owner.computations ??= new Set()).add(node)
+  node.prevOwned = owner.lastOwned
+  if (owner.lastOwned) owner.lastOwned.nextOwned = node
+  else owner.firstOwned = node
+  owner.lastOwned = node
+}
+
+function disown(node: Computation): void {
+  const owner = node.owner
+  if (!node.prevOwned && owner.firstOwned !== node) return
+  if (node.prevOwned) node.prevOwned.nextOwned = node.nextOwned
+  else owner.firstOwned = node.nextOwned
+  if (node.nextOwned) node.nextOwned.prevOwned = node.prevOwned
+  else owner.lastOwned = node.prevOwned
+  node.prevOwned = node.nextOwned = null
 }
 
 function syntheticOwner(kind: 'computed' | 'effect'): Owner {
@@ -378,7 +400,7 @@ function disposeComputed(node: ComputedNode<unknown>): void {
   while (node.firstSource) unlinkSource(node.firstSource)
   while (node.firstSink) unlinkSink(node.firstSink)
   node.recycledSource = null
-  node.owner.computations?.delete(node)
+  disown(node)
 }
 
 function disposeEffect(
@@ -391,7 +413,7 @@ function disposeEffect(
   removeQueuedEffect(node)
   while (node.firstSource) unlinkSource(node.firstSource)
   node.recycledSource = null
-  node.owner.computations?.delete(node)
+  disown(node)
   if (node.runOwner) {
     collectDisposal(node.runOwner, errors)
     node.runOwner = null
@@ -400,7 +422,7 @@ function disposeEffect(
 
 function detachDependencyFreeEffect(node: EffectNode): void {
   if (node.sourceCount) return
-  node.owner.computations?.delete(node)
+  disown(node)
   if (node.runOwner && !node.runOwner.hasResources) {
     unlinkOwner(node.runOwner)
     node.runOwner = null
@@ -420,12 +442,10 @@ function collectDisposal(owner: Owner, errors: Array<[unknown, Owner]>): void {
   owner.disposing = true
   for (const job of owner.mountJobs ?? []) gatedMounts.delete(job)
   while (owner.lastChild) collectDisposal(owner.lastChild, errors)
-  if (owner.computations) {
-    for (const node of owner.computations) {
-      if (node.kind === 'effect') disposeEffect(node, errors)
-      else disposeComputed(node)
-    }
-    owner.computations.clear()
+  for (let node; (node = owner.firstOwned); ) {
+    disown(node)
+    if (node.kind === 'effect') disposeEffect(node, errors)
+    else disposeComputed(node)
   }
   if (owner.mountJobs) {
     for (const job of owner.mountJobs) {
@@ -969,6 +989,8 @@ export function computed<T>(fn: () => T): ReadonlySignal<T> {
     live: false,
     owner,
     markVersion: -1,
+    prevOwned: null,
+    nextOwned: null,
   }
   own(owner, node as ComputedNode<unknown>)
   const read = () => readComputed(node)
@@ -1189,6 +1211,8 @@ function createEffect(
     executions: 0,
     data,
     slot,
+    prevOwned: null,
+    nextOwned: null,
   }
   own(owner, node)
   if (development && devtools) devtools.effect(node)
@@ -1546,9 +1570,12 @@ function devtoolsAdapter(): object {
         list.push(child)
       return list
     },
-    computations: (owner: Owner): Computation[] => [
-      ...(owner.computations ?? []),
-    ],
+    computations(owner: Owner): Computation[] {
+      const list: Computation[] = []
+      for (let node = owner.firstOwned; node; node = node.nextOwned)
+        list.push(node)
+      return list
+    },
     contexts: (owner: Owner): Array<[symbol, unknown]> => [
       ...(owner.contexts ?? []),
     ],
