@@ -395,6 +395,61 @@ test('records a click in the Recorder tab and explains the update', async () => 
   await page.close()
 })
 
+test('profiles a flush, travels through its writes, and finds a leaked root', async () => {
+  const { page, tabId } = await open(
+    `${origin}/tests/browser/devtools-leak-fixture.html`,
+  )
+  const button = page.locator('button.increment')
+  await expect(button).toHaveText('Count: 0')
+  const panel = await panelFor(tabId)
+  await expect(treeItem(panel, 'App')).toBeVisible()
+  await panel.getByRole('tab', { name: 'Recorder' }).click()
+  await panel.getByRole('button', { name: 'Start recording' }).click()
+  await expect(
+    panel.getByRole('button', { name: 'Stop recording' }),
+  ).toBeVisible()
+  for (const expected of ['Count: 1', 'Count: 2', 'Count: 3']) {
+    await button.click()
+    await expect(button).toHaveText(expected)
+  }
+  // The profiler: a flush's flame chart.
+  const row = panel.locator('.flush-row', { hasText: 'click on <button>' })
+  await expect(row).toHaveCount(3)
+  await row.first().click()
+  const chart = panel.getByRole('region', { name: 'Flame chart' })
+  await expect(chart.locator('.flame-bar').first()).toBeVisible()
+  // Time travel: back to the first write, then to the present.
+  await panel.getByRole('button', { name: 'Time travel' }).click()
+  const label = panel.locator('.travel-label')
+  await expect(label).toContainText('After write 3 of 3')
+  await panel.getByRole('button', { name: 'Previous write' }).click()
+  await panel.getByRole('button', { name: 'Previous write' }).click()
+  await expect(label).toContainText('After write 1 of 3')
+  await panel.getByRole('button', { name: 'Put the page here' }).click()
+  await panel.getByRole('button', { name: 'Write', exact: true }).click()
+  await expect(button).toHaveText('Count: 1')
+  await expect(page.locator('p.double')).toHaveText('Double: 2')
+  await expect(panel.locator('.travel-notice')).toContainText('after write #')
+  await panel
+    .locator('.travel-notice')
+    .getByRole('button', { name: 'Back to present' })
+    .click()
+  await expect(button).toHaveText('Count: 3')
+  // Leaks: hiding the ticker leaves its root subscribed.
+  await panel.getByRole('tab', { name: 'Leaks' }).click()
+  const outlived = panel.getByRole('region', {
+    name: 'Roots that outlived their owner',
+  })
+  await expect(outlived).toContainText('Outlived their owner 0')
+  await page.locator('button.hide').click()
+  await expect(page.locator('p.ticker')).toHaveCount(0)
+  await panel.getByRole('button', { name: 'Scan' }).click()
+  await expect(outlived).toContainText('createRoot in Ticker')
+  await expect(outlived).toContainText('first: effect follow')
+  await panel.close()
+  await page.close()
+})
+
 const dashboard = 'http://127.0.0.1:4174'
 
 test('shows the router, query, forms, and async panels on the dashboard', async () => {
