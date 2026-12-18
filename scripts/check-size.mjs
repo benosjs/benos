@@ -75,6 +75,19 @@ const checks = [
     4_096,
   ],
   [
+    '@benosjs/react (core, DOM, React and react-dom external)',
+    await bundledSize(
+      ['react'],
+      ['@benosjs/core', '@benosjs/dom', 'react', 'react-dom'],
+    ),
+    2_048,
+  ],
+  [
+    '@benosjs/elements (core and DOM external)',
+    await bundledSize(['elements'], ['@benosjs/core', '@benosjs/dom']),
+    1_536,
+  ],
+  [
     '@benosjs/server (core and DOM external)',
     await bundledSize(['server'], ['@benosjs/core', '@benosjs/dom']),
     9_216,

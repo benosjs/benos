@@ -22,11 +22,16 @@ const publishable = [
   'eslint-plugin',
   'primitives',
   'pixel',
+  'react',
+  'elements',
+  'codemod',
+  'testing',
+  'typescript-plugin',
   'start',
   'benos',
   'create-benos',
 ]
-const cliPackages = new Set(['benos', 'create-benos'])
+const cliPackages = new Set(['benos', 'create-benos', 'codemod'])
 const testOnlyDependencies = new Set([
   '@playwright/test',
   '@vitest/coverage-v8',

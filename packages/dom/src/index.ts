@@ -106,6 +106,46 @@ const development =
   ).process?.env?.NODE_ENV !== 'production'
 const childrenDiagnostics = process.env.NODE_ENV !== 'production'
 
+// Development-only devtools reporting (docs/architecture/devtools.md). Each
+// use is a standalone `if (devtoolsBuild && devtools…)` statement; the
+// production build folds `devtoolsBuild` to false and drops all of it. The
+// run-time `development` above must not be used for this: it survives into
+// production bundles.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+type DevtoolsBindingKind = 'attribute' | 'text' | 'child' | 'event'
+interface DomDevtoolsReporter {
+  sink: { dispatch(event: Event, element: Element): void } | null
+  /** Whether bindings are recorded; checked before building a report. */
+  recording: boolean
+  host(owner: InternalOwner, host: Node, range: DomRange): void
+  component(
+    owner: InternalOwner,
+    descriptor: object,
+    range: DomRange,
+    control: string | undefined,
+  ): void
+  binding(
+    target: Node,
+    kind: DevtoolsBindingKind,
+    name: string | undefined,
+    source: unknown,
+    slot?: number,
+    handler?: () => unknown,
+  ): void
+}
+const devtools: DomDevtoolsReporter | undefined = devtoolsBuild
+  ? (
+      globalThis as typeof globalThis & {
+        __BENOS_DEVTOOLS_HOOK__?: {
+          dom?: (adapter: object) => DomDevtoolsReporter | undefined
+        }
+      }
+    ).__BENOS_DEVTOOLS_HOOK__?.dom?.({
+      protocol: 1,
+      benos: process.env.BENOS_VERSION ?? 'source',
+    })
+  : undefined
+
 interface ChildrenMountState {
   active: number
   warned: boolean
@@ -623,6 +663,7 @@ function invokeHandler(
   getHandler: EventHandlerGetter,
   event: Event,
 ): void {
+  if (devtoolsBuild && devtools?.sink) devtools.sink.dispatch(event, element)
   const handler = untrack(getHandler)
   if (typeof handler !== 'function') return
   try {
@@ -739,6 +780,10 @@ function installEventSlot(
 function installEvent(element: Element, key: PropertyKey, props: Props): void {
   const parsed = eventName(key)
   if (!parsed) return
+  if (devtoolsBuild && devtools?.recording)
+    devtools.binding(element, 'event', parsed.name, props, undefined, () =>
+      untrack(() => props[key]),
+    )
   installEventSlot(element, parsed.name, () => props[key], parsed.capture)
 }
 
@@ -852,6 +897,8 @@ function applyProps(
       continue
     }
     const update = () => applyOneProp(element, key, props[key], namespace)
+    if (devtoolsBuild && devtools?.recording && isGetter(props, key))
+      devtools.binding(element, 'attribute', String(key), props)
     if (isGetter(props, key))
       runWithOwner(owner, () => createRenderEffect(update))
     else update()
@@ -868,6 +915,8 @@ function applyProps(
       return
     }
     const slot = createSlot(element, null, owner)
+    if (devtoolsBuild && devtools?.recording)
+      devtools.binding(slot.marker, 'child', undefined, props)
     runWithOwner(owner, () =>
       createRenderEffect(() => {
         const value = props.children as Child
@@ -986,6 +1035,13 @@ function mountComponent(
       componentRange.owner !== owner
     )
       runWithOwner(owner, () => onCleanup(() => removeRange(componentRange)))
+    if (devtoolsBuild && devtools)
+      devtools.component(
+        owner,
+        descriptor,
+        componentRange,
+        kind ?? (internalControl ? 'internal' : undefined),
+      )
     if (rangeConnected(componentRange)) notifyMount(owner)
     else trackMount(owner, componentRange)
     return componentRange
@@ -1592,11 +1648,15 @@ function mountTemplate(
     descriptor.setup({
       attr(slot, name, get) {
         const element = slots[slot]
+        if (devtoolsBuild && devtools?.recording && element instanceof Element)
+          devtools.binding(element, 'attribute', name, descriptor.plan, slot)
         if (element instanceof Element)
           createRenderEffect(() => applyOneProp(element, name, get(), 'html'))
       },
       text(slot, get) {
         const node = slots[slot]
+        if (devtoolsBuild && devtools?.recording && node instanceof Text)
+          devtools.binding(node, 'text', undefined, descriptor.plan, slot)
         if (node instanceof Text)
           createRenderEffect(() => {
             node.data = String(get())
@@ -1618,6 +1678,8 @@ function mountTemplate(
           parts[nodes.indexOf(marker)] = target
           range = new RangeList(parts, owner)
         }
+        if (devtoolsBuild && devtools?.recording)
+          devtools.binding(marker, 'child', undefined, descriptor.plan, slot)
         runWithOwner(owner, () =>
           createRenderEffect(() => {
             const value = get()
@@ -1629,6 +1691,10 @@ function mountTemplate(
       },
       event(slot, name, get) {
         const element = slots[slot]
+        if (devtoolsBuild && devtools?.recording && element instanceof Element)
+          devtools.binding(element, 'event', name, descriptor.plan, slot, () =>
+            untrack(get),
+          )
         if (element instanceof Element)
           installEventSlot(element, name, get, false)
       },
@@ -1692,6 +1758,8 @@ function mountDirectTemplate(
     for (const binding of descriptor.definition.bindings) {
       const target = at(binding.path)
       if (binding.kind === 'attribute') {
+        if (devtoolsBuild && devtools?.recording && target instanceof Element)
+          devtools.binding(target, 'attribute', binding.name, binding.loc)
         if (target instanceof Element)
           createRenderEffect(() =>
             applyOneProp(
@@ -1703,6 +1771,8 @@ function mountDirectTemplate(
           )
       } else if (binding.kind === 'child') {
         if (!(target instanceof Comment) || !target.parentNode) continue
+        if (devtoolsBuild && devtools?.recording)
+          devtools.binding(target, 'child', undefined, binding.loc)
         const ordinal = claimInternalOrdinal()
         // A string or number stays a bare Text node before the placeholder,
         // with no slot, branch, or cleanup; any other value removes the text
@@ -1731,6 +1801,15 @@ function mountDirectTemplate(
           )
         })
       } else if (binding.kind === 'event') {
+        if (devtoolsBuild && devtools?.recording && target instanceof Element)
+          devtools.binding(
+            target,
+            'event',
+            binding.name,
+            binding.loc,
+            undefined,
+            () => untrack(() => binding.get(descriptor.values)),
+          )
         if (target instanceof Element)
           installEventSlot(
             target,
@@ -1757,6 +1836,8 @@ interface StaticInstruction {
   readonly value?: string
   readonly attrs?: readonly (readonly [string, unknown])[]
   readonly children?: readonly StaticInstruction[]
+  /** Development output only: where a slot is written, for the devtools. */
+  readonly loc?: string
 }
 export interface TemplateScope {
   attr(slot: number, name: string, get: () => unknown): void
@@ -1932,6 +2013,7 @@ export function render(
       mountValue(output, host, null, rootOwner),
     )
     runWithOwner(rootOwner, () => onCleanup(() => removeRange(rootRange)))
+    if (devtoolsBuild && devtools) devtools.host(rootOwner, host, rootRange)
     if (rangeConnected(rootRange)) notifyMount(rootOwner)
     else trackMount(rootOwner, rootRange)
   })

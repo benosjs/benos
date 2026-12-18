@@ -175,6 +175,8 @@ interface Entry {
   n: number
   gc?: ReturnType<typeof setTimeout>
   handle?: QueryEntry<unknown>
+  /** Development builds with devtools: optimistic layers held on the entry. */
+  dl?: number
 }
 
 interface CacheRecord extends QueryCache {
@@ -184,9 +186,36 @@ interface CacheRecord extends QueryCache {
   off?: () => void
   /** The server request this cache belongs to; it records opted-in entries. */
   rq?: InternalRequest
+  /** Development builds with devtools: the mutation handles using this cache. */
+  dm?: Set<DevtoolsMutation>
+}
+
+interface DevtoolsMutation {
+  o: object
+  state: WeakRef<Signal<MutationState<unknown>>>
+  count: WeakRef<Signal<number>>
 }
 
 const development = process.env.NODE_ENV !== 'production'
+
+// Development-only devtools reporting (docs/architecture/devtools.md, 6.4).
+// Each use is a standalone `if (devtoolsBuild && devtools…)` statement; the
+// production build folds `devtoolsBuild` to false and drops all of it,
+// together with the functions only those statements reference.
+const devtoolsBuild = process.env.NODE_ENV !== 'production'
+interface QueryDevtoolsReporter {
+  instance(object: object): void
+  changed(): void
+}
+const devtools: QueryDevtoolsReporter | undefined = devtoolsBuild
+  ? (
+      globalThis as typeof globalThis & {
+        __BENOS_DEVTOOLS_HOOK__?: {
+          module?: (adapter: object) => QueryDevtoolsReporter | undefined
+        }
+      }
+    ).__BENOS_DEVTOOLS_HOOK__?.module?.(queryDevtoolsAdapter())
+  : undefined
 const noop = (): void => undefined
 const READY: ResourceState = { status: 'ready' }
 const cacheContext = createContext<QueryCache | null>(null)
@@ -422,6 +451,7 @@ function join(e: Entry, signal: AbortSignal): Promise<unknown> {
 }
 
 function retain(e: Entry): void {
+  if (devtoolsBuild && devtools) devtools.changed()
   e.n++
   clearTimeout(e.gc)
   const { refetchOn } = e.k.d.o
@@ -429,12 +459,14 @@ function retain(e: Entry): void {
 }
 
 function release(e: Entry): void {
+  if (devtoolsBuild && devtools) devtools.changed()
   if (--e.n > 0 || e.cache.dead) return
   const time = e.k.d.o.gcTime ?? 300_000
   if (time === Infinity) return
   e.gc = setTimeout(() => {
     if (e.n > 0) return
     e.cache.entries.get(e.k.d)?.delete(e.k.h)
+    if (devtoolsBuild && devtools) devtools.changed()
     if (e.req && !e.req.j) e.req.c.abort()
   }, time)
 }
@@ -463,6 +495,7 @@ function entryFor(cache: CacheRecord, k: KeyRecord): Entry {
     // A hydrating root seeds the entry from the server's payload, fresh now.
     seedEntry(e)
     entries.set(k.h, e)
+    if (devtoolsBuild && devtools) devtools.changed()
     release(e)
   }
   return e
@@ -507,6 +540,7 @@ function apply(
     return undefined
   }
   retain(e)
+  if (devtoolsBuild && devtools) devtoolsLayers(e, 1)
   return { e, prev, had, g: e.g }
 }
 
@@ -569,6 +603,7 @@ export function createQueryCache(): QueryCache {
           if (e.n > 0 || e.req) pending.set(e, restart(e).done)
         }
       }
+      if (devtoolsBuild && devtools) devtools.changed()
       return Promise.allSettled(pending.values()).then(noop)
     },
     write(...writes) {
@@ -587,9 +622,11 @@ export function createQueryCache(): QueryCache {
           e.req?.c.abort()
         }
       cache.entries.clear()
+      if (devtoolsBuild && devtools) devtools.changed()
     },
   }
   caches.add(cache)
+  if (devtoolsBuild && devtools) devtools.instance(cache)
   return cache
 }
 
@@ -834,6 +871,7 @@ function execute<I, O>(
           l.e.ready.set(l.had)
           if (cancelled) unknown.push(l.e.k as unknown as QueryTarget)
         } else unknown.push(l.e.k as unknown as QueryTarget)
+        if (devtoolsBuild && devtools) devtoolsLayers(l.e, -1)
         release(l.e)
       }
       if (cancelled) unknown.push(...(o.affects?.(input) ?? []))
@@ -853,6 +891,8 @@ function execute<I, O>(
     .then((value) => {
       let refetch!: Promise<void>
       batch(() => {
+        if (devtoolsBuild && devtools)
+          for (const l of layers) devtoolsLayers(l.e, -1)
         for (const l of layers.splice(0)) release(l.e)
         for (const w of o.writes?.(input, value) ?? [])
           apply(cache, w as unknown as WriteRecord, false)
@@ -873,6 +913,8 @@ export function mutation<I, O>(options: MutationOptions<I, O>): Mutation<I, O> {
     const runs = new Set<AbortController>()
     let live = true
     let latest = 0
+    if (devtoolsBuild && devtools)
+      devtoolsMutation(cache, options, state, count)
     try {
       onCleanup(() => {
         live = false
@@ -921,4 +963,191 @@ export function mutation<I, O>(options: MutationOptions<I, O>): Mutation<I, O> {
     run: (input: I, cache?: QueryCache) =>
       execute(options, input, resolveCache(cache), new AbortController()),
   })
+}
+
+// Development-only devtools adapter (docs/architecture/devtools.md, 6.4). The
+// functions below are referenced only from `devtoolsBuild` branches, so
+// production bundles drop them.
+
+/** Counts an entry's optimistic layers for the devtools. */
+function devtoolsLayers(e: Entry, delta: number): void {
+  e.dl = (e.dl ?? 0) + delta
+  devtools?.changed()
+}
+
+/** Records a mutation handle on its cache; weakly, as the handle owns it. */
+function devtoolsMutation<O>(
+  cache: CacheRecord,
+  o: object,
+  state: Signal<MutationState<O>>,
+  count: Signal<number>,
+): void {
+  ;(cache.dm ??= new Set()).add({
+    o,
+    state: new WeakRef(state as unknown as Signal<MutationState<unknown>>),
+    count: new WeakRef(count),
+  })
+  devtools?.changed()
+}
+
+interface ModuleNode {
+  title: string
+  badge?: string
+  key?: string
+  fields?: Array<[string, unknown]>
+  children?: ModuleNode[]
+  actions?: Array<{ id: string; label: string }>
+}
+
+/**
+ * The `query` module adapter: describes a cache (its entries grouped by
+ * query, and its mutation handles) without fetching, tracking, or writing;
+ * `act` refetches or invalidates one entry on the panel's explicit request.
+ */
+function queryDevtoolsAdapter(): object {
+  const queryIds = new WeakMap<Definition, number>()
+  const mutationIds = new WeakMap<object, number>()
+  let nextQuery = 0
+  let nextMutation = 0
+  const queryId = (d: Definition): number => {
+    let id = queryIds.get(d)
+    if (id === undefined) queryIds.set(d, (id = ++nextQuery))
+    return id
+  }
+  const mutationId = (o: object): number => {
+    let id = mutationIds.get(o)
+    if (id === undefined) mutationIds.set(o, (id = ++nextMutation))
+    return id
+  }
+  const entryKey = (e: Entry): string => `${queryId(e.k.d)}:${e.k.h}`
+  // The query's name without invoking app code: its SSR id, else the name of
+  // a named fetch function.
+  const queryTitle = (d: Definition): string => {
+    const id = `query ${queryId(d)}`
+    const ssr = Object.getOwnPropertyDescriptor(d.o, 'ssr')?.value as
+      { id?: unknown } | undefined
+    const ssrId =
+      ssr && typeof ssr === 'object'
+        ? (Object.getOwnPropertyDescriptor(ssr, 'id')?.value as unknown)
+        : undefined
+    if (typeof ssrId === 'string') return `${ssrId} (${id})`
+    const fetch = Object.getOwnPropertyDescriptor(d.o, 'fetch')?.value as
+      object | undefined
+    const name =
+      typeof fetch === 'function'
+        ? (Object.getOwnPropertyDescriptor(fetch, 'name')?.value as unknown)
+        : undefined
+    return typeof name === 'string' && name && name !== 'fetch'
+      ? `${name} (${id})`
+      : id
+  }
+  const describeEntry = (e: Entry): ModuleNode => {
+    const ready = untrack(e.ready)
+    const failed = untrack(e.failed)
+    const fetching = untrack(e.fetching)
+    const stale = ready && isStale(e)
+    const status = failed ? 'error' : ready ? 'success' : 'pending'
+    const gcPending = e.n <= 0 && e.gc !== undefined && !e.cache.dead
+    return {
+      title: e.k.h,
+      badge: [status, fetching && 'fetching', stale && 'stale']
+        .filter(Boolean)
+        .join(' '),
+      key: entryKey(e),
+      fields: [
+        ['status', status],
+        ['fetching', e.fetching],
+        ['stale', stale],
+        ['age', e.at ? Date.now() - e.at : undefined],
+        ['failure count', e.failures],
+        ['observers', e.n],
+        ['gc timer pending', gcPending],
+        ['in flight', e.req !== null],
+        ['data', e.value],
+        ['error', e.error],
+        ['optimistic layers', e.dl ?? 0],
+        ['args', e.k.a],
+      ],
+      actions: [
+        { id: 'refetch', label: 'Refetch' },
+        { id: 'invalidate', label: 'Invalidate' },
+      ],
+    }
+  }
+  const describeMutations = (cache: CacheRecord): ModuleNode => {
+    const children: ModuleNode[] = []
+    for (const record of cache.dm ?? []) {
+      const state = record.state.deref()
+      const count = record.count.deref()
+      if (!state || !count) {
+        cache.dm?.delete(record)
+        continue
+      }
+      const id = mutationId(record.o)
+      children.push({
+        title: `mutation ${id}`,
+        badge: untrack(state).status,
+        fields: [
+          ['state', state],
+          ['running', count],
+        ],
+      })
+    }
+    return {
+      title: 'Mutations',
+      key: 'mutations',
+      fields: [['handles', children.length]],
+      children,
+    }
+  }
+  return {
+    protocol: 1,
+    name: 'query',
+    describe(instance: object): ModuleNode {
+      const cache = instance as CacheRecord
+      const groups: ModuleNode[] = []
+      let entries = 0
+      let fetching = 0
+      for (const [d, map] of cache.entries) {
+        const children = [...map.values()].map(describeEntry)
+        entries += children.length
+        for (const e of map.values()) if (e.req) fetching++
+        groups.push({
+          title: queryTitle(d),
+          key: `query ${queryId(d)}`,
+          fields: [
+            ['entries', children.length],
+            ['stale time', d.o.staleTime ?? 5_000],
+            ['gc time', d.o.gcTime ?? 300_000],
+          ],
+          children,
+        })
+      }
+      const mutations = describeMutations(cache)
+      const node: ModuleNode = {
+        title: cache === defaultCache ? 'Default query cache' : 'Query cache',
+        fields: [
+          ['queries', groups.length],
+          ['entries', entries],
+          ['in flight', fetching],
+          ['mutation handles', mutations.children?.length ?? 0],
+          ['disposed', cache.dead],
+        ],
+        children: [...groups, mutations],
+      }
+      if (cache.dead) node.badge = 'disposed'
+      return node
+    },
+    act(instance: object, key: string, action: string): unknown {
+      const cache = instance as CacheRecord
+      let entry: Entry | undefined
+      for (const map of cache.entries.values())
+        for (const e of map.values()) if (entryKey(e) === key) entry = e
+      if (!entry) throw new Error(`No query entry ${key}`)
+      if (action === 'refetch') return handleFor(entry).refresh()
+      if (action === 'invalidate')
+        return cache.invalidate(entry.k as unknown as QueryTarget)
+      throw new Error(`Unknown query action ${action}`)
+    },
+  }
 }
