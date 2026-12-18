@@ -1,0 +1,1151 @@
+{
+  "protocol": "js-framework-benchmark CPU operations 01-09",
+  "browser": "153.0.8010.12",
+  "node": "v26.10.0",
+  "platform": "darwin arm64",
+  "commit": "240a3a8",
+  "versions": {
+    "benos": "0.8.1",
+    "solid-js (Solid 1)": "1.9.20",
+    "vite-plugin-solid": "2.11.17",
+    "solid-js (Solid 2)": "2.0.4",
+    "@solidjs/web": "2.0.4",
+    "@solidjs/vite-plugin": "3.0.1",
+    "svelte": "5.59.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "vue": "3.5.46",
+    "@vitejs/plugin-vue": "6.0.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.0"
+  },
+  "loadAverage": {
+    "start": [
+      11.26,
+      24.35,
+      28.39
+    ],
+    "end": [
+      10.04,
+      19.02,
+      25.68
+    ]
+  },
+  "measurement": "Chrome trace click-to-paint duration (commit/layout fallback)",
+  "traceCategories": [
+    "blink.user_timing",
+    "devtools.timeline",
+    "disabled-by-default-devtools.timeline"
+  ],
+  "rounds": 7,
+  "warmups": 2,
+  "operations": [
+    "01_run1k",
+    "02_replace1k",
+    "03_update1k",
+    "04_select1k",
+    "05_swap1k",
+    "06_remove1k",
+    "07_create10k",
+    "08_append1k",
+    "09_clear1k"
+  ],
+  "frameworks": {
+    "benos@main": {
+      "01_run1k": {
+        "label": "create rows",
+        "medianMs": 35.52,
+        "minMs": 35.189,
+        "maxMs": 37.05,
+        "samplesMs": [
+          37.05,
+          35.52,
+          35.189,
+          35.92,
+          35.198,
+          35.566,
+          35.248
+        ]
+      },
+      "02_replace1k": {
+        "label": "replace all rows",
+        "medianMs": 34.171,
+        "minMs": 32.78,
+        "maxMs": 34.474,
+        "samplesMs": [
+          34.206,
+          34.171,
+          34.254,
+          32.78,
+          34.474,
+          33.805,
+          33.02
+        ]
+      },
+      "03_update1k": {
+        "label": "partial update",
+        "medianMs": 13.545,
+        "minMs": 13.175,
+        "maxMs": 22.724,
+        "samplesMs": [
+          13.479,
+          13.422,
+          13.596,
+          13.545,
+          13.175,
+          22.724,
+          15.985
+        ]
+      },
+      "04_select1k": {
+        "label": "select row",
+        "medianMs": 1.466,
+        "minMs": 1.042,
+        "maxMs": 22.258,
+        "samplesMs": [
+          1.042,
+          4.26,
+          1.242,
+          1.466,
+          22.258,
+          1.112,
+          7.079
+        ]
+      },
+      "05_swap1k": {
+        "label": "swap rows",
+        "medianMs": 5.054,
+        "minMs": 3.726,
+        "maxMs": 13.319,
+        "samplesMs": [
+          3.726,
+          6.089,
+          5.054,
+          13.319,
+          4.026,
+          4.197,
+          5.252
+        ]
+      },
+      "06_remove1k": {
+        "label": "remove row",
+        "medianMs": 5.605,
+        "minMs": 4.938,
+        "maxMs": 22.206,
+        "samplesMs": [
+          5.547,
+          21.922,
+          4.938,
+          22.206,
+          6.723,
+          5.605,
+          4.94
+        ]
+      },
+      "07_create10k": {
+        "label": "create many rows",
+        "medianMs": 329.11,
+        "minMs": 322.446,
+        "maxMs": 342.827,
+        "samplesMs": [
+          342.827,
+          339.096,
+          341.215,
+          325.488,
+          325.966,
+          329.11,
+          322.446
+        ]
+      },
+      "08_append1k": {
+        "label": "append rows to large table",
+        "medianMs": 49.603,
+        "minMs": 47.126,
+        "maxMs": 59.929,
+        "samplesMs": [
+          49.603,
+          47.126,
+          51.515,
+          48.208,
+          50.164,
+          59.929,
+          49.063
+        ]
+      },
+      "09_clear1k": {
+        "label": "clear rows",
+        "medianMs": 4.006,
+        "minMs": 1.879,
+        "maxMs": 4.937,
+        "samplesMs": [
+          4.219,
+          4.937,
+          1.909,
+          4.214,
+          3.897,
+          4.006,
+          1.879
+        ]
+      }
+    },
+    "benos@cc1": {
+      "01_run1k": {
+        "label": "create rows",
+        "medianMs": 34.954,
+        "minMs": 34.646,
+        "maxMs": 35.724,
+        "samplesMs": [
+          34.646,
+          35.724,
+          35.017,
+          35.012,
+          34.92,
+          34.954,
+          34.696
+        ]
+      },
+      "02_replace1k": {
+        "label": "replace all rows",
+        "medianMs": 32.739,
+        "minMs": 32.103,
+        "maxMs": 34.09,
+        "samplesMs": [
+          32.628,
+          32.739,
+          32.892,
+          32.103,
+          33.168,
+          32.53,
+          34.09
+        ]
+      },
+      "03_update1k": {
+        "label": "partial update",
+        "medianMs": 15.02,
+        "minMs": 13.19,
+        "maxMs": 23.279,
+        "samplesMs": [
+          15.02,
+          13.783,
+          15.149,
+          16.656,
+          23.279,
+          13.19,
+          13.308
+        ]
+      },
+      "04_select1k": {
+        "label": "select row",
+        "medianMs": 1.399,
+        "minMs": 1.053,
+        "maxMs": 23.226,
+        "samplesMs": [
+          1.053,
+          1.271,
+          1.643,
+          1.165,
+          1.399,
+          23.226,
+          22.687
+        ]
+      },
+      "05_swap1k": {
+        "label": "swap rows",
+        "medianMs": 4.151,
+        "minMs": 3.876,
+        "maxMs": 23.317,
+        "samplesMs": [
+          3.939,
+          4.675,
+          22.194,
+          23.317,
+          4.001,
+          3.876,
+          4.151
+        ]
+      },
+      "06_remove1k": {
+        "label": "remove row",
+        "medianMs": 15.954,
+        "minMs": 4.665,
+        "maxMs": 23.259,
+        "samplesMs": [
+          4.665,
+          4.847,
+          21.656,
+          23.259,
+          16.039,
+          15.954,
+          5.299
+        ]
+      },
+      "07_create10k": {
+        "label": "create many rows",
+        "medianMs": 326.74,
+        "minMs": 321.303,
+        "maxMs": 339.854,
+        "samplesMs": [
+          336.002,
+          328.714,
+          339.854,
+          326.74,
+          322.173,
+          325.989,
+          321.303
+        ]
+      },
+      "08_append1k": {
+        "label": "append rows to large table",
+        "medianMs": 53.292,
+        "minMs": 44.154,
+        "maxMs": 55.814,
+        "samplesMs": [
+          53.954,
+          44.154,
+          55.814,
+          45.974,
+          53.292,
+          54.297,
+          45.526
+        ]
+      },
+      "09_clear1k": {
+        "label": "clear rows",
+        "medianMs": 4.267,
+        "minMs": 1.917,
+        "maxMs": 4.601,
+        "samplesMs": [
+          1.917,
+          4.396,
+          4.411,
+          4.601,
+          4.178,
+          4.25,
+          4.267
+        ]
+      }
+    },
+    "benos@cc2": {
+      "01_run1k": {
+        "label": "create rows",
+        "medianMs": 33.583,
+        "minMs": 31.708,
+        "maxMs": 36.112,
+        "samplesMs": [
+          31.708,
+          33.82,
+          36.112,
+          33.488,
+          33.608,
+          33.328,
+          33.583
+        ]
+      },
+      "02_replace1k": {
+        "label": "replace all rows",
+        "medianMs": 30.757,
+        "minMs": 30.387,
+        "maxMs": 31.542,
+        "samplesMs": [
+          30.757,
+          30.574,
+          30.588,
+          30.961,
+          31.315,
+          31.542,
+          30.387
+        ]
+      },
+      "03_update1k": {
+        "label": "partial update",
+        "medianMs": 13.409,
+        "minMs": 12.916,
+        "maxMs": 23.32,
+        "samplesMs": [
+          23.32,
+          13.673,
+          13.409,
+          13.158,
+          13.382,
+          12.916,
+          22.869
+        ]
+      },
+      "04_select1k": {
+        "label": "select row",
+        "medianMs": 1.167,
+        "minMs": 1.05,
+        "maxMs": 23.575,
+        "samplesMs": [
+          1.05,
+          23.575,
+          1.289,
+          1.104,
+          1.084,
+          1.167,
+          1.321
+        ]
+      },
+      "05_swap1k": {
+        "label": "swap rows",
+        "medianMs": 22.612,
+        "minMs": 3.651,
+        "maxMs": 26.325,
+        "samplesMs": [
+          3.9,
+          22.612,
+          3.651,
+          24.048,
+          26.325,
+          22.558,
+          23.107
+        ]
+      },
+      "06_remove1k": {
+        "label": "remove row",
+        "medianMs": 5.161,
+        "minMs": 4.489,
+        "maxMs": 14.528,
+        "samplesMs": [
+          4.489,
+          4.996,
+          4.778,
+          5.161,
+          11.84,
+          7.198,
+          14.528
+        ]
+      },
+      "07_create10k": {
+        "label": "create many rows",
+        "medianMs": 305.05,
+        "minMs": 299.625,
+        "maxMs": 331.255,
+        "samplesMs": [
+          305.05,
+          331.255,
+          306.36,
+          301.094,
+          300.425,
+          299.625,
+          309.653
+        ]
+      },
+      "08_append1k": {
+        "label": "append rows to large table",
+        "medianMs": 49.134,
+        "minMs": 43.784,
+        "maxMs": 56.093,
+        "samplesMs": [
+          48.619,
+          50.759,
+          56.093,
+          55.485,
+          43.784,
+          49.134,
+          45.112
+        ]
+      },
+      "09_clear1k": {
+        "label": "clear rows",
+        "medianMs": 3.926,
+        "minMs": 1.833,
+        "maxMs": 4.258,
+        "samplesMs": [
+          1.946,
+          3.924,
+          1.833,
+          4.258,
+          3.926,
+          4.108,
+          3.93
+        ]
+      }
+    },
+    "solid2": {
+      "01_run1k": {
+        "label": "create rows",
+        "medianMs": 28.488,
+        "minMs": 28.2,
+        "maxMs": 31.553,
+        "samplesMs": [
+          28.98,
+          28.488,
+          31.553,
+          28.324,
+          28.911,
+          28.266,
+          28.2
+        ]
+      },
+      "02_replace1k": {
+        "label": "replace all rows",
+        "medianMs": 27.092,
+        "minMs": 26.716,
+        "maxMs": 28.487,
+        "samplesMs": [
+          28.089,
+          27.013,
+          26.716,
+          28.193,
+          27.052,
+          28.487,
+          27.092
+        ]
+      },
+      "03_update1k": {
+        "label": "partial update",
+        "medianMs": 15.499,
+        "minMs": 14.667,
+        "maxMs": 23.621,
+        "samplesMs": [
+          15.407,
+          15.499,
+          23.387,
+          15.038,
+          23.621,
+          15.795,
+          14.667
+        ]
+      },
+      "04_select1k": {
+        "label": "select row",
+        "medianMs": 1.487,
+        "minMs": 1.301,
+        "maxMs": 23.093,
+        "samplesMs": [
+          1.356,
+          1.301,
+          1.411,
+          23.093,
+          22.846,
+          2.752,
+          1.487
+        ]
+      },
+      "05_swap1k": {
+        "label": "swap rows",
+        "medianMs": 3.542,
+        "minMs": 3.021,
+        "maxMs": 17.794,
+        "samplesMs": [
+          3.407,
+          3.021,
+          17.794,
+          3.542,
+          4.056,
+          3.626,
+          3.182
+        ]
+      },
+      "06_remove1k": {
+        "label": "remove row",
+        "medianMs": 22.754,
+        "minMs": 4.543,
+        "maxMs": 25.578,
+        "samplesMs": [
+          22.754,
+          4.683,
+          4.543,
+          25.578,
+          25.379,
+          5.103,
+          24.452
+        ]
+      },
+      "07_create10k": {
+        "label": "create many rows",
+        "medianMs": 259.762,
+        "minMs": 258.81,
+        "maxMs": 267.351,
+        "samplesMs": [
+          260.761,
+          259.888,
+          259.762,
+          259.442,
+          258.936,
+          258.81,
+          267.351
+        ]
+      },
+      "08_append1k": {
+        "label": "append rows to large table",
+        "medianMs": 50.397,
+        "minMs": 43.359,
+        "maxMs": 53.843,
+        "samplesMs": [
+          52.486,
+          43.359,
+          44.182,
+          50.397,
+          49.682,
+          53.843,
+          52.502
+        ]
+      },
+      "09_clear1k": {
+        "label": "clear rows",
+        "medianMs": 3.56,
+        "minMs": 3.181,
+        "maxMs": 7.303,
+        "samplesMs": [
+          7.303,
+          6.177,
+          6.051,
+          3.26,
+          3.27,
+          3.181,
+          3.56
+        ]
+      }
+    },
+    "solid": {
+      "01_run1k": {
+        "label": "create rows",
+        "medianMs": 26.123,
+        "minMs": 25.799,
+        "maxMs": 26.337,
+        "samplesMs": [
+          25.803,
+          26.337,
+          26.274,
+          26.086,
+          26.225,
+          25.799,
+          26.123
+        ]
+      },
+      "02_replace1k": {
+        "label": "replace all rows",
+        "medianMs": 25.67,
+        "minMs": 25.132,
+        "maxMs": 26.91,
+        "samplesMs": [
+          26.044,
+          26.015,
+          25.324,
+          26.91,
+          25.533,
+          25.132,
+          25.67
+        ]
+      },
+      "03_update1k": {
+        "label": "partial update",
+        "medianMs": 14.571,
+        "minMs": 14.331,
+        "maxMs": 16.102,
+        "samplesMs": [
+          14.443,
+          16.102,
+          14.331,
+          14.681,
+          15.133,
+          14.571,
+          14.45
+        ]
+      },
+      "04_select1k": {
+        "label": "select row",
+        "medianMs": 1,
+        "minMs": 0.892,
+        "maxMs": 1.073,
+        "samplesMs": [
+          0.892,
+          1,
+          1.024,
+          0.901,
+          1.036,
+          1.073,
+          0.953
+        ]
+      },
+      "05_swap1k": {
+        "label": "swap rows",
+        "medianMs": 3.454,
+        "minMs": 2.911,
+        "maxMs": 4.1,
+        "samplesMs": [
+          2.911,
+          3.454,
+          4.1,
+          3.431,
+          3.734,
+          3.513,
+          3.42
+        ]
+      },
+      "06_remove1k": {
+        "label": "remove row",
+        "medianMs": 4.779,
+        "minMs": 4.378,
+        "maxMs": 6.865,
+        "samplesMs": [
+          4.624,
+          4.378,
+          4.779,
+          6.865,
+          5.412,
+          4.648,
+          4.864
+        ]
+      },
+      "07_create10k": {
+        "label": "create many rows",
+        "medianMs": 253.945,
+        "minMs": 250.539,
+        "maxMs": 270.169,
+        "samplesMs": [
+          253.945,
+          257.517,
+          250.94,
+          251.906,
+          250.539,
+          254.825,
+          270.169
+        ]
+      },
+      "08_append1k": {
+        "label": "append rows to large table",
+        "medianMs": 40.105,
+        "minMs": 37.669,
+        "maxMs": 58.077,
+        "samplesMs": [
+          52.551,
+          39.358,
+          39.491,
+          41.227,
+          40.105,
+          58.077,
+          37.669
+        ]
+      },
+      "09_clear1k": {
+        "label": "clear rows",
+        "medianMs": 2.856,
+        "minMs": 2.671,
+        "maxMs": 15.494,
+        "samplesMs": [
+          3.353,
+          15.494,
+          3.136,
+          2.856,
+          2.671,
+          2.678,
+          2.704
+        ]
+      }
+    },
+    "svelte": {
+      "01_run1k": {
+        "label": "create rows",
+        "medianMs": 29.569,
+        "minMs": 29.258,
+        "maxMs": 33.301,
+        "samplesMs": [
+          29.577,
+          29.399,
+          30.26,
+          29.569,
+          33.301,
+          29.467,
+          29.258
+        ]
+      },
+      "02_replace1k": {
+        "label": "replace all rows",
+        "medianMs": 27.215,
+        "minMs": 26.926,
+        "maxMs": 27.336,
+        "samplesMs": [
+          27.336,
+          27.215,
+          27.061,
+          27.263,
+          26.926,
+          27.213,
+          27.284
+        ]
+      },
+      "03_update1k": {
+        "label": "partial update",
+        "medianMs": 23.963,
+        "minMs": 23.585,
+        "maxMs": 24.23,
+        "samplesMs": [
+          23.983,
+          24.001,
+          23.931,
+          24.23,
+          23.656,
+          23.963,
+          23.585
+        ]
+      },
+      "04_select1k": {
+        "label": "select row",
+        "medianMs": 23.811,
+        "minMs": 6.933,
+        "maxMs": 24.082,
+        "samplesMs": [
+          23.076,
+          6.933,
+          23.811,
+          24.082,
+          23.91,
+          23.842,
+          23.243
+        ]
+      },
+      "05_swap1k": {
+        "label": "swap rows",
+        "medianMs": 24.163,
+        "minMs": 4.876,
+        "maxMs": 25.59,
+        "samplesMs": [
+          25.369,
+          24.844,
+          24.118,
+          25.59,
+          24.163,
+          23.761,
+          4.876
+        ]
+      },
+      "06_remove1k": {
+        "label": "remove row",
+        "medianMs": 24.096,
+        "minMs": 7.686,
+        "maxMs": 25.688,
+        "samplesMs": [
+          23.883,
+          23.565,
+          25.171,
+          24.096,
+          7.686,
+          25.688,
+          25.083
+        ]
+      },
+      "07_create10k": {
+        "label": "create many rows",
+        "medianMs": 277.552,
+        "minMs": 271.059,
+        "maxMs": 284.274,
+        "samplesMs": [
+          278.06,
+          277.552,
+          280.182,
+          271.059,
+          273.531,
+          275.256,
+          284.274
+        ]
+      },
+      "08_append1k": {
+        "label": "append rows to large table",
+        "medianMs": 51.48,
+        "minMs": 48.959,
+        "maxMs": 54.515,
+        "samplesMs": [
+          51.804,
+          48.959,
+          49.569,
+          51.48,
+          54.076,
+          54.515,
+          50.763
+        ]
+      },
+      "09_clear1k": {
+        "label": "clear rows",
+        "medianMs": 5.221,
+        "minMs": 1.772,
+        "maxMs": 16.024,
+        "samplesMs": [
+          4.877,
+          16.024,
+          5.221,
+          1.772,
+          3.356,
+          5.242,
+          5.449
+        ]
+      }
+    },
+    "vue": {
+      "01_run1k": {
+        "label": "create rows",
+        "medianMs": 31.786,
+        "minMs": 30.887,
+        "maxMs": 33.505,
+        "samplesMs": [
+          31.798,
+          31.12,
+          33.12,
+          33.505,
+          31.786,
+          31.184,
+          30.887
+        ]
+      },
+      "02_replace1k": {
+        "label": "replace all rows",
+        "medianMs": 27.801,
+        "minMs": 27.583,
+        "maxMs": 28.626,
+        "samplesMs": [
+          27.618,
+          27.801,
+          27.583,
+          27.885,
+          27.669,
+          28.626,
+          28.117
+        ]
+      },
+      "03_update1k": {
+        "label": "partial update",
+        "medianMs": 25.115,
+        "minMs": 24.431,
+        "maxMs": 25.778,
+        "samplesMs": [
+          25.778,
+          24.595,
+          24.431,
+          25.08,
+          25.115,
+          25.266,
+          25.235
+        ]
+      },
+      "04_select1k": {
+        "label": "select row",
+        "medianMs": 24.638,
+        "minMs": 11.157,
+        "maxMs": 26.84,
+        "samplesMs": [
+          24.638,
+          11.157,
+          26.84,
+          24.693,
+          24.762,
+          24.472,
+          23.984
+        ]
+      },
+      "05_swap1k": {
+        "label": "swap rows",
+        "medianMs": 25.488,
+        "minMs": 11.272,
+        "maxMs": 27.628,
+        "samplesMs": [
+          27.628,
+          11.272,
+          26.119,
+          25.488,
+          24.921,
+          25.772,
+          16.391
+        ]
+      },
+      "06_remove1k": {
+        "label": "remove row",
+        "medianMs": 25.245,
+        "minMs": 17.96,
+        "maxMs": 26.715,
+        "samplesMs": [
+          25.439,
+          25.058,
+          25.245,
+          25.075,
+          17.96,
+          26.715,
+          25.867
+        ]
+      },
+      "07_create10k": {
+        "label": "create many rows",
+        "medianMs": 292.326,
+        "minMs": 287.737,
+        "maxMs": 314.006,
+        "samplesMs": [
+          314.006,
+          293.436,
+          292.326,
+          291.609,
+          291.249,
+          287.737,
+          297.354
+        ]
+      },
+      "08_append1k": {
+        "label": "append rows to large table",
+        "medianMs": 52.437,
+        "minMs": 47.219,
+        "maxMs": 58.844,
+        "samplesMs": [
+          53.051,
+          47.219,
+          53.261,
+          50.961,
+          58.844,
+          49.778,
+          52.437
+        ]
+      },
+      "09_clear1k": {
+        "label": "clear rows",
+        "medianMs": 3.205,
+        "minMs": 1.74,
+        "maxMs": 4.429,
+        "samplesMs": [
+          2.26,
+          4.429,
+          3.205,
+          1.74,
+          2.312,
+          4.142,
+          4.085
+        ]
+      }
+    },
+    "react": {
+      "01_run1k": {
+        "label": "create rows",
+        "medianMs": 31.315,
+        "minMs": 30.825,
+        "maxMs": 34.451,
+        "samplesMs": [
+          34.001,
+          32.432,
+          30.825,
+          34.451,
+          31.239,
+          30.933,
+          31.315
+        ]
+      },
+      "02_replace1k": {
+        "label": "replace all rows",
+        "medianMs": 33.074,
+        "minMs": 31.776,
+        "maxMs": 35.615,
+        "samplesMs": [
+          35.214,
+          33.074,
+          32.686,
+          31.776,
+          35.615,
+          31.804,
+          33.183
+        ]
+      },
+      "03_update1k": {
+        "label": "partial update",
+        "medianMs": 17.729,
+        "minMs": 17.05,
+        "maxMs": 18.479,
+        "samplesMs": [
+          17.842,
+          17.05,
+          17.922,
+          18.479,
+          17.36,
+          17.729,
+          17.314
+        ]
+      },
+      "04_select1k": {
+        "label": "select row",
+        "medianMs": 5.168,
+        "minMs": 4.898,
+        "maxMs": 8.121,
+        "samplesMs": [
+          4.978,
+          8.121,
+          5.151,
+          6.426,
+          4.898,
+          5.369,
+          5.168
+        ]
+      },
+      "05_swap1k": {
+        "label": "swap rows",
+        "medianMs": 30.701,
+        "minMs": 28.986,
+        "maxMs": 31.262,
+        "samplesMs": [
+          31.095,
+          28.986,
+          29.978,
+          31.262,
+          29.872,
+          30.724,
+          30.701
+        ]
+      },
+      "06_remove1k": {
+        "label": "remove row",
+        "medianMs": 10.154,
+        "minMs": 9.237,
+        "maxMs": 17.763,
+        "samplesMs": [
+          10.154,
+          9.764,
+          10.15,
+          9.237,
+          17.231,
+          17.763,
+          10.605
+        ]
+      },
+      "07_create10k": {
+        "label": "create many rows",
+        "medianMs": 531.904,
+        "minMs": 525.775,
+        "maxMs": 558.683,
+        "samplesMs": [
+          532.192,
+          542.569,
+          558.683,
+          525.775,
+          527.787,
+          527.094,
+          531.904
+        ]
+      },
+      "08_append1k": {
+        "label": "append rows to large table",
+        "medianMs": 50.063,
+        "minMs": 47.787,
+        "maxMs": 51.507,
+        "samplesMs": [
+          50.063,
+          47.787,
+          50.528,
+          49.341,
+          50.809,
+          51.507,
+          47.97
+        ]
+      },
+      "09_clear1k": {
+        "label": "clear rows",
+        "medianMs": 5.411,
+        "minMs": 4.78,
+        "maxMs": 17.065,
+        "samplesMs": [
+          15.998,
+          5.434,
+          5.099,
+          5.411,
+          4.78,
+          5.068,
+          17.065
+        ]
+      }
+    }
+  }
+}

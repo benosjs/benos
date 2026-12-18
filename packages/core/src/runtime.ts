@@ -442,7 +442,7 @@ function collectDisposal(owner: Owner, errors: Array<[unknown, Owner]>): void {
   owner.disposing = true
   for (const job of owner.mountJobs ?? []) gatedMounts.delete(job)
   while (owner.lastChild) collectDisposal(owner.lastChild, errors)
-  for (let node; (node = owner.firstOwned); ) {
+  for (let node; (node = owner.firstOwned);) {
     disown(node)
     if (node.kind === 'effect') disposeEffect(node, errors)
     else disposeComputed(node)

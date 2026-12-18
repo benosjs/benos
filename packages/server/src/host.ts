@@ -40,7 +40,10 @@ import type { DirectTemplateDescriptor } from '@benosjs/dom/internal'
  * Binding `index`'s value: compiled output passes one reader for all of a
  * template's bindings; hand-written definitions pass values for `get`.
  */
-function readDirect(descriptor: DirectTemplateDescriptor, index: number): unknown {
+function readDirect(
+  descriptor: DirectTemplateDescriptor,
+  index: number,
+): unknown {
   const values = descriptor.values
   return typeof values === 'function'
     ? values(index)
@@ -810,15 +813,17 @@ function renderString(
           typeof value === 'string' || typeof value === 'number'
             ? escapeText(String(value))
             : '<!---->'
-        out[hole] = program.bare[hole]
-          ? content
-          : `<!--b-->${content}<!--/b-->`
+        out[hole] = program.bare[hole] ? content : `<!--b-->${content}<!--/b-->`
         continue
       }
       const name = binding.name ?? ''
       const open = program.open[hole]
       if (open !== undefined) {
-        const next = attributeValue(name, value, (program.holes[hole] as { tag: string }).tag)
+        const next = attributeValue(
+          name,
+          value,
+          (program.holes[hole] as { tag: string }).tag,
+        )
         const piece =
           next === null || next === undefined
             ? ''
@@ -1375,7 +1380,12 @@ function mountFor(
                   )(itemValue(entry, by !== null), itemIndex(entry, position))
                 : (props.children as Child)
           })
-          const mounted = mountValue(child, parent, slot.marker, itemOwner).nodes
+          const mounted = mountValue(
+            child,
+            parent,
+            slot.marker,
+            itemOwner,
+          ).nodes
           const only = mounted[0]
           // An item that is one element needs no item pair: nothing can merge
           // with a neighbour, and the client passes the pair by anyway.

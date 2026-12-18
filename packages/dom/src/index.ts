@@ -767,8 +767,7 @@ function listen(hub: EventHub, name: string): void {
         if (previousCurrentTarget)
           Object.defineProperty(event, 'currentTarget', previousCurrentTarget)
         else
-          delete (event as unknown as { currentTarget?: unknown })
-            .currentTarget
+          delete (event as unknown as { currentTarget?: unknown }).currentTarget
         if (event.cancelBubble) return
       }
     }
@@ -1821,9 +1820,9 @@ const directPlans = new WeakMap<Document, Map<string, DirectPlan>>()
 /** The path from `root` to `node`, as child indices. */
 function routeOf(root: Node, node: Node): number[] {
   const route: number[] = []
-  for (let current = node; current !== root; ) {
+  for (let current = node; current !== root;) {
     let index = 0
-    for (let sibling = current.previousSibling; sibling; ) {
+    for (let sibling = current.previousSibling; sibling;) {
       index++
       sibling = sibling.previousSibling
     }
@@ -2000,7 +1999,12 @@ function mountDirectTemplate(
     for (const attribute of definition.attributes) {
       const target = claimed.at(attribute.path)
       if (target instanceof Element)
-        applyOneProp(target, attribute.name, attribute.value, attribute.namespace)
+        applyOneProp(
+          target,
+          attribute.name,
+          attribute.value,
+          attribute.namespace,
+        )
     }
     targets = bindings.map((binding) => claimed.at(binding.path))
   } else {
@@ -2078,8 +2082,7 @@ function removal(instance: DirectInstance): () => void {
           !delegatedEvents.has(name)
         )
           return
-        ;(instance.targets[index] as DirectCarrier)[directKey(name)] =
-          undefined
+        ;(instance.targets[index] as DirectCarrier)[directKey(name)] = undefined
         hub.direct.set(name, (hub.direct.get(name) as number) - 1)
         unlisten(hub, name)
       })
@@ -2097,8 +2100,13 @@ function bindDirectEvent(
   const read = (): unknown =>
     readDirect(instance.values, instance.bindings, index)
   if (devtoolsBuild && devtools?.recording)
-    devtools.binding(target, 'event', binding.name, binding.loc, undefined, () =>
-      untrack(read),
+    devtools.binding(
+      target,
+      'event',
+      binding.name,
+      binding.loc,
+      undefined,
+      () => untrack(read),
     )
   if (binding.capture || !delegatedEvents.has(name)) {
     installEventSlot(target, name, read, binding.capture ?? false)
