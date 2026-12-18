@@ -485,6 +485,8 @@ export class Agent {
   id(object: object, prefix: string): string {
     let id = this.#ids.get(object)
     if (id) return id
+    // Kernel nodes are named by their kernel ids, never by the counter.
+    if (prefix === 'n') return this.#nodeId(object, this.#runtime(object))
     id = `${prefix}${++this.#next}`
     this.#ids.set(object, id)
     this.#objects.set(id, new WeakRef(object))
