@@ -1,0 +1,12 @@
+@import '../../../../registry/source/css/data-grid.css';
+
+.catalog-data-grid {
+  display: grid;
+  gap: var(--benos-space-2);
+}
+
+.catalog-data-grid__status {
+  color: var(--benos-color-text-muted);
+  font-size: var(--benos-text-sm, 0.875rem);
+  margin: 0;
+}

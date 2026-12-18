@@ -1,0 +1,41 @@
+{
+  "name": "table",
+  "title": "Table",
+  "description": "A styled native data table that becomes a keyboard-scrollable region when it overflows.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "table.tsx",
+      "target": "components/table.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/table.tsx"
+    },
+    {
+      "path": "table.css",
+      "target": "css/table.css",
+      "contentType": "text/css",
+      "sourceFile": "css/table.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

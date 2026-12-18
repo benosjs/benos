@@ -1,0 +1,41 @@
+{
+  "name": "marketing-block",
+  "title": "Marketing Block",
+  "description": "A landing page with a hero, feature grid, pricing cards, FAQ accordion, and footer.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": ["accordion", "badge", "button", "card", "separator"],
+  "files": [
+    {
+      "path": "marketing-block.tsx",
+      "target": "components/marketing-block.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/marketing-block.tsx"
+    },
+    {
+      "path": "marketing-block.css",
+      "target": "css/marketing-block.css",
+      "contentType": "text/css",
+      "sourceFile": "css/marketing-block.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

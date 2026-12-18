@@ -1,0 +1,33 @@
+{
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "A decorative loading placeholder in text, rectangle, and circle shapes.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "skeleton.tsx",
+      "target": "components/skeleton.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/skeleton.tsx"
+    },
+    {
+      "path": "skeleton.css",
+      "target": "css/skeleton.css",
+      "contentType": "text/css",
+      "sourceFile": "css/skeleton.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

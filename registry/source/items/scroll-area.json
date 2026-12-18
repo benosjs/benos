@@ -1,0 +1,33 @@
+{
+  "name": "scroll-area",
+  "title": "Scroll Area",
+  "description": "A focusable, labelled scroll container with thin themed scrollbars.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "scroll-area.tsx",
+      "target": "components/scroll-area.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/scroll-area.tsx"
+    },
+    {
+      "path": "scroll-area.css",
+      "target": "css/scroll-area.css",
+      "contentType": "text/css",
+      "sourceFile": "css/scroll-area.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

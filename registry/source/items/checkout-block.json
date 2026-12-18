@@ -1,0 +1,65 @@
+{
+  "name": "checkout-block",
+  "title": "Checkout Block",
+  "description": "An order summary with contact, shipping, and payment fields validated by @benosjs/forms; layout only, no payment integration.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/forms",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/query",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [
+    "alert",
+    "button",
+    "card",
+    "field",
+    "input",
+    "native-select",
+    "separator"
+  ],
+  "files": [
+    {
+      "path": "checkout-block.tsx",
+      "target": "components/checkout-block.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/checkout-block.tsx"
+    },
+    {
+      "path": "checkout-block.css",
+      "target": "css/checkout-block.css",
+      "contentType": "text/css",
+      "sourceFile": "css/checkout-block.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/forms",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/query",
+      "version": "0.8.0"
+    }
+  ]
+}

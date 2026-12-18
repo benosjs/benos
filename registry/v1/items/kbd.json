@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "kbd",
+  "type": "registry:component",
+  "title": "Kbd",
+  "description": "Keyboard key and key-combination markup.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "kbd.tsx",
+      "target": "components/kbd.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { Child, JSX } from '@benosjs/dom'\n\nexport type KbdProps = Omit<JSX.IntrinsicElements['kbd'], 'class' | 'ref'> & {\n  id?: string\n  class?: string\n  ref?: (element: HTMLElement) => void\n}\n\nexport function Kbd(props: KbdProps): JSX.Element {\n  const [local, native] = splitProps(props, ['class', 'ref', 'children'] as const)\n  const ref = (element: HTMLElement) => local.ref?.(element)\n\n  return (\n    <kbd {...native} class={['benos-kbd', local.class].filter(Boolean).join(' ')} ref={ref}>\n      {local.children}\n    </kbd>\n  )\n}\n\nexport type KbdGroupProps = Omit<JSX.IntrinsicElements['kbd'], 'class' | 'ref' | 'children'> & {\n  id?: string\n  class?: string\n  /** Keys pressed together, for example `['Ctrl', 'K']`. */\n  keys: readonly string[]\n  /** Visual joiner between keys, hidden from assistive technology. */\n  separator?: Child\n  ref?: (element: HTMLElement) => void\n}\n\n/** A key combination: an outer `<kbd>` holding one `<kbd>` per key. */\nexport function KbdGroup(props: KbdGroupProps): JSX.Element {\n  const merged = mergeProps({ separator: '+' as Child }, props)\n  const [local, native] = splitProps(merged, ['keys', 'separator', 'class', 'ref'] as const)\n  const ref = (element: HTMLElement) => local.ref?.(element)\n\n  return (\n    <kbd\n      {...native}\n      class={['benos-kbd-group', local.class].filter(Boolean).join(' ')}\n      dir=\"ltr\"\n      ref={ref}\n    >\n      {local.keys.map((key, index) => (\n        <>\n          {index > 0 && (\n            <span class=\"benos-kbd-group__separator\" aria-hidden=\"true\">\n              {local.separator}\n            </span>\n          )}\n          <kbd class=\"benos-kbd\">{key}</kbd>\n        </>\n      ))}\n    </kbd>\n  )\n}\n",
+      "checksum": "sha256:91d0e0da0cfcec0013b4ab91849b8aed944e730cd5fc24b680fff8676352b6d3"
+    },
+    {
+      "path": "kbd.css",
+      "target": "css/kbd.css",
+      "contentType": "text/css",
+      "content": ".benos-kbd {\n  background: var(--benos-color-surface, #fff);\n  border: 1px solid var(--benos-color-border, #d8deea);\n  border-block-end-width: 2px;\n  border-radius: var(--benos-radius-sm, 0.25rem);\n  color: var(--benos-color-text, #172033);\n  display: inline-block;\n  font-family: var(--benos-font-mono, ui-monospace, monospace);\n  font-size: 0.85em;\n  line-height: 1.4;\n  min-inline-size: 1.6em;\n  padding: 0 0.35em;\n  text-align: center;\n}\n\n.benos-kbd-group {\n  align-items: center;\n  display: inline-flex;\n  font: inherit;\n  gap: 0.25em;\n}\n\n.benos-kbd-group__separator {\n  color: var(--benos-color-text-muted, #566176);\n  font-size: 0.85em;\n}\n",
+      "checksum": "sha256:4c09293df6e48a7e868c8e966ac2f4d2eca8ae8fe6a1134704206bf017ec37c4"
+    }
+  ]
+}

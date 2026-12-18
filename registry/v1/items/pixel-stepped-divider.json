@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "release": "0.8.0",
+  "release": "0.8.1",
   "name": "pixel-stepped-divider",
   "type": "registry:style",
   "title": "Pixel stepped divider",

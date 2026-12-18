@@ -1,0 +1,110 @@
+.benos-input-otp {
+  --benos-input-otp-slot: 2.5rem;
+  color: var(--benos-color-text, #172033);
+  display: grid;
+  font-size: var(--benos-text-xs, 0.75rem);
+  gap: var(--benos-space-2, 0.5rem);
+  justify-items: start;
+}
+
+.benos-input-otp__label {
+  font-weight: 600;
+}
+
+.benos-input-otp__control {
+  display: inline-grid;
+  position: relative;
+}
+
+.benos-input-otp__slots {
+  display: flex;
+  gap: var(--benos-space-2, 0.5rem);
+}
+
+.benos-input-otp__slot {
+  align-items: center;
+  background: var(--benos-color-surface, #fff);
+  block-size: var(--benos-input-otp-slot);
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-radius: var(--benos-radius-md, 0.5rem);
+  box-sizing: border-box;
+  display: inline-flex;
+  font-size: var(--benos-text-sm, 0.875rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  inline-size: var(--benos-input-otp-slot);
+  justify-content: center;
+  position: relative;
+  transition: border-color var(--benos-motion-fast, 120ms) var(--benos-ease-standard, ease-out);
+}
+
+.benos-input-otp__slot[data-active] {
+  border-color: var(--benos-color-focus, #2563eb);
+  outline: 2px solid var(--benos-color-focus, #2563eb);
+  outline-offset: 0;
+  z-index: 1;
+}
+
+.benos-input-otp__caret {
+  animation: benos-input-otp-blink 1s step-end infinite;
+  background: currentColor;
+  block-size: 1rem;
+  inline-size: 1px;
+}
+
+/* The real input covers the slots, so taps, autofill and paste land on it. */
+.benos-input-otp__input {
+  background: transparent;
+  border: 0;
+  caret-color: transparent;
+  color: transparent;
+  cursor: text;
+  font: inherit;
+  inset: 0;
+  letter-spacing: -0.5em;
+  margin: 0;
+  outline: none;
+  padding: 0;
+  position: absolute;
+  text-indent: -9999px;
+}
+
+.benos-input-otp__input::selection {
+  background: transparent;
+}
+
+.benos-input-otp[data-invalid] .benos-input-otp__slot {
+  border-color: var(--benos-color-danger, #b42318);
+}
+
+.benos-input-otp[data-invalid] .benos-input-otp__slot[data-active] {
+  outline-color: var(--benos-color-danger, #b42318);
+}
+
+.benos-input-otp[data-disabled] {
+  opacity: 0.58;
+}
+
+.benos-input-otp[data-disabled] .benos-input-otp__input {
+  cursor: not-allowed;
+}
+
+.benos-input-otp[data-disabled] .benos-input-otp__slot {
+  background: var(--benos-color-canvas, #f6f8fc);
+}
+
+@keyframes benos-input-otp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-input-otp__caret {
+    animation: none;
+  }
+
+  .benos-input-otp__slot {
+    transition: none;
+  }
+}

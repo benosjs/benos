@@ -1,0 +1,33 @@
+{
+  "name": "spinner",
+  "title": "Spinner",
+  "description": "A compact loading indicator with an announced status label.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "spinner.tsx",
+      "target": "components/spinner.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/spinner.tsx"
+    },
+    {
+      "path": "spinner.css",
+      "target": "css/spinner.css",
+      "contentType": "text/css",
+      "sourceFile": "css/spinner.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

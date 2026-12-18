@@ -1,0 +1,134 @@
+@import './button.css';
+
+.benos-drawer__positioner {
+  inset: 0;
+  position: fixed;
+  z-index: var(--benos-z-dialog, 30);
+}
+
+.benos-drawer__positioner[hidden],
+.benos-drawer__positioner[data-state='closed'] {
+  display: none;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.benos-drawer__backdrop {
+  animation: benos-drawer-fade var(--benos-motion-normal, 180ms)
+    var(--benos-ease-standard, ease-out);
+  background: rgb(8 16 32 / 58%);
+  inset: 0;
+  position: fixed;
+}
+
+.benos-drawer__content {
+  animation: benos-drawer-enter var(--benos-motion-normal, 180ms)
+    var(--benos-ease-standard, ease-out);
+  background: var(--benos-color-surface-raised, #fff);
+  border: 1px solid var(--benos-color-border, #d8deea);
+  border-block-end: 0;
+  border-start-end-radius: var(--benos-radius-lg, 0.75rem);
+  border-start-start-radius: var(--benos-radius-lg, 0.75rem);
+  box-shadow: var(--benos-shadow-overlay, 0 18px 48px rgb(8 16 32 / 24%));
+  box-sizing: border-box;
+  color: var(--benos-color-text, #172033);
+  display: flex;
+  flex-direction: column;
+  inset-block-end: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  max-block-size: 85dvh;
+  max-inline-size: 40rem;
+  position: fixed;
+  transition: transform var(--benos-motion-normal, 180ms) var(--benos-ease-standard, ease-out);
+}
+
+.benos-drawer__content[data-dragging] {
+  transition: none;
+}
+
+.benos-drawer__handle {
+  block-size: 1.5rem;
+  flex: none;
+  position: relative;
+}
+
+.benos-drawer__handle::before {
+  background: color-mix(in srgb, var(--benos-color-text-muted, #566176) 45%, transparent);
+  block-size: 0.375rem;
+  border-radius: 999px;
+  content: '';
+  inline-size: 3rem;
+  inset-block-start: 0.625rem;
+  inset-inline-start: calc(50% - 1.5rem);
+  position: absolute;
+}
+
+.benos-drawer__handle--draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.benos-drawer__content[data-dragging] .benos-drawer__handle--draggable {
+  cursor: grabbing;
+}
+
+.benos-drawer__header {
+  flex: none;
+  padding-inline: var(--benos-space-5, 1.5rem);
+  text-align: center;
+}
+
+.benos-drawer__title {
+  font-size: var(--benos-text-lg, 1.125rem);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.benos-drawer__description {
+  color: var(--benos-color-text-muted, #566176);
+  font-size: var(--benos-text-sm, 0.875rem);
+  margin: var(--benos-space-2, 0.5rem) 0 0;
+}
+
+.benos-drawer__body {
+  flex: 1 1 auto;
+  font-size: var(--benos-text-sm, 0.875rem);
+  line-height: var(--benos-line-height-body, 1.5);
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--benos-space-4, 1rem) var(--benos-space-5, 1.5rem);
+}
+
+.benos-drawer__body:focus-visible {
+  outline: 3px solid var(--benos-color-focus, #2459b2);
+  outline-offset: -2px;
+}
+
+.benos-drawer__footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--benos-space-2, 0.5rem);
+  padding: 0 var(--benos-space-5, 1.5rem) var(--benos-space-5, 1.5rem);
+}
+
+@keyframes benos-drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes benos-drawer-enter {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-drawer__backdrop,
+  .benos-drawer__content {
+    animation: none;
+    transition: none;
+  }
+}

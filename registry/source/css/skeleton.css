@@ -1,0 +1,37 @@
+.benos-skeleton {
+  animation: benos-skeleton-pulse 1.6s var(--benos-ease-standard, ease-in-out) infinite;
+  background: color-mix(in srgb, var(--benos-color-text-muted, #566176) 18%, transparent);
+  border-radius: var(--benos-radius-sm, 0.25rem);
+  display: block;
+  max-inline-size: 100%;
+}
+
+.benos-skeleton--text {
+  block-size: 1em;
+  inline-size: 100%;
+}
+
+.benos-skeleton--rect {
+  block-size: 6rem;
+  border-radius: var(--benos-radius-md, 0.5rem);
+  inline-size: 100%;
+}
+
+.benos-skeleton--circle {
+  aspect-ratio: 1;
+  block-size: auto;
+  border-radius: var(--benos-radius-pill, 999px);
+  inline-size: 2.5rem;
+}
+
+@keyframes benos-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benos-skeleton {
+    animation: none;
+  }
+}

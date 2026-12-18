@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "release": "0.8.1",
+  "name": "skeleton",
+  "type": "registry:component",
+  "title": "Skeleton",
+  "description": "A decorative loading placeholder in text, rectangle, and circle shapes.",
+  "dependencies": [
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "skeleton.tsx",
+      "target": "components/skeleton.tsx",
+      "contentType": "text/tsx",
+      "content": "import { mergeProps, splitProps } from '@benosjs/dom'\nimport type { JSX } from '@benosjs/dom'\n\nexport type SkeletonShape = 'text' | 'rect' | 'circle'\n\nexport type SkeletonProps = Omit<\n  JSX.IntrinsicElements['div'],\n  'class' | 'ref' | 'children' | 'aria-hidden' | 'style'\n> & {\n  id?: string\n  class?: string\n  shape?: SkeletonShape\n  /** Any CSS length, for example `12rem` or `100%`. */\n  width?: string\n  /** Any CSS length. Text skeletons default to one line. */\n  height?: string\n  ref?: (element: HTMLDivElement) => void\n}\n\n/**\n * A decorative loading placeholder. It is hidden from assistive technology;\n * mark the loading region with `aria-busy=\"true\"` and give it a visible or\n * announced loading label.\n */\nexport function Skeleton(props: SkeletonProps): JSX.Element {\n  const merged = mergeProps({ shape: 'text' as const }, props)\n  const [local, native] = splitProps(merged, ['shape', 'width', 'height', 'class', 'ref'] as const)\n  const ref = (element: HTMLDivElement) => local.ref?.(element)\n\n  return (\n    <div\n      {...native}\n      aria-hidden=\"true\"\n      class={['benos-skeleton', 'benos-skeleton--' + local.shape, local.class]\n        .filter(Boolean)\n        .join(' ')}\n      style={{\n        'inline-size': local.width,\n        'block-size': local.height,\n      }}\n      ref={ref}\n    />\n  )\n}\n",
+      "checksum": "sha256:89f9b1547ff2e4e13b58c67dc47a3d0361ffefa63679fd5c470077b8f51ad847"
+    },
+    {
+      "path": "skeleton.css",
+      "target": "css/skeleton.css",
+      "contentType": "text/css",
+      "content": ".benos-skeleton {\n  animation: benos-skeleton-pulse 1.6s var(--benos-ease-standard, ease-in-out) infinite;\n  background: color-mix(in srgb, var(--benos-color-text-muted, #566176) 18%, transparent);\n  border-radius: var(--benos-radius-sm, 0.25rem);\n  display: block;\n  max-inline-size: 100%;\n}\n\n.benos-skeleton--text {\n  block-size: 1em;\n  inline-size: 100%;\n}\n\n.benos-skeleton--rect {\n  block-size: 6rem;\n  border-radius: var(--benos-radius-md, 0.5rem);\n  inline-size: 100%;\n}\n\n.benos-skeleton--circle {\n  aspect-ratio: 1;\n  block-size: auto;\n  border-radius: var(--benos-radius-pill, 999px);\n  inline-size: 2.5rem;\n}\n\n@keyframes benos-skeleton-pulse {\n  50% {\n    opacity: 0.5;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .benos-skeleton {\n    animation: none;\n  }\n}\n",
+      "checksum": "sha256:6c433ca01a7c37623b3c21d77e29bdcc55323780163fbecbe8b44c7e6c04459f"
+    }
+  ]
+}

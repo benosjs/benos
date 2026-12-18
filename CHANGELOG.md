@@ -158,13 +158,37 @@ All notable changes to Benos are documented here.
   [React guide](./docs/react-migration.md) covers moving one component at a
   time and the codemod.
 
+### UI catalog (Phase 14)
+
+- 37 new registry components bring the default style to every entry in
+  shadcn/ui's catalog (59 of 59, from 21): alert, alert dialog, aspect ratio,
+  avatar, breadcrumb, button group, calendar, carousel, chart, collapsible,
+  combobox, command (inline and as a dialog palette), context menu, date
+  picker, drawer, empty, hover card, input group, input OTP, item, kbd,
+  menubar, native select, navigation menu, pagination, progress, resizable,
+  scroll area, sheet, sidebar, skeleton, slider, spinner, table, toggle,
+  toggle group and typography. Each has a docs page in `docs/ui/components/`,
+  a gallery tile in the light, dark and RTL panels, and browser tests with
+  axe and keyboard checks in Chromium, Firefox and WebKit.
+- `data-grid`: a virtualized ARIA grid with a sticky header, sorting, row
+  selection and windowed rendering; 100,000 rows mount in about 4 ms. In
+  `pnpm bench:data-grid` it is faster than TanStack Table + TanStack Virtual
+  at mounting, sorting and scroll jumps, and 1.06× TanStack on small scroll
+  steps.
+- Six blocks: `auth-block`, `dashboard-block`, `settings-block`,
+  `data-table-block`, `marketing-block` and `checkout-block`, built from the
+  components and `@benosjs/forms`, with every visible string in a `copy`
+  prop. See `docs/ui/blocks/`.
+- The registry index moves to release 0.8.1, so every item URL resolves from
+  the `v0.8.1` tag.
+
 ### Changed
 
 - All seventeen packages move to 0.8.1 together, the first release to publish
   `@benosjs/pixel` through the release workflow. `@benosjs/react`,
   `@benosjs/elements` and `@benosjs/codemod` need a one-time placeholder
   publish by hand before the release (see the release checklist). The
-  registry stays at release 0.8.0.
+  registry moves to release 0.8.1 with the Phase 14 catalog.
 
 ## [0.8.0] — 2026-12-05
 

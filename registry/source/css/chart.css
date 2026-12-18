@@ -1,0 +1,165 @@
+.benos-chart {
+  --benos-chart-1: var(--benos-color-brand, #12306b);
+  --benos-chart-2: var(--benos-color-success, #16794b);
+  --benos-chart-3: var(--benos-color-warning, #8a4b08);
+  --benos-chart-4: var(--benos-color-danger, #b42318);
+  --benos-chart-5: color-mix(
+    in srgb,
+    var(--benos-color-brand, #12306b) 55%,
+    var(--benos-color-text-muted, #566176)
+  );
+  color: var(--benos-color-text, #172033);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--benos-text-sm, 0.875rem);
+  gap: var(--benos-space-2, 0.5rem);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.benos-chart__title {
+  font-weight: 650;
+}
+
+.benos-chart__description {
+  color: var(--benos-color-text-muted, #566176);
+  margin: 0;
+}
+
+.benos-chart__svg {
+  block-size: auto;
+  direction: ltr;
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+.benos-chart__grid {
+  stroke: var(--benos-color-border, #d8deea);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+.benos-chart__axis {
+  stroke: var(--benos-color-text-muted, #566176);
+  stroke-width: 1;
+}
+
+.benos-chart__tick {
+  dominant-baseline: middle;
+  fill: var(--benos-color-text-muted, #566176);
+  font-size: 11px;
+}
+
+.benos-chart__anchor-start {
+  text-anchor: start;
+}
+
+.benos-chart__anchor-middle {
+  text-anchor: middle;
+}
+
+.benos-chart__anchor-end {
+  text-anchor: end;
+}
+
+.benos-chart__series--1 {
+  --benos-chart-color: var(--benos-chart-1);
+}
+
+.benos-chart__series--2 {
+  --benos-chart-color: var(--benos-chart-2);
+}
+
+.benos-chart__series--3 {
+  --benos-chart-color: var(--benos-chart-3);
+}
+
+.benos-chart__series--4 {
+  --benos-chart-color: var(--benos-chart-4);
+}
+
+.benos-chart__series--5 {
+  --benos-chart-color: var(--benos-chart-5);
+}
+
+.benos-chart__bar {
+  fill: var(--benos-chart-color);
+}
+
+.benos-chart__line {
+  fill: none;
+  stroke: var(--benos-chart-color);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.benos-chart__area {
+  fill: color-mix(in srgb, var(--benos-chart-color) 18%, transparent);
+  stroke: none;
+}
+
+.benos-chart__point {
+  fill: var(--benos-color-surface, #fff);
+  stroke: var(--benos-chart-color);
+  stroke-width: 2;
+}
+
+.benos-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--benos-space-1, 0.25rem) var(--benos-space-4, 1rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.benos-chart__legend-item {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--benos-space-2, 0.5rem);
+}
+
+.benos-chart__swatch {
+  background: var(--benos-chart-color);
+  block-size: 0.75rem;
+  border-radius: 2px;
+  inline-size: 0.75rem;
+}
+
+.benos-chart__table-wrap {
+  overflow-x: auto;
+}
+
+.benos-chart__table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.benos-chart__table caption {
+  font-weight: 600;
+  padding-block-end: var(--benos-space-2, 0.5rem);
+  text-align: start;
+}
+
+.benos-chart__table th,
+.benos-chart__table td {
+  border-block-end: 1px solid var(--benos-color-border, #d8deea);
+  padding: var(--benos-space-1, 0.25rem) var(--benos-space-2, 0.5rem);
+  text-align: start;
+}
+
+.benos-chart__table .benos-chart__number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.benos-chart__visually-hidden {
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}

@@ -1,0 +1,41 @@
+{
+  "name": "calendar",
+  "title": "Calendar",
+  "description": "A keyboard-navigable month grid for picking a single date.",
+  "type": "registry:component",
+  "dependencies": [
+    {
+      "name": "@benosjs/core",
+      "version": "^0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "^0.8.0"
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "calendar.tsx",
+      "target": "components/calendar.tsx",
+      "contentType": "text/tsx",
+      "sourceFile": "components/calendar.tsx"
+    },
+    {
+      "path": "calendar.css",
+      "target": "css/calendar.css",
+      "contentType": "text/css",
+      "sourceFile": "css/calendar.css"
+    }
+  ],
+  "minimumBenosVersions": [
+    {
+      "name": "@benosjs/core",
+      "version": "0.8.0"
+    },
+    {
+      "name": "@benosjs/dom",
+      "version": "0.8.0"
+    }
+  ]
+}

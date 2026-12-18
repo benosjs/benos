@@ -13,6 +13,8 @@
       "@benosjs/dom": ["../packages/dom/src/index.ts"],
       "@benosjs/dom/jsx-runtime": ["../packages/dom/src/jsx-runtime.ts"],
       "@benosjs/router": ["../packages/router/src/index.ts"],
+      "@benosjs/forms": ["../packages/forms/src/index.ts"],
+      "@benosjs/query": ["../packages/query/src/index.ts"],
       "react": ["../packages/react/node_modules/@types/react"],
       "react-dom": ["../packages/react/node_modules/@types/react-dom"],
       "react-dom/*": ["../packages/react/node_modules/@types/react-dom/*"],
@@ -36,6 +38,13 @@
     "./ui-batch2.types.ts",
     "./ui-batch3.types.ts",
     "./ui-batch4.types.ts",
+    "./ui-batch5.types.ts",
+    "./ui-batch6.types.ts",
+    "./ui-batch7.types.ts",
+    "./ui-batch8.types.ts",
+    "./ui-batch9.types.ts",
+    "./ui-data-grid.types.ts",
+    "./ui-blocks.types.ts",
     "./ui-pixel.types.tsx",
     "../registry/source/components/*.tsx"
   ]

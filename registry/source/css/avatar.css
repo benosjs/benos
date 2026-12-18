@@ -1,0 +1,49 @@
+.benos-avatar {
+  align-items: center;
+  background: var(--benos-color-brand-soft, #e8eef9);
+  block-size: var(--benos-avatar-size, 2.5rem);
+  border-radius: var(--benos-radius-pill, 999px);
+  color: var(--benos-color-brand, #12306b);
+  display: inline-flex;
+  flex: none;
+  font-weight: 650;
+  inline-size: var(--benos-avatar-size, 2.5rem);
+  justify-content: center;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.benos-avatar--sm {
+  --benos-avatar-size: 2rem;
+  font-size: var(--benos-text-xs, 0.75rem);
+}
+
+.benos-avatar--md {
+  --benos-avatar-size: 2.5rem;
+  font-size: var(--benos-text-sm, 0.875rem);
+}
+
+.benos-avatar--lg {
+  --benos-avatar-size: 3.5rem;
+  font-size: var(--benos-text-md, 1rem);
+}
+
+.benos-avatar--square {
+  border-radius: var(--benos-radius-md, 0.5rem);
+}
+
+.benos-avatar__image {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
+.benos-avatar__fallback {
+  align-items: center;
+  block-size: 100%;
+  display: flex;
+  inline-size: 100%;
+  justify-content: center;
+  line-height: 1;
+}
