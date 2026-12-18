@@ -6,6 +6,9 @@ All notable changes to Benos are documented here.
 
 ### Added
 
+- Hot module replacement in `@benosjs/vite`: editing a component in `vite dev`
+  re-renders its mounted instances in place, and signals created at the top
+  level of a module keep their values across edits. Guide: `docs/hmr.md`.
 - Six office staff in `@benosjs/pixel`'s sprite set: a software engineer, a
   tech lead, a QA engineer, a DevOps engineer, a product manager and an
   intern, built with the character builder so they match the designer and
@@ -71,6 +74,25 @@ All notable changes to Benos are documented here.
   Svelte (81,792 B) and Solid 1 (81,737 B).
 - The `@benosjs/server` size cap rises from 8,448 to 9,216 B for the string
   path (now 8,906 B).
+
+### Developer experience (Phase 15)
+
+- New package `@benosjs/testing`: `render` with the real DOM renderer,
+  accessible queries (`getByRole`, `getByLabelText`, `getByText`, and the rest,
+  in Testing Library's six variants), `fireEvent`, `user` interactions,
+  `waitFor`, `renderRoot` for reactive code, and `controlledLoader` and
+  `deferred` for data loading without timers. Guide: `docs/testing.md`.
+- New package `@benosjs/typescript-plugin`: editor diagnostics for destructured
+  props (with a quick fix), signal reads in a component body that never
+  update, and `<For>` over objects without `by`. A VS Code extension in
+  `editors/vscode` bundles it with snippets. Guide: `docs/editor.md`.
+- An interactive tutorial and playground (`examples/tutorial`): eight lessons
+  with a live editor, compiled in the browser by the real compiler; the
+  playground keeps your code in the address.
+- `@benosjs/vite` links each compiler warning to its section in the new
+  `docs/diagnostics.md`.
+- `llms.txt` and `llms-full.txt` at the repository root index the
+  documentation for AI tools (`pnpm check:llms` keeps them current).
 
 ### Changed
 
