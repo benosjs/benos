@@ -32,9 +32,20 @@ needed and after finishing do a final release”.
 
 - `gallery-catalog.spec.ts`: 1 test × Chromium, Firefox, WebKit, passing
   (also with `--repeat-each=2`).
-- The full verification (install, build, lint, unit tests, types, browser
-  suites) runs after merging `origin/main` and is reported in the pull
-  request.
+- After merging `origin/main` (Phases 13, 15, 16 and the devtools):
+  `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm lint`,
+  `pnpm typecheck:types`, `pnpm registry:check` (194 files),
+  `pnpm check:doc-examples` (111 files), `pnpm check:llms`,
+  `pnpm gallery:build` and `pnpm test` (1,270 passed, 1 skipped, 120 files)
+  all pass.
+- Browser suites, Chromium, Firefox and WebKit, with the dashboard built
+  for its specs: 1,215 of 1,218 passed. The three failures were one test in
+  `batch2.spec.ts` (the gallery's primitive samples) whose locators expected
+  one checkbox, switch and tabs per panel; the blocks now add more, so the
+  test takes the first (the primitive samples come first). It then passed in
+  all three engines with `--repeat-each=2`. `devtools-extension.spec.ts`
+  hardcodes port 4173, which an unrelated local server held, so it was not
+  run here.
 
 ## Phase 14 targets
 

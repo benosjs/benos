@@ -36,9 +36,11 @@ test('gallery shows all six primitives with selected and open states', async ({
 
   for (let index = 0; index < 3; index += 1) {
     const panel = panels.nth(index)
-    await expect(panel.locator('.benos-checkbox input')).toBeChecked()
+    // Later catalog sections and blocks reuse these components; the
+    // primitive samples come first in each panel.
+    await expect(panel.locator('.benos-checkbox input').first()).toBeChecked()
     await expect(
-      panel.locator('.benos-switch input[role="switch"]'),
+      panel.locator('.benos-switch input[role="switch"]').first(),
     ).toBeChecked()
     await expect(
       panel.locator('.benos-radio-group input[type="radio"]').first(),
@@ -68,11 +70,15 @@ test('gallery shows all six primitives with selected and open states', async ({
     for (const selector of ['.benos-tabs', '.benos-accordion']) {
       const width = await panel
         .locator(selector)
+        .first()
         .evaluate((element) => element.getBoundingClientRect().width)
       expect(width).toBeCloseTo(selectWidth, 1)
     }
     await expect(
-      panel.locator('.benos-tabs__trigger[aria-selected="true"]'),
+      panel
+        .locator('.benos-tabs')
+        .first()
+        .locator('.benos-tabs__trigger[aria-selected="true"]'),
     ).toHaveCount(1)
     await expect(
       panel.locator('.benos-accordion__trigger').first(),
@@ -91,7 +97,7 @@ test('gallery shows all six primitives with selected and open states', async ({
     ).toHaveAttribute('data-state', 'closed')
     if (index === 2) {
       await expect(panel.locator('.mode-hint')).toHaveAttribute('dir', 'ltr')
-      const rtlTabs = panel.locator('.benos-tabs')
+      const rtlTabs = panel.locator('.benos-tabs').first()
       const rtlLayout = await rtlTabs.evaluate((tabs) => {
         const label = tabs.querySelector('.benos-tabs__label')
         const list = tabs.querySelector('.benos-tabs__list')
