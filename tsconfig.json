@@ -18,6 +18,7 @@
     { "path": "./packages/react" },
     { "path": "./packages/elements" },
     { "path": "./packages/codemod" },
-    { "path": "./packages/devtools" }
+    { "path": "./packages/devtools" },
+    { "path": "./packages/start" }
   ]
 }

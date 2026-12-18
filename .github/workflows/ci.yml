@@ -26,6 +26,8 @@ jobs:
       - run: pnpm --filter @benosjs/dashboard build
       - run: pnpm --filter @benosjs/dashboard build:ssr
       - run: node scripts/test-dashboard-ssr.mjs
+      - run: pnpm --filter @benosjs/start-demo build
+      - run: pnpm --filter @benosjs/start-demo typecheck
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test
       - run: pnpm typecheck:types
@@ -40,6 +42,7 @@ jobs:
       - run: pnpm size
       - run: pnpm bench:guard
       - run: pnpm test:browser
+      - run: pnpm test:start-demo
       - run: pnpm test:server-runtime
 
   server-bun:

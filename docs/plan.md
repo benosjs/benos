@@ -226,7 +226,7 @@ Server rendering is Benos's largest gap: `renderToString` is 17–23× slower th
 - **SR-10d:** eager serialization while streaming.
 - **SR-10e:** verification and a pull request.
 
-## Phase 16 — Interop and migration — complete, in review
+## Phase 16 — Interop and migration — complete
 
 **Outcome (2026-12-17, [IO-16e](./checkpoints/io-16e.md)):** `@benosjs/react` runs React components inside Benos and Benos components inside React, with props, children, events and context bridged; `@benosjs/elements` publishes any Benos component as a custom element; `@benosjs/codemod` converts React and Solid components; migration guides cover React, Vue and Svelte. The codemod target, "most components without manual edits", is missed: 37% of React and 48% of Solid components on six open-source apps ([IO-16d](./checkpoints/io-16d.md)). Routers, custom hooks and component libraries block most of the rest.
 
@@ -237,6 +237,20 @@ The brief is [interop-plan.md](./interop-plan.md), the design [architecture/inte
 - **16c:** `@benosjs/elements`.
 - **16d:** `@benosjs/codemod`, measured on three apps per source framework.
 - **16e:** Vue and Svelte guides, the React guide, release wiring, and a pull request.
+
+## Phase 13 — Benos Start — complete
+
+**Outcome (2026-12-17, [ST-13g](./checkpoints/st-13g.md)):** `@benosjs/start`
+ships file routes with end-to-end types, server loaders, streamed head
+management, progressively enhanced actions, server functions, middleware,
+sessions, CSRF, event replay, islands, prerendering, revalidation, and seven
+adapters, plus `create-benos --ssr`, [the guide](./start.md), and
+`examples/start-demo`. Against SvelteKit and SolidStart on one list page it
+ships the least JavaScript and matches first byte, but serves 0.56×
+SvelteKit's requests per second, which is the server renderer's gap (S7). The
+brief is [start-plan.md](./start-plan.md), the design
+[architecture/start.md](./architecture/start.md), with checkpoints
+`docs/checkpoints/st-13<step>.md`.
 
 ## Current release and next scope
 

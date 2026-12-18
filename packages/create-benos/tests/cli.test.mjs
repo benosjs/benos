@@ -406,3 +406,46 @@ test('explicit non-interactive start installs first and invokes the dev script',
     [['install'], ['run', 'dev']],
   )
 })
+
+test('--ssr scaffolds the Benos Start starter', (context) => {
+  const temporary = mkdtempSync(join(tmpdir(), 'create-benos-ssr-'))
+  context.after(() => rmSync(temporary, { recursive: true, force: true }))
+  const result = spawnSync(
+    process.execPath,
+    [cli, 'start-app', '--ssr', '--no-install', '--no-start'],
+    {
+      cwd: temporary,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        npm_config_user_agent: 'pnpm/10.17.0 npm/? node/test test-os test-arch',
+      },
+    },
+  )
+
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Created a Benos Start app in /)
+  const app = join(temporary, 'start-app')
+  const manifest = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
+  assert.equal(manifest.name, 'start-app')
+  assert.equal(
+    manifest.dependencies['@benosjs/start'],
+    manifest.dependencies['@benosjs/core'],
+  )
+  assert.equal(manifest.scripts.start, 'node dist/server/index.js')
+  assert.equal(existsSync(join(app, 'src/routes/index.tsx')), true)
+  assert.equal(existsSync(join(app, 'src/main.tsx')), false)
+  assert.match(
+    readFileSync(join(app, 'vite.config.ts'), 'utf8'),
+    /@benosjs\/start\/adapters\/node/,
+  )
+  assert.match(readFileSync(join(app, 'README.md'), 'utf8'), /pnpm run dev/)
+})
+
+test('--ssr refuses --ui', () => {
+  const result = spawnSync(process.execPath, [cli, 'x', '--ssr', '--ui'], {
+    encoding: 'utf8',
+  })
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /Use --ssr without --ui/)
+})

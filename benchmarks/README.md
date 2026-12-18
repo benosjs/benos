@@ -1899,3 +1899,28 @@ The Solid 2 adapter flushes synchronously after each write, which is not Solid 2
   - **Table mount:** last of seven.
   - **Creating rows:** last of six at 1k rows in both harnesses.
   - **The official CPU geomean:** 1.34× Solid, 5th of 6.
+
+## Benos Start against SvelteKit and SolidStart (Phase 13, 2026-12-17)
+
+`node benchmarks/start/bench.mjs` (`pnpm bench:start`) builds nothing by
+default (pass `--build`); each app in `benchmarks/start/<app>` is installed
+on its own with `pnpm install --ignore-workspace`. The page is `/items`:
+1,000 rows from a server loader plus a counter, the same in each framework,
+production builds on each framework's Node server. Two warmups, seven
+interleaved rounds with the order rotated; median [min–max]. JS shipped is
+the gzip size of every script and module preload the page's HTML references.
+**Loaded machine** (load average 3.1 on 8 cores; other sessions were
+running), so the ratios are indicative. Raw file:
+`benchmarks/results/start-2026-12-17.json`.
+
+| Framework   | Version | First byte (ms)  | Requests/s    | HTML (gzip) | JS shipped (gzip)  |
+| ----------- | ------- | ---------------- | ------------- | ----------- | ------------------ |
+| Benos Start | 0.8.1   | 1.49 [1.43–2.17] | 535 [464–558] | 14,991 B    | 25,213 B (3 files) |
+| SvelteKit   | 3.5.3   | 1.42 [1.29–2.23] | 950 [783–977] | 13,858 B    | 36,081 B (9 files) |
+| SolidStart  | 2.2.5   | 1.65 [1.27–1.72] | 783 [740–807] | 20,969 B    | 35,546 B (3 files) |
+
+Benos Start ships the least JavaScript (0.70× SvelteKit) and matches first
+byte, but serves 0.56× SvelteKit's requests per second: the page render is
+the Phase 10 server renderer, whose `renderToString` is still 4–6× the
+fastest (scorecard S7, moved to Phase 11). Next.js, Nuxt, and Lighthouse
+scores were not measured.

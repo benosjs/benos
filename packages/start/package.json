@@ -1,0 +1,122 @@
+{
+  "name": "@benosjs/start",
+  "version": "0.8.1",
+  "description": "Benos Start: file routes, server rendering, actions, islands, and adapters for Benos.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benosjs/benos.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "benos",
+    "meta-framework",
+    "ssr",
+    "vite",
+    "file-routing"
+  ],
+  "homepage": "https://github.com/benosjs/benos#readme",
+  "type": "module",
+  "sideEffects": [
+    "./dist/js/client.*.js",
+    "./dist/js/islands.*.js",
+    "./dist/js/server.*.js"
+  ],
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "files": [
+    "dist/js",
+    "dist/types"
+  ],
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "development": "./dist/js/index.development.js",
+      "default": "./dist/js/index.production.js"
+    },
+    "./vite": {
+      "types": "./dist/types/vite.d.ts",
+      "development": "./dist/js/vite.development.js",
+      "default": "./dist/js/vite.production.js"
+    },
+    "./server": {
+      "types": "./dist/types/server.d.ts",
+      "development": "./dist/js/server.development.js",
+      "default": "./dist/js/server.production.js"
+    },
+    "./client": {
+      "types": "./dist/types/client.d.ts",
+      "development": "./dist/js/client.development.js",
+      "default": "./dist/js/client.production.js"
+    },
+    "./islands": {
+      "types": "./dist/types/islands.d.ts",
+      "development": "./dist/js/islands.development.js",
+      "default": "./dist/js/islands.production.js"
+    },
+    "./routes": {
+      "types": "./dist/types/routes.d.ts",
+      "development": "./dist/js/routes.development.js",
+      "default": "./dist/js/routes.production.js"
+    },
+    "./node": {
+      "types": "./dist/types/node.d.ts",
+      "development": "./dist/js/node.development.js",
+      "default": "./dist/js/node.production.js"
+    },
+    "./adapters/node": {
+      "types": "./dist/types/adapters/node.d.ts",
+      "development": "./dist/js/adapters/node.development.js",
+      "default": "./dist/js/adapters/node.production.js"
+    },
+    "./adapters/bun": {
+      "types": "./dist/types/adapters/bun.d.ts",
+      "development": "./dist/js/adapters/bun.development.js",
+      "default": "./dist/js/adapters/bun.production.js"
+    },
+    "./adapters/deno": {
+      "types": "./dist/types/adapters/deno.d.ts",
+      "development": "./dist/js/adapters/deno.development.js",
+      "default": "./dist/js/adapters/deno.production.js"
+    },
+    "./adapters/cloudflare": {
+      "types": "./dist/types/adapters/cloudflare.d.ts",
+      "development": "./dist/js/adapters/cloudflare.development.js",
+      "default": "./dist/js/adapters/cloudflare.production.js"
+    },
+    "./adapters/vercel": {
+      "types": "./dist/types/adapters/vercel.d.ts",
+      "development": "./dist/js/adapters/vercel.development.js",
+      "default": "./dist/js/adapters/vercel.production.js"
+    },
+    "./adapters/netlify": {
+      "types": "./dist/types/adapters/netlify.d.ts",
+      "development": "./dist/js/adapters/netlify.development.js",
+      "default": "./dist/js/adapters/netlify.production.js"
+    },
+    "./adapters/static": {
+      "types": "./dist/types/adapters/static.d.ts",
+      "development": "./dist/js/adapters/static.development.js",
+      "default": "./dist/js/adapters/static.production.js"
+    }
+  },
+  "dependencies": {
+    "@babel/parser": "^8.0.6",
+    "@benosjs/core": "workspace:*",
+    "@benosjs/dom": "workspace:*",
+    "@benosjs/router": "workspace:*",
+    "@benosjs/server": "workspace:*",
+    "@benosjs/vite": "workspace:*"
+  },
+  "devDependencies": {
+    "@babel/types": "^8.0.6",
+    "vite": "8.4.4"
+  },
+  "peerDependencies": {
+    "vite": "^8.4.4"
+  },
+  "bugs": {
+    "url": "https://github.com/benosjs/benos/issues"
+  }
+}

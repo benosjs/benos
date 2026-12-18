@@ -55,7 +55,9 @@
     "check:llms": "node scripts/build-llms.mjs --check",
     "check:flagship": "pnpm --filter @benosjs/flagship typecheck && node examples/flagship/scripts/count-lines.mjs",
     "size": "node scripts/check-size.mjs",
-    "test:browser": "node scripts/test-browser.mjs"
+    "test:browser": "node scripts/test-browser.mjs",
+    "test:start-demo": "pnpm --filter @benosjs/start-demo test:e2e",
+    "bench:start": "node benchmarks/start/bench.mjs"
   },
   "devDependencies": {
     "@babel/core": "^8.0.6",

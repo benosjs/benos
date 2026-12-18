@@ -20,6 +20,7 @@ const packages = [
   'codemod',
   'testing',
   'typescript-plugin',
+  'start',
 ]
 
 for (const name of packages) {
@@ -49,7 +50,24 @@ for (const name of packages) {
               ? ['index', 'cli']
               : name === 'vite'
                 ? ['index', 'hmr']
-                : ['index']
+                : name === 'start'
+                  ? [
+                      'index',
+                      'vite',
+                      'server',
+                      'client',
+                      'islands',
+                      'routes',
+                      'node',
+                      'adapters/node',
+                      'adapters/bun',
+                      'adapters/deno',
+                      'adapters/cloudflare',
+                      'adapters/vercel',
+                      'adapters/netlify',
+                      'adapters/static',
+                    ]
+                  : ['index']
 
   // The devtools adapter reports its package version (development builds only).
   const { version } = JSON.parse(
@@ -93,7 +111,8 @@ for (const name of packages) {
               id === 'react-dom' ||
               id.startsWith('react-dom/') ||
               id.startsWith('node:') ||
-              id === 'typescript',
+              id === 'typescript' ||
+              id === 'vite',
           },
         },
       })
