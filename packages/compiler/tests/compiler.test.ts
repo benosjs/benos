@@ -879,7 +879,9 @@ export const App = (props) => <table><tbody><For each={props.rows()} by={(row) =
     expect(none.picks).toEqual([])
     expect(safe.detached).toEqual(none.detached)
     expect(none.steps[2]).not.toContain('<tr')
-    expect(bulkRemovals).toBe(2)
+    // Replace removes the old rows with one Range; clear empties the tbody
+    // at once, since only markers follow the list.
+    expect(bulkRemovals).toBe(1)
   })
 
   it('dispatches and removes compiled event handlers identically for none and safe optimization', () => {
