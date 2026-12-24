@@ -1,0 +1,5200 @@
+{
+  "protocol": "Retained heap per row: fresh page, forced GC, V8 heap snapshot before and after creating rows (two animation frames, forced GC). Net self-size deltas by snapshot node type, divided by the row count. No runtime instrumentation.",
+  "browser": "153.0.8010.12",
+  "node": "v26.10.0",
+  "platform": "darwin arm64",
+  "commit": "325b850 (uncommitted changes)",
+  "versions": {
+    "benos": "0.8.1",
+    "solid-js (Solid 1)": "1.9.20",
+    "vite-plugin-solid": "2.11.17",
+    "solid-js (Solid 2)": "2.0.4",
+    "@solidjs/web": "2.0.4",
+    "@solidjs/vite-plugin": "3.0.1",
+    "svelte": "5.59.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "vue": "3.5.46",
+    "@vitejs/plugin-vue": "6.0.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.0"
+  },
+  "loadAverage": {
+    "start": [
+      17.98,
+      18.11,
+      13.47
+    ],
+    "end": [
+      17.13,
+      18.05,
+      13.85
+    ]
+  },
+  "rounds": 3,
+  "categories": {
+    "closure": "closures (V8 \"closure\" nodes)",
+    "object": "plain JS objects and V8 contexts (\"object\" nodes other than arrays and DOM)",
+    "array": "JS arrays (\"object\" named Array) and V8 backing stores (\"array\")",
+    "otherJs": "other JS heap nodes: strings, numbers, code, hidden and shape nodes",
+    "js": "all JS: closure + object + array + otherJs",
+    "objectsArraysClosures": "closure + object + array (comparable to the alloc-p1.mjs \"Retained JS objects\" column)",
+    "dom": "DOM nodes with their JS wrappers (Chromium reports them as one native node: <tr>, <td>, Text, ...)",
+    "native": "other Blink objects: layout and style data, event listeners, DOMTokenList, ..."
+  },
+  "scenarios": {
+    "run1k": {
+      "button": "#run",
+      "rows": 1000,
+      "frameworks": {
+        "benos@main": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 18.025,
+                "min": 18.025,
+                "max": 18.025
+              },
+              "bytes": {
+                "median": 504.736,
+                "min": 504.736,
+                "max": 504.736
+              }
+            },
+            "object": {
+              "count": {
+                "median": 40.025,
+                "min": 40.025,
+                "max": 40.025
+              },
+              "bytes": {
+                "median": 1480.576,
+                "min": 1480.576,
+                "max": 1480.576
+              }
+            },
+            "array": {
+              "count": {
+                "median": 8.016,
+                "min": 8.016,
+                "max": 8.016
+              },
+              "bytes": {
+                "median": 416.164,
+                "min": 416.164,
+                "max": 416.164
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 17.857,
+                "min": 17.838,
+                "max": 17.857
+              },
+              "bytes": {
+                "median": 362.729,
+                "min": 360.321,
+                "max": 362.777
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 12.016,
+                "min": 12.016,
+                "max": 12.016
+              },
+              "bytes": {
+                "median": 1257.2,
+                "min": 1257.2,
+                "max": 1257.376
+              }
+            },
+            "native": {
+              "count": {
+                "median": 134.475,
+                "min": 134.473,
+                "max": 134.475
+              },
+              "bytes": {
+                "median": 9474.504,
+                "min": 9474.44,
+                "max": 9474.776
+              }
+            },
+            "js": {
+              "count": {
+                "median": 83.923,
+                "min": 83.904,
+                "max": 83.923
+              },
+              "bytes": {
+                "median": 2764.2049999999995,
+                "min": 2761.7969999999996,
+                "max": 2764.2529999999997
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 66.066,
+                "min": 66.066,
+                "max": 66.066
+              },
+              "bytes": {
+                "median": 2401.4759999999997,
+                "min": 2401.4759999999997,
+                "max": 2401.4759999999997
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 18.025,
+                "bytes": 504.736
+              },
+              "object": {
+                "count": 40.025,
+                "bytes": 1480.576
+              },
+              "array": {
+                "count": 8.016,
+                "bytes": 416.164
+              },
+              "otherJs": {
+                "count": 17.857,
+                "bytes": 362.729
+              },
+              "dom": {
+                "count": 12.016,
+                "bytes": 1257.2
+              },
+              "native": {
+                "count": 134.473,
+                "bytes": 9474.44
+              },
+              "js": {
+                "count": 83.923,
+                "bytes": 2764.2049999999995
+              },
+              "objectsArraysClosures": {
+                "count": 66.066,
+                "bytes": 2401.4759999999997
+              }
+            },
+            {
+              "closure": {
+                "count": 18.025,
+                "bytes": 504.736
+              },
+              "object": {
+                "count": 40.025,
+                "bytes": 1480.576
+              },
+              "array": {
+                "count": 8.016,
+                "bytes": 416.164
+              },
+              "otherJs": {
+                "count": 17.857,
+                "bytes": 362.777
+              },
+              "dom": {
+                "count": 12.016,
+                "bytes": 1257.2
+              },
+              "native": {
+                "count": 134.475,
+                "bytes": 9474.504
+              },
+              "js": {
+                "count": 83.923,
+                "bytes": 2764.2529999999997
+              },
+              "objectsArraysClosures": {
+                "count": 66.066,
+                "bytes": 2401.4759999999997
+              }
+            },
+            {
+              "closure": {
+                "count": 18.025,
+                "bytes": 504.736
+              },
+              "object": {
+                "count": 40.025,
+                "bytes": 1480.576
+              },
+              "array": {
+                "count": 8.016,
+                "bytes": 416.164
+              },
+              "otherJs": {
+                "count": 17.838,
+                "bytes": 360.321
+              },
+              "dom": {
+                "count": 12.016,
+                "bytes": 1257.376
+              },
+              "native": {
+                "count": 134.475,
+                "bytes": 9474.776
+              },
+              "js": {
+                "count": 83.904,
+                "bytes": 2761.7969999999996
+              },
+              "objectsArraysClosures": {
+                "count": 66.066,
+                "bytes": 2401.4759999999997
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 17.007,
+              "bytesPerRow": 896.172
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 13,
+              "bytesPerRow": 364
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.001,
+              "bytesPerRow": 576.072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 7.178,
+              "bytesPerRow": 77.204
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.004,
+              "bytesPerRow": 504.288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.001,
+              "bytesPerRow": 212.008
+            },
+            {
+              "type": "object",
+              "name": "system / Context / scope @59209",
+              "countPerRow": 6,
+              "bytesPerRow": 120
+            },
+            {
+              "type": "object",
+              "name": "system / Context / scope @59199",
+              "countPerRow": 6,
+              "bytesPerRow": 120
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "NodeList",
+              "countPerRow": 5,
+              "bytesPerRow": 280
+            },
+            {
+              "type": "native",
+              "name": "blink::NodeRareData::DataFieldWrapper<gfx::Vector2dF>",
+              "countPerRow": 5,
+              "bytesPerRow": 120
+            },
+            {
+              "type": "native",
+              "name": "blink::NodeRareData",
+              "countPerRow": 5,
+              "bytesPerRow": 160
+            },
+            {
+              "type": "native",
+              "name": "blink::NodeListsNodeData",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            }
+          ]
+        },
+        "benos@cc3": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 11.025,
+                "min": 11.025,
+                "max": 11.025
+              },
+              "bytes": {
+                "median": 308.736,
+                "min": 308.736,
+                "max": 308.736
+              }
+            },
+            "object": {
+              "count": {
+                "median": 28.024,
+                "min": 28.024,
+                "max": 28.024
+              },
+              "bytes": {
+                "median": 1244.54,
+                "min": 1244.54,
+                "max": 1244.54
+              }
+            },
+            "array": {
+              "count": {
+                "median": 8.015,
+                "min": 8.015,
+                "max": 8.015
+              },
+              "bytes": {
+                "median": 468.216,
+                "min": 468.216,
+                "max": 468.216
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 17.772,
+                "min": 17.772,
+                "max": 17.772
+              },
+              "bytes": {
+                "median": 343.357,
+                "min": 343.185,
+                "max": 343.381
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 12.016,
+                "min": 12.016,
+                "max": 12.016
+              },
+              "bytes": {
+                "median": 1237.872,
+                "min": 1237.648,
+                "max": 1237.968
+              }
+            },
+            "native": {
+              "count": {
+                "median": 114.477,
+                "min": 114.473,
+                "max": 114.477
+              },
+              "bytes": {
+                "median": 8554.552,
+                "min": 8554.44,
+                "max": 8554.808
+              }
+            },
+            "js": {
+              "count": {
+                "median": 64.836,
+                "min": 64.836,
+                "max": 64.836
+              },
+              "bytes": {
+                "median": 2364.8489999999997,
+                "min": 2364.6769999999997,
+                "max": 2364.8729999999996
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 47.064,
+                "min": 47.064,
+                "max": 47.064
+              },
+              "bytes": {
+                "median": 2021.4919999999997,
+                "min": 2021.4919999999997,
+                "max": 2021.4919999999997
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 11.025,
+                "bytes": 308.736
+              },
+              "object": {
+                "count": 28.024,
+                "bytes": 1244.54
+              },
+              "array": {
+                "count": 8.015,
+                "bytes": 468.216
+              },
+              "otherJs": {
+                "count": 17.772,
+                "bytes": 343.185
+              },
+              "dom": {
+                "count": 12.016,
+                "bytes": 1237.648
+              },
+              "native": {
+                "count": 114.473,
+                "bytes": 8554.44
+              },
+              "js": {
+                "count": 64.836,
+                "bytes": 2364.6769999999997
+              },
+              "objectsArraysClosures": {
+                "count": 47.064,
+                "bytes": 2021.4919999999997
+              }
+            },
+            {
+              "closure": {
+                "count": 11.025,
+                "bytes": 308.736
+              },
+              "object": {
+                "count": 28.024,
+                "bytes": 1244.54
+              },
+              "array": {
+                "count": 8.015,
+                "bytes": 468.216
+              },
+              "otherJs": {
+                "count": 17.772,
+                "bytes": 343.357
+              },
+              "dom": {
+                "count": 12.016,
+                "bytes": 1237.968
+              },
+              "native": {
+                "count": 114.477,
+                "bytes": 8554.808
+              },
+              "js": {
+                "count": 64.836,
+                "bytes": 2364.8489999999997
+              },
+              "objectsArraysClosures": {
+                "count": 47.064,
+                "bytes": 2021.4919999999997
+              }
+            },
+            {
+              "closure": {
+                "count": 11.025,
+                "bytes": 308.736
+              },
+              "object": {
+                "count": 28.024,
+                "bytes": 1244.54
+              },
+              "array": {
+                "count": 8.015,
+                "bytes": 468.216
+              },
+              "otherJs": {
+                "count": 17.772,
+                "bytes": 343.381
+              },
+              "dom": {
+                "count": 12.016,
+                "bytes": 1237.872
+              },
+              "native": {
+                "count": 114.477,
+                "bytes": 8554.552
+              },
+              "js": {
+                "count": 64.836,
+                "bytes": 2364.8729999999996
+              },
+              "objectsArraysClosures": {
+                "count": 47.064,
+                "bytes": 2021.4919999999997
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 17.006,
+              "bytesPerRow": 940.136
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.001,
+              "bytesPerRow": 576.072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 7.182,
+              "bytesPerRow": 77.204
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.004,
+              "bytesPerRow": 504.288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.001,
+              "bytesPerRow": 212.008
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 6,
+              "bytesPerRow": 168
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "number",
+              "name": "(number)",
+              "countPerRow": 4.964,
+              "bytesPerRow": 0.024
+            },
+            {
+              "type": "native",
+              "name": "(native)",
+              "countPerRow": 4.659,
+              "bytesPerRow": 112.081
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.004,
+              "bytesPerRow": 352.352
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutTableCell",
+              "countPerRow": 4,
+              "bytesPerRow": 704
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            }
+          ]
+        },
+        "benos@cc5": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 7.025,
+                "min": 7.025,
+                "max": 7.025
+              },
+              "bytes": {
+                "median": 196.736,
+                "min": 196.736,
+                "max": 196.736
+              }
+            },
+            "object": {
+              "count": {
+                "median": 24.033,
+                "min": 24.033,
+                "max": 24.033
+              },
+              "bytes": {
+                "median": 1120.828,
+                "min": 1120.828,
+                "max": 1120.828
+              }
+            },
+            "array": {
+              "count": {
+                "median": 8.027,
+                "min": 8.027,
+                "max": 8.027
+              },
+              "bytes": {
+                "median": 439.848,
+                "min": 439.848,
+                "max": 439.848
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 19.826,
+                "min": 19.826,
+                "max": 19.826
+              },
+              "bytes": {
+                "median": 395.481,
+                "min": 395.481,
+                "max": 395.505
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 12.028,
+                "min": 12.028,
+                "max": 12.028
+              },
+              "bytes": {
+                "median": 1226.352,
+                "min": 1226.352,
+                "max": 1226.352
+              }
+            },
+            "native": {
+              "count": {
+                "median": 114.474,
+                "min": 114.474,
+                "max": 114.474
+              },
+              "bytes": {
+                "median": 8554.496,
+                "min": 8554.496,
+                "max": 8554.496
+              }
+            },
+            "js": {
+              "count": {
+                "median": 58.911,
+                "min": 58.911,
+                "max": 58.911
+              },
+              "bytes": {
+                "median": 2152.893,
+                "min": 2152.893,
+                "max": 2152.917
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 39.085,
+                "min": 39.085,
+                "max": 39.085
+              },
+              "bytes": {
+                "median": 1757.4119999999998,
+                "min": 1757.4119999999998,
+                "max": 1757.4119999999998
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 7.025,
+                "bytes": 196.736
+              },
+              "object": {
+                "count": 24.033,
+                "bytes": 1120.828
+              },
+              "array": {
+                "count": 8.027,
+                "bytes": 439.848
+              },
+              "otherJs": {
+                "count": 19.826,
+                "bytes": 395.481
+              },
+              "dom": {
+                "count": 12.028,
+                "bytes": 1226.352
+              },
+              "native": {
+                "count": 114.474,
+                "bytes": 8554.496
+              },
+              "js": {
+                "count": 58.911,
+                "bytes": 2152.893
+              },
+              "objectsArraysClosures": {
+                "count": 39.085,
+                "bytes": 1757.4119999999998
+              }
+            },
+            {
+              "closure": {
+                "count": 7.025,
+                "bytes": 196.736
+              },
+              "object": {
+                "count": 24.033,
+                "bytes": 1120.828
+              },
+              "array": {
+                "count": 8.027,
+                "bytes": 439.848
+              },
+              "otherJs": {
+                "count": 19.826,
+                "bytes": 395.505
+              },
+              "dom": {
+                "count": 12.028,
+                "bytes": 1226.352
+              },
+              "native": {
+                "count": 114.474,
+                "bytes": 8554.496
+              },
+              "js": {
+                "count": 58.911,
+                "bytes": 2152.917
+              },
+              "objectsArraysClosures": {
+                "count": 39.085,
+                "bytes": 1757.4119999999998
+              }
+            },
+            {
+              "closure": {
+                "count": 7.025,
+                "bytes": 196.736
+              },
+              "object": {
+                "count": 24.033,
+                "bytes": 1120.828
+              },
+              "array": {
+                "count": 8.027,
+                "bytes": 439.848
+              },
+              "otherJs": {
+                "count": 19.826,
+                "bytes": 395.481
+              },
+              "dom": {
+                "count": 12.028,
+                "bytes": 1226.352
+              },
+              "native": {
+                "count": 114.474,
+                "bytes": 8554.496
+              },
+              "js": {
+                "count": 58.911,
+                "bytes": 2152.893
+              },
+              "objectsArraysClosures": {
+                "count": 39.085,
+                "bytes": 1757.4119999999998
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 17.015,
+              "bytesPerRow": 944.424
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.001,
+              "bytesPerRow": 576.072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 7.186,
+              "bytesPerRow": 77.204
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.004,
+              "bytesPerRow": 504.288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.001,
+              "bytesPerRow": 212.008
+            },
+            {
+              "type": "native",
+              "name": "(native)",
+              "countPerRow": 6.66,
+              "bytesPerRow": 151.865
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "number",
+              "name": "(number)",
+              "countPerRow": 4.968,
+              "bytesPerRow": 0.024
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.008,
+              "bytesPerRow": 352.72
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 4,
+              "bytesPerRow": 112
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            }
+          ]
+        },
+        "benos@cc7": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 7.025,
+                "min": 7.025,
+                "max": 7.025
+              },
+              "bytes": {
+                "median": 196.736,
+                "min": 196.736,
+                "max": 196.736
+              }
+            },
+            "object": {
+              "count": {
+                "median": 24.033,
+                "min": 24.033,
+                "max": 24.033
+              },
+              "bytes": {
+                "median": 1120.828,
+                "min": 1120.828,
+                "max": 1120.828
+              }
+            },
+            "array": {
+              "count": {
+                "median": 8.027,
+                "min": 8.027,
+                "max": 8.027
+              },
+              "bytes": {
+                "median": 439.848,
+                "min": 439.848,
+                "max": 439.848
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 19.822,
+                "min": 19.822,
+                "max": 19.822
+              },
+              "bytes": {
+                "median": 395.529,
+                "min": 395.529,
+                "max": 395.553
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 12.028,
+                "min": 12.028,
+                "max": 12.028
+              },
+              "bytes": {
+                "median": 1226.352,
+                "min": 1226.352,
+                "max": 1226.352
+              }
+            },
+            "native": {
+              "count": {
+                "median": 114.478,
+                "min": 114.478,
+                "max": 114.478
+              },
+              "bytes": {
+                "median": 8554.608,
+                "min": 8554.608,
+                "max": 8554.864
+              }
+            },
+            "js": {
+              "count": {
+                "median": 58.907,
+                "min": 58.907,
+                "max": 58.907
+              },
+              "bytes": {
+                "median": 2152.941,
+                "min": 2152.941,
+                "max": 2152.9649999999997
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 39.085,
+                "min": 39.085,
+                "max": 39.085
+              },
+              "bytes": {
+                "median": 1757.4119999999998,
+                "min": 1757.4119999999998,
+                "max": 1757.4119999999998
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 7.025,
+                "bytes": 196.736
+              },
+              "object": {
+                "count": 24.033,
+                "bytes": 1120.828
+              },
+              "array": {
+                "count": 8.027,
+                "bytes": 439.848
+              },
+              "otherJs": {
+                "count": 19.822,
+                "bytes": 395.553
+              },
+              "dom": {
+                "count": 12.028,
+                "bytes": 1226.352
+              },
+              "native": {
+                "count": 114.478,
+                "bytes": 8554.608
+              },
+              "js": {
+                "count": 58.907,
+                "bytes": 2152.9649999999997
+              },
+              "objectsArraysClosures": {
+                "count": 39.085,
+                "bytes": 1757.4119999999998
+              }
+            },
+            {
+              "closure": {
+                "count": 7.025,
+                "bytes": 196.736
+              },
+              "object": {
+                "count": 24.033,
+                "bytes": 1120.828
+              },
+              "array": {
+                "count": 8.027,
+                "bytes": 439.848
+              },
+              "otherJs": {
+                "count": 19.822,
+                "bytes": 395.529
+              },
+              "dom": {
+                "count": 12.028,
+                "bytes": 1226.352
+              },
+              "native": {
+                "count": 114.478,
+                "bytes": 8554.864
+              },
+              "js": {
+                "count": 58.907,
+                "bytes": 2152.941
+              },
+              "objectsArraysClosures": {
+                "count": 39.085,
+                "bytes": 1757.4119999999998
+              }
+            },
+            {
+              "closure": {
+                "count": 7.025,
+                "bytes": 196.736
+              },
+              "object": {
+                "count": 24.033,
+                "bytes": 1120.828
+              },
+              "array": {
+                "count": 8.027,
+                "bytes": 439.848
+              },
+              "otherJs": {
+                "count": 19.822,
+                "bytes": 395.529
+              },
+              "dom": {
+                "count": 12.028,
+                "bytes": 1226.352
+              },
+              "native": {
+                "count": 114.478,
+                "bytes": 8554.608
+              },
+              "js": {
+                "count": 58.907,
+                "bytes": 2152.941
+              },
+              "objectsArraysClosures": {
+                "count": 39.085,
+                "bytes": 1757.4119999999998
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 17.015,
+              "bytesPerRow": 944.424
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.001,
+              "bytesPerRow": 576.072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 7.184,
+              "bytesPerRow": 77.204
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.004,
+              "bytesPerRow": 504.288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.001,
+              "bytesPerRow": 212.008
+            },
+            {
+              "type": "native",
+              "name": "(native)",
+              "countPerRow": 6.66,
+              "bytesPerRow": 151.937
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "number",
+              "name": "(number)",
+              "countPerRow": 4.966,
+              "bytesPerRow": 0.024
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.008,
+              "bytesPerRow": 352.72
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 4,
+              "bytesPerRow": 112
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutTableCell",
+              "countPerRow": 4,
+              "bytesPerRow": 704
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            }
+          ]
+        },
+        "solid2": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 10.026,
+                "min": 10.026,
+                "max": 10.026
+              },
+              "bytes": {
+                "median": 280.76,
+                "min": 280.76,
+                "max": 280.76
+              }
+            },
+            "object": {
+              "count": {
+                "median": 11.022,
+                "min": 11.022,
+                "max": 11.022
+              },
+              "bytes": {
+                "median": 708.672,
+                "min": 708.672,
+                "max": 708.672
+              }
+            },
+            "array": {
+              "count": {
+                "median": 0.011,
+                "min": 0.011,
+                "max": 0.011
+              },
+              "bytes": {
+                "median": 14.568,
+                "min": 14.568,
+                "max": 14.568
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 8.27,
+                "min": 8.27,
+                "max": 8.27
+              },
+              "bytes": {
+                "median": 299.88,
+                "min": 299.88,
+                "max": 299.88
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 10.015,
+                "min": 10.015,
+                "max": 10.015
+              },
+              "bytes": {
+                "median": 1062.56,
+                "min": 1062.56,
+                "max": 1062.592
+              }
+            },
+            "native": {
+              "count": {
+                "median": 114.477,
+                "min": 114.477,
+                "max": 114.477
+              },
+              "bytes": {
+                "median": 8553.528,
+                "min": 8553.528,
+                "max": 8553.528
+              }
+            },
+            "js": {
+              "count": {
+                "median": 29.329,
+                "min": 29.329,
+                "max": 29.329
+              },
+              "bytes": {
+                "median": 1303.88,
+                "min": 1303.88,
+                "max": 1303.88
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 21.059,
+                "min": 21.059,
+                "max": 21.059
+              },
+              "bytes": {
+                "median": 1004,
+                "min": 1004,
+                "max": 1004
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 10.026,
+                "bytes": 280.76
+              },
+              "object": {
+                "count": 11.022,
+                "bytes": 708.672
+              },
+              "array": {
+                "count": 0.011,
+                "bytes": 14.568
+              },
+              "otherJs": {
+                "count": 8.27,
+                "bytes": 299.88
+              },
+              "dom": {
+                "count": 10.015,
+                "bytes": 1062.592
+              },
+              "native": {
+                "count": 114.477,
+                "bytes": 8553.528
+              },
+              "js": {
+                "count": 29.329,
+                "bytes": 1303.88
+              },
+              "objectsArraysClosures": {
+                "count": 21.059,
+                "bytes": 1004
+              }
+            },
+            {
+              "closure": {
+                "count": 10.026,
+                "bytes": 280.76
+              },
+              "object": {
+                "count": 11.022,
+                "bytes": 708.672
+              },
+              "array": {
+                "count": 0.011,
+                "bytes": 14.568
+              },
+              "otherJs": {
+                "count": 8.27,
+                "bytes": 299.88
+              },
+              "dom": {
+                "count": 10.015,
+                "bytes": 1062.56
+              },
+              "native": {
+                "count": 114.477,
+                "bytes": 8553.528
+              },
+              "js": {
+                "count": 29.329,
+                "bytes": 1303.88
+              },
+              "objectsArraysClosures": {
+                "count": 21.059,
+                "bytes": 1004
+              }
+            },
+            {
+              "closure": {
+                "count": 10.026,
+                "bytes": 280.76
+              },
+              "object": {
+                "count": 11.022,
+                "bytes": 708.672
+              },
+              "array": {
+                "count": 0.011,
+                "bytes": 14.568
+              },
+              "otherJs": {
+                "count": 8.27,
+                "bytes": 299.88
+              },
+              "dom": {
+                "count": 10.015,
+                "bytes": 1062.56
+              },
+              "native": {
+                "count": 114.477,
+                "bytes": 8553.528
+              },
+              "js": {
+                "count": 29.329,
+                "bytes": 1303.88
+              },
+              "objectsArraysClosures": {
+                "count": 21.059,
+                "bytes": 1004
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 10,
+              "bytesPerRow": 280
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.001,
+              "bytesPerRow": 576.072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 7.006,
+              "bytesPerRow": 576.308
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.004,
+              "bytesPerRow": 504.288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.001,
+              "bytesPerRow": 212.008
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.004,
+              "bytesPerRow": 381.84
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutTableCell",
+              "countPerRow": 4,
+              "bytesPerRow": 704
+            },
+            {
+              "type": "native",
+              "name": "Text",
+              "countPerRow": 3.001,
+              "bytesPerRow": 240.08
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutText",
+              "countPerRow": 3,
+              "bytesPerRow": 312
+            }
+          ]
+        },
+        "solid": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 8.028,
+                "min": 8.025,
+                "max": 8.028
+              },
+              "bytes": {
+                "median": 224.82,
+                "min": 224.736,
+                "max": 224.82
+              }
+            },
+            "object": {
+              "count": {
+                "median": 11.021,
+                "min": 11.02,
+                "max": 11.021
+              },
+              "bytes": {
+                "median": 356.524,
+                "min": 356.488,
+                "max": 356.524
+              }
+            },
+            "array": {
+              "count": {
+                "median": 6.024,
+                "min": 6.024,
+                "max": 6.024
+              },
+              "bytes": {
+                "median": 258.424,
+                "min": 258.424,
+                "max": 258.424
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 8.877,
+                "min": 8.876,
+                "max": 8.877
+              },
+              "bytes": {
+                "median": 228.329,
+                "min": 228.305,
+                "max": 228.341
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 10.015,
+                "min": 10.015,
+                "max": 10.015
+              },
+              "bytes": {
+                "median": 1058.72,
+                "min": 1058.688,
+                "max": 1058.816
+              }
+            },
+            "native": {
+              "count": {
+                "median": 114.477,
+                "min": 114.477,
+                "max": 114.51
+              },
+              "bytes": {
+                "median": 8553.528,
+                "min": 8553.528,
+                "max": 8558.544
+              }
+            },
+            "js": {
+              "count": {
+                "median": 33.95,
+                "min": 33.945,
+                "max": 33.95
+              },
+              "bytes": {
+                "median": 1068.097,
+                "min": 1067.953,
+                "max": 1068.109
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 25.073,
+                "min": 25.069000000000003,
+                "max": 25.073
+              },
+              "bytes": {
+                "median": 839.768,
+                "min": 839.6479999999999,
+                "max": 839.768
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 8.028,
+                "bytes": 224.82
+              },
+              "object": {
+                "count": 11.021,
+                "bytes": 356.524
+              },
+              "array": {
+                "count": 6.024,
+                "bytes": 258.424
+              },
+              "otherJs": {
+                "count": 8.877,
+                "bytes": 228.329
+              },
+              "dom": {
+                "count": 10.015,
+                "bytes": 1058.816
+              },
+              "native": {
+                "count": 114.477,
+                "bytes": 8553.528
+              },
+              "js": {
+                "count": 33.95,
+                "bytes": 1068.097
+              },
+              "objectsArraysClosures": {
+                "count": 25.073,
+                "bytes": 839.768
+              }
+            },
+            {
+              "closure": {
+                "count": 8.025,
+                "bytes": 224.736
+              },
+              "object": {
+                "count": 11.02,
+                "bytes": 356.488
+              },
+              "array": {
+                "count": 6.024,
+                "bytes": 258.424
+              },
+              "otherJs": {
+                "count": 8.876,
+                "bytes": 228.305
+              },
+              "dom": {
+                "count": 10.015,
+                "bytes": 1058.688
+              },
+              "native": {
+                "count": 114.51,
+                "bytes": 8558.544
+              },
+              "js": {
+                "count": 33.945,
+                "bytes": 1067.953
+              },
+              "objectsArraysClosures": {
+                "count": 25.069000000000003,
+                "bytes": 839.6479999999999
+              }
+            },
+            {
+              "closure": {
+                "count": 8.028,
+                "bytes": 224.82
+              },
+              "object": {
+                "count": 11.021,
+                "bytes": 356.524
+              },
+              "array": {
+                "count": 6.024,
+                "bytes": 258.424
+              },
+              "otherJs": {
+                "count": 8.877,
+                "bytes": 228.341
+              },
+              "dom": {
+                "count": 10.015,
+                "bytes": 1058.72
+              },
+              "native": {
+                "count": 114.477,
+                "bytes": 8553.528
+              },
+              "js": {
+                "count": 33.95,
+                "bytes": 1068.109
+              },
+              "objectsArraysClosures": {
+                "count": 25.073,
+                "bytes": 839.768
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.001,
+              "bytesPerRow": 576.072
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 8,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.004,
+              "bytesPerRow": 504.288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.001,
+              "bytesPerRow": 212.008
+            },
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 6.004,
+              "bytesPerRow": 236.124
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.004,
+              "bytesPerRow": 378.032
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutTableCell",
+              "countPerRow": 4,
+              "bytesPerRow": 704
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 3.066,
+              "bytesPerRow": 43.444
+            },
+            {
+              "type": "array",
+              "name": "(object elements)",
+              "countPerRow": 3.01,
+              "bytesPerRow": 142.232
+            }
+          ]
+        }
+      }
+    },
+    "runlots10k": {
+      "button": "#runlots",
+      "rows": 10000,
+      "frameworks": {
+        "benos@main": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 18.0025,
+                "min": 18.0025,
+                "max": 18.0025
+              },
+              "bytes": {
+                "median": 504.0736,
+                "min": 504.0736,
+                "max": 504.0736
+              }
+            },
+            "object": {
+              "count": {
+                "median": 40.0025,
+                "min": 40.0025,
+                "max": 40.0025
+              },
+              "bytes": {
+                "median": 1480.0576,
+                "min": 1480.0576,
+                "max": 1480.0576
+              }
+            },
+            "array": {
+              "count": {
+                "median": 8.0016,
+                "min": 8.0016,
+                "max": 8.0016
+              },
+              "bytes": {
+                "median": 377.076,
+                "min": 377.076,
+                "max": 377.076
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 16.1838,
+                "min": 16.1838,
+                "max": 16.1857
+              },
+              "bytes": {
+                "median": 174.6789,
+                "min": 174.6405,
+                "max": 174.8669
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 12.0016,
+                "min": 12.0016,
+                "max": 12.0016
+              },
+              "bytes": {
+                "median": 1256.6304,
+                "min": 1256.12,
+                "max": 1256.8496
+              }
+            },
+            "native": {
+              "count": {
+                "median": 133.8529,
+                "min": 133.8527,
+                "max": 133.8529
+              },
+              "bytes": {
+                "median": 9406.38,
+                "min": 9405.532,
+                "max": 9406.74
+              }
+            },
+            "js": {
+              "count": {
+                "median": 82.1904,
+                "min": 82.1904,
+                "max": 82.19229999999999
+              },
+              "bytes": {
+                "median": 2535.8860999999997,
+                "min": 2535.8477,
+                "max": 2536.0741
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 66.00659999999999,
+                "min": 66.00659999999999,
+                "max": 66.00659999999999
+              },
+              "bytes": {
+                "median": 2361.2072,
+                "min": 2361.2072,
+                "max": 2361.2072
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 18.0025,
+                "bytes": 504.0736
+              },
+              "object": {
+                "count": 40.0025,
+                "bytes": 1480.0576
+              },
+              "array": {
+                "count": 8.0016,
+                "bytes": 377.076
+              },
+              "otherJs": {
+                "count": 16.1857,
+                "bytes": 174.8669
+              },
+              "dom": {
+                "count": 12.0016,
+                "bytes": 1256.6304
+              },
+              "native": {
+                "count": 133.8529,
+                "bytes": 9406.38
+              },
+              "js": {
+                "count": 82.19229999999999,
+                "bytes": 2536.0741
+              },
+              "objectsArraysClosures": {
+                "count": 66.00659999999999,
+                "bytes": 2361.2072
+              }
+            },
+            {
+              "closure": {
+                "count": 18.0025,
+                "bytes": 504.0736
+              },
+              "object": {
+                "count": 40.0025,
+                "bytes": 1480.0576
+              },
+              "array": {
+                "count": 8.0016,
+                "bytes": 377.076
+              },
+              "otherJs": {
+                "count": 16.1838,
+                "bytes": 174.6405
+              },
+              "dom": {
+                "count": 12.0016,
+                "bytes": 1256.8496
+              },
+              "native": {
+                "count": 133.8527,
+                "bytes": 9406.74
+              },
+              "js": {
+                "count": 82.1904,
+                "bytes": 2535.8477
+              },
+              "objectsArraysClosures": {
+                "count": 66.00659999999999,
+                "bytes": 2361.2072
+              }
+            },
+            {
+              "closure": {
+                "count": 18.0025,
+                "bytes": 504.0736
+              },
+              "object": {
+                "count": 40.0025,
+                "bytes": 1480.0576
+              },
+              "array": {
+                "count": 8.0016,
+                "bytes": 377.076
+              },
+              "otherJs": {
+                "count": 16.1838,
+                "bytes": 174.6789
+              },
+              "dom": {
+                "count": 12.0016,
+                "bytes": 1256.12
+              },
+              "native": {
+                "count": 133.8529,
+                "bytes": 9405.532
+              },
+              "js": {
+                "count": 82.1904,
+                "bytes": 2535.8860999999997
+              },
+              "objectsArraysClosures": {
+                "count": 66.00659999999999,
+                "bytes": 2361.2072
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 17.0007,
+              "bytesPerRow": 896.0172
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 13,
+              "bytesPerRow": 364
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.0001,
+              "bytesPerRow": 576.0072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 7.0177,
+              "bytesPerRow": 72.5204
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.0004,
+              "bytesPerRow": 504.0288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.0001,
+              "bytesPerRow": 200
+            },
+            {
+              "type": "object",
+              "name": "system / Context / scope @59209",
+              "countPerRow": 6,
+              "bytesPerRow": 120
+            },
+            {
+              "type": "object",
+              "name": "system / Context / scope @59199",
+              "countPerRow": 6,
+              "bytesPerRow": 120
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "NodeList",
+              "countPerRow": 5,
+              "bytesPerRow": 280.848
+            },
+            {
+              "type": "native",
+              "name": "blink::NodeRareData::DataFieldWrapper<gfx::Vector2dF>",
+              "countPerRow": 5,
+              "bytesPerRow": 120
+            },
+            {
+              "type": "native",
+              "name": "blink::NodeRareData",
+              "countPerRow": 5,
+              "bytesPerRow": 160.0016
+            },
+            {
+              "type": "native",
+              "name": "blink::NodeListsNodeData",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            }
+          ]
+        },
+        "benos@cc3": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 11.0025,
+                "min": 11.0025,
+                "max": 11.0025
+              },
+              "bytes": {
+                "median": 308.0736,
+                "min": 308.0736,
+                "max": 308.0736
+              }
+            },
+            "object": {
+              "count": {
+                "median": 28.0024,
+                "min": 28.0024,
+                "max": 28.0024
+              },
+              "bytes": {
+                "median": 1244.054,
+                "min": 1244.054,
+                "max": 1244.054
+              }
+            },
+            "array": {
+              "count": {
+                "median": 8.0015,
+                "min": 8.0015,
+                "max": 8.0015
+              },
+              "bytes": {
+                "median": 429.0812,
+                "min": 429.0812,
+                "max": 429.0812
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 16.1772,
+                "min": 16.1772,
+                "max": 16.1808
+              },
+              "bytes": {
+                "median": 174.1473,
+                "min": 174.0913,
+                "max": 174.4825
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 12.0016,
+                "min": 12.0016,
+                "max": 12.0016
+              },
+              "bytes": {
+                "median": 1270.3776,
+                "min": 1269.6672,
+                "max": 1270.92
+              }
+            },
+            "native": {
+              "count": {
+                "median": 113.8527,
+                "min": 113.8527,
+                "max": 113.8531
+              },
+              "bytes": {
+                "median": 8485.5256,
+                "min": 8485.5256,
+                "max": 8485.5368
+              }
+            },
+            "js": {
+              "count": {
+                "median": 63.1836,
+                "min": 63.1836,
+                "max": 63.187200000000004
+              },
+              "bytes": {
+                "median": 2155.3561,
+                "min": 2155.3001,
+                "max": 2155.6913
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 47.0064,
+                "min": 47.0064,
+                "max": 47.0064
+              },
+              "bytes": {
+                "median": 1981.2088,
+                "min": 1981.2088,
+                "max": 1981.2088
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 11.0025,
+                "bytes": 308.0736
+              },
+              "object": {
+                "count": 28.0024,
+                "bytes": 1244.054
+              },
+              "array": {
+                "count": 8.0015,
+                "bytes": 429.0812
+              },
+              "otherJs": {
+                "count": 16.1808,
+                "bytes": 174.4825
+              },
+              "dom": {
+                "count": 12.0016,
+                "bytes": 1270.92
+              },
+              "native": {
+                "count": 113.8527,
+                "bytes": 8485.5256
+              },
+              "js": {
+                "count": 63.187200000000004,
+                "bytes": 2155.6913
+              },
+              "objectsArraysClosures": {
+                "count": 47.0064,
+                "bytes": 1981.2088
+              }
+            },
+            {
+              "closure": {
+                "count": 11.0025,
+                "bytes": 308.0736
+              },
+              "object": {
+                "count": 28.0024,
+                "bytes": 1244.054
+              },
+              "array": {
+                "count": 8.0015,
+                "bytes": 429.0812
+              },
+              "otherJs": {
+                "count": 16.1772,
+                "bytes": 174.0913
+              },
+              "dom": {
+                "count": 12.0016,
+                "bytes": 1270.3776
+              },
+              "native": {
+                "count": 113.8531,
+                "bytes": 8485.5368
+              },
+              "js": {
+                "count": 63.1836,
+                "bytes": 2155.3001
+              },
+              "objectsArraysClosures": {
+                "count": 47.0064,
+                "bytes": 1981.2088
+              }
+            },
+            {
+              "closure": {
+                "count": 11.0025,
+                "bytes": 308.0736
+              },
+              "object": {
+                "count": 28.0024,
+                "bytes": 1244.054
+              },
+              "array": {
+                "count": 8.0015,
+                "bytes": 429.0812
+              },
+              "otherJs": {
+                "count": 16.1772,
+                "bytes": 174.1473
+              },
+              "dom": {
+                "count": 12.0016,
+                "bytes": 1269.6672
+              },
+              "native": {
+                "count": 113.8527,
+                "bytes": 8485.5256
+              },
+              "js": {
+                "count": 63.1836,
+                "bytes": 2155.3561
+              },
+              "objectsArraysClosures": {
+                "count": 47.0064,
+                "bytes": 1981.2088
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 17.0006,
+              "bytesPerRow": 940.0136
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.0001,
+              "bytesPerRow": 576.0072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 7.0181,
+              "bytesPerRow": 72.5204
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.0004,
+              "bytesPerRow": 504.0288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.0001,
+              "bytesPerRow": 200
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 6,
+              "bytesPerRow": 168
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "number",
+              "name": "(number)",
+              "countPerRow": 4.9963,
+              "bytesPerRow": 0.0012
+            },
+            {
+              "type": "native",
+              "name": "(native)",
+              "countPerRow": 4.0667,
+              "bytesPerRow": 85.4525
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.0004,
+              "bytesPerRow": 366.8336
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            }
+          ]
+        },
+        "benos@cc5": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 7.0025,
+                "min": 7.0025,
+                "max": 7.0025
+              },
+              "bytes": {
+                "median": 196.0736,
+                "min": 196.0736,
+                "max": 196.0736
+              }
+            },
+            "object": {
+              "count": {
+                "median": 24.0033,
+                "min": 24.0033,
+                "max": 24.0033
+              },
+              "bytes": {
+                "median": 1120.0828,
+                "min": 1120.0828,
+                "max": 1120.0828
+              }
+            },
+            "array": {
+              "count": {
+                "median": 8.0027,
+                "min": 8.0027,
+                "max": 8.0027
+              },
+              "bytes": {
+                "median": 383.2364,
+                "min": 383.2364,
+                "max": 383.2364
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 18.1864,
+                "min": 18.1846,
+                "max": 18.1882
+              },
+              "bytes": {
+                "median": 215.7177,
+                "min": 215.5581,
+                "max": 216.0521
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 12.0028,
+                "min": 12.0028,
+                "max": 12.0028
+              },
+              "bytes": {
+                "median": 1237.4192,
+                "min": 1235.496,
+                "max": 1239.6192
+              }
+            },
+            "native": {
+              "count": {
+                "median": 113.8528,
+                "min": 113.8528,
+                "max": 113.8532
+              },
+              "bytes": {
+                "median": 8485.5312,
+                "min": 8485.5312,
+                "max": 8485.5424
+              }
+            },
+            "js": {
+              "count": {
+                "median": 57.1949,
+                "min": 57.1931,
+                "max": 57.19669999999999
+              },
+              "bytes": {
+                "median": 1915.1104999999998,
+                "min": 1914.9508999999998,
+                "max": 1915.4449
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 39.0085,
+                "min": 39.0085,
+                "max": 39.0085
+              },
+              "bytes": {
+                "median": 1699.3927999999999,
+                "min": 1699.3927999999999,
+                "max": 1699.3927999999999
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 7.0025,
+                "bytes": 196.0736
+              },
+              "object": {
+                "count": 24.0033,
+                "bytes": 1120.0828
+              },
+              "array": {
+                "count": 8.0027,
+                "bytes": 383.2364
+              },
+              "otherJs": {
+                "count": 18.1846,
+                "bytes": 215.5581
+              },
+              "dom": {
+                "count": 12.0028,
+                "bytes": 1237.4192
+              },
+              "native": {
+                "count": 113.8528,
+                "bytes": 8485.5312
+              },
+              "js": {
+                "count": 57.1931,
+                "bytes": 1914.9508999999998
+              },
+              "objectsArraysClosures": {
+                "count": 39.0085,
+                "bytes": 1699.3927999999999
+              }
+            },
+            {
+              "closure": {
+                "count": 7.0025,
+                "bytes": 196.0736
+              },
+              "object": {
+                "count": 24.0033,
+                "bytes": 1120.0828
+              },
+              "array": {
+                "count": 8.0027,
+                "bytes": 383.2364
+              },
+              "otherJs": {
+                "count": 18.1882,
+                "bytes": 216.0521
+              },
+              "dom": {
+                "count": 12.0028,
+                "bytes": 1235.496
+              },
+              "native": {
+                "count": 113.8528,
+                "bytes": 8485.5312
+              },
+              "js": {
+                "count": 57.19669999999999,
+                "bytes": 1915.4449
+              },
+              "objectsArraysClosures": {
+                "count": 39.0085,
+                "bytes": 1699.3927999999999
+              }
+            },
+            {
+              "closure": {
+                "count": 7.0025,
+                "bytes": 196.0736
+              },
+              "object": {
+                "count": 24.0033,
+                "bytes": 1120.0828
+              },
+              "array": {
+                "count": 8.0027,
+                "bytes": 383.2364
+              },
+              "otherJs": {
+                "count": 18.1864,
+                "bytes": 215.7177
+              },
+              "dom": {
+                "count": 12.0028,
+                "bytes": 1239.6192
+              },
+              "native": {
+                "count": 113.8532,
+                "bytes": 8485.5424
+              },
+              "js": {
+                "count": 57.1949,
+                "bytes": 1915.1104999999998
+              },
+              "objectsArraysClosures": {
+                "count": 39.0085,
+                "bytes": 1699.3927999999999
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 17.0015,
+              "bytesPerRow": 944.0424
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.0001,
+              "bytesPerRow": 576.0072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 7.0185,
+              "bytesPerRow": 72.5204
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.0004,
+              "bytesPerRow": 504.0288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.0001,
+              "bytesPerRow": 200
+            },
+            {
+              "type": "native",
+              "name": "(native)",
+              "countPerRow": 6.0665,
+              "bytesPerRow": 125.4225
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "number",
+              "name": "(number)",
+              "countPerRow": 4.9967,
+              "bytesPerRow": 0.0012
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.0008,
+              "bytesPerRow": 359.9824
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 4,
+              "bytesPerRow": 112
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            }
+          ]
+        },
+        "benos@cc7": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 7.0025,
+                "min": 7.0025,
+                "max": 7.0025
+              },
+              "bytes": {
+                "median": 196.0736,
+                "min": 196.0736,
+                "max": 196.0736
+              }
+            },
+            "object": {
+              "count": {
+                "median": 24.0033,
+                "min": 24.0033,
+                "max": 24.0033
+              },
+              "bytes": {
+                "median": 1120.0828,
+                "min": 1120.0828,
+                "max": 1120.0828
+              }
+            },
+            "array": {
+              "count": {
+                "median": 8.0027,
+                "min": 8.0027,
+                "max": 8.0027
+              },
+              "bytes": {
+                "median": 383.2364,
+                "min": 383.2364,
+                "max": 383.2364
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 18.186,
+                "min": 18.186,
+                "max": 18.1878
+              },
+              "bytes": {
+                "median": 215.7285,
+                "min": 215.6917,
+                "max": 215.9997
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 12.0028,
+                "min": 12.0028,
+                "max": 12.0028
+              },
+              "bytes": {
+                "median": 1239.4528,
+                "min": 1236.1264,
+                "max": 1243.9088
+              }
+            },
+            "native": {
+              "count": {
+                "median": 113.8532,
+                "min": 113.8528,
+                "max": 113.8532
+              },
+              "bytes": {
+                "median": 8485.5424,
+                "min": 8485.5312,
+                "max": 8485.5424
+              }
+            },
+            "js": {
+              "count": {
+                "median": 57.1945,
+                "min": 57.1945,
+                "max": 57.196299999999994
+              },
+              "bytes": {
+                "median": 1915.1212999999998,
+                "min": 1915.0845,
+                "max": 1915.3925
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 39.0085,
+                "min": 39.0085,
+                "max": 39.0085
+              },
+              "bytes": {
+                "median": 1699.3927999999999,
+                "min": 1699.3927999999999,
+                "max": 1699.3927999999999
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 7.0025,
+                "bytes": 196.0736
+              },
+              "object": {
+                "count": 24.0033,
+                "bytes": 1120.0828
+              },
+              "array": {
+                "count": 8.0027,
+                "bytes": 383.2364
+              },
+              "otherJs": {
+                "count": 18.1878,
+                "bytes": 215.9997
+              },
+              "dom": {
+                "count": 12.0028,
+                "bytes": 1236.1264
+              },
+              "native": {
+                "count": 113.8528,
+                "bytes": 8485.5312
+              },
+              "js": {
+                "count": 57.196299999999994,
+                "bytes": 1915.3925
+              },
+              "objectsArraysClosures": {
+                "count": 39.0085,
+                "bytes": 1699.3927999999999
+              }
+            },
+            {
+              "closure": {
+                "count": 7.0025,
+                "bytes": 196.0736
+              },
+              "object": {
+                "count": 24.0033,
+                "bytes": 1120.0828
+              },
+              "array": {
+                "count": 8.0027,
+                "bytes": 383.2364
+              },
+              "otherJs": {
+                "count": 18.186,
+                "bytes": 215.6917
+              },
+              "dom": {
+                "count": 12.0028,
+                "bytes": 1243.9088
+              },
+              "native": {
+                "count": 113.8532,
+                "bytes": 8485.5424
+              },
+              "js": {
+                "count": 57.1945,
+                "bytes": 1915.0845
+              },
+              "objectsArraysClosures": {
+                "count": 39.0085,
+                "bytes": 1699.3927999999999
+              }
+            },
+            {
+              "closure": {
+                "count": 7.0025,
+                "bytes": 196.0736
+              },
+              "object": {
+                "count": 24.0033,
+                "bytes": 1120.0828
+              },
+              "array": {
+                "count": 8.0027,
+                "bytes": 383.2364
+              },
+              "otherJs": {
+                "count": 18.186,
+                "bytes": 215.7285
+              },
+              "dom": {
+                "count": 12.0028,
+                "bytes": 1239.4528
+              },
+              "native": {
+                "count": 113.8532,
+                "bytes": 8485.5424
+              },
+              "js": {
+                "count": 57.1945,
+                "bytes": 1915.1212999999998
+              },
+              "objectsArraysClosures": {
+                "count": 39.0085,
+                "bytes": 1699.3927999999999
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 17.0015,
+              "bytesPerRow": 944.0424
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.0001,
+              "bytesPerRow": 576.0072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 7.0183,
+              "bytesPerRow": 72.5204
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.0004,
+              "bytesPerRow": 504.0288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.0001,
+              "bytesPerRow": 200
+            },
+            {
+              "type": "native",
+              "name": "(native)",
+              "countPerRow": 6.0673,
+              "bytesPerRow": 125.4705
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "number",
+              "name": "(number)",
+              "countPerRow": 4.9965,
+              "bytesPerRow": 0.0012
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.0008,
+              "bytesPerRow": 359.2048
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 4,
+              "bytesPerRow": 112
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            }
+          ]
+        },
+        "solid2": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 10.0026,
+                "min": 10.0026,
+                "max": 10.0026
+              },
+              "bytes": {
+                "median": 280.076,
+                "min": 280.076,
+                "max": 280.076
+              }
+            },
+            "object": {
+              "count": {
+                "median": 11.0022,
+                "min": 11.0022,
+                "max": 11.0022
+              },
+              "bytes": {
+                "median": 708.0672,
+                "min": 708.0672,
+                "max": 708.0672
+              }
+            },
+            "array": {
+              "count": {
+                "median": 0.0011,
+                "min": 0.0011,
+                "max": 0.0011
+              },
+              "bytes": {
+                "median": 19.3484,
+                "min": 19.3484,
+                "max": 19.3484
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 6.1492,
+                "min": 6.1492,
+                "max": 6.2034
+              },
+              "bytes": {
+                "median": 142.7334,
+                "min": 141.2701,
+                "max": 142.7334
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 10.0015,
+                "min": 10.0015,
+                "max": 10.0015
+              },
+              "bytes": {
+                "median": 1062.6656,
+                "min": 1062.6144,
+                "max": 1063.7408
+              }
+            },
+            "native": {
+              "count": {
+                "median": 113.8529,
+                "min": 113.8529,
+                "max": 113.8531
+              },
+              "bytes": {
+                "median": 8485.4488,
+                "min": 8485.4344,
+                "max": 8485.4488
+              }
+            },
+            "js": {
+              "count": {
+                "median": 27.1551,
+                "min": 27.1551,
+                "max": 27.2093
+              },
+              "bytes": {
+                "median": 1150.225,
+                "min": 1148.7617,
+                "max": 1150.225
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 21.0059,
+                "min": 21.0059,
+                "max": 21.0059
+              },
+              "bytes": {
+                "median": 1007.4916,
+                "min": 1007.4916,
+                "max": 1007.4916
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 10.0026,
+                "bytes": 280.076
+              },
+              "object": {
+                "count": 11.0022,
+                "bytes": 708.0672
+              },
+              "array": {
+                "count": 0.0011,
+                "bytes": 19.3484
+              },
+              "otherJs": {
+                "count": 6.1492,
+                "bytes": 142.7334
+              },
+              "dom": {
+                "count": 10.0015,
+                "bytes": 1062.6656
+              },
+              "native": {
+                "count": 113.8529,
+                "bytes": 8485.4488
+              },
+              "js": {
+                "count": 27.1551,
+                "bytes": 1150.225
+              },
+              "objectsArraysClosures": {
+                "count": 21.0059,
+                "bytes": 1007.4916
+              }
+            },
+            {
+              "closure": {
+                "count": 10.0026,
+                "bytes": 280.076
+              },
+              "object": {
+                "count": 11.0022,
+                "bytes": 708.0672
+              },
+              "array": {
+                "count": 0.0011,
+                "bytes": 19.3484
+              },
+              "otherJs": {
+                "count": 6.2034,
+                "bytes": 141.2701
+              },
+              "dom": {
+                "count": 10.0015,
+                "bytes": 1063.7408
+              },
+              "native": {
+                "count": 113.8531,
+                "bytes": 8485.4344
+              },
+              "js": {
+                "count": 27.2093,
+                "bytes": 1148.7617
+              },
+              "objectsArraysClosures": {
+                "count": 21.0059,
+                "bytes": 1007.4916
+              }
+            },
+            {
+              "closure": {
+                "count": 10.0026,
+                "bytes": 280.076
+              },
+              "object": {
+                "count": 11.0022,
+                "bytes": 708.0672
+              },
+              "array": {
+                "count": 0.0011,
+                "bytes": 19.3484
+              },
+              "otherJs": {
+                "count": 6.1492,
+                "bytes": 142.7334
+              },
+              "dom": {
+                "count": 10.0015,
+                "bytes": 1062.6144
+              },
+              "native": {
+                "count": 113.8529,
+                "bytes": 8485.4488
+              },
+              "js": {
+                "count": 27.1551,
+                "bytes": 1150.225
+              },
+              "objectsArraysClosures": {
+                "count": 21.0059,
+                "bytes": 1007.4916
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 10,
+              "bytesPerRow": 280
+            },
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.0001,
+              "bytesPerRow": 576.0072
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 7.0006,
+              "bytesPerRow": 576.0308
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.0004,
+              "bytesPerRow": 504.0288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.0001,
+              "bytesPerRow": 200
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.0004,
+              "bytesPerRow": 382.5872
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutTableCell",
+              "countPerRow": 4,
+              "bytesPerRow": 704
+            },
+            {
+              "type": "native",
+              "name": "(native)",
+              "countPerRow": 3.0562,
+              "bytesPerRow": 72.7926
+            },
+            {
+              "type": "native",
+              "name": "Text",
+              "countPerRow": 3.0001,
+              "bytesPerRow": 240.008
+            }
+          ]
+        },
+        "solid": {
+          "perRow": {
+            "closure": {
+              "count": {
+                "median": 8.0028,
+                "min": 8.0028,
+                "max": 8.0028
+              },
+              "bytes": {
+                "median": 224.082,
+                "min": 224.082,
+                "max": 224.082
+              }
+            },
+            "object": {
+              "count": {
+                "median": 11.0021,
+                "min": 11.0021,
+                "max": 11.0021
+              },
+              "bytes": {
+                "median": 356.0524,
+                "min": 356.0524,
+                "max": 356.0524
+              }
+            },
+            "array": {
+              "count": {
+                "median": 6.0024,
+                "min": 6.0024,
+                "max": 6.0024
+              },
+              "bytes": {
+                "median": 191.134,
+                "min": 191.134,
+                "max": 191.134
+              }
+            },
+            "otherJs": {
+              "count": {
+                "median": 7.1058,
+                "min": 7.1058,
+                "max": 7.1058
+              },
+              "bytes": {
+                "median": 149.1486,
+                "min": 149.1486,
+                "max": 149.1498
+              }
+            },
+            "dom": {
+              "count": {
+                "median": 10.0015,
+                "min": 10.0015,
+                "max": 10.0015
+              },
+              "bytes": {
+                "median": 1058.32,
+                "min": 1058.2848,
+                "max": 1058.4368
+              }
+            },
+            "native": {
+              "count": {
+                "median": 113.8531,
+                "min": 113.8527,
+                "max": 113.8531
+              },
+              "bytes": {
+                "median": 8485.4344,
+                "min": 8485.4232,
+                "max": 8485.46
+              }
+            },
+            "js": {
+              "count": {
+                "median": 32.1131,
+                "min": 32.1131,
+                "max": 32.1131
+              },
+              "bytes": {
+                "median": 920.4169999999999,
+                "min": 920.4169999999999,
+                "max": 920.4182
+              }
+            },
+            "objectsArraysClosures": {
+              "count": {
+                "median": 25.0073,
+                "min": 25.0073,
+                "max": 25.0073
+              },
+              "bytes": {
+                "median": 771.2683999999999,
+                "min": 771.2683999999999,
+                "max": 771.2683999999999
+              }
+            }
+          },
+          "samples": [
+            {
+              "closure": {
+                "count": 8.0028,
+                "bytes": 224.082
+              },
+              "object": {
+                "count": 11.0021,
+                "bytes": 356.0524
+              },
+              "array": {
+                "count": 6.0024,
+                "bytes": 191.134
+              },
+              "otherJs": {
+                "count": 7.1058,
+                "bytes": 149.1486
+              },
+              "dom": {
+                "count": 10.0015,
+                "bytes": 1058.32
+              },
+              "native": {
+                "count": 113.8531,
+                "bytes": 8485.4344
+              },
+              "js": {
+                "count": 32.1131,
+                "bytes": 920.4169999999999
+              },
+              "objectsArraysClosures": {
+                "count": 25.0073,
+                "bytes": 771.2683999999999
+              }
+            },
+            {
+              "closure": {
+                "count": 8.0028,
+                "bytes": 224.082
+              },
+              "object": {
+                "count": 11.0021,
+                "bytes": 356.0524
+              },
+              "array": {
+                "count": 6.0024,
+                "bytes": 191.134
+              },
+              "otherJs": {
+                "count": 7.1058,
+                "bytes": 149.1486
+              },
+              "dom": {
+                "count": 10.0015,
+                "bytes": 1058.2848
+              },
+              "native": {
+                "count": 113.8531,
+                "bytes": 8485.46
+              },
+              "js": {
+                "count": 32.1131,
+                "bytes": 920.4169999999999
+              },
+              "objectsArraysClosures": {
+                "count": 25.0073,
+                "bytes": 771.2683999999999
+              }
+            },
+            {
+              "closure": {
+                "count": 8.0028,
+                "bytes": 224.082
+              },
+              "object": {
+                "count": 11.0021,
+                "bytes": 356.0524
+              },
+              "array": {
+                "count": 6.0024,
+                "bytes": 191.134
+              },
+              "otherJs": {
+                "count": 7.1058,
+                "bytes": 149.1498
+              },
+              "dom": {
+                "count": 10.0015,
+                "bytes": 1058.4368
+              },
+              "native": {
+                "count": 113.8527,
+                "bytes": 8485.4232
+              },
+              "js": {
+                "count": 32.1131,
+                "bytes": 920.4182
+              },
+              "objectsArraysClosures": {
+                "count": 25.0073,
+                "bytes": 771.2683999999999
+              }
+            }
+          ],
+          "largestNamedDeltasRound1": [
+            {
+              "type": "native",
+              "name": "blink::FragmentDataList",
+              "countPerRow": 10,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutResult",
+              "countPerRow": 9,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalBoxFragment",
+              "countPerRow": 9,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalFragmentRareData",
+              "countPerRow": 8.0001,
+              "bytesPerRow": 576.0072
+            },
+            {
+              "type": "closure",
+              "name": "",
+              "countPerRow": 8,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::ConstraintSpace::RareData",
+              "countPerRow": 8,
+              "bytesPerRow": 960
+            },
+            {
+              "type": "native",
+              "name": "blink::ComputedStyle",
+              "countPerRow": 7.0004,
+              "bytesPerRow": 504.0288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::PhysicalFragmentLink>",
+              "countPerRow": 7.0001,
+              "bytesPerRow": 200
+            },
+            {
+              "type": "object",
+              "name": "Object",
+              "countPerRow": 6.0004,
+              "bytesPerRow": 236.0124
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineItem",
+              "countPerRow": 6,
+              "bytesPerRow": 240
+            },
+            {
+              "type": "native",
+              "name": "blink::PhysicalLineBoxFragment",
+              "countPerRow": 6,
+              "bytesPerRow": 288
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<blink::FragmentItem>",
+              "countPerRow": 6,
+              "bytesPerRow": 720
+            },
+            {
+              "type": "native",
+              "name": "blink::ShapeResultView",
+              "countPerRow": 5,
+              "bytesPerRow": 360
+            },
+            {
+              "type": "native",
+              "name": "<td>",
+              "countPerRow": 4.0004,
+              "bytesPerRow": 378.2416
+            },
+            {
+              "type": "native",
+              "name": "blink::InlineNodeData",
+              "countPerRow": 4,
+              "bytesPerRow": 224
+            },
+            {
+              "type": "native",
+              "name": "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::InlineItem, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+              "countPerRow": 4,
+              "bytesPerRow": 96
+            },
+            {
+              "type": "native",
+              "name": "blink::MeasureCache",
+              "countPerRow": 4,
+              "bytesPerRow": 128
+            },
+            {
+              "type": "native",
+              "name": "blink::LayoutTableCell",
+              "countPerRow": 4,
+              "bytesPerRow": 704
+            },
+            {
+              "type": "native",
+              "name": "(native)",
+              "countPerRow": 3.0495,
+              "bytesPerRow": 72.471
+            },
+            {
+              "type": "string",
+              "name": "(string)",
+              "countPerRow": 3.0065,
+              "bytesPerRow": 68.38
+            }
+          ]
+        }
+      }
+    }
+  },
+  "marginalPerRow": {
+    "description": "(runlots10k delta - run1k delta) / 9000, paired by round",
+    "frameworks": {
+      "benos@main": {
+        "perRow": {
+          "closure": {
+            "count": {
+              "median": 18,
+              "min": 18,
+              "max": 18
+            },
+            "bytes": {
+              "median": 504,
+              "min": 504,
+              "max": 504
+            }
+          },
+          "object": {
+            "count": {
+              "median": 40,
+              "min": 40,
+              "max": 40
+            },
+            "bytes": {
+              "median": 1480,
+              "min": 1480,
+              "max": 1480
+            }
+          },
+          "array": {
+            "count": {
+              "median": 8,
+              "min": 8,
+              "max": 8
+            },
+            "bytes": {
+              "median": 372.7328888888889,
+              "min": 372.7328888888889,
+              "max": 372.7328888888889
+            }
+          },
+          "otherJs": {
+            "count": {
+              "median": 16,
+              "min": 15.997888888888893,
+              "max": 16.000000000000004
+            },
+            "bytes": {
+              "median": 153.9933333333333,
+              "min": 153.73644444444443,
+              "max": 154.052
+            }
+          },
+          "dom": {
+            "count": {
+              "median": 12,
+              "min": 12,
+              "max": 12
+            },
+            "bytes": {
+              "median": 1256.5671111111112,
+              "min": 1255.9804444444442,
+              "max": 1256.8106666666667
+            }
+          },
+          "native": {
+            "count": {
+              "median": 133.78377777777777,
+              "min": 133.78355555555555,
+              "max": 133.784
+            },
+            "bytes": {
+              "median": 9398.817777777776,
+              "min": 9397.83822222222,
+              "max": 9399.210666666666
+            }
+          },
+          "js": {
+            "count": {
+              "median": 81.99999999999999,
+              "min": 81.9978888888889,
+              "max": 82
+            },
+            "bytes": {
+              "median": 2510.726222222222,
+              "min": 2510.469333333333,
+              "max": 2510.7848888888884
+            }
+          },
+          "objectsArraysClosures": {
+            "count": {
+              "median": 65.99999999999999,
+              "min": 65.99999999999999,
+              "max": 65.99999999999999
+            },
+            "bytes": {
+              "median": 2356.7328888888887,
+              "min": 2356.7328888888887,
+              "max": 2356.7328888888887
+            }
+          }
+        },
+        "samples": [
+          {
+            "closure": {
+              "count": 18,
+              "bytes": 504
+            },
+            "object": {
+              "count": 40,
+              "bytes": 1480
+            },
+            "array": {
+              "count": 8,
+              "bytes": 372.7328888888889
+            },
+            "otherJs": {
+              "count": 16,
+              "bytes": 153.9933333333333
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1256.5671111111112
+            },
+            "native": {
+              "count": 133.784,
+              "bytes": 9398.817777777776
+            },
+            "js": {
+              "count": 81.99999999999999,
+              "bytes": 2510.726222222222
+            },
+            "objectsArraysClosures": {
+              "count": 65.99999999999999,
+              "bytes": 2356.7328888888887
+            }
+          },
+          {
+            "closure": {
+              "count": 18,
+              "bytes": 504
+            },
+            "object": {
+              "count": 40,
+              "bytes": 1480
+            },
+            "array": {
+              "count": 8,
+              "bytes": 372.7328888888889
+            },
+            "otherJs": {
+              "count": 15.997888888888893,
+              "bytes": 153.73644444444443
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1256.8106666666667
+            },
+            "native": {
+              "count": 133.78355555555555,
+              "bytes": 9399.210666666666
+            },
+            "js": {
+              "count": 81.9978888888889,
+              "bytes": 2510.469333333333
+            },
+            "objectsArraysClosures": {
+              "count": 65.99999999999999,
+              "bytes": 2356.7328888888887
+            }
+          },
+          {
+            "closure": {
+              "count": 18,
+              "bytes": 504
+            },
+            "object": {
+              "count": 40,
+              "bytes": 1480
+            },
+            "array": {
+              "count": 8,
+              "bytes": 372.7328888888889
+            },
+            "otherJs": {
+              "count": 16.000000000000004,
+              "bytes": 154.052
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1255.9804444444442
+            },
+            "native": {
+              "count": 133.78377777777777,
+              "bytes": 9397.83822222222
+            },
+            "js": {
+              "count": 82,
+              "bytes": 2510.7848888888884
+            },
+            "objectsArraysClosures": {
+              "count": 65.99999999999999,
+              "bytes": 2356.7328888888887
+            }
+          }
+        ]
+      },
+      "benos@cc3": {
+        "perRow": {
+          "closure": {
+            "count": {
+              "median": 11,
+              "min": 11,
+              "max": 11
+            },
+            "bytes": {
+              "median": 308,
+              "min": 308,
+              "max": 308
+            }
+          },
+          "object": {
+            "count": {
+              "median": 28,
+              "min": 28,
+              "max": 28
+            },
+            "bytes": {
+              "median": 1244,
+              "min": 1244,
+              "max": 1244
+            }
+          },
+          "array": {
+            "count": {
+              "median": 8,
+              "min": 8,
+              "max": 8
+            },
+            "bytes": {
+              "median": 424.7328888888889,
+              "min": 424.7328888888889,
+              "max": 424.7328888888889
+            }
+          },
+          "otherJs": {
+            "count": {
+              "median": 16,
+              "min": 16,
+              "max": 16.004
+            },
+            "bytes": {
+              "median": 155.34355555555555,
+              "min": 155.284,
+              "max": 155.73777777777775
+            }
+          },
+          "dom": {
+            "count": {
+              "median": 12,
+              "min": 12,
+              "max": 12
+            },
+            "bytes": {
+              "median": 1273.9786666666666,
+              "min": 1273.2000000000003,
+              "max": 1274.616888888889
+            }
+          },
+          "native": {
+            "count": {
+              "median": 113.78377777777777,
+              "min": 113.78333333333333,
+              "max": 113.78377777777777
+            },
+            "bytes": {
+              "median": 8477.856000000002,
+              "min": 8477.84,
+              "max": 8477.868444444446
+            }
+          },
+          "js": {
+            "count": {
+              "median": 63,
+              "min": 63,
+              "max": 63.004
+            },
+            "bytes": {
+              "median": 2132.0764444444444,
+              "min": 2132.016888888889,
+              "max": 2132.4706666666666
+            }
+          },
+          "objectsArraysClosures": {
+            "count": {
+              "median": 47,
+              "min": 47,
+              "max": 47
+            },
+            "bytes": {
+              "median": 1976.732888888889,
+              "min": 1976.732888888889,
+              "max": 1976.732888888889
+            }
+          }
+        },
+        "samples": [
+          {
+            "closure": {
+              "count": 11,
+              "bytes": 308
+            },
+            "object": {
+              "count": 28,
+              "bytes": 1244
+            },
+            "array": {
+              "count": 8,
+              "bytes": 424.7328888888889
+            },
+            "otherJs": {
+              "count": 16.004,
+              "bytes": 155.73777777777775
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1274.616888888889
+            },
+            "native": {
+              "count": 113.78377777777777,
+              "bytes": 8477.868444444446
+            },
+            "js": {
+              "count": 63.004,
+              "bytes": 2132.4706666666666
+            },
+            "objectsArraysClosures": {
+              "count": 47,
+              "bytes": 1976.732888888889
+            }
+          },
+          {
+            "closure": {
+              "count": 11,
+              "bytes": 308
+            },
+            "object": {
+              "count": 28,
+              "bytes": 1244
+            },
+            "array": {
+              "count": 8,
+              "bytes": 424.7328888888889
+            },
+            "otherJs": {
+              "count": 16,
+              "bytes": 155.284
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1273.9786666666666
+            },
+            "native": {
+              "count": 113.78377777777777,
+              "bytes": 8477.84
+            },
+            "js": {
+              "count": 63,
+              "bytes": 2132.016888888889
+            },
+            "objectsArraysClosures": {
+              "count": 47,
+              "bytes": 1976.732888888889
+            }
+          },
+          {
+            "closure": {
+              "count": 11,
+              "bytes": 308
+            },
+            "object": {
+              "count": 28,
+              "bytes": 1244
+            },
+            "array": {
+              "count": 8,
+              "bytes": 424.7328888888889
+            },
+            "otherJs": {
+              "count": 16,
+              "bytes": 155.34355555555555
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1273.2000000000003
+            },
+            "native": {
+              "count": 113.78333333333333,
+              "bytes": 8477.856000000002
+            },
+            "js": {
+              "count": 63,
+              "bytes": 2132.0764444444444
+            },
+            "objectsArraysClosures": {
+              "count": 47,
+              "bytes": 1976.732888888889
+            }
+          }
+        ]
+      },
+      "benos@cc5": {
+        "perRow": {
+          "closure": {
+            "count": {
+              "median": 7,
+              "min": 7,
+              "max": 7
+            },
+            "bytes": {
+              "median": 196,
+              "min": 196,
+              "max": 196
+            }
+          },
+          "object": {
+            "count": {
+              "median": 24,
+              "min": 24,
+              "max": 24
+            },
+            "bytes": {
+              "median": 1119.9999999999998,
+              "min": 1119.9999999999998,
+              "max": 1119.9999999999998
+            }
+          },
+          "array": {
+            "count": {
+              "median": 8.000000000000002,
+              "min": 8.000000000000002,
+              "max": 8.000000000000002
+            },
+            "bytes": {
+              "median": 376.9462222222222,
+              "min": 376.9462222222222,
+              "max": 376.9462222222222
+            }
+          },
+          "otherJs": {
+            "count": {
+              "median": 18.00422222222222,
+              "min": 18.002222222222223,
+              "max": 18.00622222222222
+            },
+            "bytes": {
+              "median": 195.744,
+              "min": 195.56666666666666,
+              "max": 196.11288888888888
+            }
+          },
+          "dom": {
+            "count": {
+              "median": 12,
+              "min": 12,
+              "max": 12
+            },
+            "bytes": {
+              "median": 1238.648888888889,
+              "min": 1236.5120000000002,
+              "max": 1241.0933333333332
+            }
+          },
+          "native": {
+            "count": {
+              "median": 113.78377777777777,
+              "min": 113.78377777777777,
+              "max": 113.78422222222223
+            },
+            "bytes": {
+              "median": 8477.868444444444,
+              "min": 8477.868444444444,
+              "max": 8477.880888888889
+            }
+          },
+          "js": {
+            "count": {
+              "median": 57.004222222222225,
+              "min": 57.00222222222222,
+              "max": 57.006222222222206
+            },
+            "bytes": {
+              "median": 1888.6902222222218,
+              "min": 1888.512888888889,
+              "max": 1889.0591111111112
+            }
+          },
+          "objectsArraysClosures": {
+            "count": {
+              "median": 39,
+              "min": 39,
+              "max": 39
+            },
+            "bytes": {
+              "median": 1692.9462222222223,
+              "min": 1692.9462222222223,
+              "max": 1692.9462222222223
+            }
+          }
+        },
+        "samples": [
+          {
+            "closure": {
+              "count": 7,
+              "bytes": 196
+            },
+            "object": {
+              "count": 24,
+              "bytes": 1119.9999999999998
+            },
+            "array": {
+              "count": 8.000000000000002,
+              "bytes": 376.9462222222222
+            },
+            "otherJs": {
+              "count": 18.002222222222223,
+              "bytes": 195.56666666666666
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1238.648888888889
+            },
+            "native": {
+              "count": 113.78377777777777,
+              "bytes": 8477.868444444444
+            },
+            "js": {
+              "count": 57.00222222222222,
+              "bytes": 1888.512888888889
+            },
+            "objectsArraysClosures": {
+              "count": 39,
+              "bytes": 1692.9462222222223
+            }
+          },
+          {
+            "closure": {
+              "count": 7,
+              "bytes": 196
+            },
+            "object": {
+              "count": 24,
+              "bytes": 1119.9999999999998
+            },
+            "array": {
+              "count": 8.000000000000002,
+              "bytes": 376.9462222222222
+            },
+            "otherJs": {
+              "count": 18.00622222222222,
+              "bytes": 196.11288888888888
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1236.5120000000002
+            },
+            "native": {
+              "count": 113.78377777777777,
+              "bytes": 8477.868444444444
+            },
+            "js": {
+              "count": 57.006222222222206,
+              "bytes": 1889.0591111111112
+            },
+            "objectsArraysClosures": {
+              "count": 39,
+              "bytes": 1692.9462222222223
+            }
+          },
+          {
+            "closure": {
+              "count": 7,
+              "bytes": 196
+            },
+            "object": {
+              "count": 24,
+              "bytes": 1119.9999999999998
+            },
+            "array": {
+              "count": 8.000000000000002,
+              "bytes": 376.9462222222222
+            },
+            "otherJs": {
+              "count": 18.00422222222222,
+              "bytes": 195.744
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1241.0933333333332
+            },
+            "native": {
+              "count": 113.78422222222223,
+              "bytes": 8477.880888888889
+            },
+            "js": {
+              "count": 57.004222222222225,
+              "bytes": 1888.6902222222218
+            },
+            "objectsArraysClosures": {
+              "count": 39,
+              "bytes": 1692.9462222222223
+            }
+          }
+        ]
+      },
+      "benos@cc7": {
+        "perRow": {
+          "closure": {
+            "count": {
+              "median": 7,
+              "min": 7,
+              "max": 7
+            },
+            "bytes": {
+              "median": 196,
+              "min": 196,
+              "max": 196
+            }
+          },
+          "object": {
+            "count": {
+              "median": 24,
+              "min": 24,
+              "max": 24
+            },
+            "bytes": {
+              "median": 1119.9999999999998,
+              "min": 1119.9999999999998,
+              "max": 1119.9999999999998
+            }
+          },
+          "array": {
+            "count": {
+              "median": 8.000000000000002,
+              "min": 8.000000000000002,
+              "max": 8.000000000000002
+            },
+            "bytes": {
+              "median": 376.9462222222222,
+              "min": 376.9462222222222,
+              "max": 376.9462222222222
+            }
+          },
+          "otherJs": {
+            "count": {
+              "median": 18.00422222222222,
+              "min": 18.00422222222222,
+              "max": 18.006222222222224
+            },
+            "bytes": {
+              "median": 195.75066666666666,
+              "min": 195.7097777777778,
+              "max": 196.04933333333332
+            }
+          },
+          "dom": {
+            "count": {
+              "median": 12,
+              "min": 12,
+              "max": 12
+            },
+            "bytes": {
+              "median": 1240.9084444444445,
+              "min": 1237.2124444444446,
+              "max": 1245.8595555555555
+            }
+          },
+          "native": {
+            "count": {
+              "median": 113.78377777777777,
+              "min": 113.78333333333333,
+              "max": 113.78377777777777
+            },
+            "bytes": {
+              "median": 8477.856,
+              "min": 8477.84,
+              "max": 8477.868444444444
+            }
+          },
+          "js": {
+            "count": {
+              "median": 57.004222222222225,
+              "min": 57.004222222222225,
+              "max": 57.006222222222206
+            },
+            "bytes": {
+              "median": 1888.6968888888885,
+              "min": 1888.656,
+              "max": 1888.9955555555555
+            }
+          },
+          "objectsArraysClosures": {
+            "count": {
+              "median": 39,
+              "min": 39,
+              "max": 39
+            },
+            "bytes": {
+              "median": 1692.9462222222223,
+              "min": 1692.9462222222223,
+              "max": 1692.9462222222223
+            }
+          }
+        },
+        "samples": [
+          {
+            "closure": {
+              "count": 7,
+              "bytes": 196
+            },
+            "object": {
+              "count": 24,
+              "bytes": 1119.9999999999998
+            },
+            "array": {
+              "count": 8.000000000000002,
+              "bytes": 376.9462222222222
+            },
+            "otherJs": {
+              "count": 18.006222222222224,
+              "bytes": 196.04933333333332
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1237.2124444444446
+            },
+            "native": {
+              "count": 113.78333333333333,
+              "bytes": 8477.856
+            },
+            "js": {
+              "count": 57.006222222222206,
+              "bytes": 1888.9955555555555
+            },
+            "objectsArraysClosures": {
+              "count": 39,
+              "bytes": 1692.9462222222223
+            }
+          },
+          {
+            "closure": {
+              "count": 7,
+              "bytes": 196
+            },
+            "object": {
+              "count": 24,
+              "bytes": 1119.9999999999998
+            },
+            "array": {
+              "count": 8.000000000000002,
+              "bytes": 376.9462222222222
+            },
+            "otherJs": {
+              "count": 18.00422222222222,
+              "bytes": 195.7097777777778
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1245.8595555555555
+            },
+            "native": {
+              "count": 113.78377777777777,
+              "bytes": 8477.84
+            },
+            "js": {
+              "count": 57.004222222222225,
+              "bytes": 1888.656
+            },
+            "objectsArraysClosures": {
+              "count": 39,
+              "bytes": 1692.9462222222223
+            }
+          },
+          {
+            "closure": {
+              "count": 7,
+              "bytes": 196
+            },
+            "object": {
+              "count": 24,
+              "bytes": 1119.9999999999998
+            },
+            "array": {
+              "count": 8.000000000000002,
+              "bytes": 376.9462222222222
+            },
+            "otherJs": {
+              "count": 18.00422222222222,
+              "bytes": 195.75066666666666
+            },
+            "dom": {
+              "count": 12,
+              "bytes": 1240.9084444444445
+            },
+            "native": {
+              "count": 113.78377777777777,
+              "bytes": 8477.868444444444
+            },
+            "js": {
+              "count": 57.004222222222225,
+              "bytes": 1888.6968888888885
+            },
+            "objectsArraysClosures": {
+              "count": 39,
+              "bytes": 1692.9462222222223
+            }
+          }
+        ]
+      },
+      "solid2": {
+        "perRow": {
+          "closure": {
+            "count": {
+              "median": 9.999999999999998,
+              "min": 9.999999999999998,
+              "max": 9.999999999999998
+            },
+            "bytes": {
+              "median": 280,
+              "min": 280,
+              "max": 280
+            }
+          },
+          "object": {
+            "count": {
+              "median": 11,
+              "min": 11,
+              "max": 11
+            },
+            "bytes": {
+              "median": 708,
+              "min": 708,
+              "max": 708
+            }
+          },
+          "array": {
+            "count": {
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "bytes": {
+              "median": 19.87955555555556,
+              "min": 19.87955555555556,
+              "max": 19.87955555555556
+            }
+          },
+          "otherJs": {
+            "count": {
+              "median": 5.913555555555557,
+              "min": 5.913555555555557,
+              "max": 5.973777777777777
+            },
+            "bytes": {
+              "median": 125.27266666666667,
+              "min": 123.6467777777778,
+              "max": 125.27266666666667
+            }
+          },
+          "dom": {
+            "count": {
+              "median": 10,
+              "min": 10,
+              "max": 10
+            },
+            "bytes": {
+              "median": 1062.6737777777778,
+              "min": 1062.6204444444445,
+              "max": 1063.872
+            }
+          },
+          "native": {
+            "count": {
+              "median": 113.78355555555555,
+              "min": 113.78355555555555,
+              "max": 113.78377777777777
+            },
+            "bytes": {
+              "median": 8477.884444444444,
+              "min": 8477.868444444444,
+              "max": 8477.884444444444
+            }
+          },
+          "js": {
+            "count": {
+              "median": 26.913555555555554,
+              "min": 26.913555555555554,
+              "max": 26.973777777777777
+            },
+            "bytes": {
+              "median": 1133.1522222222222,
+              "min": 1131.5263333333332,
+              "max": 1133.1522222222222
+            }
+          },
+          "objectsArraysClosures": {
+            "count": {
+              "median": 21,
+              "min": 21,
+              "max": 21
+            },
+            "bytes": {
+              "median": 1007.8795555555556,
+              "min": 1007.8795555555556,
+              "max": 1007.8795555555556
+            }
+          }
+        },
+        "samples": [
+          {
+            "closure": {
+              "count": 9.999999999999998,
+              "bytes": 280
+            },
+            "object": {
+              "count": 11,
+              "bytes": 708
+            },
+            "array": {
+              "count": 0,
+              "bytes": 19.87955555555556
+            },
+            "otherJs": {
+              "count": 5.913555555555557,
+              "bytes": 125.27266666666667
+            },
+            "dom": {
+              "count": 10,
+              "bytes": 1062.6737777777778
+            },
+            "native": {
+              "count": 113.78355555555555,
+              "bytes": 8477.884444444444
+            },
+            "js": {
+              "count": 26.913555555555554,
+              "bytes": 1133.1522222222222
+            },
+            "objectsArraysClosures": {
+              "count": 21,
+              "bytes": 1007.8795555555556
+            }
+          },
+          {
+            "closure": {
+              "count": 9.999999999999998,
+              "bytes": 280
+            },
+            "object": {
+              "count": 11,
+              "bytes": 708
+            },
+            "array": {
+              "count": 0,
+              "bytes": 19.87955555555556
+            },
+            "otherJs": {
+              "count": 5.973777777777777,
+              "bytes": 123.6467777777778
+            },
+            "dom": {
+              "count": 10,
+              "bytes": 1063.872
+            },
+            "native": {
+              "count": 113.78377777777777,
+              "bytes": 8477.868444444444
+            },
+            "js": {
+              "count": 26.973777777777777,
+              "bytes": 1131.5263333333332
+            },
+            "objectsArraysClosures": {
+              "count": 21,
+              "bytes": 1007.8795555555556
+            }
+          },
+          {
+            "closure": {
+              "count": 9.999999999999998,
+              "bytes": 280
+            },
+            "object": {
+              "count": 11,
+              "bytes": 708
+            },
+            "array": {
+              "count": 0,
+              "bytes": 19.87955555555556
+            },
+            "otherJs": {
+              "count": 5.913555555555557,
+              "bytes": 125.27266666666667
+            },
+            "dom": {
+              "count": 10,
+              "bytes": 1062.6204444444445
+            },
+            "native": {
+              "count": 113.78355555555555,
+              "bytes": 8477.884444444444
+            },
+            "js": {
+              "count": 26.913555555555554,
+              "bytes": 1133.1522222222222
+            },
+            "objectsArraysClosures": {
+              "count": 21,
+              "bytes": 1007.8795555555556
+            }
+          }
+        ]
+      },
+      "solid": {
+        "perRow": {
+          "closure": {
+            "count": {
+              "median": 8,
+              "min": 8,
+              "max": 8.000333333333334
+            },
+            "bytes": {
+              "median": 224,
+              "min": 224,
+              "max": 224.00933333333333
+            }
+          },
+          "object": {
+            "count": {
+              "median": 11,
+              "min": 11,
+              "max": 11.000111111111112
+            },
+            "bytes": {
+              "median": 356,
+              "min": 356,
+              "max": 356.004
+            }
+          },
+          "array": {
+            "count": {
+              "median": 6,
+              "min": 6,
+              "max": 6
+            },
+            "bytes": {
+              "median": 183.6573333333333,
+              "min": 183.6573333333333,
+              "max": 183.6573333333333
+            }
+          },
+          "otherJs": {
+            "count": {
+              "median": 6.909,
+              "min": 6.909,
+              "max": 6.909111111111111
+            },
+            "bytes": {
+              "median": 140.35077777777778,
+              "min": 140.35077777777775,
+              "max": 140.35344444444442
+            }
+          },
+          "dom": {
+            "count": {
+              "median": 10,
+              "min": 10,
+              "max": 10
+            },
+            "bytes": {
+              "median": 1058.264888888889,
+              "min": 1058.2399999999998,
+              "max": 1058.4053333333334
+            }
+          },
+          "native": {
+            "count": {
+              "median": 113.78333333333333,
+              "min": 113.78011111111111,
+              "max": 113.78377777777777
+            },
+            "bytes": {
+              "median": 8477.856,
+              "min": 8477.339555555554,
+              "max": 8477.868444444444
+            }
+          },
+          "js": {
+            "count": {
+              "median": 31.909,
+              "min": 31.909,
+              "max": 31.909555555555556
+            },
+            "bytes": {
+              "median": 904.0081111111111,
+              "min": 904.0081111111111,
+              "max": 904.0241111111111
+            }
+          },
+          "objectsArraysClosures": {
+            "count": {
+              "median": 25,
+              "min": 25,
+              "max": 25.000444444444444
+            },
+            "bytes": {
+              "median": 763.6573333333332,
+              "min": 763.6573333333332,
+              "max": 763.6706666666665
+            }
+          }
+        },
+        "samples": [
+          {
+            "closure": {
+              "count": 8,
+              "bytes": 224
+            },
+            "object": {
+              "count": 11,
+              "bytes": 356
+            },
+            "array": {
+              "count": 6,
+              "bytes": 183.6573333333333
+            },
+            "otherJs": {
+              "count": 6.909,
+              "bytes": 140.35077777777775
+            },
+            "dom": {
+              "count": 10,
+              "bytes": 1058.264888888889
+            },
+            "native": {
+              "count": 113.78377777777777,
+              "bytes": 8477.868444444444
+            },
+            "js": {
+              "count": 31.909,
+              "bytes": 904.0081111111111
+            },
+            "objectsArraysClosures": {
+              "count": 25,
+              "bytes": 763.6573333333332
+            }
+          },
+          {
+            "closure": {
+              "count": 8.000333333333334,
+              "bytes": 224.00933333333333
+            },
+            "object": {
+              "count": 11.000111111111112,
+              "bytes": 356.004
+            },
+            "array": {
+              "count": 6,
+              "bytes": 183.6573333333333
+            },
+            "otherJs": {
+              "count": 6.909111111111111,
+              "bytes": 140.35344444444442
+            },
+            "dom": {
+              "count": 10,
+              "bytes": 1058.2399999999998
+            },
+            "native": {
+              "count": 113.78011111111111,
+              "bytes": 8477.339555555554
+            },
+            "js": {
+              "count": 31.909555555555556,
+              "bytes": 904.0241111111111
+            },
+            "objectsArraysClosures": {
+              "count": 25.000444444444444,
+              "bytes": 763.6706666666665
+            }
+          },
+          {
+            "closure": {
+              "count": 8,
+              "bytes": 224
+            },
+            "object": {
+              "count": 11,
+              "bytes": 356
+            },
+            "array": {
+              "count": 6,
+              "bytes": 183.6573333333333
+            },
+            "otherJs": {
+              "count": 6.909,
+              "bytes": 140.35077777777778
+            },
+            "dom": {
+              "count": 10,
+              "bytes": 1058.4053333333334
+            },
+            "native": {
+              "count": 113.78333333333333,
+              "bytes": 8477.856
+            },
+            "js": {
+              "count": 31.909,
+              "bytes": 904.0081111111111
+            },
+            "objectsArraysClosures": {
+              "count": 25,
+              "bytes": 763.6573333333332
+            }
+          }
+        ]
+      }
+    }
+  }
+}

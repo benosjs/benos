@@ -32,7 +32,11 @@ interface InternalRegistry {
     ordinal?: number,
     reuse?: boolean,
   ) => unknown
-  createRenderEffect: (fn: () => void) => () => void
+  createRenderEffect: (
+    fn: () => void,
+    data?: unknown,
+    slot?: number,
+  ) => () => void
   internalRequest: (request?: InternalRequest) => InternalRequest | undefined
   disposeInternalOwner: (owner: unknown) => void
   getInternalProviderOwner: (value: unknown) => unknown

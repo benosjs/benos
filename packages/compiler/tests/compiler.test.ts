@@ -879,7 +879,9 @@ export const App = (props) => <table><tbody><For each={props.rows()} by={(row) =
     expect(none.picks).toEqual([])
     expect(safe.detached).toEqual(none.detached)
     expect(none.steps[2]).not.toContain('<tr')
-    expect(bulkRemovals).toBe(2)
+    // Replace removes the old rows with one Range; clear empties the tbody
+    // at once, since only markers follow the list.
+    expect(bulkRemovals).toBe(1)
   })
 
   it('dispatches and removes compiled event handlers identically for none and safe optimization', () => {
@@ -1058,7 +1060,7 @@ export function App() { return <Child value={read()} /> }
     })
     const module = evaluate(
       result.code,
-      domRuntime as Record<string, unknown>,
+      domInternalRuntime as Record<string, unknown>,
       {
         read: () => {
           reads++
@@ -1384,7 +1386,7 @@ export function App() {
       'src/List.tsx:8:7',
       'src/List.tsx:10:9',
     ])
-    expect(code).toContain('__benos_loc(__benos_jsx(Row, {')
+    expect(code).toContain('__benos_loc(__benos_component(Row, {')
     expect(code).toContain('__benos_loc(__benos_jsx("div", ')
     expect(code).toContain(
       'scope.child(3, () => __benos_jsx(__benos_fragment, {',
@@ -1777,7 +1779,7 @@ export function App(props) {
       filename: 'src/Mapped.tsx',
       development: true,
     })
-    expect(result.code).toContain('__benos_loc(__benos_jsx(Card, {')
+    expect(result.code).toContain('__benos_loc(__benos_component(Card, {')
     expect(result.code).toContain(
       'label?.(count, "count", "src/Mapped.tsx:2:14")',
     )

@@ -32,8 +32,8 @@ async function bundledSize(packages, external = []) {
 }
 
 const checks = [
-  ['@benosjs/core', await bundledSize(['core']), 4_608],
-  ['@benosjs/core + @benosjs/dom', await bundledSize(['core', 'dom']), 12_032],
+  ['@benosjs/core', await bundledSize(['core']), 4_736],
+  ['@benosjs/core + @benosjs/dom', await bundledSize(['core', 'dom']), 12_864],
   [
     '@benosjs/async (core and DOM external)',
     await bundledSize(['async'], ['@benosjs/core', '@benosjs/dom']),
@@ -90,7 +90,7 @@ const checks = [
   [
     '@benosjs/server (core and DOM external)',
     await bundledSize(['server'], ['@benosjs/core', '@benosjs/dom']),
-    9_216,
+    9_344,
   ],
   [
     '@benosjs/start (core, DOM, and router external)',

@@ -79,7 +79,9 @@ interface Owner {
   nextSibling: Owner | null
   cleanups: Array<() => void> | null
   contexts: Map<symbol, unknown> | null
-  computations: Set<Computation> | null
+  /** The computations it owns, in creation order (linked through them). */
+  firstOwned: Computation | null
+  lastOwned: Computation | null
   mountJobs: Set<MountJob> | null
   mountReady: (() => boolean) | null
   errorHandler: ((error: unknown) => void) | null
@@ -109,7 +111,13 @@ interface StateNode<T> extends Sinks {
   name: string | undefined
 }
 
-interface ComputedNode<T> extends Sources, Sinks {
+/** A computation's links in its owner's list. */
+interface Owned {
+  prevOwned: Computation | null
+  nextOwned: Computation | null
+}
+
+interface ComputedNode<T> extends Sources, Sinks, Owned {
   kind: 'computed'
   id: number
   evaluate: () => T
@@ -124,7 +132,7 @@ interface ComputedNode<T> extends Sources, Sinks {
   markVersion: number
 }
 
-interface EffectNode extends Sources {
+interface EffectNode extends Sources, Owned {
   ordinal: number
   kind: 'effect'
   id: number
@@ -140,6 +148,13 @@ interface EffectNode extends Sources {
   markVersion: number
   flushVersion: number
   executions: number
+  /**
+   * A renderer binding's record and index (see `createRenderEffect`): `run`
+   * is then a shared function that reads them through `this`, so a binding
+   * needs no closure of its own.
+   */
+  data: unknown
+  slot: number
 }
 
 interface MountJob {
@@ -242,7 +257,8 @@ function createOwner(
     nextSibling: null,
     cleanups: null,
     contexts: null,
-    computations: null,
+    firstOwned: null,
+    lastOwned: null,
     mountJobs: null,
     mountReady: null,
     errorHandler: null,
@@ -292,7 +308,20 @@ function unlinkOwner(owner: Owner): void {
 
 function own(owner: Owner, node: Computation): void {
   owner.hasResources = true
-  ;(owner.computations ??= new Set()).add(node)
+  node.prevOwned = owner.lastOwned
+  if (owner.lastOwned) owner.lastOwned.nextOwned = node
+  else owner.firstOwned = node
+  owner.lastOwned = node
+}
+
+function disown(node: Computation): void {
+  const owner = node.owner
+  if (!node.prevOwned && owner.firstOwned !== node) return
+  if (node.prevOwned) node.prevOwned.nextOwned = node.nextOwned
+  else owner.firstOwned = node.nextOwned
+  if (node.nextOwned) node.nextOwned.prevOwned = node.prevOwned
+  else owner.lastOwned = node.prevOwned
+  node.prevOwned = node.nextOwned = null
 }
 
 function syntheticOwner(kind: 'computed' | 'effect'): Owner {
@@ -373,7 +402,7 @@ function disposeComputed(node: ComputedNode<unknown>): void {
   while (node.firstSource) unlinkSource(node.firstSource)
   while (node.firstSink) unlinkSink(node.firstSink)
   node.recycledSource = null
-  node.owner.computations?.delete(node)
+  disown(node)
 }
 
 function disposeEffect(
@@ -386,7 +415,7 @@ function disposeEffect(
   removeQueuedEffect(node)
   while (node.firstSource) unlinkSource(node.firstSource)
   node.recycledSource = null
-  node.owner.computations?.delete(node)
+  disown(node)
   if (node.runOwner) {
     collectDisposal(node.runOwner, errors)
     node.runOwner = null
@@ -395,7 +424,7 @@ function disposeEffect(
 
 function detachDependencyFreeEffect(node: EffectNode): void {
   if (node.sourceCount) return
-  node.owner.computations?.delete(node)
+  disown(node)
   if (node.runOwner && !node.runOwner.hasResources) {
     unlinkOwner(node.runOwner)
     node.runOwner = null
@@ -415,12 +444,10 @@ function collectDisposal(owner: Owner, errors: Array<[unknown, Owner]>): void {
   owner.disposing = true
   for (const job of owner.mountJobs ?? []) gatedMounts.delete(job)
   while (owner.lastChild) collectDisposal(owner.lastChild, errors)
-  if (owner.computations) {
-    for (const node of owner.computations) {
-      if (node.kind === 'effect') disposeEffect(node, errors)
-      else disposeComputed(node)
-    }
-    owner.computations.clear()
+  for (let node; (node = owner.firstOwned);) {
+    disown(node)
+    if (node.kind === 'effect') disposeEffect(node, errors)
+    else disposeComputed(node)
   }
   if (owner.mountJobs) {
     for (const job of owner.mountJobs) {
@@ -966,6 +993,8 @@ export function computed<T>(fn: () => T): ReadonlySignal<T> {
     live: false,
     owner,
     markVersion: -1,
+    prevOwned: null,
+    nextOwned: null,
   }
   own(owner, node as ComputedNode<unknown>)
   const read = () => readComputed(node)
@@ -1152,7 +1181,14 @@ function maybeFlush(): void {
   if (batchDepth === 0 && setupDepth === 0 && !flushing) flush()
 }
 
-function createEffect(fn: () => void, tier: 'render' | 'user'): () => void {
+const keepEffect = (): void => undefined
+
+function createEffect(
+  fn: () => void,
+  tier: 'render' | 'user',
+  data?: unknown,
+  slot = 0,
+): () => void {
   rejectComputedSideEffect('effect')
   const owner = ensureCurrentEffectRunOwner() ?? syntheticOwner('effect')
   const node: EffectNode = {
@@ -1177,11 +1213,18 @@ function createEffect(fn: () => void, tier: 'render' | 'user'): () => void {
     markVersion: -1,
     flushVersion: -1,
     executions: 0,
+    data,
+    slot,
+    prevOwned: null,
+    nextOwned: null,
   }
   own(owner, node)
   if (development && devtools) devtools.effect(node)
   enqueueEffect(node)
   maybeFlush()
+  // A binding lives as long as its owner, so the renderer never disposes it
+  // alone: no disposer is built for it.
+  if (data !== undefined) return keepEffect
   return () => {
     if (node.hasRun && node.sourceCount === 0) return
     const errors: Array<[unknown, Owner]> = []
@@ -1325,8 +1368,17 @@ export function setInternalErrorHandler(
   owner.hasResources = true
 }
 
-export function createRenderEffect(fn: () => void): () => void {
-  return createEffect(fn, 'render')
+/**
+ * With `data`, `fn` is shared by many bindings and is called as a method of
+ * the effect node (`this.data`, `this.slot`, and `this.ordinal`, the node's
+ * creation ordinal under its owner); the returned disposer then does nothing.
+ */
+export function createRenderEffect(
+  fn: () => void,
+  data?: unknown,
+  slot?: number,
+): () => void {
+  return createEffect(fn, 'render', data, slot)
 }
 
 export function notifyMount(owner: Owner): void {
@@ -1522,9 +1574,12 @@ function devtoolsAdapter(): object {
         list.push(child)
       return list
     },
-    computations: (owner: Owner): Computation[] => [
-      ...(owner.computations ?? []),
-    ],
+    computations(owner: Owner): Computation[] {
+      const list: Computation[] = []
+      for (let node = owner.firstOwned; node; node = node.nextOwned)
+        list.push(node)
+      return list
+    },
     contexts: (owner: Owner): Array<[symbol, unknown]> => [
       ...(owner.contexts ?? []),
     ],

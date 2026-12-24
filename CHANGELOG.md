@@ -199,6 +199,36 @@ All notable changes to Benos are documented here.
 - The registry index moves to release 0.8.1, so every item URL resolves from
   the `v0.8.1` tag.
 
+### Compiled components (Phase 11)
+
+- **Rows are cheaper to create, replace, and clear.** Measured against 0.8.1's
+  code in the same rounds (synchronous harness): creating 1,000 rows −11%,
+  replacing them −14%, creating 10,000 −14%, appending −10%, clearing −14%;
+  the sortable table mounts 13–14% faster. A row keeps 54 JavaScript objects
+  instead of 82 (1,815 B instead of 2,511) and no `NodeList`s. Details and
+  every step's measurements: `docs/checkpoints/cc-11c.md`.
+  - Compiled component calls with literal props no longer copy them.
+  - A compiled template's bindings are render effects over one shared
+    function and one instance record, with no closure per binding, and read
+    their expressions through one reader per instance instead of a values
+    array.
+  - A compiled template's delegated event handlers live on their elements;
+    the hub still removes its root listener after the last one.
+  - Each template is cloned as its root element from a copy with its static
+    attributes already set, and a text value fills a Text node in place.
+  - Clearing a list whose parent holds nothing else empties the parent at
+    once; owners link their computations instead of keeping a `Set`.
+- **Server rendering is faster:** `renderToString` of the `bench:ssr` page
+  takes 0.88× (1,000 rows) and 0.64× (5,000 rows) of 0.8.1's time, with
+  identical HTML. Settled templates write their attributes as strings, reuse
+  their scratch, and list rows build no extra arrays or closures.
+- Sizes (minified + gzip): core 4,699 B (cap raised to 4,736), core + DOM
+  12,813 B (cap 12,864), `@benosjs/server` 9,290 B (cap 9,344). The
+  js-framework-benchmark app grows from 12,559 to 13,591 B.
+- Benchmarks: saved builds can be measured as tagged adapters
+  (`benos@main`), `ssr-ab.mjs` compares whole stacks, `compare-kernel.mjs`
+  takes `KERNEL_BASE_CORE`, and `cpu-rows.mjs` profiles row creation.
+
 ### Changed
 
 - All seventeen packages move to 0.8.1 together, the first release to publish

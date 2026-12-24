@@ -6,7 +6,11 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import solid from 'vite-plugin-solid'
 import benos from '../../packages/vite/dist/js/index.production.js'
 
-const framework = process.env.JFB_FRAMEWORK ?? 'benos'
+// `<adapter>@<tag>` names a saved build of an adapter (for example
+// `benos@main`, built from another commit and copied to dist/benos@main):
+// the entry is the adapter's, the output directory the tagged name's.
+const variant = process.env.JFB_FRAMEWORK ?? 'benos'
+const framework = variant.split('@')[0]
 const root = fileURLToPath(new URL('.', import.meta.url))
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
 // Row apps are src/main-<framework>.*; every other app (table-*, hello-*)
@@ -54,27 +58,39 @@ export default defineConfig({
   root,
   plugins,
   resolve: {
-    alias: [
-      {
-        find: '@benosjs/core/internal',
-        replacement: `${repoRoot}/packages/core/dist/js/internal.production.js`,
-      },
-      {
-        find: '@benosjs/core',
-        replacement: `${repoRoot}/packages/core/dist/js/index.production.js`,
-      },
-      {
-        find: '@benosjs/dom/internal',
-        replacement: `${repoRoot}/packages/dom/dist/js/internal.production.js`,
-      },
-      {
-        find: '@benosjs/dom',
-        replacement: `${repoRoot}/packages/dom/dist/js/index.production.js`,
-      },
-    ],
+    // JFB_SOURCE=1 (profiling only): Benos from its TypeScript sources, so
+    // function names survive in an unminified build.
+    alias: process.env.JFB_SOURCE
+      ? [
+          ['core/internal', 'core/src/internal.ts'],
+          ['core', 'core/src/index.ts'],
+          ['dom/internal', 'dom/src/internal.ts'],
+          ['dom', 'dom/src/index.ts'],
+        ].map(([id, file]) => ({
+          find: `@benosjs/${id}`,
+          replacement: `${repoRoot}/packages/${file}`,
+        }))
+      : [
+          {
+            find: '@benosjs/core/internal',
+            replacement: `${repoRoot}/packages/core/dist/js/internal.production.js`,
+          },
+          {
+            find: '@benosjs/core',
+            replacement: `${repoRoot}/packages/core/dist/js/index.production.js`,
+          },
+          {
+            find: '@benosjs/dom/internal',
+            replacement: `${repoRoot}/packages/dom/dist/js/internal.production.js`,
+          },
+          {
+            find: '@benosjs/dom',
+            replacement: `${repoRoot}/packages/dom/dist/js/index.production.js`,
+          },
+        ],
   },
   build: {
-    outDir: `${root}dist/${framework}`,
+    outDir: `${root}dist/${variant}`,
     emptyOutDir: true,
     target: 'es2022',
     minify: 'esbuild',
